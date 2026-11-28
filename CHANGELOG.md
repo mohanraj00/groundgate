@@ -8,6 +8,8 @@ spec version, and receipts name the spec version they were decided under.
 - The docs have one page for each command (`docs/cli/`) and each public function (`docs/api/`),
   each with an example that runs. The README is shorter and has a quickstart that runs from a
   clean checkout. Each page names the release that it describes (#772).
+- The store contract has four new vectors for the reading and packet manifests in SPEC §9.3.
+  They check the key from `put` and the bytes from `get` (#727).
 - CI pins the shared gates `v2026.11.0`. The `outside-pr-paths` check is gone: the
   `acceptance` check of the shared gates now protects the same paths of a fork PR, and
   `CHANGELOG.md` is a level 1 path (#771).
@@ -106,6 +108,9 @@ spec version, and receipts name the spec version they were decided under.
 - `bench/regulatory2` has its 14 sources. The owner approved the download on 2026-11-27.
   Each part passes the source checks, and no source has a notice of the publisher. The
   slots and the labels are not drawn yet (#750).
+- `bench/release1/labels.py` gives each of the 90 members one slot for each field, 360 slots,
+  and runs the blind label passes of `bench/regulatory` on the reader text of each PDF. No
+  label pass has run yet (#748).
 
 ## 0.17.0 (2026-11-19)
 
