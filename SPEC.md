@@ -1434,8 +1434,8 @@ built-in packs of this spec version. Each file is `src/groundgate/packs/<id>/<ve
 A built-in version is **retired** when the list below names it. Only a new spec version retires a
 built-in version (§8.1), because a schema that names it was valid and becomes invalid. The packet
 is invalid when its schema names a retired version, or when a kind pack that it names needs one. A retired
-version stays in the table above and in the package, and `verify` still loads it, so a receipt
-that names it still verifies. The spec version that retires a version names it in the list, gives
+version stays in the table above. A receipt of an earlier spec version that names it verifies in the
+last release of that spec version (§8.6). The spec version that retires a version names it in the list, gives
 the reason in the changelog, and adds vectors for the refusal. These vectors are written by hand
 before the code.
 
