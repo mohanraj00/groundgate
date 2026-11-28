@@ -5,6 +5,9 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The docs have one page for each command (`docs/cli/`) and each public function (`docs/api/`),
+  each with an example that runs. The README is shorter and has a quickstart that runs from a
+  clean checkout. Each page names the release that it describes (#772).
 - The store contract has four new vectors for the reading and packet manifests in SPEC §9.3.
   They check the key from `put` and the bytes from `get` (#727).
 - CI pins the shared gates `v2026.11.0`. The `outside-pr-paths` check is gone: the

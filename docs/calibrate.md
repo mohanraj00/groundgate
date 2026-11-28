@@ -1,5 +1,7 @@
 # groundgate calibrate
 
+Release: main, before 1.0.0 (spec 0.13).
+
 Measure a judge's thresholds for groundgate on your own documents. This command is experimental.
 
 A judge is a typed-decision model that answers a question about a flagged or admitted value. A
