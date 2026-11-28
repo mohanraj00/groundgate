@@ -13,6 +13,8 @@ spec version, and receipts name the spec version they were decided under.
 - CI pins the shared gates `v2026.11.0`. The `outside-pr-paths` check is gone: the
   `acceptance` check of the shared gates now protects the same paths of a fork PR, and
   `CHANGELOG.md` is a level 1 path (#771).
+- The optional CI job `entelos` uses the release tag `v1.0.0` of entelos (commit 90bc414)
+  instead of `v0.7.0`. The two tests pass with no code change in the seam program (#784).
 - SPEC §4.8 gives the rule that retires a built-in pack version. Only a new spec version
   retires a version, because a schema that names it becomes invalid. `admit` refuses a retired
   version, and `verify` still reads a receipt that names it. 1.0 freezes the spec, so the rule

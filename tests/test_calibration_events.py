@@ -218,7 +218,7 @@ def _entelos_events(
 def test_entelos_decision_events(tmp_path: Path) -> None:
     checkout = os.environ.get("GROUNDGATE_ENTELOS")
     if not checkout:
-        pytest.skip("Set GROUNDGATE_ENTELOS to a checkout of entelos v0.7.0.")
+        pytest.skip("Set GROUNDGATE_ENTELOS to a checkout of entelos v1.0.0.")
     root = tmp_path / "store"
     _store(root)
     with FolderStore(root) as store:
@@ -310,7 +310,7 @@ def test_entelos_profile_promotion(tmp_path: Path) -> None:
     """The promotion of a measure is the evidence of a promotion decision in entelos (#747)."""
     checkout = os.environ.get("GROUNDGATE_ENTELOS")
     if not checkout:
-        pytest.skip("Set GROUNDGATE_ENTELOS to a checkout of entelos v0.7.0.")
+        pytest.skip("Set GROUNDGATE_ENTELOS to a checkout of entelos v1.0.0.")
     made: list[dict[str, Any]] = []
     base = ""
     for version, cleared in (("2.0.0", "0.0310"), ("2.1.0", "0.0612")):

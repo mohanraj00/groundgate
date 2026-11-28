@@ -130,7 +130,7 @@ func decisions(evidence lifecycle.Object) []byte {
 // points, and the manifest text and the measure summary of each promotion, as
 // groundgate wrote them.
 //
-// No Host of this release writes a policy verdict. Thus the actor "rules", of
+// The test does not use the policy verdict of the Host. Thus the actor "rules", of
 // the kind policy, applies the limit to the inputs of the promotion read and
 // records its verdict with decide. The output has one line for each
 // promotion: the candidate reference, the promotion read, the stored measure

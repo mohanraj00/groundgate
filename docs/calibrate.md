@@ -543,7 +543,7 @@ counts the corrections skipped by either bound, which give no term.
 
 ### Test with entelos
 
-The optional `entelos` CI job uses the release tag `v0.7.0` and checks its commit. The test
+The optional `entelos` CI job uses the release tag `v1.0.0` and checks its commit. The test
 gives three exported groundgate facts to the Go Host. It reads one approval, one rejection
 and one correction. All three events have `blind: false`.
 
@@ -557,7 +557,7 @@ checkout. The test adds a `replace` directive to a temporary copy of `go.mod` to
 checkout. The test skips when this variable has no value.
 
 ```bash
-GROUNDGATE_ENTELOS="/path/to/entelos-v0.7.0" \
+GROUNDGATE_ENTELOS="/path/to/entelos-v1.0.0" \
   uv run pytest tests/test_calibration_events.py::test_entelos_decision_events -rs
 ```
 
@@ -566,7 +566,7 @@ GROUNDGATE_ENTELOS="/path/to/entelos-v0.7.0" \
 An approver outside groundgate can decide if a profile version goes into use. `calibrate
 promotion` makes one measure the evidence of that decision
 ([#747](https://github.com/mohanraj00/groundgate/issues/747)). It writes the two texts of a
-profile promotion of entelos v0.7.0. Groundgate decides nothing here: the limit of each bound
+profile promotion of entelos v1.0.0. Groundgate decides nothing here: the limit of each bound
 is a value of the policy of the approver.
 
 ```bash
@@ -639,7 +639,7 @@ the route:
 ### Test with entelos
 
 The optional `entelos` CI job also runs `test_entelos_profile_promotion` on the release tag
-`v0.7.0`. The test makes two versions of the profile `fee-schedule`. A person wrote the bounds
+`v1.0.0`. The test makes two versions of the profile `fee-schedule`. A person wrote the bounds
 of the two reports, and each report has the target 0.1. The Go Host gets each manifest text
 as a content proposal, and it gets the summary from its qualification runner. The base of
 the second manifest is the SHA-256 of the first manifest text, and the Host gives the same
@@ -650,12 +650,12 @@ candidate reference.
 - Version `2.1.0` has the bound 0.0612 on `amount`/`cleared`. The promotion read gives 612. The
   policy records a reject decision, and its reason names the bound and the limit.
 
-No Host of entelos v0.7.0 writes a policy verdict. So the policy of the test is a program of
+The test does not use the policy verdict of the Host. So the policy of the test is a program of
 the test. It applies the limit to the inputs of the promotion read, and it records its
 verdict as an actor of the kind `policy`.
 
 ```bash
-GROUNDGATE_ENTELOS="/path/to/entelos-v0.7.0" \
+GROUNDGATE_ENTELOS="/path/to/entelos-v1.0.0" \
   uv run pytest tests/test_calibration_events.py::test_entelos_profile_promotion -rs
 ```
 
