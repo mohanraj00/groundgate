@@ -327,7 +327,7 @@ def compare(args: argparse.Namespace) -> int:
 def chosen(row: dict[str, Any], d: dict[str, Any]) -> Any:
     """The answer that an owner decision picks."""
     if d["choice"] in ("a", "b"):
-        return row[d["choice"]]
+        return row.get(d["choice"])  # None if that pass gave no answer
     if d["choice"] == "absent":
         return {"status": "absent"}
     return {"status": "value", "value": d["value"], "unit": d["unit"]}
@@ -336,7 +336,7 @@ def chosen(row: dict[str, Any], d: dict[str, Any]) -> Any:
 def seal(args: argparse.Namespace) -> int:
     """Write labels.json from the agreements and the owner decisions, and its digest to the
     manifest. Refuses while a slot has no answer or no decision, and refuses a second seal of a
-    set with a ``members.json``."""
+    set with a ``members.json``. A missing row (a failed job) needs an owner decision."""
     here = getattr(args, "set", None) or HERE
     mpath = here / "manifest.json"
     if (here / "members.json").exists() and "labels" in json.loads(mpath.read_text()):
@@ -349,7 +349,8 @@ def seal(args: argparse.Namespace) -> int:
     labels, open_ = [], []
     for s in slots:
         row = rows.get(s["slot"])
-        if row is None or row["state"] == "missing":
+        # a missing row (a failed job) is open until the owner decides it
+        if row is None or (row["state"] == "missing" and s["slot"] not in decided):
             open_.append(s["slot"])
             continue
         if row["state"] == "agree":
