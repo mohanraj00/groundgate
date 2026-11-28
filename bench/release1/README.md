@@ -161,7 +161,7 @@ rule before the choice, and I never read a body to choose.
 
 ## The member choice
 
-`select.py` chose the members on 2026-11-27 from the govinfo sitemaps and the MODS record of
+`members.py` chose the members on 2026-11-27 from the govinfo sitemaps and the MODS record of
 each package. The cache holds 13 sitemaps and 1,012 MODS records, and no document body. The order of the candidates
 in each group is the SHA-256 of a fixed tag, a line feed and the package id.
 `members.json` keeps each member and each rejected candidate with its reason.

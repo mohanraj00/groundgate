@@ -7,7 +7,7 @@ fixed tag and the package id, so the rule, not a person, picks each member. The 
 file before the choice, and ``members.json`` records it with each member and each rejected
 candidate.
 
-    uv run python bench/release1/select.py --cache /path/outside/the/repo/release1-metadata
+    uv run python bench/release1/members.py --cache /path/outside/the/repo/release1-metadata
 """
 
 from __future__ import annotations
