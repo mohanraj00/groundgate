@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from types import ModuleType
@@ -14,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SET = ROOT / "bench" / "release1"
 
 
-def select() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("release1_select", SET / "select.py")
+def members() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("release1_members", SET / "members.py")
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -51,7 +53,7 @@ def test_the_member_list_comes_from_metadata_only() -> None:
 
 
 def test_a_document_in_two_packages_is_one_member() -> None:
-    twins = select().Twins()
+    twins = members().Twins()
     first = {"court": "ca2", "entry": "3646899", "title": "In Re: A", "date_issued": "2025-08-05"}
     twins.add("USCOURTS-ca2-22-02166", {**first, "pages": 51})
     other_docket = {**first, "title": "In Re: B", "pages": 50}
@@ -66,7 +68,7 @@ def test_a_document_in_two_packages_is_one_member() -> None:
 
 
 def test_one_bill_gives_one_member() -> None:
-    twins = select().Twins()
+    twins = members().Twins()
     house = {"title": "A BILL", "date_issued": "2025-06-10", "pages": 132, "bill": "HR 3944"}
     twins.add("CRPT-119hrpt161", house)
     senate = {"title": "A BILL", "date_issued": "2025-07-17", "pages": 118, "bill": "HR 3944"}
@@ -76,7 +78,7 @@ def test_one_bill_gives_one_member() -> None:
 
 def test_the_members_have_no_twins_and_the_set_does_not_exclude_itself() -> None:
     body = json.loads((SET / "members.json").read_text())
-    mod = select()
+    mod = members()
     twins = mod.Twins()
     for kind in ("opinions", "reports"):
         for m in body["kinds"][kind]["members"]:
@@ -87,7 +89,7 @@ def test_the_members_have_no_twins_and_the_set_does_not_exclude_itself() -> None
 
 
 def test_the_usgs_rule_skips_the_appendixes_old_versions_and_copies() -> None:
-    mod = select()
+    mod = members()
     names = ["abrasives", "appendixes", "tin", "tin_ver.1.2", "zinc"]
     index = "".join(f'<a href="mcs2026-{n}.pdf">x</a>' for n in names)
     etags = {"mcs2026-abrasives.pdf": "a", "mcs2026-tin.pdf": "t", "mcs2026-zinc.pdf": "a"}
@@ -276,3 +278,21 @@ def test_a_pass_writes_the_answers_of_each_slot(tmp_path: Path, monkeypatch) -> 
     got = json.loads((work / "pass-a" / "mcs2026-rubidium.json").read_text())
     assert got["harness"] == "claude" and set(got["answers"]) == {"l001", "l002", "l003", "l004"}
     assert len(seen) == 1 and seen[0][1] == lab.SYSTEM and "the chapter text" in seen[0][0]
+
+
+def test_the_decide_command_starts_from_its_script_folder() -> None:
+    cmd = [sys.executable, str(SET / "labels.py"), "decide", "--help"]
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-500:]
+    assert "--sources" in proc.stdout and "--port" in proc.stdout
+
+
+def test_no_bench_script_has_the_name_of_a_standard_module() -> None:
+    # Python puts the folder of a script first on sys.path, so a bench/release1/select.py
+    # hid the standard select module from subprocess.
+    clash = [
+        str(p.relative_to(ROOT))
+        for p in (ROOT / "bench").rglob("*.py")
+        if p.stem in sys.stdlib_module_names
+    ]
+    assert clash == []

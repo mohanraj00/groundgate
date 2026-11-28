@@ -7,7 +7,7 @@ storage, not the repository), checks it, reads its text with ``groundgate.read``
     uv run python bench/release1/sources.py --out DIR --meta CACHE --fetch   # download first
     uv run python bench/release1/sources.py --out DIR --meta CACHE           # use the files
 
-``--meta`` is the metadata cache of ``select.py``. The MODS record of a govinfo package gives
+``--meta`` is the metadata cache of ``members.py``. The MODS record of a govinfo package gives
 its PDF address and its page count. The script refuses a list whose download the owner has not
 approved. If ``manifest.json`` already pins a member, a changed PDF or a changed reader text
 fails the run before it writes a file. ``--repin`` is only for a new freeze that the owner
@@ -146,7 +146,7 @@ def pin_keys(docs: list[dict[str, Any]]) -> list[tuple[Any, ...]]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True, help="local work storage for the PDFs")
-    ap.add_argument("--meta", type=Path, required=True, help="the metadata cache of select.py")
+    ap.add_argument("--meta", type=Path, required=True, help="the metadata cache of members.py")
     ap.add_argument("--fetch", action="store_true", help="download each member first")
     ap.add_argument("--repin", action="store_true", help="replace the pins of manifest.json")
     args = ap.parse_args(argv)

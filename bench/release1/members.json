@@ -1,7 +1,7 @@
 {
  "issue": 748,
  "selected": "2026-11-27",
- "rule": "bench/release1/select.py",
+ "rule": "bench/release1/members.py",
  "metadata": [
   "https://www.govinfo.gov/sitemap/USCOURTS/USCOURTS_{court}_2025_sitemap.xml",
   "https://www.govinfo.gov/sitemap/CRPT_2025_sitemap.xml",
