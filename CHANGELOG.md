@@ -13,6 +13,15 @@ spec version, and receipts name the spec version they were decided under.
 - CI pins the shared gates `v2026.11.0`. The `outside-pr-paths` check is gone: the
   `acceptance` check of the shared gates now protects the same paths of a fork PR, and
   `CHANGELOG.md` is a level 1 path (#771).
+- SPEC §4.8 gives the rule that retires a built-in pack version. Only a new spec version
+  retires a version, because a schema that names it becomes invalid. `admit` refuses a retired
+  version, and `verify` still reads a receipt that names it. 1.0 freezes the spec, so the rule
+  is in the text now. Spec 0.13 retires no version, so no decision and no receipt changes
+  (#373).
+- docs/calibrate.md defines the output of `audit pick` (`groundgate_audit_pick`) and the audit
+  set digest (`groundgate-audit-set/1`), so 1.0 freezes both from a text. SPEC §8.5 says that
+  the reading cache `reading-cache@1` is internal, because `store rebuild` makes it again. No
+  decision and no receipt changes (#725).
 - The benchmark disables web search, apps, browser use and computer use for `codex`. It gives
   `codex` and `claude` only the `PATH`, `HOME` and `CODEX_HOME` environment variables. This change
   applies to new runs only (#422).
@@ -111,6 +120,9 @@ spec version, and receipts name the spec version they were decided under.
 - `bench/release1/labels.py` gives each of the 90 members one slot for each field, 360 slots,
   and runs the blind label passes of `bench/regulatory` on the reader text of each PDF. No
   label pass has run yet (#748).
+- `bench/regulatory2` has its 65 slots, drawn from the structure of the 14 parts with the
+  seed of the split and no model call. `manifest.json` pins them. No label pass has run yet
+  (#750).
 
 ## 0.17.0 (2026-11-19)
 
