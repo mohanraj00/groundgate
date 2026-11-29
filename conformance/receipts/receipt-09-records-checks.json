@@ -103,28 +103,28 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:1b026f7914cdbe8402f80efc7a63983b8c919e93d590f54517201c52031b0d81",
+    "sha256": "sha256:54b065cb783ff23d0a1cafe86109da2b1bf98b660aec12bf20d3cb07246a1b98",
     "source": null,
     "doubt_sha256": null
    },
    "references": [
     {
      "id": "corrigendum",
-     "sha256": "sha256:5ce5ef36245f177df55a5d2e86ce71a7a971fffed3681974ce4db32abfb7f1eb",
+     "sha256": "sha256:b520ce4b9f6495931a1ed1a0348928921b5f91f9fcc77dbbbc14fb549cbbf29d",
      "source": null,
      "set": 1
     }
    ],
    "packs": [],
-   "schema_sha256": "sha256:db2c47665b94c9aa5f29205720bd2ddf7bf414b137f371447ac58ca3309ee37b",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:5e8bba01a7d6a5f41569b9b86627446700b937571ba812528e2917b82cae8c73",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "e2",
-     "candidate_sha256": "sha256:2cf73e98bb443444d29ffd33ce530d1662314d432e170ff7d4c6463931019542",
+     "candidate_sha256": "sha256:099c996f2fe0a98d3e4c864cac8518a15eb1df84363f449bc200c401919dff18",
      "field": "items.unit_price",
      "key": null,
      "proposer": null,
@@ -145,8 +145,30 @@
      "record": "p1"
     },
     {
+     "candidate_id": "e1",
+     "candidate_sha256": "sha256:3d2208981c36d21ee5a5bf5b11a1fc0b7c3cae6451a57484709e55e874795255",
+     "field": "items.code",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "B-200",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 16,
+      "end": 21
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "record": "p1"
+    },
+    {
      "candidate_id": "e3",
-     "candidate_sha256": "sha256:98b41e547fe5d569f3df56adb752da9b607a636eb66d784c50a09f7425f7360e",
+     "candidate_sha256": "sha256:85b86168e7367639d686bf15596ff05682253232bf5328cbc2e9756f1b3f27da",
      "field": "items.code",
      "key": null,
      "proposer": null,
@@ -168,7 +190,7 @@
     },
     {
      "candidate_id": "e4",
-     "candidate_sha256": "sha256:bb813991b53b6b7d547f42955dfcd8b4857363034940a5122c4402632e0e2ab4",
+     "candidate_sha256": "sha256:f7a70c70c294fe86eb9bcae170959a5e52e256a066fb863eafd90eacca5b8d75",
      "field": "items.unit_price",
      "key": null,
      "proposer": null,
@@ -187,28 +209,6 @@
      "missing": [],
      "packs": [],
      "record": "s1"
-    },
-    {
-     "candidate_id": "e1",
-     "candidate_sha256": "sha256:e5571581d736c7ae0715cb18abfb6e13c9a495db28747ac44e7da95859665051",
-     "field": "items.code",
-     "key": null,
-     "proposer": null,
-     "outcome": "admitted",
-     "codes": [],
-     "value": "B-200",
-     "unit": null,
-     "source": "document",
-     "ref": null,
-     "url": null,
-     "evidence": {
-      "start": 16,
-      "end": 21
-     },
-     "parts": [],
-     "missing": [],
-     "packs": [],
-     "record": "p1"
     }
    ],
    "coverage": [],
@@ -258,7 +258,7 @@
     "needs_verification": 0,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:9b0f0e45c95dd9b0217fb35dcfda9ffd7db6ef80ffa24272cf4ff4384850ce0f"
+   "receipt_sha256": "sha256:2a747cd291b37eee03599b5a4cf11313381bfa987caf21e98b421770f7370a89"
   }
  }
 }

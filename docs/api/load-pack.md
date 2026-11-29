@@ -1,6 +1,6 @@
 # gg.load_pack()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `load_pack` reads one vocabulary pack or kind pack from a file, and runs the loader checks of
 SPEC §4.8 on it. Give the result to `admit`, `verify` and `feedback_message` in `packs`.

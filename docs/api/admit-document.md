@@ -1,6 +1,6 @@
 # groundgate.adapters.langextract.admit_document()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `admit_document` admits every extraction of one LangExtract result. LangExtract checks that each
 quote is in the source. It does not check the typed value in the attributes: groundgate does.

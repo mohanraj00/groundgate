@@ -1,6 +1,6 @@
 # groundgate report
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate report` verifies a receipt, then renders an HTML review page for it. A person uses
 the page to check each flagged value against the cited text.

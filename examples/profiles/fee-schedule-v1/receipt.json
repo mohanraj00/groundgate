@@ -1,8 +1,8 @@
 {
-  "groundgate": "0.13",
+  "groundgate": "1.0",
   "document": {
     "id": "fr-2026-07250-appendix-a",
-    "sha256": "sha256:11ab4fb6e2ab4fd3d43916f11ab6294337d3c8b5f2f22d5776bfd662f649fa75",
+    "sha256": "sha256:913adf7fa3e9cc9385e908b6788ba7cf9034910a59a3650c66c225fc8ca2d63c",
     "source": null,
     "doubt_sha256": null
   },
@@ -11,48 +11,14 @@
   "profile": {
     "id": "fee-schedule",
     "version": "1.0.0",
-    "sha256": "sha256:6bcdcddb973f67cb900d77c462b84895bdcb0db52f18641b5506869a3d1f1283"
+    "sha256": "sha256:5b4c49ff48c8d680e4ddc4b9fe50a66e59ddaf10dca4e1731f40aac9e204f299"
   },
-  "schema_sha256": "sha256:c9591ff5ac1d5585e4d250f02a41a33d0369ed4ac51822e717a7c5d938cf1eab",
-  "policy_sha256": "sha256:75210d536303193cf840aa4f398236f42e4c51bdabfd1549c3ffa5f44bca8649",
+  "schema_sha256": "sha256:4f281bbd9731dd5217b348af2d2f4195add5a2bc2e041c083cc9946bb73126c9",
+  "policy_sha256": "sha256:cfc0e09abac9e9f9a7b92d62557a1a3d24465173c04b2d2a33b468fdc8633c40",
   "decisions": [
     {
-      "candidate_id": "geomagnetic_model_fee/New fee",
-      "candidate_sha256": "sha256:5398d3715f028b32e556190b1cb84ad947ea0228a2cd78432ee5a8ea71072a59",
-      "field": "geomagnetic_model_fee",
-      "key": "New fee",
-      "proposer": null,
-      "outcome": "admitted",
-      "codes": [],
-      "value": "29539",
-      "unit": null,
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 2468,
-        "end": 2477
-      },
-      "parts": [
-        {
-          "role": "field",
-          "start": 2405,
-          "end": 2438,
-          "passed": true
-        },
-        {
-          "role": "key",
-          "start": 417,
-          "end": 424,
-          "passed": true
-        }
-      ],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "data_poster_fee/New fee",
-      "candidate_sha256": "sha256:8b5555cfd1697736b23ed9f35e1277da40194aacbe00bec77d9f6fce277b99f3",
+      "candidate_sha256": "sha256:1b4f4a63afebc050c1f5f37601dfb9dd2d27f90d2ab5c8a090a7dc72386cd083",
       "field": "data_poster_fee",
       "key": "New fee",
       "proposer": null,
@@ -85,42 +51,8 @@
       "packs": []
     },
     {
-      "candidate_id": "certification_fee/New fee",
-      "candidate_sha256": "sha256:adef45ea43a8e0d70adc7af7ec0283106d75e947315033393dc2c428171d4c47",
-      "field": "certification_fee",
-      "key": "New fee",
-      "proposer": null,
-      "outcome": "admitted",
-      "codes": [],
-      "value": "170",
-      "unit": null,
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 630,
-        "end": 637
-      },
-      "parts": [
-        {
-          "role": "field",
-          "start": 565,
-          "end": 601,
-          "passed": true
-        },
-        {
-          "role": "key",
-          "start": 417,
-          "end": 424,
-          "passed": true
-        }
-      ],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "certification_fee/Current fee",
-      "candidate_sha256": "sha256:c695245bc35765594922c761e2d610f65e17a21185ece0b341fe8abd2666a7c6",
+      "candidate_sha256": "sha256:62c055817d4ca549ceef11dd7d9617d247c30751a26db35362c719f53549209f",
       "field": "certification_fee",
       "key": "Current fee",
       "proposer": null,
@@ -153,6 +85,74 @@
       ],
       "missing": [],
       "packs": []
+    },
+    {
+      "candidate_id": "geomagnetic_model_fee/New fee",
+      "candidate_sha256": "sha256:8ea95431057438fff2ed9e63d9b9d62d9baabbfa7dcbb390e480c27f47cf3434",
+      "field": "geomagnetic_model_fee",
+      "key": "New fee",
+      "proposer": null,
+      "outcome": "admitted",
+      "codes": [],
+      "value": "29539",
+      "unit": null,
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 2468,
+        "end": 2477
+      },
+      "parts": [
+        {
+          "role": "field",
+          "start": 2405,
+          "end": 2438,
+          "passed": true
+        },
+        {
+          "role": "key",
+          "start": 417,
+          "end": 424,
+          "passed": true
+        }
+      ],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "certification_fee/New fee",
+      "candidate_sha256": "sha256:b09662868b40f6525f764f53fc34fa1658b0fcf6756c6a28221086620c49c2d2",
+      "field": "certification_fee",
+      "key": "New fee",
+      "proposer": null,
+      "outcome": "admitted",
+      "codes": [],
+      "value": "170",
+      "unit": null,
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 630,
+        "end": 637
+      },
+      "parts": [
+        {
+          "role": "field",
+          "start": 565,
+          "end": 601,
+          "passed": true
+        },
+        {
+          "role": "key",
+          "start": 417,
+          "end": 424,
+          "passed": true
+        }
+      ],
+      "missing": [],
+      "packs": []
     }
   ],
   "coverage": [],
@@ -162,5 +162,5 @@
     "needs_verification": 1,
     "rejected": 0
   },
-  "receipt_sha256": "sha256:c072084bed365f3dfa956e259345078a887c2a781d3a410545546ec4aceb26f0"
+  "receipt_sha256": "sha256:45684bf9be6bd7df2f94275d2aad0e8ea50f155eeea1fd13070d59a008e712ef"
 }

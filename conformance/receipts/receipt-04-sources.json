@@ -106,22 +106,22 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:58dc16275e8ee78d544a8bae2701b8781c2d46a870af9d038d2539c0ece5f0cb",
+    "sha256": "sha256:b02d4a885afe427b46d4baa9a94a313317070c572494fce377aa1ea1158c9a38",
     "source": null,
     "doubt_sha256": null
    },
    "references": [
     {
      "id": "annex",
-     "sha256": "sha256:7c03fe56096f4357c01d0212b7800c2be8a7737721d35315ed5f71aad7e03b01",
+     "sha256": "sha256:1161fcd0b69ec9be874362758e9a74dc1b9112fe69195ba39710651945ec0579",
      "source": null
     },
     {
      "id": "notice",
-     "sha256": "sha256:15fcb37f48a2b0d8c69d28cc82a366d94c5f19d2666c97df5df1171e7f99f21f",
+     "sha256": "sha256:1d5e6875da5ee6dfe070c72e48947efd42f5aec18a6d14b169916032d4ea4958",
      "source": "https://example.org/notice"
     }
    ],
@@ -133,33 +133,12 @@
      "sha256": "sha256:822c91124cbd23f29e683873975d4f3f85f2207dbbb02ca3664f0ef74848162b"
     }
    ],
-   "schema_sha256": "sha256:d1a8d609d5d64f880de0528f3823b93ea1e270a59932d87885ff75efacdf59ac",
-   "policy_sha256": "sha256:e4af5e2fe18dfe45d12adc8650096a2805951255ab223052e9ff7ed331ae3cfc",
+   "schema_sha256": "sha256:a5cb60ca1c2faadce6c402dc08291c31851a064dc62237c03dccf4cc3d9fe844",
+   "policy_sha256": "sha256:5204c67454f876986f69475e17cc9dcb38dc81c4009d1b3e14d4362f47c94720",
    "decisions": [
     {
-     "candidate_id": "s2",
-     "candidate_sha256": "sha256:0827eafb311d8c5305ccc9db696b006f71592e2d6e7929e3de4460990b03749a",
-     "field": "late_fee",
-     "key": null,
-     "proposer": null,
-     "outcome": "admitted",
-     "codes": [],
-     "value": "25",
-     "unit": "USD",
-     "source": "reference",
-     "ref": "notice",
-     "url": null,
-     "evidence": {
-      "start": 24,
-      "end": 27
-     },
-     "parts": [],
-     "missing": [],
-     "packs": []
-    },
-    {
      "candidate_id": "s3",
-     "candidate_sha256": "sha256:7540df9c3935baf6609f129190590a65c162490814c49e59e80a79ec3dff80a2",
+     "candidate_sha256": "sha256:45c3967258b58cdccdee45e56b00215ecc77902019fb69cf4689e6b873b79a4f",
      "field": "deposit",
      "key": null,
      "proposer": null,
@@ -178,8 +157,29 @@
      "packs": []
     },
     {
+     "candidate_id": "s1",
+     "candidate_sha256": "sha256:a5288ca7ccdb3365fc5e00889137c99539641f647c1851177de4c565bb583102",
+     "field": "fee",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "90",
+     "unit": "USD",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 12,
+      "end": 15
+     },
+     "parts": [],
+     "missing": [],
+     "packs": []
+    },
+    {
      "candidate_id": "s4",
-     "candidate_sha256": "sha256:a92a2c732b9033aa4a5dc2b2a9636c01ef450345c0c33d1d74f86237d90fdecc",
+     "candidate_sha256": "sha256:d90bd0089666a6e7953181517e9d9d38b11a028d14d03b73984ba0c89815462a",
      "field": "net_income",
      "key": null,
      "proposer": null,
@@ -200,21 +200,21 @@
      ]
     },
     {
-     "candidate_id": "s1",
-     "candidate_sha256": "sha256:bbf717bed24f3d03c90fd53351b7a2a34f3de7065fb65d45b9fcddd251e91e1e",
-     "field": "fee",
+     "candidate_id": "s2",
+     "candidate_sha256": "sha256:fec69b497a09bee9456b851c57197a2b27b4bf9c1958f12f68d5ccaa5900f5c5",
+     "field": "late_fee",
      "key": null,
      "proposer": null,
      "outcome": "admitted",
      "codes": [],
-     "value": "90",
+     "value": "25",
      "unit": "USD",
-     "source": "document",
-     "ref": null,
+     "source": "reference",
+     "ref": "notice",
      "url": null,
      "evidence": {
-      "start": 12,
-      "end": 15
+      "start": 24,
+      "end": 27
      },
      "parts": [],
      "missing": [],
@@ -228,7 +228,7 @@
     "needs_verification": 1,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:6b6c4adb07dc82b4f34d48488c979744889259d8b4fd8c1a32272ed222a1f589"
+   "receipt_sha256": "sha256:18f790a2a9ae97999aa1ca8ccd234ce495682857354e0c07b68af35a6b8d4fb0"
   }
  }
 }

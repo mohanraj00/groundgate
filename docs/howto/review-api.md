@@ -1,6 +1,6 @@
 # Read tasks and send answers over HTTP
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate review serve` gives a person a page for the review tasks of a store
 ([review.md](review.md), part 9). The review API gives the same tasks to a program. A script, a
@@ -181,8 +181,8 @@ for choice in task["body"]["choices"]:
 ```text
 The total of the invoice.
 Which amount is total?
-1 4,200 with no unit (written 4,200, not scaled, positive) | document | 4,200 thousand
-2 4,200,000 with no unit (written 4,200, in thousands, positive) | document | 4,200 thousand
+1 4,200,000 with no unit (written 4,200, in thousands, positive) | document | 4,200 thousand
+2 4,200 with no unit (written 4,200, not scaled, positive) | document | 4,200 thousand
 ```
 
 For a model text task, the response also has `statements`: the text of each statement and the

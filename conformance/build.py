@@ -7362,7 +7362,7 @@ def _sha(prefix: str, obj: Any) -> str:
 
 def spec_digest(kind: str, obj: Any) -> str:
     """The digest of SPEC §6."""
-    return _sha(f"groundgate/0.13:{kind}\0", obj)
+    return _sha(f"groundgate/1.0:{kind}\0", obj)
 
 
 def profile(**members: Any) -> dict[str, Any]:
@@ -9813,7 +9813,7 @@ def receipt_of(r: dict[str, Any]) -> dict[str, Any]:
         judgments.append((shas[position], position, question, {**line, "p": p}))
     doubt = packet.get("doubt")
     receipt: dict[str, Any] = {
-        "groundgate": "0.13",
+        "groundgate": "1.0",
         "document": {"id": packet.get("document_id"),
                      "sha256": spec_digest("document", {"text": doc}),
                      "source": packet.get("document_source"),

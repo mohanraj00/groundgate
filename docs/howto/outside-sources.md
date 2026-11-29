@@ -1,6 +1,6 @@
 # Use references, web sources and the model's knowledge
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 Some right values are not in the document. A notice says "your standard deduction is in the rate
 table", and the number is in the table. groundgate accepts three other sources of evidence:
@@ -313,7 +313,7 @@ for d in sorted(receipt["decisions"], key=lambda d: d["candidate_id"]):
 
 ```text
 "https://rates.example.org/notices/2026/0417"
-rates-2026 sha256:f292831561263c02 https://rates.example.org/2026/
+rates-2026 sha256:7c81496ead4954ee https://rates.example.org/2026/
 known knowledge None None None
 table reference rates-2026 None {'start': 75, 'end': 83}
 web external None https://rates.example.org/2026/standard-deduction/ None

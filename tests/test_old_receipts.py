@@ -18,9 +18,12 @@ from groundgate.releases import SPEC_RELEASES, release_of
 
 REPO = Path(__file__).parent.parent
 FIXTURE = REPO / "tests" / "fixtures" / "receipts" / "irs-590a"
+INVOICE = REPO / "tests" / "fixtures" / "receipts" / "invoice-v1"
 # The bytes of examples/irs-590a/receipt.json at each tag: `git show <tag>:<path> | shasum -a 256`.
 RECEIPT_0_11_0 = "07d272782e8f4d0b321584d79e7eb194e1567bfc8ababa11c70e175b6fbb4bf5"
 RECEIPT_0_14_0 = "c3bc166d81f36cda4cf7ea8b2b963b745335422e70639a930a54fd5407c739a3"
+# examples/profiles/invoice-v1/receipt.json at the tag v0.17.0, the last release before 1.0
+RECEIPT_0_17_0 = "efdd7d7fa9c8427c9179681023e1a7fff6a79f0261a2630c7fd76dacae50f426"
 # Releases that have a tag and a changelog entry, and are not on PyPI.
 NOT_ON_PYPI = {"0.12.0", "0.13.0"}
 
@@ -41,9 +44,9 @@ def _receipt(name: str, sha256: str) -> dict[str, object]:
 
 def test_a_receipt_of_an_earlier_release_with_the_same_spec_version_verifies() -> None:
     """Rule 1: a receipt of an earlier release with the same spec version verifies. No release
-    of spec 0.13 is out yet, so the receipt comes from this release with its version kept."""
+    of spec 1.0 is out yet, so the receipt comes from this release with its version kept."""
     receipt = gg.admit(*_inputs()).to_dict()
-    assert receipt["groundgate"] == SPEC_VERSION == "0.13"
+    assert receipt["groundgate"] == SPEC_VERSION == "1.0"
     result = gg.verify(receipt, *_inputs())
     assert result.ok, result.problems
 
@@ -53,7 +56,25 @@ def test_a_receipt_of_spec_0_12_names_its_last_release() -> None:
     0.12, and the last release of spec 0.12 is 0.17.0."""
     receipt = _receipt("receipt-0.14.0.json", RECEIPT_0_14_0)
     assert gg.verify(receipt, *_inputs()).problems == (
-        "receipt was decided under spec 0.12; this groundgate implements 0.13. groundgate "
+        "receipt was decided under spec 0.12; this groundgate implements 1.0. groundgate "
+        "0.17.0 implements spec 0.12: verify the receipt with that release (SPEC 8.6)",
+    )
+
+
+def test_a_receipt_of_release_0_17_0_names_spec_0_12_and_that_release() -> None:
+    """Rule 3 across 1.0: release 0.17.0, the last release before 1.0, made this receipt of the
+    profile example under spec 0.12. The 1.0 verify gives one problem, which names spec 0.12
+    and the release 0.17.0, and it checks nothing more."""
+    data = (INVOICE / "receipt-0.17.0.json").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == RECEIPT_0_17_0, "not the receipt of 0.17.0"
+    receipt = json.loads(data)
+    assert receipt["groundgate"] == "0.12"
+    text = (INVOICE / "document.txt").read_text(encoding="utf-8")
+    candidates = json.loads((INVOICE / "candidates.json").read_text(encoding="utf-8"))
+    profile = json.loads((INVOICE / "profile.json").read_text(encoding="utf-8"))
+    result = gg.verify(receipt, text, None, candidates, profile=profile)
+    assert result.problems == (
+        "receipt was decided under spec 0.12; this groundgate implements 1.0. groundgate "
         "0.17.0 implements spec 0.12: verify the receipt with that release (SPEC 8.6)",
     )
 
@@ -65,19 +86,19 @@ def test_a_receipt_of_an_older_spec_version_names_its_release() -> None:
     result = gg.verify(receipt, *_inputs())
     assert not result.ok
     assert result.problems == (
-        "receipt was decided under spec 0.11; this groundgate implements 0.13. groundgate "
+        "receipt was decided under spec 0.11; this groundgate implements 1.0. groundgate "
         "0.11.0 implements spec 0.11: verify the receipt with that release (SPEC 8.6)",
     )
     changed = {**receipt, "receipt_sha256": "sha256:" + "0" * 64}
     assert gg.verify(changed, "another text", {"fields": {}}, []).problems == result.problems
 
 
-@pytest.mark.parametrize("version", ["9.9", "1.0", "", None, 12, ["0.11"], {"a": 1}, True])
+@pytest.mark.parametrize("version", ["9.9", "0.13", "2.0", "", None, 12, ["0.11"], {"a": 1}, True])
 def test_a_spec_version_with_no_known_release_names_no_release(version: object) -> None:
     assert release_of(version) is None
     result = gg.verify({"groundgate": version}, *_inputs())
     assert result.problems == (
-        f"receipt was decided under spec {version}; this groundgate implements 0.13",
+        f"receipt was decided under spec {version}; this groundgate implements 1.0",
     )
 
 

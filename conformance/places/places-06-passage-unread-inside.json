@@ -121,7 +121,7 @@
     "codes": [
      "PASSAGE_NOT_READ"
     ],
-    "passage_sha256": "sha256:feb7f97d17ff6a4fac01467efb64ed96f07a2be4bc5603a49e3556befda76b1c",
+    "passage_sha256": "sha256:445238cca30e00b4e4c4d79e9faf1938fe9461877b44e15d9a919aa3f566f8f1",
     "locator": {
      "page": 1,
      "box": [
@@ -133,6 +133,6 @@
     }
    }
   ],
-  "places_sha256": "sha256:89a607d942479dfa1ae91a3dc1c4908f8ad20ed6c3f1292a57583d0cc6ffb767"
+  "places_sha256": "sha256:4800b9244d686ca3e56442df3b6ef4864d37064a17a229a27e4c50dfe9054833"
  }
 }

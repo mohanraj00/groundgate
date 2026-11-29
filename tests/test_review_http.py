@@ -751,8 +751,8 @@ def test_no_response_gives_an_index_of_the_receipt(tmp_path: Path) -> None:
         candidates = [
             {"id": "c1", "field": "revenue", "value": "10", "evidence": span("Revenue was 10")},
             {"id": "c2", "field": "revenue", "value": "20", "evidence": span("Revenue was 20")},
-            # the id gives other indexes for the two values under the digests of spec 0.13
-            {"id": "n19", "field": "tax", "value": value, "evidence": span(f"Tax was {value}")},
+            # the id gives other indexes for the two values under the digests of spec 1.0
+            {"id": "n17", "field": "tax", "value": value, "evidence": span(f"Tax was {value}")},
         ]
         root = tmp_path / value
         with FolderStore(root) as store:

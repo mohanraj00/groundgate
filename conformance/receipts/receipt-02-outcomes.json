@@ -77,21 +77,21 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": "report-7",
-    "sha256": "sha256:e6ca5a8b186d4f83d11227f093c547fedd7f3572d81ce9293097c3c859205ac4",
+    "sha256": "sha256:66d78b9bbe0dbeb2b8f2693e471594c0c615d21da5f3e9c9cbb8888011fb3462",
     "source": "https://example.org/report",
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "schema_sha256": "sha256:cbe3b83724ad642061bf930571e81983ae9e4c18175f51e4b4d7282060974874",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:d10832f074194ad0b81bfdb8c41ed3de73daa3980b1dcc7ec3300d5bb6d4302e",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "o3",
-     "candidate_sha256": "sha256:2a70f9e85e29213223fc8171401f3aca0b242f07ebb4a3e67e7620e920eeec83",
+     "candidate_sha256": "sha256:0eaac56d3e3df997d18ae90f3aa70221ee340fe8c82923ec788fe07bbf9889c2",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -113,36 +113,8 @@
      "packs": []
     },
     {
-     "candidate_id": "o2",
-     "candidate_sha256": "sha256:a9c9d1d34add2fa27749e6fdd9f27803510c8008f5118819a9adceed82a17a34",
-     "field": "fee",
-     "key": null,
-     "proposer": "model-a",
-     "outcome": "admitted",
-     "codes": [],
-     "value": "90",
-     "unit": "USD",
-     "source": "document",
-     "ref": null,
-     "url": null,
-     "evidence": {
-      "start": 31,
-      "end": 34
-     },
-     "parts": [
-      {
-       "role": "field",
-       "start": 27,
-       "end": 30,
-       "passed": true
-      }
-     ],
-     "missing": [],
-     "packs": []
-    },
-    {
      "candidate_id": "o1",
-     "candidate_sha256": "sha256:bb49b669c74a5aded4fb6b80ac8b40d3a0f118fc62febb40d05595498e15eca6",
+     "candidate_sha256": "sha256:cb675fda0e1fb0afd927bb914f3d9c9c909d64b15ed973b4f4a6e7fb022f09f0",
      "field": "revenue",
      "key": null,
      "proposer": null,
@@ -175,6 +147,34 @@
       "statements": [],
       "currency": []
      }
+    },
+    {
+     "candidate_id": "o2",
+     "candidate_sha256": "sha256:f6ba2223cc993672365e5cee87f3b8a945ce7875eeb01d567a7297cadfbf7b23",
+     "field": "fee",
+     "key": null,
+     "proposer": "model-a",
+     "outcome": "admitted",
+     "codes": [],
+     "value": "90",
+     "unit": "USD",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 31,
+      "end": 34
+     },
+     "parts": [
+      {
+       "role": "field",
+       "start": 27,
+       "end": 30,
+       "passed": true
+      }
+     ],
+     "missing": [],
+     "packs": []
     }
    ],
    "coverage": [
@@ -189,7 +189,7 @@
     "needs_verification": 1,
     "rejected": 1
    },
-   "receipt_sha256": "sha256:9dd21af0454008140e23140bdf6766a3f396fd1f24ad807b05278bfc0c2ce0e4"
+   "receipt_sha256": "sha256:079631a53a3a9efcc6885e01dd02a392f2bfb34ae5ef49b1b385b12d4d866e9c"
   }
  }
 }

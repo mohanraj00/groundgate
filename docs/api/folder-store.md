@@ -1,6 +1,6 @@
 # groundgate.store.FolderStore
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `FolderStore` keeps the objects and the logs of groundgate in a folder: documents, packets,
 receipts, review answers and deletions. An object never changes, and a log only grows.

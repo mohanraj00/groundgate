@@ -279,7 +279,7 @@ def answer_two_tasks(browser: Browser, tmp_path: Path, kit: Path | None) -> dict
         keys, _ = store.object_keys()
         objects = [store.object_bytes(k) for k in keys]
     (review,) = [json.loads(b) for b in objects if b'"mode":"review"' in b.replace(b" ", b"")]
-    chosen = next(c["decision"] for c in review["choices"] if c["value"] == "4200000")
+    chosen = review["choices"][1]["decision"]  # the page pressed the second choice
     assert [(r["verdict"], r["decision"]) for r in written] == [
         ("choose", chosen),
         ("correct", None),
