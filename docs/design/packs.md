@@ -1,9 +1,14 @@
 # Packs: the format, and the move of the current knowledge
 
-Status: design for approval, issue #320. Nothing in this file is built, and it changes no
-decision. The maintainer approves this note before any pack code. It answers the open points of
-[extensions.md](extensions.md) for vocabulary packs (§5.1) and kind packs (§5.2), and it plans
-the move of §9. The last section lists the code issues for 0.10.
+Status: built in release 0.10.0 (spec 0.10), from issue #320. SPEC §4.7 to §4.9 define the
+base pack `en`, the vocabulary packs, the kind packs and the loader checks L1 to L12.
+`verify --pack-dir` finds the packs of an old receipt (§11). These parts are not built: the
+`relations` member of a kind pack and check L13 (§5, §12, §13), because relations come only from
+the schema (SPEC §3.4). Route status moved to document-family profiles (SPEC §4.10), and no
+built-in pack has a status row (§9). SPEC is the contract where it and this note disagree.
+
+This note answers the open points of [extensions.md](extensions.md) for vocabulary packs (§5.1)
+and kind packs (§5.2), and it plans the move of §9. The last section lists the code issues for 0.10.
 
 ## 1. The answers in short
 

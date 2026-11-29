@@ -1,6 +1,13 @@
 # Extensions: a general core, packs for kinds of documents, and tools for the app's documents
 
-Status: design for discussion, issue #275. Nothing in this file is built. It changes no decision.
+Status: partly built, from issue #275. These parts are built: the vocabulary packs and kind
+packs (SPEC §4.8, §4.9), the relations of a schema (SPEC §3.4), the OCR and office readers, and
+the judge, which is experimental. The tools of section 7 are built as document-family profiles
+(SPEC §4.10), the audit sample (SPEC §4.18), calibration events (SPEC §4.19) and
+`groundgate calibrate`. These parts are not built: the router, the relations of a pack, locale
+packs, and a bound for each document with a design effect. SPEC is the contract where it and
+this note disagree.
+
 The locale design (#60, [locale-packs.md](locale-packs.md)) is one kind of pack in this design,
 and the hybrid design ([hybrid-decisions.md](hybrid-decisions.md)) supplies the judge and the
 audit sample. This file extends the modes and plug-in packs of the hybrid design (§7) from locales
@@ -319,13 +326,9 @@ bad the model is.
 
 ## 11. Stability for 1.0
 
-Each extension point is an interface that 1.0 must keep. I plan to promise only:
-
-- the format of vocabulary packs, kind packs and checks;
-- the recorded-judgment input;
-- the status rules of section 8.
-
-Readers, strategies and the router stay experimental after 1.0.
+[docs/stability.md](../stability.md) gives the 1.0 promise. It keeps the formats of SPEC §8.5,
+and the pack format is one of them. The recorded-judgment input and the readers are experimental
+there. The router is not built.
 
 ## 12. The plan by version
 
