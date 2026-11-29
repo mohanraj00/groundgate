@@ -114,21 +114,21 @@ class _Zlib:
 def _corrupted(budget: Budget) -> Any:
     def decompress_corrupted(data: bytes) -> bytes:
         """pdfminer's ``decompress_corrupted``: the bytes of a stream with a bad checksum, one
-        input byte at a time. This one keeps a list of the parts, so the work is linear, and it
-        counts each part."""
+        input byte at a time. This one adds each part to one buffer, so the work is linear and
+        the memory is near the output size, and it counts each part."""
         d = zlib.decompressobj()
-        parts = []
+        out = bytearray()
         i = 0
         try:
             while i < len(data):
                 part = d.decompress(data[i : i + 1])
                 budget.decode(len(part))
-                parts.append(part)
+                out += part
                 i += 1
         except zlib.error:
             if i < len(data) - 3:
                 raise
-        return b"".join(parts)
+        return bytes(out)
 
     return decompress_corrupted
 
@@ -137,11 +137,11 @@ def _lzw(budget: Budget) -> Any:
     from pdfminer.lzw import LZWDecoder
 
     def lzwdecode(data: bytes) -> bytes:
-        parts = []
+        out = bytearray()
         for part in LZWDecoder(io.BytesIO(data)).run():
             budget.decode(len(part))
-            parts.append(part)
-        return b"".join(parts)
+            out += part
+        return bytes(out)
 
     return lzwdecode
 
@@ -150,20 +150,21 @@ def _rldecode(budget: Budget) -> Any:
     def rldecode(data: bytes) -> bytes:
         """The RunLength filter (PDF 1.7, 7.4.5), with each run counted before it is made.
         pdfminer's ``rldecode`` keeps one Python int for each output byte. A run that the data
-        cuts short gives the bytes that are there."""
-        parts = []
+        cuts short gives the bytes that are there. The runs go into one buffer, because a list
+        of 1-byte runs uses about 40 times the output size."""
+        out = bytearray()
         i = 0
         while i < len(data) and data[i] != 128:
             n = data[i]
             if n < 128:
                 budget.decode(n + 1)
-                parts.append(data[i + 1 : i + n + 2])
+                out += data[i + 1 : i + n + 2]
                 i += n + 2
             else:
                 budget.decode(257 - n)
-                parts.append(data[i + 1 : i + 2] * (257 - n))
+                out += data[i + 1 : i + 2] * (257 - n)
                 i += 2
-        return b"".join(parts)
+        return bytes(out)
 
     return rldecode
 
@@ -197,21 +198,21 @@ def _ccitt(budget: Budget) -> Any:
 
     class Counted(CCITTFaxDecoder):
         """pdfminer's decoder, with each row counted. The decoder makes a list as wide as the
-        image for each row, so a row counts its width. The rows go into a list, because the
+        image for each row, so a row counts its width. The rows go into one buffer, because the
         decoder adds each row to one bytes object, and that work grows with the square."""
 
         def __init__(self, width: int, bytealign: bool, reversed: bool) -> None:
-            self.rows: list[bytes] = []
+            self.rows = bytearray()
             super().__init__(width, bytealign=bytealign, reversed=reversed)
 
         def output_line(self, y: int, bits: Sequence[int]) -> None:
             budget.decode(self.width)
             super().output_line(y, bits)
-            self.rows.append(self._buf)
+            self.rows += self._buf
             self._buf = b""
 
         def close(self) -> bytes:
-            return b"".join(self.rows)
+            return bytes(self.rows)
 
     def ccittfaxdecode(data: bytes, params: dict[str, object]) -> bytes:
         """pdfminer's ``ccittfaxdecode`` (only K = -1), counted. The width must be a number from

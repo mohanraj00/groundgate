@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import base64
+import random
+import tracemalloc
 import zlib
 from pathlib import Path
 
@@ -178,6 +180,26 @@ def test_the_counted_filters_give_the_bytes_of_pdfminer() -> None:
     fax = b"\xff\xf0"  # twelve rows that copy the white row above
     assert limits._ccitt(budget)(fax, params) == ccitt.ccittfaxdecode(fax, params)
     assert budget.decoded > 0
+
+
+def test_the_counted_filters_use_memory_near_the_output_size() -> None:
+    data = random.Random(749).randbytes(2**18)
+    bad_checksum = zlib.compress(data, 0)[:-4] + b"\0\0\0\0"
+    one_byte_runs = b"".join(bytes([0, b]) for b in data[: 2**17])
+    cases = [
+        (limits._corrupted, bad_checksum, data),
+        (limits._rldecode, one_byte_runs, data[: 2**17]),
+    ]
+    for make, stream, expected in cases:
+        decode = make(limits.Budget())
+        tracemalloc.start()
+        try:
+            out = decode(stream)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        assert out == expected
+        assert peak < 4 * len(expected)
 
 
 def test_a_fax_stream_has_a_width_limit_and_counts_each_row(
