@@ -5,6 +5,9 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- A PDF read has a decoded-bytes budget and limits on the file size, the pages, the content
+  streams that it runs and the layout work. A PDF above a limit gives `ReadError`. The limits
+  are in `read/pdf_limits.py`, above the largest values in a sample of 97 long reports (#749).
 - The docs have one page for each command (`docs/cli/`) and each public function (`docs/api/`),
   each with an example that runs. The README is shorter and has a quickstart that runs from a
   clean checkout. Each page names the release that it describes (#772).

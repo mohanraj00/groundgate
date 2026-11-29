@@ -1,0 +1,294 @@
+"""The limits of one PDF read (#749). A PDF is untrusted input, and a small file can ask for much
+work: a stream filter can expand a few bytes to many, two pages or two forms can use one large
+stream, and one page can hold many text boxes that pdfminer groups pair by pair.
+
+``bounded`` counts this work while pdfminer reads, and stops the read with ``Over`` at a limit:
+
+- MAX_DECODED: the bytes that the stream filters give. Each filter of a stream counts, so a
+  stream with two filters counts its middle result too. A filter stops before its output goes
+  above the limit, so the memory stays near the limit.
+- MAX_CONTENT: the bytes of the content streams that the interpreter runs. A stream counts each
+  time that it runs, and each run adds CONTENT_RUN, so many small forms count too.
+- MAX_FAX_COLUMNS: the width of a CCITTFaxDecode stream.
+- MAX_PAGE_OBJECTS and MAX_CHARS: the characters, paths and images of one page, and the
+  characters of the read.
+- MAX_TEXT_BOXES and MAX_LAYOUT_WORK: the text boxes that layout groups in one page or form,
+  and the sum of the squares of these counts in the read, because the grouping work grows with
+  the square.
+
+The limits are counts, not times, so the same file always gives the same text or the same
+error. ``bounded`` changes pdfminer functions in their modules while the read holds the lock of
+``pdf._stable_ids``, as that function does.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import zlib
+from collections.abc import Iterator, Sequence
+from typing import Any
+
+MAX_FILE = 512 * 2**20  # the bytes of a PDF file
+MAX_PAGES = 10_000  # the pages of one read
+MAX_DECODED = 2**30  # the bytes that the stream filters give in one read
+MAX_CONTENT = 2**29  # the content stream bytes that one read runs
+CONTENT_RUN = 2**12  # the cost of one run of content streams, in bytes
+MAX_PAGE_OBJECTS = 2**19  # the characters, paths and images of one page
+MAX_CHARS = 2**24  # the characters of one read
+MAX_FAX_COLUMNS = 2**16  # the width of a CCITTFaxDecode stream, in pixels
+MAX_TEXT_BOXES = 4_000  # the text boxes that layout groups in one page or form
+MAX_LAYOUT_WORK = 2**25  # the sum of the squares of the text box counts in one read
+
+
+class Over(Exception):
+    """A read went above a limit of this module."""
+
+
+class Budget:
+    """The work of one read so far."""
+
+    def __init__(self) -> None:
+        self.decoded = 0
+        self.content = 0
+        self.chars = 0
+        self.page_objects = 0
+        self.layout = 0
+
+    def left(self) -> int:
+        return MAX_DECODED - self.decoded
+
+    def decode(self, n: int) -> None:
+        self.decoded += n
+        if self.decoded > MAX_DECODED:
+            raise Over(f"the streams of the PDF expand to more than {MAX_DECODED} bytes")
+
+    def run(self, n: int) -> None:
+        self.content += CONTENT_RUN + n
+        if self.content > MAX_CONTENT:
+            raise Over(
+                f"the PDF runs more than {MAX_CONTENT} bytes of content streams; read fewer pages"
+            )
+
+    def page(self) -> None:
+        self.page_objects = 0
+
+    def page_object(self, char: bool) -> None:
+        self.page_objects += 1
+        if self.page_objects > MAX_PAGE_OBJECTS:
+            raise Over(f"a page has more than {MAX_PAGE_OBJECTS} characters, paths and images")
+        if char:
+            self.chars += 1
+            if self.chars > MAX_CHARS:
+                raise Over(f"the PDF has more than {MAX_CHARS} characters")
+
+    def boxes(self, n: int) -> None:
+        if n > MAX_TEXT_BOXES:
+            raise Over(f"a page or a form has more than {MAX_TEXT_BOXES} text boxes")
+        self.layout += n * n
+        if self.layout > MAX_LAYOUT_WORK:
+            raise Over("the text boxes of the PDF need more layout work than the limit")
+
+
+class _Zlib:
+    """The ``zlib`` that pdfminer's stream decoder sees: ``decompress`` stops at the budget. It
+    raises ``zlib.error`` where ``zlib.decompress`` does, also for a truncated stream."""
+
+    error = zlib.error
+
+    def __init__(self, budget: Budget) -> None:
+        self.budget = budget
+
+    def decompress(self, data: bytes) -> bytes:
+        d = zlib.decompressobj()
+        out = d.decompress(data, self.budget.left() + 1)
+        self.budget.decode(len(out))
+        if not d.eof:
+            raise zlib.error("Error -5 while decompressing data: incomplete or truncated stream")
+        return out
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(zlib, name)
+
+
+def _corrupted(budget: Budget) -> Any:
+    def decompress_corrupted(data: bytes) -> bytes:
+        """pdfminer's ``decompress_corrupted``: the bytes of a stream with a bad checksum, one
+        input byte at a time. This one keeps a list of the parts, so the work is linear, and it
+        counts each part."""
+        d = zlib.decompressobj()
+        parts = []
+        i = 0
+        try:
+            while i < len(data):
+                part = d.decompress(data[i : i + 1])
+                budget.decode(len(part))
+                parts.append(part)
+                i += 1
+        except zlib.error:
+            if i < len(data) - 3:
+                raise
+        return b"".join(parts)
+
+    return decompress_corrupted
+
+
+def _lzw(budget: Budget) -> Any:
+    from pdfminer.lzw import LZWDecoder
+
+    def lzwdecode(data: bytes) -> bytes:
+        parts = []
+        for part in LZWDecoder(io.BytesIO(data)).run():
+            budget.decode(len(part))
+            parts.append(part)
+        return b"".join(parts)
+
+    return lzwdecode
+
+
+def _rldecode(budget: Budget) -> Any:
+    def rldecode(data: bytes) -> bytes:
+        """The RunLength filter (PDF 1.7, 7.4.5), with each run counted before it is made.
+        pdfminer's ``rldecode`` keeps one Python int for each output byte. A run that the data
+        cuts short gives the bytes that are there."""
+        parts = []
+        i = 0
+        while i < len(data) and data[i] != 128:
+            n = data[i]
+            if n < 128:
+                budget.decode(n + 1)
+                parts.append(data[i + 1 : i + n + 2])
+                i += n + 2
+            else:
+                budget.decode(257 - n)
+                parts.append(data[i + 1 : i + 2] * (257 - n))
+                i += 2
+        return b"".join(parts)
+
+    return rldecode
+
+
+def _ascii85(budget: Budget, decode: Any) -> Any:
+    def ascii85decode(data: bytes) -> bytes:
+        """pdfminer's ``ascii85decode``, counted. A ``z`` gives 4 bytes and 5 other characters
+        give at most 4, so the output is at most ``len(data) + 3 * (number of z)`` bytes."""
+        if len(data) + 3 * data.count(b"z") > budget.left():
+            raise Over(f"the streams of the PDF expand to more than {MAX_DECODED} bytes")
+        out: bytes = decode(data)
+        budget.decode(len(out))
+        return out
+
+    return ascii85decode
+
+
+def _asciihex(budget: Budget, decode: Any) -> Any:
+    def asciihexdecode(data: bytes) -> bytes:
+        """pdfminer's ``asciihexdecode``, counted. Its output is smaller than its input."""
+        out: bytes = decode(data)
+        budget.decode(len(out))
+        return out
+
+    return asciihexdecode
+
+
+def _ccitt(budget: Budget) -> Any:
+    from pdfminer.ccitt import CCITTFaxDecoder
+    from pdfminer.pdfexceptions import PDFValueError
+
+    class Counted(CCITTFaxDecoder):
+        """pdfminer's decoder, with each row counted. The decoder makes a list as wide as the
+        image for each row, so a row counts its width. The rows go into a list, because the
+        decoder adds each row to one bytes object, and that work grows with the square."""
+
+        def __init__(self, width: int, bytealign: bool, reversed: bool) -> None:
+            self.rows: list[bytes] = []
+            super().__init__(width, bytealign=bytealign, reversed=reversed)
+
+        def output_line(self, y: int, bits: Sequence[int]) -> None:
+            budget.decode(self.width)
+            super().output_line(y, bits)
+            self.rows.append(self._buf)
+            self._buf = b""
+
+        def close(self) -> bytes:
+            return b"".join(self.rows)
+
+    def ccittfaxdecode(data: bytes, params: dict[str, object]) -> bytes:
+        """pdfminer's ``ccittfaxdecode`` (only K = -1), counted. The width must be a number from
+        1 to MAX_FAX_COLUMNS."""
+        k = params.get("K")
+        if k != -1:
+            raise PDFValueError(k)
+        cols = params.get("Columns")
+        if not isinstance(cols, int) or not 0 < cols <= MAX_FAX_COLUMNS:
+            raise PDFValueError(f"a CCITTFaxDecode stream has Columns {cols!r}")
+        parser = Counted(cols, bool(params.get("EncodedByteAlign")), bool(params.get("BlackIs1")))
+        parser.feedbytes(data)
+        return parser.close()
+
+    return ccittfaxdecode
+
+
+@contextlib.contextmanager
+def bounded(budget: Budget) -> Iterator[None]:
+    """pdfminer counts its work in ``budget`` while the block runs."""
+    from pdfminer import ascii85, converter, layout, pdfinterp, pdftypes
+
+    def run(original: Any) -> Any:
+        def render_contents(self: Any, resources: Any, streams: Any, ctm: Any = None) -> None:
+            size = 0
+            for s in pdftypes.list_value(streams):
+                try:
+                    stream = pdftypes.resolve1(s)
+                    if isinstance(stream, pdftypes.PDFStream):
+                        size += len(stream.get_data())
+                except Over:
+                    raise
+                except Exception:
+                    continue
+            budget.run(size)
+            if ctm is None:
+                return original(self, resources, streams)  # type: ignore[no-any-return]
+            return original(self, resources, streams, ctm)  # type: ignore[no-any-return]
+
+        return render_contents
+
+    def counted_object(original: Any, char: bool) -> Any:
+        def method(self: Any, *args: Any, **kwargs: Any) -> Any:
+            budget.page_object(char)
+            return original(self, *args, **kwargs)
+
+        return method
+
+    def grouped(original: Any) -> Any:
+        def group_textboxes(self: Any, laparams: Any, boxes: Sequence[Any]) -> Any:
+            budget.boxes(len(boxes))
+            return original(self, laparams, boxes)
+
+        return group_textboxes
+
+    analyzer = converter.PDFLayoutAnalyzer
+    container = layout.LTLayoutContainer
+    interpreter = pdfinterp.PDFPageInterpreter
+    patches: list[tuple[Any, str, Any]] = [
+        (pdftypes, "zlib", _Zlib(budget)),
+        (pdftypes, "decompress_corrupted", _corrupted(budget)),
+        (pdftypes, "lzwdecode", _lzw(budget)),
+        (pdftypes, "rldecode", _rldecode(budget)),
+        (pdftypes, "ascii85decode", _ascii85(budget, ascii85.ascii85decode)),
+        (pdftypes, "asciihexdecode", _asciihex(budget, ascii85.asciihexdecode)),
+        (pdftypes, "ccittfaxdecode", _ccitt(budget)),
+        (interpreter, "render_contents", run(interpreter.render_contents)),
+        (analyzer, "render_char", counted_object(analyzer.render_char, True)),
+        (analyzer, "paint_path", counted_object(analyzer.paint_path, False)),
+        (analyzer, "render_image", counted_object(analyzer.render_image, False)),
+        (container, "group_textboxes", grouped(container.group_textboxes)),
+    ]
+    saved = [(owner, name, owner.__dict__[name]) for owner, name, _ in patches]
+    try:
+        for owner, name, value in patches:
+            setattr(owner, name, value)
+        yield
+    finally:
+        for owner, name, value in saved:
+            setattr(owner, name, value)
