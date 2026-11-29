@@ -105,27 +105,27 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:05e93cba4bb3857ebe364db2d879522dc04f6b8e48b57127d58f7c9b1709f37d",
+    "sha256": "sha256:83aa72303a32276d5c99cc36c970372bed4a30eb80fb9e59b4ef2a5789f0e979",
     "source": null,
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "places_sha256": "sha256:4b9abf4bd7a8789fbaf896e906c8cb287df6c383d065396e1478150a77b8458c",
+   "places_sha256": "sha256:3076f2d30e6c8aca7aa6435b35d24a2a600c895cf4218fd63166b0160fb40d22",
    "completeness": {
     "status": "complete",
     "missing": []
    },
-   "outline_sha256": "sha256:dc755f7d3659d0b68de5e65016c7dbc47ef1dcdb09bdfefebb1372c924f7ba2a",
-   "schema_sha256": "sha256:ec54ff182abe20ebe88dee81ca7d50a755b8056e52457b714625bc31857805ca",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "outline_sha256": "sha256:b7b6cb87dd1cbc496e24f8e847c6431a1e65cbe4ad6e329d91dd33acb2a5459f",
+   "schema_sha256": "sha256:bba0fab7285d77560e1633d055268d1d36cf3f41c6e7d79e418d797b0c74a832",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "p1",
-     "candidate_sha256": "sha256:6f1e50296df61cbc3c8fc3467e3dcc5c96dee039ccd1ec53df18a2a4c3e0428a",
+     "candidate_sha256": "sha256:5736d315e59623b8b82c462d971766f6791ba8c97ee6f869d42c0d147ae8bd54",
      "field": "section",
      "key": null,
      "proposer": null,
@@ -143,7 +143,7 @@
      "parts": [],
      "missing": [],
      "packs": [],
-     "passage_sha256": "sha256:feb7f97d17ff6a4fac01467efb64ed96f07a2be4bc5603a49e3556befda76b1c",
+     "passage_sha256": "sha256:445238cca30e00b4e4c4d79e9faf1938fe9461877b44e15d9a919aa3f566f8f1",
      "locator": {
       "page": 1,
       "box": [
@@ -156,7 +156,7 @@
     },
     {
      "candidate_id": "p2",
-     "candidate_sha256": "sha256:87b19db8c9956de6d1a8564cbddf038c6c4929ade4b2735090177daeeffae5fe",
+     "candidate_sha256": "sha256:f4ad7efaa6665c45620b83348e64530aff6b96c6a7f4f1faf80e82c54aafeae0",
      "field": "section",
      "key": null,
      "proposer": null,
@@ -174,7 +174,7 @@
      "parts": [],
      "missing": [],
      "packs": [],
-     "passage_sha256": "sha256:b7e71ff43d7e42ff92e9d7ca8a6055d20c341dafa275debdbee51b3d7adb7c1f",
+     "passage_sha256": "sha256:ac5717b204d34bf82d577b40b68a74bfe21b201ed5151726847f4cd7e6536096",
      "locator": null
     }
    ],
@@ -185,7 +185,7 @@
     "needs_verification": 0,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:e1971631ae39121966d0939c94dab7bc635a4cd1c132c573b828cdd1e303f924"
+   "receipt_sha256": "sha256:495bbd2c996ec0b30f0b2320173280a38f37aaa2b9cd8129af8a6a8e84790dd9"
   }
  }
 }

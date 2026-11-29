@@ -29,8 +29,8 @@ VECTORS = [json.loads(p.read_text("utf-8")) for p in sorted(ROOT.glob("*.json"))
 FIXTURE = Path(__file__).parent / "fixtures" / "approver"
 PROFILE = json.loads((FIXTURE / "profile.json").read_text("utf-8"))
 TEXT = (FIXTURE / "invoice.txt").read_text("utf-8")
-DIGEST = "sha256:bee5f0692ae4083b4553985b398dd59dfacda812840598064e86dd97db08c54a"
-PACKET = "sha256:3da8b3fec5cafbec116431a29b9a141cfeb41ee633d68d692a827f40f7072952"
+DIGEST = "sha256:b42da70decb7d459d809eeef1d4c3bc01100bbc39afd0606f6cecfdc4a2cf390"
+PACKET = "sha256:996dd7dd050da4557137738a96f85a3f404866d7989a187d85b939b0d512500f"
 ENTELOS_HOST = "github.com/mohanraj00/entelos/src/lifecycle-core"
 
 

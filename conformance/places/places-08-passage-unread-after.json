@@ -143,7 +143,7 @@
     "codes": [
      "PASSAGE_NOT_READ"
     ],
-    "passage_sha256": "sha256:79b95597381d231a82ab639619834d453681660750f5e708d6a02e2295ea8952",
+    "passage_sha256": "sha256:7dafd761fe35996b4c0da21ace4522654d40dd02565d88d27ab221b458e6e60a",
     "locator": {
      "page": 3,
      "box": [
@@ -157,7 +157,7 @@
    {
     "outcome": "admitted",
     "codes": [],
-    "passage_sha256": "sha256:b7e71ff43d7e42ff92e9d7ca8a6055d20c341dafa275debdbee51b3d7adb7c1f",
+    "passage_sha256": "sha256:ac5717b204d34bf82d577b40b68a74bfe21b201ed5151726847f4cd7e6536096",
     "locator": {
      "page": 1,
      "box": [
@@ -171,7 +171,7 @@
    {
     "outcome": "admitted",
     "codes": [],
-    "passage_sha256": "sha256:feb7f97d17ff6a4fac01467efb64ed96f07a2be4bc5603a49e3556befda76b1c",
+    "passage_sha256": "sha256:445238cca30e00b4e4c4d79e9faf1938fe9461877b44e15d9a919aa3f566f8f1",
     "locator": {
      "page": 1,
      "box": [
@@ -183,6 +183,6 @@
     }
    }
   ],
-  "places_sha256": "sha256:89a607d942479dfa1ae91a3dc1c4908f8ad20ed6c3f1292a57583d0cc6ffb767"
+  "places_sha256": "sha256:4800b9244d686ca3e56442df3b6ef4864d37064a17a229a27e4c50dfe9054833"
  }
 }

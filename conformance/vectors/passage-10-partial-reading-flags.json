@@ -103,7 +103,7 @@
      "NON_VERBATIM_EVIDENCE",
      "PASSAGE_NOT_READ"
     ],
-    "passage_sha256": "sha256:8fec688b6c4d81896ce3eaf3bf47b0495ff1714f75c743039179cb3ead90e051"
+    "passage_sha256": "sha256:af045fbec6c81d030713965688d8984060bb0c577c873d8b4581989895332f87"
    },
    {
     "outcome": "needs_verification",
@@ -111,14 +111,14 @@
      "READ_DOUBT",
      "PASSAGE_NOT_READ"
     ],
-    "passage_sha256": "sha256:fb74a48f02be96f14787f2e7134c235a9c5c3270d485e2a28b43e9391e3fde74"
+    "passage_sha256": "sha256:3cf7485abe44850c84e9be6294cbddbcba660a9256d46ec578cc732cd468034a"
    },
    {
     "outcome": "needs_verification",
     "codes": [
      "PASSAGE_NOT_READ"
     ],
-    "passage_sha256": "sha256:a5b9d4ac5d8fbebce9763f2d2879e06cdf8a1451cc796e5ba58ce60fc59f4d29"
+    "passage_sha256": "sha256:78e015cb8f1dbdd99c366d73f85431e7077c04077786d26bb2d5baad1523e1bf"
    }
   ],
   "coverage": [],
@@ -131,6 +131,6 @@
     }
    ]
   },
-  "outline_sha256": "sha256:90741dc813f9c530e6568ecf6519da45c8061bd46ea7ac149063a801a1135d77"
+  "outline_sha256": "sha256:97764d19b626e0deb8b65fc106da804918b445e04c2311ff5bcad408379b5066"
  }
 }

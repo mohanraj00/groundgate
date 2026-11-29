@@ -1,8 +1,14 @@
-# groundgate specification v0.13
+# groundgate specification v1.0
 
-Status: draft, for the next release of groundgate. Version string: `groundgate/0.13`.
+Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
+`groundgate/1.0`.
 
-Spec 0.13 changes one decision (#736). A candidate of a `corroborate` proposer (§2.4) at a
+Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
+was on main only and has no release. Spec 1.0 changes no decision of spec 0.13, and the receipt
+differs only in the version string: the member `groundgate` is `1.0`, and each digest changes
+because its prefix holds the version string (§6).
+
+Spec 0.13 changed one decision of spec 0.12 (#736). A candidate of a `corroborate` proposer (§2.4) at a
 member of a record that is rejected sends its record to review (§4.12, `RECORD_MEMBER_REJECTED`).
 Each other decision of a packet keeps the outcome, the codes, the values and the members that
 spec 0.12 gives it. For such a decision, the receipt differs only in the version string: the
@@ -11,7 +17,7 @@ string (§6). A record that the new rule changes gets the code, the member `reje
 outcome `needs_verification`, and each value of it that passed gets `RECORD_NOT_ADMITTED`. A
 packet with no `corroborate` proposer, or with no rejected candidate of one at a member, gets no
 other change. A receipt of spec 0.12 still verifies and replays under the rules of spec 0.12,
-with groundgate 0.17.0, the last release of spec 0.12. A release of spec 0.13 names that release
+with groundgate 0.17.0, the last release of spec 0.12. A release of spec 1.0 names that release
 for a receipt of spec 0.12 and checks nothing more (§8.6). Spec 0.13 also gives the rule that retires a built-in
 pack version (§4.8). It retires no version, so this rule changes no decision and no receipt.
 
@@ -2601,7 +2607,7 @@ of each error code.
 ## 5. Receipt
 
 ```json
-{"groundgate": "0.13",
+{"groundgate": "1.0",
  "document": {"id": null, "sha256": "sha256:...", "source": null, "doubt_sha256": null},
  "references": [],
  "packs": [],
@@ -2634,7 +2640,7 @@ Receipt members:
 
 | Member | Type | Present | Value and order |
 |---|---|---|---|
-| `groundgate` | string | always | The spec version, `0.13`. |
+| `groundgate` | string | always | The spec version, `1.0`. |
 | `document` | object | always | `id`, `sha256`, `source` and `doubt_sha256`. Each one is always present. |
 | `references` | list | always | One entry for each reference of the packet, sorted by `id`. |
 | `packs` | list | always | One entry for each pack that the packet reads besides the base pack, sorted by `id`. |
@@ -3019,10 +3025,10 @@ strings escaped as ECMAScript `JSON.stringify` does, numbers serialised as ECMAS
 `Number.prototype.toString`. NaN and infinities are not permitted. Integers outside
 [-(2^53-1), 2^53-1] are not permitted (they are not exactly representable).
 
-`digest(kind, obj) = "sha256:" + hex(SHA-256("groundgate/0.13:" + kind + "\0" + JCS(obj)))`, where
+`digest(kind, obj) = "sha256:" + hex(SHA-256("groundgate/1.0:" + kind + "\0" + JCS(obj)))`, where
 the prefix is ASCII and `JCS(obj)` is UTF-8.
 
-## 7. Non-goals for v0.13
+## 7. Non-goals for v1.0
 
 Semantic correctness (whether the sentence describes the field) by groundgate itself: a recorded
 `field_match` judgment can only add doubt, and a field item checks only the field's own aliases.
@@ -3041,8 +3047,8 @@ version of each format. Each one changes for its own reason.
 ### 8.1 The spec version
 
 The spec version names the decisions: the function from a packet to its receipt. It is
-`MAJOR.MINOR`, and this document is version 0.13. A receipt holds it in the member `groundgate`
-(§5), and each digest of §6 holds it in the prefix `groundgate/0.13:`. So a receipt of one spec
+`MAJOR.MINOR`, and this document is version 1.0. A receipt holds it in the member `groundgate`
+(§5), and each digest of §6 holds it in the prefix `groundgate/1.0:`. So a receipt of one spec
 version is never equal to a receipt of another.
 
 A release gets a new spec version when it changes the receipt of a packet that the spec version
@@ -3254,7 +3260,10 @@ These are the releases on PyPI that implement each spec version:
 | 0.10 | 0.10.0 | 0.10.0 |
 | 0.11 | 0.11.0 | 0.11.0 |
 | 0.12 | 0.14.0 to 0.17.0 | 0.17.0 |
-| 0.13 | the next release and later | this release |
+| 1.0 | 1.0.0 and later | this release |
+
+Spec 0.13 was on main only and has no release. So the problem for a receipt of spec 0.13 names
+no release (rule 3).
 
 The tags `v0.12.0` and `v0.13.0` also implement spec 0.11. They are not on PyPI.
 
@@ -3346,7 +3355,7 @@ from release 0.15.0 and `source_format` from release 0.16.0. `reading@1` has onl
 A **packet** names the inputs and the receipt of one `admit` call:
 
 ```json
-{"format": "packet@1", "spec": "0.13",
+{"format": "packet@1", "spec": "1.0",
  "document": {"id": "lease-0417", "source": null, "text": "sha256:..."},
  "reading": "sha256:...",
  "schema": "sha256:...", "policy": "sha256:...",

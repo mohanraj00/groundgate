@@ -26,21 +26,21 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:4b7768e90d805e90b345af7673f239d4058888daf7fd3cce671c31d6570674d4",
+    "sha256": "sha256:0cd8cf0cf3dec227070624ee69976879ae3668c540dd3034b668e57038fbcc8f",
     "source": null,
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "schema_sha256": "sha256:ae72d3246e635d209aeb442337a54818864f22247a4df9544681dd727ba5f4ca",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:22a344ef6fc3c0567df46f8f7874e241b9e9cafeeed67b3451997ac2606b25f8",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "c1",
-     "candidate_sha256": "sha256:0a21a5fe58bc76e9e1a07e06006409c417c106b5ba188ef467400edaea4f349b",
+     "candidate_sha256": "sha256:2f144805321d4c2160c908a9703ce173d6d77ddba78d458624167a479512bd4a",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -67,7 +67,7 @@
     "needs_verification": 0,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:2f29af9a279b7bc6aacc33d328558c3d4ba942dfd90222b3a2c1405ad0d7ef96"
+   "receipt_sha256": "sha256:c47f43120ca729fd1d9b8754dbeb0e9731eca8884c84175c78f0783562359a04"
   }
  }
 }

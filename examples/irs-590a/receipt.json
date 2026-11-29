@@ -1,19 +1,40 @@
 {
-  "groundgate": "0.13",
+  "groundgate": "1.0",
   "document": {
     "id": "irs-p590a-2025-pages-1-2",
-    "sha256": "sha256:1ad1100eb23a0765769028116fec6b37d10d68d0e0d3f081ffa0115980d1d334",
+    "sha256": "sha256:e19a57d3fb1255c870d910b8753b7a5e36244ff5ca0a1f7bea8e47e4cc11938d",
     "source": null,
     "doubt_sha256": null
   },
   "references": [],
   "packs": [],
-  "schema_sha256": "sha256:183663f553c9b5a4d594a95b52af46efed71843cdc7d3f996020a3e580ffc7a6",
-  "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+  "schema_sha256": "sha256:5c908886ab5f00ec28b1ccad41603aaba85b4030226e5cabc1274ba9d720ffb2",
+  "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
   "decisions": [
     {
+      "candidate_id": "GPT-OSS_120B_Medium/18",
+      "candidate_sha256": "sha256:055d9943a02a908d64d75ff90ba4731d754cc8bda94e84bd70773b6fad98243a",
+      "field": "spousal_phaseout_2026_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "242000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6107,
+        "end": 6115
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
       "candidate_id": "GPT-OSS_120B_Medium/14",
-      "candidate_sha256": "sha256:00cda91d5214bd3ba58d399a1a0c999306244cc11e5db0beb4f6da0d8ca22da6",
+      "candidate_sha256": "sha256:0a18c23a08da6bca3e7744e90a8fc74e24acbd61393eef211b5f841c49a6e265",
       "field": "traditional_phaseout_single_2026_start",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -33,220 +54,8 @@
       "packs": []
     },
     {
-      "candidate_id": "GPT-OSS_120B_Medium/3",
-      "candidate_sha256": "sha256:049264e3776802089f8ee760084bb5a40873a6d0e2f6f62675051e6ae979bf4e",
-      "field": "traditional_phaseout_joint_2025_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "126000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3468,
-        "end": 3476
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/7",
-      "candidate_sha256": "sha256:06f8d2df0154f10ad8fdbc4d0ead3c864bb6d8ac3a83e4520871f498380958d8",
-      "field": "roth_phaseout_joint_2025_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "needs_verification",
-      "codes": [
-        "QUALIFIED_VALUE"
-      ],
-      "value": "236000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4016,
-        "end": 4024
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/6",
-      "candidate_sha256": "sha256:0798629a310ccc40ad32907959a96d224e3659c8a8b108454777ec5401502908",
-      "field": "traditional_phaseout_single_2025_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "89000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3616,
-        "end": 3623
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/9",
-      "candidate_sha256": "sha256:0a5e6c13d6e090af38d169740877d008be93fa1990f8785891f3b1ccfa9322e9",
-      "field": "roth_phaseout_joint_2025_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "236000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4477,
-        "end": 4485
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/3",
-      "candidate_sha256": "sha256:0ce486b3c4af6a7ae5779b44b254df80191a3e9f72c310ca45cc0593224e1541",
-      "field": "traditional_phaseout_joint_2025_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "126000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3468,
-        "end": 3476
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/20",
-      "candidate_sha256": "sha256:16ac58e31b2bc4f036997c84c3b5130b0f305afe3b7a36a4457d7a89171fdb01",
-      "field": "spousal_phaseout_2026_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "252000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6158,
-        "end": 6166
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/21",
-      "candidate_sha256": "sha256:1e20aeddeda21ae40b4ce5d88b98117a8d0db888696fa30568bd8ab354c496ad",
-      "field": "spousal_phaseout_2025_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "246000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6176,
-        "end": 6184
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/17",
-      "candidate_sha256": "sha256:20d11e93b1a8c0e93398e87d128bd5a3b876b2df66e96afd17c2dc06c2aa0065",
-      "field": "traditional_phaseout_single_2026_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "91000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5699,
-        "end": 5706
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/6",
-      "candidate_sha256": "sha256:23cceadd6ebb198be36e389f24b2683aca5a0a1102eb6aa38371b3069a924f83",
-      "field": "traditional_phaseout_single_2025_end",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "89000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3616,
-        "end": 3623
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/21",
-      "candidate_sha256": "sha256:2d03865625617296d09961cc5f66cbc54d5735334fea0a0a7fff8864714af1ae",
-      "field": "roth_phaseout_joint_2026_end",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "252000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6220,
-        "end": 6228
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "Gemini_3.6_Flash_Medium/19",
-      "candidate_sha256": "sha256:2d3253d9c35a6267dcba49deb0dad2f5e87e41053bd360c283a89d032e26a4b1",
+      "candidate_sha256": "sha256:10fcceb70ab1663452181850b1385e2a670e8df94bd3a6eea13c4c93d5ab707f",
       "field": "spousal_phaseout_2025_start",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
@@ -266,126 +75,21 @@
       "packs": []
     },
     {
-      "candidate_id": "GPT-OSS_120B_Medium/13",
-      "candidate_sha256": "sha256:2dc6fb9d960919b84fe37e8772831e5746fe87badbd5600c9304d6413af4b50c",
-      "field": "traditional_phaseout_joint_2026_end",
+      "candidate_id": "GPT-OSS_120B_Medium/20",
+      "candidate_sha256": "sha256:1acf7f4284aca4df5eeb227ea8ded8bd70da9dd7572256b61dd3f6ff53e50040",
+      "field": "roth_phaseout_joint_2026_start",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
-      "value": "149000",
+      "value": "242000",
       "unit": "USD",
       "source": "document",
       "ref": null,
       "url": null,
       "evidence": {
-        "start": 5574,
-        "end": 5582
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/5",
-      "candidate_sha256": "sha256:40cc910ebc76cfb567820434b5b773e7ded3f0fe454892dbd30cc9e7af664feb",
-      "field": "traditional_phaseout_single_2025_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "79000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3594,
-        "end": 3601
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/14",
-      "candidate_sha256": "sha256:4272c9905974a935ebe9ad5203a58b5689865e3bc371cb10e5c8053b2999f776",
-      "field": "traditional_phaseout_joint_2026_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "129000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5551,
-        "end": 5559
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/11",
-      "candidate_sha256": "sha256:4c766ea6ee3ea3f627340b0e13701f447fc7ae2399376ca45f7b51cd576ceca8",
-      "field": "roth_phaseout_single_2025_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "150000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4748,
-        "end": 4756
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/13",
-      "candidate_sha256": "sha256:50abb8391b83b8b2841a0883438fc5ec83c3df5826123a043da76beec499e1e4",
-      "field": "ira_limit_age_50_2026",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "8600",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5212,
-        "end": 5218
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/7",
-      "candidate_sha256": "sha256:6115f70abc82ee650493a33a9207a6b6c29d9ed5156574b1f28a115e39ac618b",
-      "field": "spousal_phaseout_2025_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "236000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4016,
-        "end": 4024
+        "start": 6578,
+        "end": 6586
       },
       "parts": [],
       "missing": [],
@@ -393,7 +97,7 @@
     },
     {
       "candidate_id": "GPT-OSS_120B_Medium/1",
-      "candidate_sha256": "sha256:744c6c9d37b6b1331868d2de4c39e8b5d9a91bbcf083eb10f2c74367062c9511",
+      "candidate_sha256": "sha256:301dc74f7acac9a8f551c3b83378e6bbf690b923c4ad2a12c51b94056fc24924",
       "field": "ira_limit_age_50_2025",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -413,11 +117,95 @@
       "packs": []
     },
     {
-      "candidate_id": "GPT-OSS_120B_Medium/11",
-      "candidate_sha256": "sha256:759a1069feec5d31f1f77552fe62b75fffddb1db43c4efc073276ec76ea739c3",
-      "field": "ira_limit_age_50_2026",
+      "candidate_id": "Gemini_3.6_Flash_Medium/6",
+      "candidate_sha256": "sha256:30b0e3d68a0fb6a5b4811b214d2d1493a3778126bcbfbf20986a5b7d60901922",
+      "field": "traditional_phaseout_single_2025_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "89000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3616,
+        "end": 3623
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/17",
+      "candidate_sha256": "sha256:473cc6132d689afb11608a96974ce8aa7a0dfcde841174be7818eb5684730d67",
+      "field": "spousal_phaseout_2025_end",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "246000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6176,
+        "end": 6184
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/24",
+      "candidate_sha256": "sha256:4880cd6349635cc791f913d460cc053e70fe437e34ec7ed968f1094eb4a33d6e",
+      "field": "roth_phaseout_single_2026_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "153000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6850,
+        "end": 6858
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/3",
+      "candidate_sha256": "sha256:48e7904205462bccc089194a21b2fbcc169f1e7bcc3d57f0eb20c2d4479b84ef",
+      "field": "traditional_phaseout_joint_2025_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "126000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3468,
+        "end": 3476
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/13",
+      "candidate_sha256": "sha256:522bbda7250777ca6b8ca23b1ce91f1d76b18f6f6ecc0147191f2b45d07b5e2f",
+      "field": "ira_limit_age_50_2026",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
       "value": "8600",
@@ -434,8 +222,50 @@
       "packs": []
     },
     {
+      "candidate_id": "Gemini_3.6_Flash_Medium/14",
+      "candidate_sha256": "sha256:56a8232d2dbc300509b2e4c0f4630122ed67811287d4a710df9aedce4539ef33",
+      "field": "traditional_phaseout_joint_2026_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "129000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5551,
+        "end": 5559
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/9",
+      "candidate_sha256": "sha256:66930fe5f4ed6f2e2b44a248cefbc6a5e1debcc03259511ba097e91c246eb329",
+      "field": "roth_phaseout_single_2025_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "150000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4748,
+        "end": 4756
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
       "candidate_id": "GPT-OSS_120B_Medium/19",
-      "candidate_sha256": "sha256:7c227caddd7ceceb4bb8b370600a93ee913507c13d51f52c5fe4032a9514516f",
+      "candidate_sha256": "sha256:6fdb18c325ce70848be7ab5b9d26552b5315360cd62949f49025df1f7d59be58",
       "field": "spousal_phaseout_2026_end",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -457,105 +287,63 @@
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/5",
-      "candidate_sha256": "sha256:813be81d2f2450f31620dd4c9ba533b6bd99912b607dce763d234742577b19d0",
-      "field": "traditional_phaseout_single_2025_start",
+      "candidate_id": "Gemini_3.6_Flash_Medium/16",
+      "candidate_sha256": "sha256:753f0e39cc1bedadf380542410c7756b3fcd7a0b6ad0c6af83e4141810feb72d",
+      "field": "traditional_phaseout_single_2026_start",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
-      "value": "79000",
+      "value": "81000",
       "unit": "USD",
       "source": "document",
       "ref": null,
       "url": null,
       "evidence": {
-        "start": 3594,
-        "end": 3601
+        "start": 5677,
+        "end": 5684
       },
       "parts": [],
       "missing": [],
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/8",
-      "candidate_sha256": "sha256:82f6773db3f9b5d433ed4f947717c5dd73e37d810c7b5b51490b67e514825544",
-      "field": "spousal_phaseout_2025_end",
+      "candidate_id": "Gemini_3.6_Flash_Medium/25",
+      "candidate_sha256": "sha256:76fa770ff16e44fa1698e35a3dd79919b41e38d2cc2cf8e0ae97606ce773f55a",
+      "field": "roth_phaseout_single_2026_end",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
-      "value": "246000",
+      "value": "168000",
       "unit": "USD",
       "source": "document",
       "ref": null,
       "url": null,
       "evidence": {
-        "start": 4067,
-        "end": 4075
+        "start": 6927,
+        "end": 6935
       },
       "parts": [],
       "missing": [],
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/0",
-      "candidate_sha256": "sha256:844ee785cee1124b467298aa80ef50e46e09ec75344713244f08c6c417da08b7",
-      "field": "ira_limit_2025",
+      "candidate_id": "Gemini_3.6_Flash_Medium/15",
+      "candidate_sha256": "sha256:7c9c0623de3b820c9300ffaeb5b7c3e3ab5a09ca2ecfe4c2407d12de67584ae9",
+      "field": "traditional_phaseout_joint_2026_end",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
-      "value": "7000",
+      "value": "149000",
       "unit": "USD",
       "source": "document",
       "ref": null,
       "url": null,
       "evidence": {
-        "start": 2317,
-        "end": 2323
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/0",
-      "candidate_sha256": "sha256:8604f049d0575ae5ca6b8f97bd4ec06b47c92561a06c96859e2e28ca19eb316b",
-      "field": "ira_limit_2025",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "7000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 2317,
-        "end": 2323
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/20",
-      "candidate_sha256": "sha256:8c679ec3573c807ccc1f11ed81053ae8559dacdc5634b517967d7d2560987aef",
-      "field": "roth_phaseout_joint_2026_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "242000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6578,
-        "end": 6586
+        "start": 5574,
+        "end": 5582
       },
       "parts": [],
       "missing": [],
@@ -563,7 +351,7 @@
     },
     {
       "candidate_id": "Gemini_3.6_Flash_Medium/2",
-      "candidate_sha256": "sha256:9dbe9bf267fb8f613a8cf66fa028d73f99cbc0c33930ca9fbc036ce159850068",
+      "candidate_sha256": "sha256:7dc06837a50aaeda415bc4f932db5861819d66b7341be8b7dd0b32563c4d522b",
       "field": "trump_account_pilot_contribution",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
@@ -583,8 +371,325 @@
       "packs": []
     },
     {
+      "candidate_id": "Gemini_3.6_Flash_Medium/3",
+      "candidate_sha256": "sha256:7f10f97b05ab89c72451cf13e4f949b00137cf2eff6cf549f4a37bd4ae4ced8c",
+      "field": "traditional_phaseout_joint_2025_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "126000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3468,
+        "end": 3476
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/12",
+      "candidate_sha256": "sha256:80cbdbc88e0fb1feadad7346994bd8469ff4549c757ba05888b6da27a2b0c3bc",
+      "field": "traditional_phaseout_joint_2026_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "129000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5551,
+        "end": 5559
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/13",
+      "candidate_sha256": "sha256:881f06dc0034ae0853d09250c908bf0e2d84d9bb76a517e775dac359def5442f",
+      "field": "traditional_phaseout_joint_2026_end",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "149000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5574,
+        "end": 5582
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/0",
+      "candidate_sha256": "sha256:968565117b645ccfd9c651a802697615e943349a2faad14313c789a2caadaa44",
+      "field": "ira_limit_2025",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "7000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 2317,
+        "end": 2323
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/5",
+      "candidate_sha256": "sha256:9851f326bb471e2c54c754a52ab2df7461a3bf847cbcf88a37e629f1eca60f7e",
+      "field": "traditional_phaseout_single_2025_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "79000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3594,
+        "end": 3601
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/6",
+      "candidate_sha256": "sha256:9ea949725806459410e8452d95002c7c9d43adc6a8d5a6f0df6feb6b8752fc20",
+      "field": "traditional_phaseout_single_2025_end",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "89000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3616,
+        "end": 3623
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/10",
+      "candidate_sha256": "sha256:9f919a90492c028ff74e68fee225c796b6a1cc54b01423a244fdb2d13ebf6dc0",
+      "field": "roth_phaseout_joint_2025_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "246000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4552,
+        "end": 4560
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/8",
+      "candidate_sha256": "sha256:a58c4b6212571102888d82d945380be00d90e941aa89a75a7b46a71aa13b16de",
+      "field": "roth_phaseout_joint_2025_end",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "needs_verification",
+      "codes": [
+        "QUALIFIED_VALUE"
+      ],
+      "value": "246000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4067,
+        "end": 4075
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/4",
+      "candidate_sha256": "sha256:b0251aa2c3bf3e0190830448337e56eea381d78c1a4d96a728bc3d53e2c9c16e",
+      "field": "traditional_phaseout_joint_2025_end",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "146000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3491,
+        "end": 3499
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/21",
+      "candidate_sha256": "sha256:b4efca5da619adf858219e5f896ac799b4a8b19ea6aeeec792e174f6e8fde466",
+      "field": "spousal_phaseout_2025_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "246000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6176,
+        "end": 6184
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/22",
+      "candidate_sha256": "sha256:bbcf8ebaefcf645ca988a55cba027df8a206051c2dc3d513d8a7145f40cd9b1b",
+      "field": "roth_phaseout_joint_2026_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "242000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6578,
+        "end": 6586
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/17",
+      "candidate_sha256": "sha256:bf640a7680c3d7d9a5e9379694ff4e71378b1db55beaf0d4a46e4a47fea06511",
+      "field": "traditional_phaseout_single_2026_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "91000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5699,
+        "end": 5706
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/11",
+      "candidate_sha256": "sha256:c37f099c0ee2ed38087d13c236daaa4d3bf59b472219789d674269e9792d9706",
+      "field": "roth_phaseout_single_2025_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "150000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4748,
+        "end": 4756
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/20",
+      "candidate_sha256": "sha256:c53ded84904016647e0d98f3cfea6b6ac395b164d3e5ecc3a96d5b78eec720b1",
+      "field": "spousal_phaseout_2026_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "252000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6158,
+        "end": 6166
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/9",
+      "candidate_sha256": "sha256:cea3394ed2087a169800a1c284a6cd0ed74daacdb26d9eb73f8bf6261592e9dd",
+      "field": "roth_phaseout_joint_2025_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "236000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4477,
+        "end": 4485
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
       "candidate_id": "Gemini_3.6_Flash_Medium/23",
-      "candidate_sha256": "sha256:a2bdd8cfef84d23ba1cb3ae52d8e671078ba5aec02098af7e7f65e92cd09d22c",
+      "candidate_sha256": "sha256:cfc89202c77de4bbafaf01230b61ebc1df817db05bf038403c0d04f29e86ec5c",
       "field": "roth_phaseout_joint_2026_end",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
@@ -607,7 +712,7 @@
     },
     {
       "candidate_id": "Gemini_3.6_Flash_Medium/4",
-      "candidate_sha256": "sha256:a5ab059f5066738cad429613fcf9170346b92475373ea7a05c03ba6e47dea5d1",
+      "candidate_sha256": "sha256:cfddacf925f86f019b2923bce31dff9d172d985c3e56ac35bda229d15132515d",
       "field": "traditional_phaseout_joint_2025_end",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
@@ -627,50 +732,8 @@
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/1",
-      "candidate_sha256": "sha256:b487d3d872364ecac0a02c07e9496338d70b19d42c78b9ffda803496deb91a08",
-      "field": "ira_limit_age_50_2025",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "8000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 2325,
-        "end": 2331
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/15",
-      "candidate_sha256": "sha256:b66cd6877affd646fd4d6170bc8f07d8ad22a0dfb4b8d74ecd24fe4d54c9c5de",
-      "field": "traditional_phaseout_joint_2026_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "149000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5574,
-        "end": 5582
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "Gemini_3.6_Flash_Medium/18",
-      "candidate_sha256": "sha256:b8751b7154e4d59ffdbe98d0559d21ffdfe215c84fbf9e713ee1eb77589edad5",
+      "candidate_sha256": "sha256:d648299ede8f02a523344eb8d39bd0b7c0816d1179ef8588aae25b7e3d50f9d7",
       "field": "spousal_phaseout_2026_start",
       "key": null,
       "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
@@ -690,50 +753,8 @@
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/16",
-      "candidate_sha256": "sha256:b90a4a76389363d657b8402097f703c994e8730e93e943ca4c1b89e792ad9f3b",
-      "field": "traditional_phaseout_single_2026_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "81000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5677,
-        "end": 5684
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/4",
-      "candidate_sha256": "sha256:bc0d39d6e870611543f740d48dc360b12dabad0f81753978fdffb92ac7a921d6",
-      "field": "traditional_phaseout_joint_2025_end",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "146000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 3491,
-        "end": 3499
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "GPT-OSS_120B_Medium/10",
-      "candidate_sha256": "sha256:c125a05f7ac65dc5b9ad544cc15694862fc85e0e6796cd37d8eb6b82766df960",
+      "candidate_sha256": "sha256:d72941a3e7e283b3922983fa6bacdcd03022c0f833c33a87763fcaec710a708a",
       "field": "ira_limit_2026",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -753,50 +774,8 @@
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/24",
-      "candidate_sha256": "sha256:c50a5319b344b3f8df39389673eacfb346985651b7203e509a6a5a39d77df118",
-      "field": "roth_phaseout_single_2026_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "153000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6850,
-        "end": 6858
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/2",
-      "candidate_sha256": "sha256:d211a302b1bd93fac420be402d3912c80be00b2492bb08a879d06a4e28e7163c",
-      "field": "trump_account_pilot_contribution",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "1000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 2785,
-        "end": 2791
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "GPT-OSS_120B_Medium/15",
-      "candidate_sha256": "sha256:d725e92cec97328e0e2a8421c40b29fa74799fba35fdd0e7433863d355fb9b8c",
+      "candidate_sha256": "sha256:d90a3aebf59cffae01d7e9d36295c5e194422efc51af520d4a099054865ae568",
       "field": "traditional_phaseout_single_2026_end",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -816,178 +795,8 @@
       "packs": []
     },
     {
-      "candidate_id": "Gemini_3.6_Flash_Medium/25",
-      "candidate_sha256": "sha256:d7e74c2421657d1d9f47d945ffd2a780c8f6ff88933dca48a26f0deff65896b6",
-      "field": "roth_phaseout_single_2026_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "168000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6927,
-        "end": 6935
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/17",
-      "candidate_sha256": "sha256:e4525cfb8c8f560c9964e7c6e6913fa0a2b7061008ea74239935f2f316e4d2e3",
-      "field": "spousal_phaseout_2025_end",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "246000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6176,
-        "end": 6184
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/12",
-      "candidate_sha256": "sha256:e4c7c6d1eebe6953d2b38fc2b9f8a478b975308857d0cece8554216c67da9955",
-      "field": "ira_limit_2026",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "7500",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 5204,
-        "end": 5210
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/22",
-      "candidate_sha256": "sha256:e5bee381cba31814ace708a7a3081cd184b1d400644715bfb27fa66242dd0d6d",
-      "field": "roth_phaseout_joint_2026_start",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "242000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6578,
-        "end": 6586
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/8",
-      "candidate_sha256": "sha256:eb63afcbefba4f49a4ef733bd4602d1d57643a5daacefd8bd2c7dce0654582c3",
-      "field": "roth_phaseout_joint_2025_end",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "needs_verification",
-      "codes": [
-        "QUALIFIED_VALUE"
-      ],
-      "value": "246000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4067,
-        "end": 4075
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/18",
-      "candidate_sha256": "sha256:ec2cbcb7404fb9f8b9deb7218d7a3ea7fc6065da35dfcbadc7b147b9d77eea90",
-      "field": "spousal_phaseout_2026_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "242000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 6107,
-        "end": 6115
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "Gemini_3.6_Flash_Medium/10",
-      "candidate_sha256": "sha256:efeae4c993a0fb9d98fc7119a9b53289387a46114fc8ae9e1c78260f921f2e96",
-      "field": "roth_phaseout_joint_2025_end",
-      "key": null,
-      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "246000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4552,
-        "end": 4560
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
-      "candidate_id": "GPT-OSS_120B_Medium/9",
-      "candidate_sha256": "sha256:f1f7064fe2bd780f7f38412b0e3dd4b01c49f4faaad15e4632939e3c00e42eb8",
-      "field": "roth_phaseout_single_2025_start",
-      "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
-      "outcome": "admitted",
-      "codes": [],
-      "value": "150000",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 4748,
-        "end": 4756
-      },
-      "parts": [],
-      "missing": [],
-      "packs": []
-    },
-    {
       "candidate_id": "GPT-OSS_120B_Medium/16",
-      "candidate_sha256": "sha256:f47d175ec12ead948ab5d94d506cc32a639bfbe11d788aec29ed22490ad668fe",
+      "candidate_sha256": "sha256:da8e488ba09ea87db8c83dd4359a9a8c30cf031c9f231b1091a4af94252311a1",
       "field": "spousal_phaseout_2025_start",
       "key": null,
       "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
@@ -1007,21 +816,212 @@
       "packs": []
     },
     {
-      "candidate_id": "GPT-OSS_120B_Medium/12",
-      "candidate_sha256": "sha256:fdf04a50c0c37a14bebaef4df4eae010dd7fe18f80c42b71ba53f95f45a0e4e6",
-      "field": "traditional_phaseout_joint_2026_start",
+      "candidate_id": "Gemini_3.6_Flash_Medium/1",
+      "candidate_sha256": "sha256:dd0783b6ba233584d07f0067ba51f54de2decbc58f0ef5046b52116c6f3466f7",
+      "field": "ira_limit_age_50_2025",
       "key": null,
-      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
       "outcome": "admitted",
       "codes": [],
-      "value": "129000",
+      "value": "8000",
       "unit": "USD",
       "source": "document",
       "ref": null,
       "url": null,
       "evidence": {
-        "start": 5551,
-        "end": 5559
+        "start": 2325,
+        "end": 2331
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/0",
+      "candidate_sha256": "sha256:ea378e4ff564f58e81595845ee219a02e90e07cd85c8c8946d2ce1616582813d",
+      "field": "ira_limit_2025",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "7000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 2317,
+        "end": 2323
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/7",
+      "candidate_sha256": "sha256:eddd28e71aa2d3bae38f0f6817ca3de08515126e53420eb726f512a71caecab7",
+      "field": "roth_phaseout_joint_2025_start",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "needs_verification",
+      "codes": [
+        "QUALIFIED_VALUE"
+      ],
+      "value": "236000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4016,
+        "end": 4024
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/5",
+      "candidate_sha256": "sha256:f081fb9b6aec2bfa7b561b642e5e7a416cf825ab7e3ad280d83b75c5c274bc9a",
+      "field": "traditional_phaseout_single_2025_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "79000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 3594,
+        "end": 3601
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/12",
+      "candidate_sha256": "sha256:f259d4ebd4370a0a7efef14bcfa6e74c5bb6b42803c1d3a8437b7f9965e5a17a",
+      "field": "ira_limit_2026",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "7500",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5204,
+        "end": 5210
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/21",
+      "candidate_sha256": "sha256:f6c1b9ef600c62b6d7705a94422a56718e21bf5c21162f34d8960fde4aa37bea",
+      "field": "roth_phaseout_joint_2026_end",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "252000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 6220,
+        "end": 6228
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/11",
+      "candidate_sha256": "sha256:f9d99677b5dcbc4f96e9fd88c38e075f20cee6cf24ec1385689a5b0ebcde898a",
+      "field": "ira_limit_age_50_2026",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "8600",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 5212,
+        "end": 5218
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/7",
+      "candidate_sha256": "sha256:fbfd95d14b701895c5ad191e108b6977ad7d19090fa7068ebd9b91817404d722",
+      "field": "spousal_phaseout_2025_start",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "236000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4016,
+        "end": 4024
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "GPT-OSS_120B_Medium/2",
+      "candidate_sha256": "sha256:feba8cc86a9cc531752560cf06bc6cdc8fe51c0f2da4f2b4bfbbc7d8449936f4",
+      "field": "trump_account_pilot_contribution",
+      "key": null,
+      "proposer": "GPT-OSS 120B (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "1000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 2785,
+        "end": 2791
+      },
+      "parts": [],
+      "missing": [],
+      "packs": []
+    },
+    {
+      "candidate_id": "Gemini_3.6_Flash_Medium/8",
+      "candidate_sha256": "sha256:fece773e0394bed82a6a14f9b30ddc78d2f3bd1dce48fadc6f79f3d6eedb22bd",
+      "field": "spousal_phaseout_2025_end",
+      "key": null,
+      "proposer": "Gemini 3.6 Flash (Medium) via LangExtract 1.7.0",
+      "outcome": "admitted",
+      "codes": [],
+      "value": "246000",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 4067,
+        "end": 4075
       },
       "parts": [],
       "missing": [],
@@ -1040,5 +1040,5 @@
     "needs_verification": 3,
     "rejected": 1
   },
-  "receipt_sha256": "sha256:ee2f165be4c3b44502411f8a1ab75f2398f496442125c357be851e997430cefc"
+  "receipt_sha256": "sha256:809c75795fd898457973b3198cae002160e3f4c84530ee55bd3c689ec547b6b3"
 }

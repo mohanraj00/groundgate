@@ -1,8 +1,8 @@
 {
-  "groundgate": "0.13",
+  "groundgate": "1.0",
   "document": {
     "id": "INV-1000",
-    "sha256": "sha256:94c417a7f3f97ef8fa6280ee1ff1f07e8e232dc7dedace67a6ab4699709a8ec2",
+    "sha256": "sha256:09c3cd1272677cc967df4446eed2bc072658ba2ce3be1e3d3c8e65d581350103",
     "source": null,
     "doubt_sha256": null
   },
@@ -18,74 +18,14 @@
   "profile": {
     "id": "invoice",
     "version": "1.0.0",
-    "sha256": "sha256:97463eeb74ff7be0dfadaf693991be35d79c80fdbdd114805a6138fdfd0486de"
+    "sha256": "sha256:00cbcc2dd248d8726ed39fbacf72efa43fe28b0446662e3353f6638daffcf504"
   },
-  "schema_sha256": "sha256:637e577e597bdc98a8f1cdbd58cc2309d8943141954aa9da0337687e865912ae",
-  "policy_sha256": "sha256:1f9c6767b2320b96f8687ccb2f98a0e5c978f6a4d1179c7f04601bddc9ecfe99",
+  "schema_sha256": "sha256:c17f8895acff03d2683bbcc82821ad7320cdea753f50253aa774915088f59119",
+  "policy_sha256": "sha256:bf7e08be6f16505ef63c30b8c52f74a172f9bdd129f34f162ffaee58e4c20488",
   "decisions": [
     {
-      "candidate_id": "INV-1000/tax",
-      "candidate_sha256": "sha256:2c7d2b03743da1135e38c76eba3a66af742847b696e23c426ed1b18dccee4962",
-      "field": "tax",
-      "key": null,
-      "proposer": null,
-      "outcome": "admitted",
-      "codes": [],
-      "value": "400.16",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 253,
-        "end": 260
-      },
-      "parts": [
-        {
-          "role": "field",
-          "start": 237,
-          "end": 246,
-          "passed": true
-        }
-      ],
-      "missing": [],
-      "packs": [
-        "invoice-x-example"
-      ]
-    },
-    {
-      "candidate_id": "INV-1000/subtotal",
-      "candidate_sha256": "sha256:4f9954f53906272f45da38b745bfc7b765c98cd93e3142fdf83f5a55c710b443",
-      "field": "subtotal",
-      "key": null,
-      "proposer": null,
-      "outcome": "admitted",
-      "codes": [],
-      "value": "5002",
-      "unit": "USD",
-      "source": "document",
-      "ref": null,
-      "url": null,
-      "evidence": {
-        "start": 227,
-        "end": 236
-      },
-      "parts": [
-        {
-          "role": "field",
-          "start": 217,
-          "end": 225,
-          "passed": true
-        }
-      ],
-      "missing": [],
-      "packs": [
-        "invoice-x-example"
-      ]
-    },
-    {
       "candidate_id": "INV-1000/invoice_number",
-      "candidate_sha256": "sha256:8ef680d0e5dcfcb87f420b0a244474bc77ea6ff9eee29ac7bc31937331844a9e",
+      "candidate_sha256": "sha256:421274405cdb0a89cc61ab82841101f813dd20fb53f47ac668f8fefaa1ecf292",
       "field": "invoice_number",
       "key": null,
       "proposer": null,
@@ -115,7 +55,7 @@
     },
     {
       "candidate_id": "INV-1000/total",
-      "candidate_sha256": "sha256:fca78daf5c7d2ca2020cb74404fd881feed37cafa10a930e59896b103978dc6a",
+      "candidate_sha256": "sha256:42edee0f6cf3a44a8962ceabf89fa372d63299304e51d6b81251b8af7b07ce49",
       "field": "total",
       "key": null,
       "proposer": null,
@@ -142,6 +82,66 @@
       "packs": [
         "invoice-x-example"
       ]
+    },
+    {
+      "candidate_id": "INV-1000/subtotal",
+      "candidate_sha256": "sha256:558439eb7b00f358f81903535c5801d23274b68e1a13e736bdd3649f1c0721ba",
+      "field": "subtotal",
+      "key": null,
+      "proposer": null,
+      "outcome": "admitted",
+      "codes": [],
+      "value": "5002",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 227,
+        "end": 236
+      },
+      "parts": [
+        {
+          "role": "field",
+          "start": 217,
+          "end": 225,
+          "passed": true
+        }
+      ],
+      "missing": [],
+      "packs": [
+        "invoice-x-example"
+      ]
+    },
+    {
+      "candidate_id": "INV-1000/tax",
+      "candidate_sha256": "sha256:d8f9e1ebae8aee34fa28f5da6b2754893eaec9d68922c43eebb6abe5b13209f7",
+      "field": "tax",
+      "key": null,
+      "proposer": null,
+      "outcome": "admitted",
+      "codes": [],
+      "value": "400.16",
+      "unit": "USD",
+      "source": "document",
+      "ref": null,
+      "url": null,
+      "evidence": {
+        "start": 253,
+        "end": 260
+      },
+      "parts": [
+        {
+          "role": "field",
+          "start": 237,
+          "end": 246,
+          "passed": true
+        }
+      ],
+      "missing": [],
+      "packs": [
+        "invoice-x-example"
+      ]
     }
   ],
   "coverage": [],
@@ -151,5 +151,5 @@
     "needs_verification": 0,
     "rejected": 0
   },
-  "receipt_sha256": "sha256:b92fe45a8c0a46dc8bb0d95c7e3f21ac25096c6c179842daa22794e16cb3eace"
+  "receipt_sha256": "sha256:96659c74b10fe587660a793594f6ca0510b411b1301b3a5f5e2251a3de9c8fd8"
 }
