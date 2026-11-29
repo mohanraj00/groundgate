@@ -1,6 +1,6 @@
 # groundgate.store.packets.load_packet()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `load_packet` gets a packet and each input that it names back from a store. Then `verify` and
 `render` can decide again from the packet key alone.

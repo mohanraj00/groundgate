@@ -1,6 +1,6 @@
 # groundgate review api
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate review api` serves the review API `groundgate-review/1` of a store on `127.0.0.1`.
 A program lists the open tasks, reads a task and its document, and sends an answer.

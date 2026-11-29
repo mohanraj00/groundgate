@@ -1,6 +1,6 @@
 # groundgate.report.render()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `render` gives one self-contained HTML page for a receipt. The page shows the document with each
 evidence span marked by outcome, and one card for each decision with its codes.

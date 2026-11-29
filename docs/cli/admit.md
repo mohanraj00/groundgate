@@ -1,6 +1,6 @@
 # groundgate admit
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate admit` decides each candidate against the document and writes a receipt. It has a
 single-document mode and a batch mode for a folder of documents.

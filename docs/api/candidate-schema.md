@@ -1,6 +1,6 @@
 # gg.candidate_schema()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `candidate_schema` returns the JSON Schema of one candidate (SPEC §2.5). It is the file
 `candidate.schema.json` in the package. Use it to check candidates in your own code.
@@ -25,7 +25,7 @@ print(list(schema["properties"]))
 ```
 
 ```text
-groundgate candidate, spec 0.13
+groundgate candidate, spec 1.0
 ['field', 'value']
 ['id', 'field', 'value', 'unit', 'key', 'proposer', 'evidence', 'search_region', 'confidence']
 ```

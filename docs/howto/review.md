@@ -1,6 +1,6 @@
 # Review flagged facts and keep receipts
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 groundgate admits what it can check and sends the rest to a person. This page shows how to give
 that person a review page, how to keep the receipts, and how to verify a receipt later. The lease
@@ -161,8 +161,8 @@ print(stored["receipt_sha256"][:23])
 ```
 
 ```text
-0.13 lease-0417 {'admitted': 1, 'needs_verification': 2, 'rejected': 1}
-sha256:3c2e4e61906583f9
+1.0 lease-0417 {'admitted': 1, 'needs_verification': 2, 'rejected': 1}
+sha256:1c4373ddd8fe841a
 ```
 
 A receipt holds digests of its inputs, not the inputs. To verify it later, you need the same
@@ -202,16 +202,15 @@ The digests in the output are cut to 16 digits:
 False
 coverage differs from the re-derived receipt
 summary differs from the re-derived receipt
-decision for candidate sha256:5f56b9da70c6a816... differs
-decision for candidate sha256:771957679c3e5052... differs
-decision for candidate sha256:a43ec953a184740f... differs
-decision for candidate sha256:e4fc65c1226666e9... differs
+decision for candidate sha256:2cbbd7502216c1cd... differs
+decision for candidate sha256:68fdcfc2f1476f8e... differs
+decision for candidate sha256:fc11456d0f1348bf... differs
 ```
 
 The changed rent is not in the text, so it is rejected. The required field `monthly_rent` then
 has no fact, so the coverage and the summary differ too. Decisions are sorted by the digest of
 their candidate. A changed candidate gets a new digest and can move other decisions. Here it
-moves three other decisions, so four decisions differ.
+moves two other decisions, so three decisions differ.
 
 `verify` does not say which input changed. It says which part of the receipt differs. To find
 the changed input, compare the digest of each stored input with the receipt. For a candidate,
@@ -235,7 +234,7 @@ print(check.problems)
 
 ```text
 False
-('receipt was decided under spec 0.4; this groundgate implements 0.13. groundgate 0.4.0 implements spec 0.4: verify the receipt with that release (SPEC 8.6)',)
+('receipt was decided under spec 0.4; this groundgate implements 1.0. groundgate 0.4.0 implements spec 0.4: verify the receipt with that release (SPEC 8.6)',)
 ```
 
 `verify` checks nothing more, and the problem names the release that verifies the receipt. Run
@@ -291,7 +290,7 @@ print(packet[:23])
 ```
 
 ```text
-sha256:84bb070e6eb2bdd6
+sha256:43ee4583f4f36632
 ```
 
 The same inputs give the same key. Later, `load_packet` gets each input back, and `verify`

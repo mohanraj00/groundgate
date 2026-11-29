@@ -1,6 +1,6 @@
 # Read documents, and DOCX and XLSX files
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate read` turns a file into the text that the extractor and `admit` both read. With
 `--document`, it also writes `document@1`: the same text plus a list of nodes, such as the

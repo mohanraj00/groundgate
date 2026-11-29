@@ -5,6 +5,12 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13,
+  and a receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
+  because its prefix is `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and
+  `verify` names that release. Spec 0.13 has no release, so for a receipt of spec 0.13 `verify`
+  names no release. `docs/stability.md` gives the steps to upgrade from 0.17.0. Each docs page
+  names the release 1.0.0 (#277).
 - `docs/stability.md` says what a 1.x release keeps, what it can add, and what waits for 2.0.0:
   the public API, the formats, the reason codes and the receipts. The status lines of
   `docs/design/packs.md` and `docs/design/extensions.md` give what is built (#751).
@@ -20,7 +26,8 @@ spec version, and receipts name the spec version they were decided under.
   instead of `v0.7.0`. The two tests pass with no code change in the seam program (#784).
 - SPEC §4.8 gives the rule that retires a built-in pack version. Only a new spec version
   retires a version, because a schema that names it becomes invalid. `admit` refuses a retired
-  version, and `verify` still reads a receipt that names it. 1.0 freezes the spec, so the rule
+  version. A receipt of an earlier spec version that names it verifies in the last release of
+  that spec version (SPEC §8.6). 1.0 freezes the spec, so the rule
   is in the text now. Spec 0.13 retires no version, so no decision and no receipt changes
   (#373).
 - docs/calibrate.md defines the output of `audit pick` (`groundgate_audit_pick`) and the audit

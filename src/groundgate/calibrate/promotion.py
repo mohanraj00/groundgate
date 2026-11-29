@@ -4,7 +4,7 @@
         --collection C [--base REF] --out OUT
 
 The step reads one report of ``calibrate measure`` and the draft profile of that report. It
-writes two texts in the formats of entelos v0.7.0: OUT/manifest.json, the content manifest of
+writes two texts in the formats of entelos v1.0.0: OUT/manifest.json, the content manifest of
 a profile promotion with the items ``measure`` and ``profile``, and OUT/summary.json, the
 measure summary. An approver outside groundgate compares each bound of the summary with its
 limit. The step decides nothing, and it calls no model.

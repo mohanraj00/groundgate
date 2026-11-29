@@ -1,6 +1,6 @@
 # groundgate store pin
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate store pin` writes the bytes of a source file to the store as a `source@1` object and
 prints its source pin. The pin records the digest of the bytes, the retrieval day and the
