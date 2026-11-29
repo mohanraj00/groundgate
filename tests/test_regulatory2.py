@@ -93,7 +93,15 @@ def test_the_committed_member_list_is_new_and_has_its_source_checks() -> None:
     checks = json.loads((HERE / "source_checks.json").read_text())["documents"]
     assert [c["id"] for c in checks] == [d["id"] for d in docs]
     assert all(not c["problems"] and c["notice"]["review"] == body["notice_review"] for c in checks)
-    assert not (HERE / "labels.json").exists() and "labels" not in manifest
+    # the labels are sealed (#750): the manifest pins the file, with one label for each slot
+    raw = (HERE / "labels.json").read_bytes()
+    pin = manifest["labels"]
+    assert pin["file"] == "labels.json"
+    assert pin["sha256"] == "sha256:" + hashlib.sha256(raw).hexdigest()
+    labels = json.loads(raw)["labels"]
+    slot_ids = [s["slot"] for s in json.loads((HERE / "slots.json").read_text())["slots"]]
+    assert [x["slot"] for x in labels] == slot_ids
+    assert pin["agree"] + pin["owner"] == len(labels)
 
 
 def test_the_committed_slots_follow_the_draw_rule_and_the_manifest_pins_them() -> None:

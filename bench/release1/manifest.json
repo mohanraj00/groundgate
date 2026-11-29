@@ -1281,5 +1281,12 @@
   "calibration": 60,
   "heldout": 300,
   "sha256": "sha256:d434c505b98dcafc8acaec4e613bc3deef43d70a73ecad2d1c0dd40cf7ec8abb"
+ },
+ "labels": {
+  "file": "labels.json",
+  "sha256": "sha256:73ab9b55818886bc945fd82fbc31b15e083d82627a1a0dccb1de80ffd80c94e4",
+  "sealed": "2026-11-28",
+  "agree": 279,
+  "owner": 81
  }
 }
