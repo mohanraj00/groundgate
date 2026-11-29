@@ -7,8 +7,10 @@ allocation. The parent then applies its real watchdog and its real mapping to a 
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -120,6 +122,57 @@ def test_a_child_that_stops_with_a_signal_gives_a_read_error(
     with pytest.raises(ReadError, match="stopped with signal SIGSEGV") as caught:
         read("x.pdf", data=b"%PDF-1.4")
     assert not isinstance(caught.value, ReadLimitError)
+
+
+@child
+def test_the_child_keeps_a_lower_hard_limit_of_its_parent() -> None:
+    pytest.importorskip("resource")
+    lower = "resource.setrlimit(resource.RLIMIT_CPU, (60, 60))\n"
+    if sys.platform.startswith("linux"):
+        lower += "resource.setrlimit(resource.RLIMIT_AS, (6 * 2**30, 6 * 2**30))\n"
+    script = (
+        "import resource\n" + lower + "from groundgate.read import read\n"
+        "print(read('x.html', data=b'<p>Hello</p>').text)\n"
+    )
+    done = subprocess.run([sys.executable, "-I", "-c", script], capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stderr.decode(errors="replace")
+    assert "Hello" in done.stdout.decode()
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    stat = Path(f"/proc/{pid}/stat")
+    with contextlib.suppress(OSError):
+        return stat.read_text().rsplit(")", 1)[1].split()[0] != "Z"  # a zombie is not alive
+    return True
+
+
+@child
+@pytest.mark.skipif(os.name != "posix", reason="a process group is POSIX only")
+@pytest.mark.parametrize("end", ["time.sleep(60)", "os.kill(os.getpid(), 9)"])
+def test_a_stop_kills_the_processes_that_the_child_started(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, end: str
+) -> None:
+    # A stand-in for tesseract: the child starts a process, then the parent stops the child
+    # (wall timeout), or the child stops with a signal. No process of the child stays.
+    monkeypatch.setattr(bound, "WALL_SECONDS", 1.0)
+    file = tmp_path / "pid"
+    _work(
+        monkeypatch,
+        "import subprocess\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        f"open({str(file)!r}, 'w').write(str(p.pid))\n" + end,
+    )
+    with pytest.raises(ReadError):
+        read("x.pdf", data=b"%PDF-1.4")
+    pid = int(file.read_text())
+    deadline = time.monotonic() + 10
+    while _alive(pid) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not _alive(pid)
 
 
 @child

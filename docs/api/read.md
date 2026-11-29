@@ -77,7 +77,11 @@ The memory check works like this on each platform:
 The memory check is a sample. One large allocation can go above 4 GiB between two samples,
 before the parent kills the child. The counts of each reader stay as the first layer for the
 known large allocations. The check reads the child only, not a `tesseract` program that the
-child starts for OCR. A text file is read in the process of the caller.
+child starts for OCR. The child runs in its own process group, so each stop also kills that
+`tesseract` program. A text file is read in the process of the caller.
+
+If the caller already has a lower hard limit for CPU time or address space, the child keeps
+that lower limit. An unprivileged process cannot raise a hard limit.
 
 A read near a limit can give a reading on one machine and a refusal on a slower machine. The
 counts do not depend on the machine, and they give the specific reason for most bad files.

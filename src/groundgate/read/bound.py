@@ -83,10 +83,19 @@ def apply_limits(limits: dict[str, Any]) -> None:
     except ImportError:  # pragma: no cover - a platform with no resource module
         return
     cpu = int(limits["cpu_seconds"])
-    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 5))
+    _lower(resource, resource.RLIMIT_CPU, cpu, cpu + 5)
     if sys.platform.startswith("linux"):
         address = int(limits["address_bytes"])
-        resource.setrlimit(resource.RLIMIT_AS, (address, address))
+        _lower(resource, resource.RLIMIT_AS, address, address)
+
+
+def _lower(resource: Any, which: int, soft: int, hard: int) -> None:
+    """Set a limit, but keep a lower hard limit that this process got from its parent. An
+    unprivileged process cannot raise its hard limit."""
+    _, inherited = resource.getrlimit(which)
+    if inherited != resource.RLIM_INFINITY:
+        soft, hard = min(soft, inherited), min(hard, inherited)
+    resource.setrlimit(which, (soft, hard))
 
 
 class _RusageInfoV2(ctypes.Structure):
@@ -155,7 +164,11 @@ def _exchange(request: bytes, source: bytes) -> _Result:
     """Run the child with ``request`` and ``source`` on stdin, under the limits."""
     try:
         proc = subprocess.Popen(
-            _argv(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            _argv(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=os.name == "posix",  # a process group: tesseract is in it
         )
     except OSError as e:
         raise ReadError(f"the reader process did not start ({e})") from e
@@ -171,8 +184,7 @@ def _exchange(request: bytes, source: bytes) -> _Result:
             size += len(block)
             if size > MAX_RESPONSE:
                 over.append(True)
-                with contextlib.suppress(OSError):
-                    proc.kill()
+                _kill(proc)
                 return
             out.append(block)
 
@@ -209,13 +221,14 @@ def _exchange(request: bytes, source: bytes) -> _Result:
             elif time.monotonic() > deadline:
                 stop = _Stop("time", "wall timeout", WALL_SECONDS, "seconds")
             if stop is not None:
-                proc.kill()
+                _kill(proc)
                 proc.wait()
                 break
     finally:
         if proc.poll() is None:  # an exception in the parent: do not leave the child
-            proc.kill()
+            _kill(proc)
             proc.wait()
+        _kill_group(proc.pid)  # a tesseract program of a child that stopped
         for t in threads:
             t.join(1.0)
         for stream in (proc.stdin, proc.stdout, proc.stderr):
@@ -224,6 +237,20 @@ def _exchange(request: bytes, source: bytes) -> _Result:
     if stop is None and over:
         stop = _Stop("response", "response limit", MAX_RESPONSE, "bytes")
     return _Result(proc.returncode, b"".join(out), bytes(err), stop)
+
+
+def _kill(proc: subprocess.Popen[bytes]) -> None:
+    """Kill the child and each process that it started."""
+    _kill_group(proc.pid)
+    with contextlib.suppress(OSError):
+        proc.kill()
+
+
+def _kill_group(pid: int) -> None:
+    killpg = getattr(os, "killpg", None)
+    if killpg is not None:
+        with contextlib.suppress(OSError):  # the group has no process now
+            killpg(pid, signal.SIGKILL)
 
 
 def _size(value: int | float, unit: str) -> str:
