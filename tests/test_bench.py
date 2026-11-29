@@ -1101,6 +1101,43 @@ def test_seal_refuses_an_open_disagreement_and_then_writes_the_owner_choice(
     assert manifest["labels"]["sha256"] == "sha256:" + __import__("hashlib").sha256(raw).hexdigest()
 
 
+def test_seal_takes_an_owner_decision_on_a_missing_row_and_refuses_one_with_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    label = _label_module()
+    here = tmp_path / "set"
+    here.mkdir()
+    slots = [
+        {"slot": f"r00{n}", "id": "cfr-1-1", "split": "heldout", "field": "f", "kind": "date"}
+        for n in (1, 2)
+    ]
+    (here / "slots.json").write_text(json.dumps({"slots": slots}))
+    (here / "manifest.json").write_text(json.dumps({"documents": []}))
+    monkeypatch.setattr(label, "HERE", here)
+    work = tmp_path / "work"
+    work.mkdir()
+    absent = {"status": "absent"}
+    rows = [  # r001: a failed absence check; r002: a failed pass b job
+        {"slot": "r001", "state": "missing", "a": absent, "b": absent, "absence_checks": []},
+        {"slot": "r002", "state": "missing", "a": absent, "b": None, "absence_checks": []},
+    ]
+    (work / "compare.json").write_text(json.dumps(rows))
+    args = type("Args", (), {"work": work})
+    (work / "decisions.json").write_text(json.dumps({"r001": {"choice": "a"}}))
+    assert label.seal(args) == 1  # r002 has no decision
+    assert not (here / "labels.json").exists()
+    decided = {"r001": {"choice": "a"}, "r002": {"choice": "b"}}
+    (work / "decisions.json").write_text(json.dumps(decided))
+    assert label.seal(args) == 1  # pass b gave no answer for r002
+    assert not (here / "labels.json").exists()
+    decided["r002"] = {"choice": "other", "value": "2026-01-01", "unit": None}
+    (work / "decisions.json").write_text(json.dumps(decided))
+    assert label.seal(args) == 0
+    sealed = {x["slot"]: x for x in json.loads((here / "labels.json").read_text())["labels"]}
+    assert sealed["r001"]["status"] == "absent" and sealed["r001"]["decided_by"] == "owner"
+    assert sealed["r002"]["value"] == "2026-01-01" and sealed["r002"]["decided_by"] == "owner"
+
+
 def test_an_answer_with_no_value_or_no_absence_check_does_not_agree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
