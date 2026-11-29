@@ -6,6 +6,7 @@ import base64
 import random
 import tracemalloc
 import zlib
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -171,7 +172,7 @@ def test_the_counted_filters_give_the_bytes_of_pdfminer() -> None:
     assert limits._rldecode(budget)(rle) == runlength.rldecode(rle) == b"abcAAAz"
     a85 = b"<~" + base64.a85encode(b"Man is distinguished" + bytes(8)) + b"~>"
     assert b"z" in a85
-    assert limits._ascii85(budget, ascii85.ascii85decode)(a85) == ascii85.ascii85decode(a85)
+    assert limits._ascii85(budget)(a85) == ascii85.ascii85decode(a85)
     hexdata = b"48 65 6c 6c 6F 2>"
     assert limits._asciihex(budget, ascii85.asciihexdecode)(hexdata) == b"Hello "
     code = bytes([0x80, 0x0B, 0x60, 0x50, 0x22, 0x0C, 0x0C, 0x85, 0x01])
@@ -182,13 +183,17 @@ def test_the_counted_filters_give_the_bytes_of_pdfminer() -> None:
     assert budget.decoded > 0
 
 
-def test_the_counted_filters_use_memory_near_the_output_size() -> None:
+def test_the_counted_filters_use_memory_near_the_output_size(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(limits, "A85_CHUNK", 2**10)
     data = random.Random(749).randbytes(2**18)
     bad_checksum = zlib.compress(data, 0)[:-4] + b"\0\0\0\0"
     one_byte_runs = b"".join(bytes([0, b]) for b in data[: 2**17])
     cases = [
         (limits._corrupted, bad_checksum, data),
         (limits._rldecode, one_byte_runs, data[: 2**17]),
+        (limits._ascii85, b"<~" + base64.a85encode(data, wrapcol=76) + b"~>", data),
     ]
     for make, stream, expected in cases:
         decode = make(limits.Budget())
@@ -202,6 +207,32 @@ def test_the_counted_filters_use_memory_near_the_output_size() -> None:
         assert peak < 4 * len(expected)
 
 
+def test_the_counted_ascii85_acts_as_pdfminer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(limits, "A85_CHUNK", 7)
+    rng = random.Random(749)
+
+    def result(decode: Callable[[bytes], bytes], data: bytes) -> object:
+        try:
+            return decode(data)
+        except ValueError as e:
+            return str(e)
+
+    for _ in range(3000):
+        raw = bytes(rng.choice([0, 0, rng.randrange(256)]) for _ in range(rng.randrange(30)))
+        enc = bytearray(base64.a85encode(raw))
+        for _ in range(rng.randrange(6)):
+            enc.insert(rng.randrange(len(enc) + 1), rng.choice(b" \n\t\r\x0b\x0cz!u~<>"))
+        head = bytes(rng.choice(b" \n<~") for _ in range(rng.randrange(4)))
+        tail = bytes(rng.choice(b" \n>~") for _ in range(rng.randrange(4)))
+        data = head + bytes(enc) + tail
+        assert result(limits._ascii85(limits.Budget()), data) == result(
+            ascii85.ascii85decode, data
+        ), data
+    # pdfminer's patterns for the start and the end take minutes for this.
+    spaces = b" " * 2**20
+    assert limits._ascii85(limits.Budget())(spaces + b"<~z~>" + spaces) == bytes(4)
+
+
 def test_a_fax_stream_has_a_width_limit_and_counts_each_row(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -212,6 +243,11 @@ def test_a_fax_stream_has_a_width_limit_and_counts_each_row(
     monkeypatch.setattr(limits, "MAX_DECODED", 1000)
     with pytest.raises(limits.Over):
         limits._ccitt(limits.Budget())(b"\xff" * 20, {"K": -1, "Columns": 64})
+    monkeypatch.setattr(limits, "MAX_FAX_PIXELS", 1000)
+    budget = limits.Budget()
+    with pytest.raises(limits.Over, match="pixels"):
+        limits._ccitt(budget)(b"\xff" * 20, {"K": -1, "Columns": 1})
+    assert budget.decoded < 100
 
 
 def test_a_run_length_stream_counts_each_run_before_it_is_made(

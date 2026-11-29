@@ -9,7 +9,9 @@ stream, and one page can hold many text boxes that pdfminer groups pair by pair.
   above the limit, so the memory stays near the limit.
 - MAX_CONTENT: the bytes of the content streams that the interpreter runs. A stream counts each
   time that it runs, and each run adds CONTENT_RUN, so many small forms count too.
-- MAX_FAX_COLUMNS: the width of a CCITTFaxDecode stream.
+- MAX_FAX_COLUMNS and MAX_FAX_PIXELS: the width of a CCITTFaxDecode stream, and the pixels
+  that these streams give in the read. pdfminer decodes a fax row pixel by pixel in Python,
+  so each row also counts FAX_ROW pixels for its fixed work.
 - MAX_PAGE_OBJECTS and MAX_CHARS: the characters, paths and images of one page, and the
   characters of the read.
 - MAX_TEXT_BOXES and MAX_LAYOUT_WORK: the text boxes that layout groups in one page or form,
@@ -25,6 +27,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import re
 import zlib
 from collections.abc import Iterator, Sequence
 from typing import Any
@@ -37,6 +40,8 @@ CONTENT_RUN = 2**12  # the cost of one run of content streams, in bytes
 MAX_PAGE_OBJECTS = 2**19  # the characters, paths and images of one page
 MAX_CHARS = 2**24  # the characters of one read
 MAX_FAX_COLUMNS = 2**16  # the width of a CCITTFaxDecode stream, in pixels
+MAX_FAX_PIXELS = 2**24  # the pixels of the CCITTFaxDecode streams of one read
+FAX_ROW = 16  # the cost of one fax row, in pixels
 MAX_TEXT_BOXES = 4_000  # the text boxes that layout groups in one page or form
 MAX_LAYOUT_WORK = 2**25  # the sum of the squares of the text box counts in one read
 
@@ -54,6 +59,7 @@ class Budget:
         self.chars = 0
         self.page_objects = 0
         self.layout = 0
+        self.fax = 0
 
     def left(self) -> int:
         return MAX_DECODED - self.decoded
@@ -62,6 +68,13 @@ class Budget:
         self.decoded += n
         if self.decoded > MAX_DECODED:
             raise Over(f"the streams of the PDF expand to more than {MAX_DECODED} bytes")
+
+    def fax_row(self, width: int) -> None:
+        self.fax += width + FAX_ROW
+        if self.fax > MAX_FAX_PIXELS:
+            raise Over(
+                f"the CCITTFaxDecode streams of the PDF have more than {MAX_FAX_PIXELS} pixels"
+            )
 
     def run(self, n: int) -> None:
         self.content += CONTENT_RUN + n
@@ -169,15 +182,71 @@ def _rldecode(budget: Budget) -> Any:
     return rldecode
 
 
-def _ascii85(budget: Budget, decode: Any) -> Any:
+A85_CHUNK = 2**16
+_SPACE = b" \t\n\r\f\v"  # \s of a bytes pattern
+_A85_IGNORED = b" \t\n\r\v"  # the default ignorechars of a85decode
+
+
+_LEAD = re.compile(rb"\s*")
+
+
+def _trail(data: bytes, lo: int, hi: int) -> int:
+    """The end of ``data[lo:hi]`` without its trailing white space."""
+    while hi > lo:
+        start = max(lo, hi - 4096)
+        n = len(data[start:hi].rstrip(_SPACE))
+        if n:
+            return start + n
+        hi = start
+    return lo
+
+
+def _a85_bounds(data: bytes) -> tuple[int, int]:
+    """The part of ``data`` that pdfminer's ``start_re`` and ``end_re`` keep: a leading ``<~``
+    or ``~`` and a trailing ``~>`` or ``~`` go, with the white space around them. The two
+    patterns backtrack, so their time grows with the square of a run of white space."""
+    begin = 0
+    j = _LEAD.match(data).end()  # type: ignore[union-attr]
+    if data[j : j + 1] == b"<":
+        j = _LEAD.match(data, j + 1).end()  # type: ignore[union-attr]
+    if data[j : j + 1] == b"~":
+        begin = _LEAD.match(data, j + 1).end()  # type: ignore[union-attr]
+    stop = len(data)
+    k = _trail(data, begin, stop)
+    if k > begin and data[k - 1] == ord(">"):
+        m = _trail(data, begin, k - 1)
+        if m > begin and data[m - 1] == ord("~"):
+            return begin, _trail(data, begin, m - 1)
+    if k > begin and data[k - 1] == ord("~"):
+        stop = _trail(data, begin, k - 1)
+    return begin, stop
+
+
+def _ascii85(budget: Budget) -> Any:
+    from base64 import a85decode
+
     def ascii85decode(data: bytes) -> bytes:
         """pdfminer's ``ascii85decode``, counted. A ``z`` gives 4 bytes and 5 other characters
-        give at most 4, so the output is at most ``len(data) + 3 * (number of z)`` bytes."""
+        give at most 4, so the output is at most ``len(data) + 3 * (number of z)`` bytes.
+        ``a85decode`` keeps a list of 4-byte parts, so this decodes about A85_CHUNK characters
+        at a time. Each part starts and stops at the start of a 5-character group."""
         if len(data) + 3 * data.count(b"z") > budget.left():
             raise Over(f"the streams of the PDF expand to more than {MAX_DECODED} bytes")
-        out: bytes = decode(data)
-        budget.decode(len(out))
-        return out
+        i, stop = _a85_bounds(data)
+        out = bytearray()
+        while i < stop:
+            end = min(i + A85_CHUNK, stop)
+            skip = data.count(b"z", i, end) + sum(data.count(c, i, end) for c in _A85_IGNORED)
+            group = (end - i - skip) % 5
+            while group and end < stop:
+                if data[end] != 122 and data[end] not in _A85_IGNORED:  # 122 is "z"
+                    group = (group + 1) % 5
+                end += 1
+            part = a85decode(data[i:end])
+            budget.decode(len(part))
+            out += part
+            i = end
+        return bytes(out)
 
     return ascii85decode
 
@@ -207,6 +276,7 @@ def _ccitt(budget: Budget) -> Any:
 
         def output_line(self, y: int, bits: Sequence[int]) -> None:
             budget.decode(self.width)
+            budget.fax_row(self.width)
             super().output_line(y, bits)
             self.rows += self._buf
             self._buf = b""
@@ -276,7 +346,7 @@ def bounded(budget: Budget) -> Iterator[None]:
         (pdftypes, "decompress_corrupted", _corrupted(budget)),
         (pdftypes, "lzwdecode", _lzw(budget)),
         (pdftypes, "rldecode", _rldecode(budget)),
-        (pdftypes, "ascii85decode", _ascii85(budget, ascii85.ascii85decode)),
+        (pdftypes, "ascii85decode", _ascii85(budget)),
         (pdftypes, "asciihexdecode", _asciihex(budget, ascii85.asciihexdecode)),
         (pdftypes, "ccittfaxdecode", _ccitt(budget)),
         (interpreter, "render_contents", run(interpreter.render_contents)),
