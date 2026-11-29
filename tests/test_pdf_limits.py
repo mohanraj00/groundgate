@@ -281,6 +281,15 @@ def test_a_predictor_row_has_a_limit_before_pdfminer_makes_it() -> None:
     assert pdftypes.apply_png_predictor is utils.apply_png_predictor
 
 
+def test_a_pdfminer_with_no_tiff_predictor_still_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delattr(utils, "apply_tiff_predictor")
+    monkeypatch.delattr(pdftypes, "apply_tiff_predictor")
+    text, *_ = read_pdf("x.pdf", data=make_pdf([[(72, 700, "Hello there")]]))
+    assert "Hello there" in text
+    assert not hasattr(pdftypes, "apply_tiff_predictor")
+    assert pdftypes.apply_png_predictor is utils.apply_png_predictor
+
+
 def test_the_counted_predictors_give_the_bytes_of_pdfminer_and_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

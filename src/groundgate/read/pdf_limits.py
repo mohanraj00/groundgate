@@ -458,7 +458,6 @@ def bounded(budget: Budget) -> Iterator[None]:
         (pdftypes, "ascii85decode", _ascii85(budget)),
         (pdftypes, "asciihexdecode", _asciihex(budget)),
         (pdftypes, "apply_png_predictor", _predictor(budget, utils.apply_png_predictor)),
-        (pdftypes, "apply_tiff_predictor", _predictor(budget, utils.apply_tiff_predictor)),
         (pdftypes, "ccittfaxdecode", _ccitt(budget)),
         (interpreter, "render_contents", run(interpreter.render_contents)),
         (analyzer, "render_char", counted_object(analyzer.render_char, True)),
@@ -467,6 +466,10 @@ def bounded(budget: Budget) -> Iterator[None]:
         (container, "group_textboxes", grouped(container.group_textboxes)),
         *path_ops(interpreter),
     ]
+    # An older pdfminer.six has no TIFF predictor, so there is nothing to count.
+    tiff = getattr(utils, "apply_tiff_predictor", None)
+    if tiff is not None and "apply_tiff_predictor" in vars(pdftypes):
+        patches.append((pdftypes, "apply_tiff_predictor", _predictor(budget, tiff)))
     saved = [(owner, name, owner.__dict__[name]) for owner, name, _ in patches]
     try:
         for owner, name, value in patches:
