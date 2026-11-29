@@ -97,6 +97,7 @@ package. The core has no dependencies. The extras `groundgate[pdf]`, `groundgate
 - [docs/howto/own-model.md](docs/howto/own-model.md): from a document and your own model to a
   receipt.
 - [docs/guide.md](docs/guide.md): the reference for each input, each policy key and each code.
+- [docs/stability.md](docs/stability.md): what 1.x keeps stable, and what waits for 2.0.0.
 - [SPEC.md](SPEC.md): the rules of each decision. [conformance/](conformance) has the vectors
   that another implementation must pass.
 - [examples/irs-590a](examples/irs-590a): the full pipeline on an IRS publication, with cached
