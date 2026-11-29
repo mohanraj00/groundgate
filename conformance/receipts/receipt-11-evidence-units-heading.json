@@ -34,21 +34,21 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:fd4e0aa0154b74fa17e38bedd0397a328303b1a94f58413686cf9fed94b2ed32",
+    "sha256": "sha256:4fe09c09a4b73ba324247ff22e31f6b3a7d3c67c71115790181e7b183b814995",
     "source": null,
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "schema_sha256": "sha256:6c4d7d8e36c98d8cb3bd04c6d83778d970f43fa8393e084a033bb496ee93d059",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:771b6d737612bb38ffc299148c1adde34a843f59814519e69de4efd4a4be13bc",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "w2",
-     "candidate_sha256": "sha256:296517bf24e2a5df483472f85212dff74adcb25d42b8e30d4649317cf285b2a8",
+     "candidate_sha256": "sha256:7ad43628b03eb733e0daa094779705dd31407b29289dfc56c751ab539acd829c",
      "field": "usd",
      "key": null,
      "proposer": null,
@@ -114,7 +114,7 @@
     "needs_verification": 1,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:d27baed75bd252b717aa682b8427456e37966ecc06fb8ab8146ba48c717873c1"
+   "receipt_sha256": "sha256:93242764f75a2436cf337c4db85640c047705a87785bfbf7a0520065a26517bd"
   }
  }
 }

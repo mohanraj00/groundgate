@@ -178,7 +178,7 @@ def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
         (call("POST", "/api/answer", {**good, "task": "../../logs"}), 400),
         # rule 8: an answer that its task does not permit
         (call("POST", "/api/answer", answer(tasks["revenue"], "confirm")), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision=2)), 400),
+        (call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision=0)), 400),
         (call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision="0")), 400),
         (call("POST", "/api/answer", answer(tasks["revenue"], "accept")), 400),
         (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", decision=1)), 400),

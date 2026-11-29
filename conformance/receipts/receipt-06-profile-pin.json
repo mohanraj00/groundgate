@@ -49,10 +49,10 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:4b7768e90d805e90b345af7673f239d4058888daf7fd3cce671c31d6570674d4",
+    "sha256": "sha256:0cd8cf0cf3dec227070624ee69976879ae3668c540dd3034b668e57038fbcc8f",
     "source": null,
     "doubt_sha256": null
    },
@@ -61,7 +61,7 @@
    "profile": {
     "id": "fees-test",
     "version": "1.0.0",
-    "sha256": "sha256:598146b8d907039962ffb2056f6f87478bd02cfa7da9eb68899958e129d46c93"
+    "sha256": "sha256:0d22c5759b9f40d267eed3a147ac623f186d61a0d9dbb393081927932992b88d"
    },
    "pin": {
     "source_sha256": "sha256:0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
@@ -72,12 +72,12 @@
     "label": null,
     "sha256": "sha256:802727e1d933e09b712987759451632b7282807afe04ad92563a99f0bfcce54e"
    },
-   "schema_sha256": "sha256:594f9ba43b750c1d57f3833300a8afed3bddb3a63da61b34afcc88d5c9d9d8cb",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:905d25ffe33fddfb24aa4c48072da8f3f8cf06da21493665a645bf7aeec74ae2",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "p1",
-     "candidate_sha256": "sha256:fad03bd7b51bee280f277f7cffead16e53161fd9c61a398d4919876b6b857e7c",
+     "candidate_sha256": "sha256:becad355aa7458b4becfed3630dd16f6d9613c6808d3951e6cb3a0d885de3bdd",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -111,7 +111,7 @@
     "needs_verification": 0,
     "rejected": 0
    },
-   "receipt_sha256": "sha256:b592c71ccb3c7056fc58e145ce373480dde585bc18206272087557e55bb982dd"
+   "receipt_sha256": "sha256:7150efe592d3b68ecbb71d36476ab91170b8e0e91f474d952e0f039e0be5a881"
   }
  }
 }

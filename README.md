@@ -7,7 +7,7 @@
 
 **LLMs propose facts. groundgate decides which ones you can trust.**
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 An LLM extracts most values from a document correctly, but not all. A wrong value often cites a
 real place in the document, so a check of the quote does not find it. groundgate checks the
@@ -184,7 +184,7 @@ tells which wrong values got through, and why:
 
 ## Status
 
-Alpha. The main branch implements spec 0.13. groundgate 0.17.0 on PyPI is the last release of
+Alpha. The main branch implements spec 1.0, for the release 1.0.0. groundgate 0.17.0 on PyPI is the last release of
 spec 0.12. A receipt names the spec version that decided it, and only a release with that spec
 version verifies it. [CHANGELOG.md](CHANGELOG.md) lists what
 each version changes, with its measure.

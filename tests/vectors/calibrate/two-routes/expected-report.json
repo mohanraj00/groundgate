@@ -6,7 +6,7 @@
  },
  "draft_profile": {
   "id": "rates-test",
-  "sha256": "sha256:56c3ff9c7659193c241eb979f6d0590d0422a6bdc7abf44dde88db60403a5e40",
+  "sha256": "sha256:00c3ed5fcff014e1962fd805c13cecaef4d4798d115307caf23a623541bdd20c",
   "version": "1.0.1"
  },
  "fields": {
@@ -108,10 +108,10 @@
  },
  "profile": {
   "id": "rates-test",
-  "sha256": "sha256:fc0d1aeb8fd0d6cfaaf48373c3a89896d9ff3cbc8d5e700e4093a9abce130899",
+  "sha256": "sha256:a9e82ee365d4ccb925a910616e3a1a8833fa5f278863973b5b625acc8738b5a6",
   "version": "1.0.0"
  },
- "spec": "0.13",
+ "spec": "1.0",
  "split_sha256": "sha256:524f2ad03c39ffd7f48a11d96da41a9a3d567de30a7ad0b2f61a9d883c573460",
  "target": "0.7"
 }

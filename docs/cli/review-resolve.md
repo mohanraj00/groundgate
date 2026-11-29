@@ -1,6 +1,6 @@
 # groundgate review resolve
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate review resolve` reads the answers to the tasks of one packet and gives the final
 value of each slot. It runs `admit` again for each correction, so a value that a person types

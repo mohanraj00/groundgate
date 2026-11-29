@@ -1,6 +1,6 @@
 # gg.digest()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `digest` gives the SHA-256 digest of an object as groundgate computes it (SPEC §6). Use it to
 find the candidate that a decision names, or to check a digest in a receipt.

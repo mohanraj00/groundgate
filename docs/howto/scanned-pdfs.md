@@ -1,6 +1,6 @@
 # Read scanned PDFs
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 A scanned page is an image. It has no text layer, so `groundgate read` gives no text for it
 until OCR reads the image. An OCR word can be wrong, and the text is then the reader's text, not

@@ -82,67 +82,21 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:df9bc584664983db7d92c784e113ee9b06d2ac54f7484de31837e30ccdc8929b",
+    "sha256": "sha256:3a2b191fb1151d564d2b22830e2e7c7680d972fe4896286448de262254527ecc",
     "source": null,
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "schema_sha256": "sha256:bd617accbec81d419de8c16523174790f4891b22ab0ffc6de36aeeb2b664f4d5",
-   "policy_sha256": "sha256:81105c8f705d7c4bc883de1e9e97273af4e0a4bf439d3ec31b752332ad3d2c82",
+   "schema_sha256": "sha256:d866e06619f3947a108d767b809320a593a44d4e01949ddd9c5e9a413e013a6e",
+   "policy_sha256": "sha256:676fafbc465f94701881fcfe65611b49649c437c60eb1c3897c1156611fc5374",
    "decisions": [
     {
-     "candidate_id": "t2",
-     "candidate_sha256": "sha256:1ce727d9e3d165c5c29e2cf50efdb61e6fb7a4af0a51c3ae332089aac9104174",
-     "field": "tolls.toll",
-     "key": null,
-     "proposer": null,
-     "outcome": "admitted",
-     "codes": [],
-     "value": "12.5",
-     "unit": "USD",
-     "source": "document",
-     "ref": null,
-     "url": null,
-     "evidence": {
-      "start": 12,
-      "end": 18
-     },
-     "parts": [],
-     "missing": [],
-     "packs": [],
-     "record": "1"
-    },
-    {
-     "candidate_id": "t3",
-     "candidate_sha256": "sha256:bdf95472b5e0285fe0fcb30553d9b3dab45746758697d1dd3a8597e9d10623c0",
-     "field": "tolls.lock",
-     "key": null,
-     "proposer": null,
-     "outcome": "needs_verification",
-     "codes": [
-      "RECORD_NOT_ADMITTED"
-     ],
-     "value": "Eisenhower",
-     "unit": null,
-     "source": "document",
-     "ref": null,
-     "url": null,
-     "evidence": {
-      "start": 19,
-      "end": 29
-     },
-     "parts": [],
-     "missing": [],
-     "packs": [],
-     "record": "2"
-    },
-    {
      "candidate_id": "t4",
-     "candidate_sha256": "sha256:c912e1a4a27585bab168169a3e4861e0ef5da0e4b1f27480a76e4c7fbc53970f",
+     "candidate_sha256": "sha256:831f426caffec8cfabf8a0bc2cebff0fb41f0532f89acfab23ceb93a988a1130",
      "field": "tolls.toll",
      "key": null,
      "proposer": "structure",
@@ -165,8 +119,32 @@
      "record": "2"
     },
     {
+     "candidate_id": "t3",
+     "candidate_sha256": "sha256:d0d4338104a098991828d24f1343745d5588bc28ec6aa3da6cf01102e029aef1",
+     "field": "tolls.lock",
+     "key": null,
+     "proposer": null,
+     "outcome": "needs_verification",
+     "codes": [
+      "RECORD_NOT_ADMITTED"
+     ],
+     "value": "Eisenhower",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 19,
+      "end": 29
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "record": "2"
+    },
+    {
      "candidate_id": "t1",
-     "candidate_sha256": "sha256:f5de52975abee9a8b983e4c6912bb58db89dd658761d54324c1ef473c6983d26",
+     "candidate_sha256": "sha256:d8d7e2f3b3e44c1e5b20ecb4f638a01ef1710dd9021d94e8bbbb972ead860d68",
      "field": "tolls.lock",
      "key": null,
      "proposer": null,
@@ -180,6 +158,28 @@
      "evidence": {
       "start": 6,
       "end": 11
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "record": "1"
+    },
+    {
+     "candidate_id": "t2",
+     "candidate_sha256": "sha256:f313cf7581d4e7903b904a15321ca310b55ffe5249596b84f4ed9c0b492c6ba4",
+     "field": "tolls.toll",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "12.5",
+     "unit": "USD",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 12,
+      "end": 18
      },
      "parts": [],
      "missing": [],
@@ -229,7 +229,7 @@
     "needs_verification": 1,
     "rejected": 1
    },
-   "receipt_sha256": "sha256:858bb098ade6a0c22004061663e2b9b5ff79e76f45ce4b4d2a57dfc8ad90847b"
+   "receipt_sha256": "sha256:de8e8356277c0dd95000a321c7bf17944056f4706ceb33a066a8e487c6946650"
   }
  }
 }

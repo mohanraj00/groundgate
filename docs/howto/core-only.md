@@ -1,6 +1,6 @@
 # Use only the core: admit, verify and the receipt
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 groundgate is one package, but you do not need all of it. If your app already has a reader, a
 model loop and a review queue, you need three things: `admit`, `verify` and the receipt. They are
@@ -70,9 +70,9 @@ for d in receipt.decisions:
 ```
 
 ```text
-needs_verification  tax         992    READ_DOUBT
 rejected            total_due   13932  VALUE_NOT_IN_EVIDENCE
 admitted            net_amount  12400
+needs_verification  tax         992    READ_DOUBT
 ```
 
 The model swapped two digits of the total, so the quote does not hold its value. The tax is in

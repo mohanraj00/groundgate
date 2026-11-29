@@ -1,6 +1,6 @@
 # groundgate.read.read()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `read` turns a file into the NFC text that the extractor and `admit` both read. For a PDF, it
 also gives the page and the box of each word.

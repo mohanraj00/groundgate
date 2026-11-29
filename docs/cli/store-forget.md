@@ -1,6 +1,6 @@
 # groundgate store forget
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate store forget` removes the objects of a packet that hold document data, and records
 each deletion with its time and reason in `logs/deleted.jsonl`. Use it when you must delete a

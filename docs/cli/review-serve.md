@@ -1,6 +1,6 @@
 # groundgate review serve
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate review serve` serves the review page of a store on `127.0.0.1`. A person answers
 each task in the browser, and the page writes each answer to the answer log of the reviewer.

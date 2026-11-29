@@ -1,6 +1,6 @@
 # groundgate schema
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate schema` writes the JSON Schema for the output of an extractor. Give it to a model as
 its structured output format, so that each candidate has the shape that `admit` reads.

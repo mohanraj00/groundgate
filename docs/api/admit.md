@@ -1,6 +1,6 @@
 # gg.admit()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `admit` decides each candidate against the text that it cites, and returns one receipt. The
 decision uses fixed rules and no model.

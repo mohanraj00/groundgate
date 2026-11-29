@@ -1,6 +1,6 @@
 # Keep pack files with receipts
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 A receipt names each pack that decided it, by id, version and digest. It does not hold the pack.
 To verify the receipt later, `verify` needs each pack again with the same digest. groundgate
@@ -44,8 +44,8 @@ for entry in receipt.to_dict()["packs"]:
 ```
 
 ```text
-grant admitted
 term admitted
+grant admitted
 lac-x-myapp 1.0.0 sha256:8b6a2af1f165caa8
 ```
 

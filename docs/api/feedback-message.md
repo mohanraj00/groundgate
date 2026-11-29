@@ -1,6 +1,6 @@
 # gg.feedback_message()
 
-Release: main, before 1.0.0 (spec 0.13).
+Release: 1.0.0 (spec 1.0).
 
 `feedback_message` builds a text for the extractor from one decision. The text says what to
 cite in a new answer. It returns `None` when a new answer cannot fix the decision.

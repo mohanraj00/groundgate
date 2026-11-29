@@ -53,21 +53,21 @@
  ],
  "expected": {
   "receipt": {
-   "groundgate": "0.13",
+   "groundgate": "1.0",
    "document": {
     "id": null,
-    "sha256": "sha256:4b7768e90d805e90b345af7673f239d4058888daf7fd3cce671c31d6570674d4",
+    "sha256": "sha256:0cd8cf0cf3dec227070624ee69976879ae3668c540dd3034b668e57038fbcc8f",
     "source": null,
     "doubt_sha256": null
    },
    "references": [],
    "packs": [],
-   "schema_sha256": "sha256:ae72d3246e635d209aeb442337a54818864f22247a4df9544681dd727ba5f4ca",
-   "policy_sha256": "sha256:5821d11e48837f67639e6db5e307b099d3864324eb6d6c5220b01f5f7f6c4232",
+   "schema_sha256": "sha256:22a344ef6fc3c0567df46f8f7874e241b9e9cafeeed67b3451997ac2606b25f8",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
    "decisions": [
     {
      "candidate_id": "r6",
-     "candidate_sha256": "sha256:555dc461321077fa81dd5999412c08fec47b5fa6a8f21369fc82ef0a9e4c3d41",
+     "candidate_sha256": "sha256:3dcb70210b443021ff12ffb6bc56ccfa7bdaa07024e2e34808484b4f3670c8b3",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -86,8 +86,68 @@
      "packs": []
     },
     {
+     "candidate_id": null,
+     "candidate_sha256": "sha256:472f2d363f61cf8fc32251a9712adbef9ef35772b7e2b740e883538ca9c39fc5",
+     "field": "price",
+     "key": null,
+     "proposer": null,
+     "outcome": "rejected",
+     "codes": [
+      "FIELD_UNKNOWN"
+     ],
+     "value": null,
+     "unit": "mg",
+     "source": null,
+     "ref": null,
+     "url": null,
+     "evidence": null,
+     "parts": [],
+     "missing": [],
+     "packs": []
+    },
+    {
+     "candidate_id": 7,
+     "candidate_sha256": "sha256:49c580d73f592b86a6c2efbf58e718b2362d26fc57b3e44fbb3d06ae46a0aeca",
+     "field": "fee",
+     "key": null,
+     "proposer": null,
+     "outcome": "rejected",
+     "codes": [
+      "NULL_STRING_LITERAL"
+     ],
+     "value": null,
+     "unit": "USD",
+     "source": null,
+     "ref": null,
+     "url": null,
+     "evidence": null,
+     "parts": [],
+     "missing": [],
+     "packs": []
+    },
+    {
+     "candidate_id": null,
+     "candidate_sha256": "sha256:73520af0fea86d0b77726a75ff787c7a931602cb4b54e7c50e77772c6c2f34c6",
+     "field": null,
+     "key": null,
+     "proposer": null,
+     "outcome": "rejected",
+     "codes": [
+      "CANDIDATE_INVALID"
+     ],
+     "value": null,
+     "unit": null,
+     "source": null,
+     "ref": null,
+     "url": null,
+     "evidence": null,
+     "parts": [],
+     "missing": [],
+     "packs": []
+    },
+    {
      "candidate_id": "r5",
-     "candidate_sha256": "sha256:72b70818deebc2b6f846b639e823b64f6fa2c916a935acfae3c546c3e2bcac3f",
+     "candidate_sha256": "sha256:ba1a598689e6a48fb47b2f2a558d11495739e75cba7eed29e1d059567c10ddb0",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -109,28 +169,8 @@
      "packs": []
     },
     {
-     "candidate_id": null,
-     "candidate_sha256": "sha256:76fdecb9c7425da82a42e8f93c304f5fa8d6346917c12f826bf83265b2c84e5e",
-     "field": null,
-     "key": null,
-     "proposer": null,
-     "outcome": "rejected",
-     "codes": [
-      "CANDIDATE_INVALID"
-     ],
-     "value": null,
-     "unit": null,
-     "source": null,
-     "ref": null,
-     "url": null,
-     "evidence": null,
-     "parts": [],
-     "missing": [],
-     "packs": []
-    },
-    {
      "candidate_id": "r4",
-     "candidate_sha256": "sha256:acf3297273e237f49f6d4f0fb07b96c4ce5a27e8b0a8479ec2e55d03e09e4788",
+     "candidate_sha256": "sha256:dcecaef4fc1c0cf4525fa6efc44e30dc3675fc8c61710c9955c61b0faca05345",
      "field": "fee",
      "key": null,
      "proposer": null,
@@ -139,46 +179,6 @@
       "NO_EVIDENCE"
      ],
      "value": "90",
-     "unit": "USD",
-     "source": null,
-     "ref": null,
-     "url": null,
-     "evidence": null,
-     "parts": [],
-     "missing": [],
-     "packs": []
-    },
-    {
-     "candidate_id": null,
-     "candidate_sha256": "sha256:b32610c83cd9f660f8223b0b584499e99825125527a20a9e28bb3ea5bc719daf",
-     "field": "price",
-     "key": null,
-     "proposer": null,
-     "outcome": "rejected",
-     "codes": [
-      "FIELD_UNKNOWN"
-     ],
-     "value": null,
-     "unit": "mg",
-     "source": null,
-     "ref": null,
-     "url": null,
-     "evidence": null,
-     "parts": [],
-     "missing": [],
-     "packs": []
-    },
-    {
-     "candidate_id": 7,
-     "candidate_sha256": "sha256:ccf028ea267dba8014777c42288266768aa859cd2c18b58bde7ccc77abc527e7",
-     "field": "fee",
-     "key": null,
-     "proposer": null,
-     "outcome": "rejected",
-     "codes": [
-      "NULL_STRING_LITERAL"
-     ],
-     "value": null,
      "unit": "USD",
      "source": null,
      "ref": null,
@@ -196,7 +196,7 @@
     "needs_verification": 0,
     "rejected": 6
    },
-   "receipt_sha256": "sha256:483abca79439a246a7fa49acdb18bbe3b518ee013d25f4ac94c914b929bded19"
+   "receipt_sha256": "sha256:051af8f7fc1b036ce52ab05c78c4d56c039ec5952750e4f61e5a5fe256a11941"
   }
  }
 }

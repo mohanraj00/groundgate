@@ -9,6 +9,12 @@ spec version, and receipts name the spec version they were decided under.
   a time limit (900 s of CPU, 1800 s of wall time) and a memory limit (4 GiB). A read above a
   limit gives `ReadLimitError` with a `read-refusal@1` receipt, and `groundgate read --refusal`
   writes it. The constitution is now version 3: a third module starts a process (#791).
+- Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13,
+  and a receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
+  because its prefix is `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and
+  `verify` names that release. Spec 0.13 has no release, so for a receipt of spec 0.13 `verify`
+  names no release. `docs/stability.md` gives the steps to upgrade from 0.17.0. Each docs page
+  names the release 1.0.0 (#277).
 - A PDF read has a decoded-bytes budget and limits on the file size, the pages, the content
   streams that it runs, the path segments of a page and the layout work. A PDF above a limit
   gives `ReadError`. The limits are in `read/pdf_limits.py`, above the largest values in a
@@ -28,7 +34,8 @@ spec version, and receipts name the spec version they were decided under.
   instead of `v0.7.0`. The two tests pass with no code change in the seam program (#784).
 - SPEC §4.8 gives the rule that retires a built-in pack version. Only a new spec version
   retires a version, because a schema that names it becomes invalid. `admit` refuses a retired
-  version, and `verify` still reads a receipt that names it. 1.0 freezes the spec, so the rule
+  version. A receipt of an earlier spec version that names it verifies in the last release of
+  that spec version (SPEC §8.6). 1.0 freezes the spec, so the rule
   is in the text now. Spec 0.13 retires no version, so no decision and no receipt changes
   (#373).
 - docs/calibrate.md defines the output of `audit pick` (`groundgate_audit_pick`) and the audit
