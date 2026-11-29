@@ -9,11 +9,17 @@ stream, and one page can hold many text boxes that pdfminer groups pair by pair.
   above the limit, so the memory stays near the limit.
 - MAX_CONTENT: the bytes of the content streams that the interpreter runs. A stream counts each
   time that it runs, and each run adds CONTENT_RUN, so many small forms count too.
+- MAX_PREDICTOR_ROW and MAX_PREDICTED: the row of a PNG or TIFF predictor, and the bytes that
+  the predictors take in the read. pdfminer keeps a list of ints for each byte that a predictor
+  gives, and it makes a list as long as the row before it reads the data.
 - MAX_FAX_COLUMNS and MAX_FAX_PIXELS: the width of a CCITTFaxDecode stream, and the pixels
   that these streams give in the read. pdfminer decodes a fax row pixel by pixel in Python,
   so each row also counts FAX_ROW pixels for its fixed work.
 - MAX_PAGE_OBJECTS and MAX_CHARS: the characters, paths and images of one page, and the
   characters of the read.
+- MAX_PATH_SEGMENTS: the path segments of one page. pdfminer keeps each segment of a path
+  until a paint operator, and one painted path keeps all its points, so a path counts each
+  segment before pdfminer keeps it. A rectangle counts 5.
 - MAX_TEXT_BOXES and MAX_LAYOUT_WORK: the text boxes that layout groups in one page or form,
   and the sum of the squares of these counts in the read, because the grouping work grows with
   the square.
@@ -39,9 +45,12 @@ MAX_CONTENT = 2**29  # the content stream bytes that one read runs
 CONTENT_RUN = 2**12  # the cost of one run of content streams, in bytes
 MAX_PAGE_OBJECTS = 2**19  # the characters, paths and images of one page
 MAX_CHARS = 2**24  # the characters of one read
+MAX_PREDICTOR_ROW = 2**18  # the columns and the bytes of one predictor row
+MAX_PREDICTED = 2**26  # the bytes that the predictors of one read take
 MAX_FAX_COLUMNS = 2**16  # the width of a CCITTFaxDecode stream, in pixels
 MAX_FAX_PIXELS = 2**24  # the pixels of the CCITTFaxDecode streams of one read
 FAX_ROW = 16  # the cost of one fax row, in pixels
+MAX_PATH_SEGMENTS = 2**19  # the path segments of one page
 MAX_TEXT_BOXES = 4_000  # the text boxes that layout groups in one page or form
 MAX_LAYOUT_WORK = 2**25  # the sum of the squares of the text box counts in one read
 
@@ -60,6 +69,8 @@ class Budget:
         self.page_objects = 0
         self.layout = 0
         self.fax = 0
+        self.predicted = 0
+        self.segments = 0
 
     def left(self) -> int:
         return MAX_DECODED - self.decoded
@@ -68,6 +79,11 @@ class Budget:
         self.decoded += n
         if self.decoded > MAX_DECODED:
             raise Over(f"the streams of the PDF expand to more than {MAX_DECODED} bytes")
+
+    def predict(self, n: int) -> None:
+        self.predicted += n
+        if self.predicted > MAX_PREDICTED:
+            raise Over(f"the predictor streams of the PDF have more than {MAX_PREDICTED} bytes")
 
     def fax_row(self, width: int) -> None:
         self.fax += width + FAX_ROW
@@ -85,6 +101,12 @@ class Budget:
 
     def page(self) -> None:
         self.page_objects = 0
+        self.segments = 0
+
+    def segment(self, n: int) -> None:
+        self.segments += n
+        if self.segments > MAX_PATH_SEGMENTS:
+            raise Over(f"a page has more than {MAX_PATH_SEGMENTS} path segments")
 
     def page_object(self, char: bool) -> None:
         self.page_objects += 1
@@ -251,14 +273,65 @@ def _ascii85(budget: Budget) -> Any:
     return ascii85decode
 
 
-def _asciihex(budget: Budget, decode: Any) -> Any:
+HEX_CHUNK = 2**16
+
+
+def _asciihex(budget: Budget) -> Any:
+    import binascii
+
     def asciihexdecode(data: bytes) -> bytes:
-        """pdfminer's ``asciihexdecode``, counted. Its output is smaller than its input."""
-        out: bytes = decode(data)
+        """pdfminer's ``asciihexdecode``, counted. pdfminer removes the white space with a
+        pattern, and that uses much memory, so this decodes about HEX_CHUNK characters at a time.
+        The output and the errors are the same: an odd count of digits is an error, but before
+        ``>`` it gets a ``0``."""
+        stop = data.find(b">")
+        end = len(data) if stop == -1 else stop
+        digits = end - sum(data.count(c, 0, end) for c in _SPACE)
+        if digits % 2 and stop == -1:
+            raise binascii.Error("Odd-length string")
+        out = bytearray()
+        carry = b""
+        for i in range(0, end, HEX_CHUNK):
+            part = carry + data[i : min(i + HEX_CHUNK, end)].translate(None, _SPACE)
+            carry = part[len(part) - len(part) % 2 :]
+            chunk = binascii.unhexlify(part[: len(part) - len(carry)])
+            budget.decode(len(chunk))
+            out += chunk
+        if carry:
+            out += binascii.unhexlify(carry + b"0")
+            budget.decode(1)
+        return bytes(out)
+
+    return asciihexdecode
+
+
+def _predictor(budget: Budget, original: Any) -> Any:
+    def check(colors: int, columns: int, bits: int, data: bytes) -> None:
+        if columns > MAX_PREDICTOR_ROW or colors * columns * bits // 8 > MAX_PREDICTOR_ROW:
+            raise Over(f"a predictor row has more than {MAX_PREDICTOR_ROW} bytes or columns")
+        budget.predict(len(data) + max(columns, 0))
+
+    if original.__name__ == "apply_png_predictor":
+
+        def apply_png_predictor(
+            pred: int, colors: int, columns: int, bits: int, data: bytes
+        ) -> bytes:
+            """pdfminer's PNG predictor, counted. The row and the data count first."""
+            check(colors, columns, bits, data)
+            out: bytes = original(pred, colors, columns, bits, data)
+            budget.decode(len(out))
+            return out
+
+        return apply_png_predictor
+
+    def apply_tiff_predictor(colors: int, columns: int, bits: int, data: bytes) -> bytes:
+        """pdfminer's TIFF predictor, counted. The row and the data count first."""
+        check(colors, columns, bits, data)
+        out: bytes = original(colors, columns, bits, data)
         budget.decode(len(out))
         return out
 
-    return asciihexdecode
+    return apply_tiff_predictor
 
 
 def _ccitt(budget: Budget) -> Any:
@@ -303,7 +376,7 @@ def _ccitt(budget: Budget) -> Any:
 @contextlib.contextmanager
 def bounded(budget: Budget) -> Iterator[None]:
     """pdfminer counts its work in ``budget`` while the block runs."""
-    from pdfminer import ascii85, converter, layout, pdfinterp, pdftypes
+    from pdfminer import converter, layout, pdfinterp, pdftypes, utils
 
     def run(original: Any) -> Any:
         def render_contents(self: Any, resources: Any, streams: Any, ctm: Any = None) -> None:
@@ -331,6 +404,42 @@ def bounded(budget: Budget) -> Iterator[None]:
 
         return method
 
+    def path_ops(i: Any) -> list[tuple[Any, str, Any]]:
+        """The path operators, each with the arguments of the original: the interpreter gives
+        a method as many operands as its code takes."""
+        m, l_, c, v, y, h, re_ = i.do_m, i.do_l, i.do_c, i.do_v, i.do_y, i.do_h, i.do_re
+
+        def do_m(self: Any, x1: Any, y1: Any) -> None:
+            budget.segment(1)
+            m(self, x1, y1)
+
+        def do_l(self: Any, x1: Any, y1: Any) -> None:
+            budget.segment(1)
+            l_(self, x1, y1)
+
+        def do_c(self: Any, x1: Any, y1: Any, x2: Any, y2: Any, x3: Any, y3: Any) -> None:
+            budget.segment(1)
+            c(self, x1, y1, x2, y2, x3, y3)
+
+        def do_v(self: Any, x2: Any, y2: Any, x3: Any, y3: Any) -> None:
+            budget.segment(1)
+            v(self, x2, y2, x3, y3)
+
+        def do_y(self: Any, x1: Any, y1: Any, x3: Any, y3: Any) -> None:
+            budget.segment(1)
+            y(self, x1, y1, x3, y3)
+
+        def do_h(self: Any) -> None:
+            budget.segment(1)
+            h(self)
+
+        def do_re(self: Any, x1: Any, y1: Any, w: Any, h1: Any) -> None:
+            budget.segment(5)
+            re_(self, x1, y1, w, h1)
+
+        ops = (do_m, do_l, do_c, do_v, do_y, do_h, do_re)
+        return [(i, f.__name__, f) for f in ops]
+
     def grouped(original: Any) -> Any:
         def group_textboxes(self: Any, laparams: Any, boxes: Sequence[Any]) -> Any:
             budget.boxes(len(boxes))
@@ -347,13 +456,16 @@ def bounded(budget: Budget) -> Iterator[None]:
         (pdftypes, "lzwdecode", _lzw(budget)),
         (pdftypes, "rldecode", _rldecode(budget)),
         (pdftypes, "ascii85decode", _ascii85(budget)),
-        (pdftypes, "asciihexdecode", _asciihex(budget, ascii85.asciihexdecode)),
+        (pdftypes, "asciihexdecode", _asciihex(budget)),
+        (pdftypes, "apply_png_predictor", _predictor(budget, utils.apply_png_predictor)),
+        (pdftypes, "apply_tiff_predictor", _predictor(budget, utils.apply_tiff_predictor)),
         (pdftypes, "ccittfaxdecode", _ccitt(budget)),
         (interpreter, "render_contents", run(interpreter.render_contents)),
         (analyzer, "render_char", counted_object(analyzer.render_char, True)),
         (analyzer, "paint_path", counted_object(analyzer.paint_path, False)),
         (analyzer, "render_image", counted_object(analyzer.render_image, False)),
         (container, "group_textboxes", grouped(container.group_textboxes)),
+        *path_ops(interpreter),
     ]
     saved = [(owner, name, owner.__dict__[name]) for owner, name, _ in patches]
     try:

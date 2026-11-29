@@ -13,7 +13,7 @@ import pytest
 
 pytest.importorskip("pdfminer")
 
-from pdfminer import ascii85, ccitt, lzw, pdftypes, runlength
+from pdfminer import ascii85, ccitt, lzw, pdfinterp, pdftypes, runlength, utils
 from pdfminer.pdfexceptions import PDFValueError
 
 from groundgate.read import ReadError
@@ -22,6 +22,7 @@ from groundgate.read.pdf import read_pdf
 
 from pdfgen import make_pdf
 
+pdfinterp_do_l = pdfinterp.PDFPageInterpreter.do_l
 FONT = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
 
 
@@ -130,6 +131,26 @@ def test_a_page_with_too_many_characters_stops(monkeypatch: pytest.MonkeyPatch) 
         read_pdf("x.pdf", data=two)
 
 
+@pytest.mark.parametrize(
+    ("ops", "segments"),
+    [
+        (b"0 0 m\n" + b".1 .1 l\n" * 300, 301),
+        (b"0 0 m\n" + b".1 .1 l\n" * 300 + b"S", 301),
+        (b"0 0 5 5 re\n" * 60 + b"f", 300),
+    ],
+    ids=["unpainted", "painted", "rectangles"],
+)
+def test_a_page_has_a_path_segment_limit(
+    monkeypatch: pytest.MonkeyPatch, ops: bytes, segments: int
+) -> None:
+    monkeypatch.setattr(limits, "MAX_PATH_SEGMENTS", segments)
+    assert read_pdf("x.pdf", data=_pdf([4], [_stream(ops)]))[1]  # at the limit: it reads
+    monkeypatch.setattr(limits, "MAX_PATH_SEGMENTS", segments - 1)
+    with pytest.raises(ReadError, match="path segments"):
+        read_pdf("x.pdf", data=_pdf([4], [_stream(ops)]))
+    assert pdfinterp.PDFPageInterpreter.do_l is pdfinterp_do_l
+
+
 def test_a_read_has_a_page_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     data = make_pdf([[(72, 700, f"page {i}")] for i in range(3)])
     monkeypatch.setattr(limits, "MAX_PAGES", 2)
@@ -174,7 +195,7 @@ def test_the_counted_filters_give_the_bytes_of_pdfminer() -> None:
     assert b"z" in a85
     assert limits._ascii85(budget)(a85) == ascii85.ascii85decode(a85)
     hexdata = b"48 65 6c 6c 6F 2>"
-    assert limits._asciihex(budget, ascii85.asciihexdecode)(hexdata) == b"Hello "
+    assert limits._asciihex(budget)(hexdata) == b"Hello "
     code = bytes([0x80, 0x0B, 0x60, 0x50, 0x22, 0x0C, 0x0C, 0x85, 0x01])
     assert limits._lzw(budget)(code) == lzw.lzwdecode(code) == b"-----A---B"
     params = {"K": -1, "Columns": 16}
@@ -194,6 +215,7 @@ def test_the_counted_filters_use_memory_near_the_output_size(
         (limits._corrupted, bad_checksum, data),
         (limits._rldecode, one_byte_runs, data[: 2**17]),
         (limits._ascii85, b"<~" + base64.a85encode(data, wrapcol=76) + b"~>", data),
+        (limits._asciihex, b" ".join(b"%02x" % b for b in data) + b">", data),
     ]
     for make, stream, expected in cases:
         decode = make(limits.Budget())
@@ -231,6 +253,49 @@ def test_the_counted_ascii85_acts_as_pdfminer(monkeypatch: pytest.MonkeyPatch) -
     # pdfminer's patterns for the start and the end take minutes for this.
     spaces = b" " * 2**20
     assert limits._ascii85(limits.Budget())(spaces + b"<~z~>" + spaces) == bytes(4)
+
+
+def test_the_counted_asciihex_acts_as_pdfminer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(limits, "HEX_CHUNK", 5)
+    rng = random.Random(749)
+
+    def result(decode: Callable[[bytes], bytes], data: bytes) -> object:
+        try:
+            return decode(data)
+        except ValueError as e:
+            return str(e)
+
+    for _ in range(3000):
+        data = bytes(rng.choice(b"0123456789abcdefABCDEF \n\t\r\x0b\x0c>g") for _ in range(30))
+        data = data[: rng.randrange(31)]
+        assert result(limits._asciihex(limits.Budget()), data) == result(
+            ascii85.asciihexdecode, data
+        ), data
+
+
+def test_a_predictor_row_has_a_limit_before_pdfminer_makes_it() -> None:
+    parms = b"/FlateDecode /DecodeParms << /Predictor 12 /Columns 1000000000 >>"
+    data = _pdf([4], [_stream(zlib.compress(b""), parms)])
+    with pytest.raises(ReadError, match="a predictor row has more than"):
+        read_pdf("x.pdf", data=data)
+    assert pdftypes.apply_png_predictor is utils.apply_png_predictor
+
+
+def test_the_counted_predictors_give_the_bytes_of_pdfminer_and_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rng = random.Random(749)
+    png = b"".join(bytes([f]) + rng.randbytes(12) for f in (0, 1, 2, 3, 4) * 4)
+    tiff = rng.randbytes(12 * 20)
+    budget = limits.Budget()
+    count_png = limits._predictor(budget, utils.apply_png_predictor)
+    count_tiff = limits._predictor(budget, utils.apply_tiff_predictor)
+    assert count_png(12, 3, 4, 8, png) == utils.apply_png_predictor(12, 3, 4, 8, png)
+    assert count_tiff(3, 4, 8, tiff) == utils.apply_tiff_predictor(3, 4, 8, tiff)
+    assert budget.predicted == len(png) + len(tiff) + 8
+    monkeypatch.setattr(limits, "MAX_PREDICTED", 100)
+    with pytest.raises(limits.Over, match="predictor streams"):
+        limits._predictor(limits.Budget(), utils.apply_tiff_predictor)(3, 4, 8, tiff)
 
 
 def test_a_fax_stream_has_a_width_limit_and_counts_each_row(
