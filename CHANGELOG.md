@@ -11,6 +11,10 @@ spec version, and receipts name the spec version they were decided under.
   `verify` names that release. Spec 0.13 has no release, so for a receipt of spec 0.13 `verify`
   names no release. `docs/stability.md` gives the steps to upgrade from 0.17.0. Each docs page
   names the release 1.0.0 (#277).
+- A PDF read has a decoded-bytes budget and limits on the file size, the pages, the content
+  streams that it runs, the path segments of a page and the layout work. A PDF above a limit
+  gives `ReadError`. The limits are in `read/pdf_limits.py`, above the largest values in a
+  sample of 97 long reports (#749).
 - `docs/stability.md` says what a 1.x release keeps, what it can add, and what waits for 2.0.0:
   the public API, the formats, the reason codes and the receipts. The status lines of
   `docs/design/packs.md` and `docs/design/extensions.md` give what is built (#751).

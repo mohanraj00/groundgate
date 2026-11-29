@@ -23,12 +23,14 @@ from __future__ import annotations
 import contextlib
 import io
 import itertools
+import os
 import threading
 import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from . import pdf_limits as limits
 from .grid import RULE_WIDTH, Grid, Rule, grids
 from .layout import Box, Page, Word, _same_line
 from .nodes import PageNodes, Raw
@@ -216,7 +218,10 @@ def read_pdf(
     If ``ocr`` is True, a page with no text layer and an image gets OCR (``read/ocr.py``). OCR
     is off by default, because an OCR word can be wrong. ``extract`` gives the ``doubt`` spans
     to ``admit`` (#573). If ``scan`` is given, it gets the tesseract version, the OCR pages and
-    the doubt spans."""
+    the doubt spans.
+
+    A read has limits on the file size, the pages, the decoded stream bytes and the layout work
+    (``read/pdf_limits.py``). A PDF above a limit gives ``ReadError``."""
     try:
         from pdfminer.pdftypes import PDFException
         from pdfminer.psexceptions import PSException
@@ -232,13 +237,24 @@ def read_pdf(
     scan = Scan() if scan is None else scan
     try:
         if data is not None:
+            _check_size(path, len(data))
             return _read(io.BytesIO(data), wanted, nodes, scan, ocr)
         with open(path, "rb") as fp:
+            _check_size(path, os.fstat(fp.fileno()).st_size)
             return _read(fp, wanted, nodes, scan, ocr)
+    except limits.Over as e:
+        raise ReadError(f"{path}: {e}") from e
     except (PDFException, PSException) as e:
         raise ReadError(f"{path}: not a readable PDF ({type(e).__name__}: {e})") from e
     finally:
         scan.close()
+
+
+def _check_size(path: str | Path, size: int) -> None:
+    from . import ReadError
+
+    if size > limits.MAX_FILE:
+        raise ReadError(f"{path}: the PDF has more than {limits.MAX_FILE} bytes")
 
 
 _LAYOUT_LOCK = threading.Lock()
@@ -274,8 +290,9 @@ def _stable_ids() -> Iterator[None]:
 def _read(
     fp: BinaryIO, wanted: list[int] | None, nodes: list[Raw] | None, scan: Scan, ocr: bool
 ) -> Result:
-    with _stable_ids():
-        return _read_pages(fp, wanted, nodes, scan, ocr)
+    budget = limits.Budget()
+    with _stable_ids(), limits.bounded(budget):
+        return _read_pages(fp, wanted, nodes, scan, ocr, budget)
 
 
 def _ocr_blocks(fp: BinaryIO, scan: Scan, index: int, number: int) -> list[list[OcrLine]]:
@@ -303,7 +320,12 @@ def _ocr_blocks(fp: BinaryIO, scan: Scan, index: int, number: int) -> list[list[
 
 
 def _read_pages(
-    fp: BinaryIO, wanted: list[int] | None, nodes: list[Raw] | None, scan: Scan, ocr: bool
+    fp: BinaryIO,
+    wanted: list[int] | None,
+    nodes: list[Raw] | None,
+    scan: Scan,
+    ocr: bool,
+    budget: limits.Budget,
 ) -> Result:
     from pdfminer.converter import PDFPageAggregator
     from pdfminer.layout import LAParams
@@ -321,6 +343,9 @@ def _read_pages(
     marks = None if nodes is None else PageNodes(nodes)
     for i, pdf_page in enumerate(PDFPage.get_pages(fp, index)):
         number = wanted[i] if wanted is not None else i + 1  # get_pages keeps document order
+        if i >= limits.MAX_PAGES:
+            raise limits.Over(f"a read has at most {limits.MAX_PAGES} pages; read fewer pages")
+        budget.page()
         interpreter.process_page(pdf_page)
         vx0, vy0, vx1, vy1 = _visible(pdf_page)
         if page_list:
