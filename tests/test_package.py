@@ -1,6 +1,7 @@
-"""Packaging rules from CONSTITUTION.md: no core dependencies, permissive extras, and two modules
-that start a process: the OCR reader, which runs the tesseract program (#7), and the OCR crop,
-which runs ``python -I`` (#537)."""
+"""Packaging rules from CONSTITUTION.md: no core dependencies, permissive extras, and three
+modules that start a process: the OCR reader, which runs the tesseract program (#7), the OCR
+crop, which runs ``python -I`` (#537), and the outer bound of a read, which runs ``python -I``
+(#791)."""
 
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ PERMISSIVE = re.compile(r"^(MIT|BSD-[23]-Clause|Apache-2\.0|MPL-2\.0|ISC)$")
 LICENSES = {
     "pypdfium2": ("BSD-3-Clause, Apache-2.0, dependency licenses", ("BSD-3-Clause", "Apache-2.0"))
 }
-PROCESS = (Path("read") / "ocr.py", Path("read") / "crop.py")
+PROCESS = (Path("read") / "ocr.py", Path("read") / "crop.py", Path("read") / "bound.py")
 
 
 def test_version_is_exposed() -> None:
@@ -46,7 +47,7 @@ def test_extras_are_permissively_licensed(requirement: str) -> None:
         assert PERMISSIVE.match(found)
 
 
-def test_groundgate_starts_a_process_only_in_the_ocr_reader_and_the_crop() -> None:
+def test_groundgate_starts_a_process_only_in_the_ocr_reader_the_crop_and_the_bound() -> None:
     root = Path(groundgate.__file__).parent
     for path in root.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
@@ -56,5 +57,6 @@ def test_groundgate_starts_a_process_only_in_the_ocr_reader_and_the_crop() -> No
         text = (root / name).read_text(encoding="utf-8")
         assert not re.search(r"os\.system|os\.popen|os\.exec|os\.spawn|shell=True", text)
         assert "subprocess.run(" not in text and "subprocess.call(" not in text
-        # ocr.py: in _run, for tesseract --version and one page; crop.py: in run, for one crop
+        # ocr.py: in _run, for tesseract --version and one page; crop.py: in run, for one crop;
+        # bound.py: in _exchange, for one read
         assert text.count("subprocess.Popen(") == 1, name

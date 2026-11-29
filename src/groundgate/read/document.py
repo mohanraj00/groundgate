@@ -452,8 +452,35 @@ def read_document(
     ``reader``. OCR is off by default: an OCR word can be wrong, and ``admit`` does not read
     ``doubt``. If ``data`` is given, it is the bytes of the file, and ``read_document`` does not
     read the file again.
+
+    A PDF, HTML, XML, DOCX or XLSX file is read in a child process with the limits of ``read``
+    (``read/bound.py``). Above a limit, ``read_document`` raises ``ReadLimitError``.
     """
     path = Path(path)
+    suffix = path.suffix.lower()
+    if suffix in TEXT_SUFFIXES or not (
+        suffix in (".pdf", ".xml") or suffix in HTML_SUFFIXES or suffix in OFFICE_SUFFIXES
+    ):
+        return _read_document_here(path, pages, ocr=ocr, data=data)
+    from . import _source, source_format
+    from .bound import run
+
+    kind = source_format(path)
+    source = _source(path, kind) if data is None else data
+    choice = None if pages is None else list(pages)
+    extracted, document = run(path, kind, choice, source=source, ocr=ocr, document=True)
+    return extracted, document
+
+
+def _read_document_here(
+    path: Path,
+    pages: Iterable[int] | None,
+    *,
+    ocr: bool,
+    data: bytes | None,
+) -> tuple[Extracted, Document]:
+    """``read_document`` in this process, with no outer limit. The child of ``read/bound.py``
+    calls it."""
     suffix = path.suffix.lower()
     options = {"pages": None if pages is None else list(pages)}
     source = path.read_bytes() if data is None else data

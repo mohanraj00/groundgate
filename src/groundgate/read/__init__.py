@@ -31,6 +31,7 @@ __all__ = [
     "Layout",
     "Page",
     "ReadError",
+    "ReadLimitError",
     "Word",
     "read",
     "reader",
@@ -46,6 +47,16 @@ OFFICE_SUFFIXES = {".docx", ".xlsx"}
 
 class ReadError(ValueError):
     """The file cannot be turned into text."""
+
+
+class ReadLimitError(ReadError):
+    """A read went above an outer limit of ``read/bound.py``: ``limit`` is ``time``, ``memory``
+    or ``response``. ``receipt`` is the ``read-refusal@1`` object of the refusal (#791)."""
+
+    def __init__(self, message: str, limit: str, receipt: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.limit = limit
+        self.receipt = receipt
 
 
 # The source formats that ``read`` knows, by the suffix of the file. A reading records the
@@ -110,8 +121,36 @@ def read(
 
     If ``data`` is given, ``read`` extracts those bytes and does not open ``path``. The suffix
     of ``path`` still selects the format, and errors still name ``path``. If ``ocr`` is True, a
-    PDF page with no text layer and an image gets OCR. Other formats ignore it."""
+    PDF page with no text layer and an image gets OCR. Other formats ignore it.
+
+    A PDF, HTML, XML, DOCX or XLSX file is read in a child process with a time limit and a
+    memory limit (``read/bound.py``). Above a limit, ``read`` raises ``ReadLimitError``."""
     path = Path(path)
+    kind = source_format(path)
+    if kind == "text":
+        return _read_here(path, pages, data=data, ocr=ocr)
+    from .bound import run
+
+    if data is None:
+        data = _source(path, kind)
+    choice = None if pages is None else list(pages)
+    return run(path, kind, choice, source=data, ocr=ocr, document=False)[0]
+
+
+def _source(path: Path, kind: str) -> bytes:
+    """The bytes of ``path``. A PDF above the file limit stops before the parent reads it."""
+    if kind == "pdf":
+        from .pdf_limits import MAX_FILE
+
+        if path.stat().st_size > MAX_FILE:
+            raise ReadError(f"{path}: the PDF has more than {MAX_FILE} bytes")
+    return path.read_bytes()
+
+
+def _read_here(
+    path: Path, pages: Iterable[int] | None, *, data: bytes | None, ocr: bool
+) -> Extracted:
+    """``read`` in this process, with no outer limit. The child of ``read/bound.py`` calls it."""
     kind = source_format(path)
     if kind == "pdf":
         from .ocr import Scan

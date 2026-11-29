@@ -153,6 +153,11 @@ def _parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="also write document@1: the text key and the nodes (headings, tables...) as JSON",
     )
+    x.add_argument(
+        "--refusal",
+        metavar="FILE",
+        help="if the read goes above a time or memory limit, write its read-refusal@1 as JSON",
+    )
     store_option(x, "write the source, the text, the layout and a reading; print the reading key")
 
     s = sub.add_parser(
@@ -1336,6 +1341,17 @@ def _check(args: argparse.Namespace) -> int:
 
 
 def _read(args: argparse.Namespace) -> int:
+    from .read import ReadLimitError
+
+    try:
+        return _read_file(args)
+    except ReadLimitError as e:
+        if args.refusal:
+            Path(args.refusal).write_text(json.dumps(e.receipt) + "\n", encoding="utf-8")
+        raise
+
+
+def _read_file(args: argparse.Namespace) -> int:
     from .read import read
 
     if args.store is not None:

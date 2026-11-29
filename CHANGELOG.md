@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `read` and `read_document` read a PDF, HTML, XML, DOCX or XLSX file in a child process with
+  a time limit (900 s of CPU, 1800 s of wall time) and a memory limit (4 GiB). A read above a
+  limit gives `ReadLimitError` with a `read-refusal@1` receipt, and `groundgate read --refusal`
+  writes it. The constitution is now version 3: a third module starts a process (#791).
 - A PDF read has a decoded-bytes budget and limits on the file size, the pages, the content
   streams that it runs, the path segments of a page and the layout work. A PDF above a limit
   gives `ReadError`. The limits are in `read/pdf_limits.py`, above the largest values in a
