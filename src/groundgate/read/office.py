@@ -19,8 +19,9 @@ These files are untrusted input. ``_Zip`` refuses a file larger than MAX_FILE, m
 MAX_MEMBERS members, a member name outside the archive, and a total expanded size larger than
 MAX_EXPANDED. It counts the members before ``zipfile`` reads the central directory.
 ``_parse`` refuses a DOCTYPE, so no entity is declared or loaded, and an element deeper than
-MAX_XML_DEPTH. A DOCX ``basedOn`` chain longer than MAX_STYLE_CHAIN styles is refused, and
-each style resolves one time. An XLSX text longer than MAX_TEXT is refused, because one short
+MAX_XML_DEPTH. A DOCX ``basedOn`` chain longer than MAX_STYLE_CHAIN styles is refused, so a
+style lookup walks at most MAX_STYLE_CHAIN styles, and the cache of lookups holds at most
+MAX_MEMO entries. An XLSX text longer than MAX_TEXT is refused, because one short
 shared string can repeat in each cell. An XLSX with more than MAX_CELLS cells with text, or a
 cell or row without a reference that comes after the last column or row, is refused. DOCX text
 is never longer than its XML.
@@ -55,6 +56,7 @@ MAX_TEXT = 64 * 2**20  # the code points of an XLSX text: a shared string can re
 MAX_STYLE_CHAIN = 64  # the styles in a DOCX ``basedOn`` chain
 MAX_CELLS = 2**20  # the cells with text in an XLSX file, before the reader keeps one more
 MAX_ROWS = 2**20  # the rows of a sheet
+MAX_MEMO = 2**12  # the entries of the DOCX style lookup cache
 _CENTRAL = b"PK\x01\x02"  # the signature of each entry of a zip central directory
 
 # The namespaces of the transitional and the strict forms of Office Open XML.
@@ -268,7 +270,8 @@ class _Styles:
         self.default_align: str | None = None
         self.default_paragraph: str | None = None  # the style of a paragraph with no pStyle
         # The result of a lookup for a style with ``basedOn``. Another style needs one step and
-        # no entry, so a file with many unknown style names adds no entries.
+        # no entry. A full cache is cleared, so a file with many styles keeps at most MAX_MEMO
+        # entries, and a lookup without an entry walks at most MAX_STYLE_CHAIN styles.
         self.memo: dict[tuple[str, str | None], Any] = {}
 
     def check(self, what: str) -> None:
@@ -314,7 +317,7 @@ class _Styles:
             seen.add(style)
             style = self.based_on.get(style)
         if first in self.based_on:
-            self.memo[("vanish", first)] = on
+            self._keep(("vanish", first), on)
         return on
 
     def vert_align(self, style: str | None) -> str | None:
@@ -347,8 +350,13 @@ class _Styles:
             seen.add(at)
             at = self.based_on.get(at)
         if style in self.based_on:
-            self.memo[key] = found
+            self._keep(key, found)
         return found
+
+    def _keep(self, key: tuple[str, str | None], value: Any) -> None:
+        if len(self.memo) >= MAX_MEMO:
+            self.memo.clear()
+        self.memo[key] = value
 
 
 def _styles(z: _Zip, document: str) -> _Styles:

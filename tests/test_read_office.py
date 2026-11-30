@@ -808,3 +808,19 @@ def test_docx_style_cache_keeps_only_styles_with_a_base() -> None:
     assert styles.memo == {}
     assert styles.hidden("B") and styles.hidden("A")
     assert styles.memo == {("vanish", "B"): True}
+
+
+def test_docx_style_cache_has_a_size_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(office, "MAX_MEMO", 8)
+    styles = office._Styles()
+    styles.based_on["B"] = "A"
+    styles.vanish["A"] = True
+    for k in range(1_000):  # declared styles with a base, as in a file with many short chains
+        styles.based_on[f"S{k}"] = "B"
+    for k in range(1_000):
+        assert styles.hidden(f"S{k}")
+        assert styles.vert_align(f"S{k}") is None
+        assert styles.level(f"S{k}") is None
+        assert not styles.listed(f"S{k}")
+        assert len(styles.memo) <= 8
+    assert styles.hidden("B")
