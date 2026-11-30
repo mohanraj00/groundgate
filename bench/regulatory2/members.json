@@ -9,7 +9,7 @@
  },
  "download_approved": "2026-11-27",
  "notice_review": "I read each match on 2026-11-27. No notice of the publisher is in the sources. 13 parts have no match. The 41 matches of 36 CFR 1258 are regulation text about the fees for records reproductions of NARA.",
- "report_intro": "This split is the second held-out split of the regulatory family (#750). It measures #735 and #736 cause 1. The profile is calibrated on the 5 calibration parts of bench/regulatory.",
+ "report_intro": "This split is the second held-out split of the regulatory family (#750). It measures #735 and #736 cause 1. The profile is calibrated on the 5 calibration parts of bench/regulatory. I did the run on 2026-11-30 at commit 98aa3865, the release candidate, with no change to `src/`. The run record has no commit member, so this text gives the commit. The bound in this report is the plain Clopper-Pearson bound of `score.py` for each value, not a bound by document cluster.",
  "selection": {
   "date": "2026-11-27",
   "metadata": [
