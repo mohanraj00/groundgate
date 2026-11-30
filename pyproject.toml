@@ -109,7 +109,7 @@ python_version = "3.10"
 files = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "bench/requested", "bench/judges/codex"]
+testpaths = ["tests", "bench/requested", "bench/judges/codex", "bench/release1"]
 addopts = "-q"
 
 [tool.coverage.run]

@@ -251,6 +251,8 @@ jobs:
           $run04 groundgate-calibrate report --work bench/sec/work-field --check
           $run04 groundgate-calibrate report --work bench/sec/work-key --check
           $run04 python bench/sec/sec.py results --check
+      - name: The release set report matches its results.json (passes while the set has no results.json)
+        run: uv run python -m bench.release1.run report --check
   # The koodam job is not required, so ci-ok does not collect it. groundgate does not need koodam,
   # and a registry of the example must not stop a merge.
   koodam:

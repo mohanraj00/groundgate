@@ -308,6 +308,43 @@ tokens.
 The decision page is `bench/label/decide.py`, not `groundgate review serve`. So #768 (the
 content key of a blind task on the page of `review serve`) does not apply to these labels.
 
+## Run
+
+`run.py` runs the set with one model call for each member. The prompt holds the pinned reader
+text of the member and its 4 slots. Each reply goes to the cache, so each step after the calls
+runs again offline.
+
+```bash
+SRC="$WORK/release1-sources"
+CACHE="$WORK/release1-run/calls"
+uv run python -m bench.release1.run calibrate --sources "$SRC" --cache "$CACHE" --model MODEL --effort medium
+uv run python -m bench.release1.run freeze --sources "$SRC" --cache "$CACHE"
+uv run python -m bench.release1.run heldout --sources "$SRC" --cache "$CACHE" --model MODEL --effort medium --rc-commit SHA
+uv run python -m bench.release1.run report --check
+```
+
+1. `calibrate` sends the 15 calibration members, 15 calls.
+2. `freeze` finds the operating point from the calibration labels of the number and date
+   fields, with no call, and writes it to `manifest.json`.
+3. `heldout` sends the 75 held-out members, 75 calls, and writes `heldout-run.json`,
+   `results.json` and `RESULTS.md`. The run record names the release candidate commit, the
+   commit of the run and the `src/` change between them. The step refuses a checkout with
+   local changes, other than the files that the run writes.
+4. `report --check` refuses a `RESULTS.md` that differs from `results.json`. CI runs it.
+
+The report gives, for each kind, each field and each value kind, the admitted error rate
+with the one-sided 95% upper bound by document cluster (the bound of
+`bench/requested/metrics.py`), the miss rate and the review share, beside the targets.
+
+Two limits of the gate apply to this set, and the run measures them as they are:
+
+- The PDF reader gives no heading, so the packet has no outline. The gate rejects each passage
+  candidate with `PASSAGE_NOT_AT_HEADING`. The passage fields are `events_trends`,
+  `disposition` and `purpose`.
+- The gate has no unit code for a unit such as metric tons. A number in such a unit gets
+  `UNIT_INVALID`. This applies to `us_production` and `world_reserves` when their unit is not
+  a unit code of the gate.
+
 ## Decisions
 
 1. The fields of kind 1 and the member lists of the three kinds: the owner approved them on
