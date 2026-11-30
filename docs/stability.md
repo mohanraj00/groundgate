@@ -10,7 +10,11 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 The 1.0.0 release implements spec 1.0. Each release 1.y.z implements spec 1.0, and it verifies
 each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec 0.13, which was
-on main only and has no release.
+on main only and has no release, with one change (#820, #822, #824).
+
+This page is the promise of 1.x. An open issue for a later 1.x release, such as #829, is a plan,
+not a promise. Such an issue can change a decision only with a new spec version and new vectors,
+and it can change the public API only as the table below allows.
 
 | Version | Form | What changes it |
 |---|---|---|
@@ -88,23 +92,76 @@ receipt of an accepted packet takes a new spec version, also when the packet has
 ## Upgrade from 0.17.0
 
 The 0.17.0 release implements spec 0.12. The 1.0.0 release implements spec 1.0. These are the
-changes for the data that 0.17.0 wrote:
+changes for a caller of 0.17.0, and what the caller does.
 
-- **Two decisions.** A candidate of a `corroborate` proposer at a member of a rejected record now
-  sends its record to review (`RECORD_MEMBER_REJECTED`, #736). A record with a null member whose
-  cell in the row of the record has text now goes to review (`RECORD_MEMBER_UNREAD`, #820). Each
-  other decision keeps its outcome, its codes and its values.
+### Decisions
+
+Two rules send a record to review that 0.17.0 admits. Each other decision keeps its outcome, its
+codes and its values.
+
+- **A rejected member (spec 0.13, #736).** A candidate of a `corroborate` proposer at a member
+  of a record is rejected. The record gets `RECORD_MEMBER_REJECTED`, the record line names the
+  codes in `rejected`, and the record outcome is `needs_verification`.
+- **An unread member (spec 1.0, #820, #822, #824).** A record has a null member, and the cell
+  of that member in the row of the record has text. The record gets `RECORD_MEMBER_UNREAD`, the
+  record line gives the span of the cell in `unread`, and the record outcome is
+  `needs_verification`. The gate finds the row and the column in the text. A value that is in
+  two or more cells of its row takes the cell in the column of its member. If the gate does not
+  know the column, the record does not change.
+
+In both cases, each value of the record that passed gets `RECORD_NOT_ADMITTED`. If your code
+reads the record outcome, expect these records in review. If your code lists the reason codes,
+add the two codes. A caller that does not read the record line can ignore `rejected` and
+`unread`.
+
+### Receipts and records
+
 - **The digests.** The prefix of each digest is `groundgate/1.0:`, not `groundgate/0.12:`
   (SPEC §6). So each digest in a receipt of 1.0.0 differs from the digest that 0.17.0 gives to the
   same object. The order of the decisions in a receipt can also change, because the receipt sorts
-  them by candidate digest.
+  them by candidate digest. Do not compare a digest of 1.0.0 with a digest of 0.17.0.
 - **Receipts.** `verify` in 1.0.0 does not verify a receipt of spec 0.12. It gives this problem:
   `receipt was decided under spec 0.12; this groundgate implements 1.0. groundgate 0.17.0
-  implements spec 0.12: verify the receipt with that release (SPEC 8.6)`.
+  implements spec 0.12: verify the receipt with that release (SPEC 8.6)`. Use the steps below.
 - **Run records.** The extract runner of 1.0.0 does not replay a record from 0.17.0. The record
-  names the core spec 0.12.
+  names the core spec 0.12. Run the extraction again with 1.0.0.
 - **Calibration.** A `calibrate` work directory that `sample` made with 0.17.0 has spec 0.12. The
   later steps refuse it. Sample again in a new work directory.
+
+### Readers
+
+- **Limits.** `read` and `read_document` read a PDF, HTML, XML, DOCX or XLSX file in a child
+  process, with a time limit and a memory limit (#791). Above a limit, they raise
+  `ReadLimitError`, a subclass of `ReadError`. `groundgate read --refusal FILE` writes the
+  `read-refusal@1` receipt of the refusal. A file above a limit of the PDF, DOCX, XLSX, HTML or
+  XML reader raises `ReadError` (#749). If your code catches `ReadError`, it also catches the
+  new error. Send such a file to review.
+- **A loaded document model (#628).** `Document.from_dict` without `source=` gives no proposal
+  from the structure reader. To keep the proposals, give `source=(path, data)`, or read the
+  source with `read_document`. For an OCR reading, also give `ocr=True`. `admit` decides the
+  same candidates as before.
+
+### The review API and the CLI
+
+- **Task groups (#703).** The review API gives each actor one group of the tasks of a packet:
+  one blind task, or the other tasks. A task outside the group gets the error `not_assigned`
+  (403). If a client sends one actor to each task of a packet, give a blind task to its own
+  actor.
+- **`agree` at start (#742).** If the store has an answer log and no `agree` record, start the
+  server with `--first-agree N`, with the value that the store used before. After the first
+  record, remove the option.
+- **Closed set answers (#696).** An audit task of a closed set field is a blind task. The
+  answer names one option with `correct`. A correction with a value that is not an option gets
+  `OPTION_INVALID`.
+- **New options.** `admit`, `verify` and `report` take `--doubt FILE` (#711). `read` takes
+  `--refusal FILE` (#791), and `review api` takes `--first-agree N` (#742). Each is optional,
+  and no option of 0.17.0 is removed.
+
+### The public API
+
+No public name of 0.17.0 is removed or renamed, and no signature of a public name loses a
+parameter. The one new name is `ReadLimitError` in `groundgate.read`, which is experimental
+(see above).
 
 To verify a receipt of spec 0.12:
 

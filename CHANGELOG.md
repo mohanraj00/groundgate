@@ -3,7 +3,21 @@
 Versions follow [SemVer](https://semver.org). A change to how any candidate is decided is a new
 spec version, and receipts name the spec version they were decided under.
 
-## Unreleased
+## 1.0.0 (2026-11-30)
+
+Spec 1.0, the first stable spec version. Its decisions are the decisions of spec 0.13, which was
+on main only and has no release, with one change (#820, #822, #824). Spec 0.13 changed one
+decision of spec 0.12 (#736). So two rules send a record to review that 0.17.0 admits:
+`RECORD_MEMBER_REJECTED` and `RECORD_MEMBER_UNREAD`. Each other decision keeps its outcome, its
+codes and its values, and its receipt differs only in the version string `groundgate/1.0`. Each
+1.y.z release keeps spec 1.0 and the public API. `docs/stability.md` gives the rules and the
+steps to upgrade from 0.17.0. The readers now read a file in a child process with limits, and
+the review API gives each actor one group of tasks.
+
+Known limits. I did not run a bench set for 1.0.0, so the numbers of 0.17.0 stand. An open
+issue for a later 1.x release is a plan, not a promise. Each request of the review API still
+reads each object of the store (#697), and the evidence of a choice that cites a reference has
+no text (#702). The places of a repeated value have no memory bound yet (#829).
 
 - The check of a null member (#820) now reads a value that repeats in its evidence item. If
   the quote of a value covers several cells and the value is in two or more of them, the gate
@@ -31,8 +45,9 @@ spec version, and receipts name the spec version they were decided under.
   writes it. SPEC §8.5 lists `read-refusal@1`. The constitution is now version 3: a third
   module starts a process (#791).
 - Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13
-  with the one change of #820, and each other receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
-  because its prefix is `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and
+  with one change (#820, #822, #824), and each other receipt differs only in the version
+  string: `groundgate` is `1.0`, and each digest changes because its prefix is
+  `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and
   `verify` names that release. Spec 0.13 has no release, so for a receipt of spec 0.13 `verify`
   names no release. `docs/stability.md` gives the steps to upgrade from 0.17.0. Each docs page
   names the release 1.0.0 (#277).
@@ -56,9 +71,8 @@ spec version, and receipts name the spec version they were decided under.
 - SPEC §4.8 gives the rule that retires a built-in pack version. Only a new spec version
   retires a version, because a schema that names it becomes invalid. `admit` refuses a retired
   version. A receipt of an earlier spec version that names it verifies in the last release of
-  that spec version (SPEC §8.6). 1.0 freezes the spec, so the rule
-  is in the text now. Spec 0.13 retires no version, so no decision and no receipt changes
-  (#373).
+  that spec version (SPEC §8.6). Spec 1.0 freezes the spec, so the rule is in the text now.
+  Spec 0.13 and spec 1.0 retire no version, so no decision and no receipt changes (#373).
 - docs/calibrate.md defines the output of `audit pick` (`groundgate_audit_pick`) and the audit
   set digest (`groundgate-audit-set/1`), so 1.0 freezes both from a text. SPEC §8.5 says that
   the reading cache `reading-cache@1` is internal, because `store rebuild` makes it again. No
@@ -108,6 +122,10 @@ spec version, and receipts name the spec version they were decided under.
   remove the option. Use a new store to raise `agree` when the store has an answer log.
   If a crash leaves `state/review-api.lock`, the next start stops with an error. Delete this
   file only when no review API server runs on this store (#742).
+- `admit`, `verify` and `report` take `--doubt FILE`: a doubt list as JSON, or the `document@1`
+  model from `read --document`. Batch `admit` reads one `<doc>.json` for each document from a
+  folder and keeps it in each stored packet. `report` and `verify` refuse `--doubt` with
+  `--store` (#711).
 - When the markup tracker stops inside a table, the reader keeps the outermost open table
   through the end of the text. A matching line in that span counts toward ambiguity for its
   field and gives no proposal (#629).
