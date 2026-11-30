@@ -65,6 +65,20 @@ a child process (`python -I`, `read/bound.py`) with these outer limits:
 
 The slowest real read in a sample of 97 long reports took 411 s, and the largest used 1.13 GB.
 
+The DOCX and XLSX reader (`read/office.py`) has these counts, in addition to the zip limits in
+[Read documents](../howto/documents.md). Each one gives a `ReadError`:
+
+| Limit | Value | Refusal |
+|---|---|---|
+| Zip members | 10,000 | `x.docx: the zip file has more than 10000 members`, before the reader parses the zip directory |
+| DOCX `basedOn` chain | 64 styles | `x.docx: word/styles.xml: a basedOn chain of more than 64 styles is not read` |
+| XLSX cells with text | 1,048,576 in the file | `x.xlsx: xl/worksheets/sheet1.xml: the file has more than 1048576 cells with text` |
+| XLSX place of a cell | column 16,384, row 1,048,576 | `x.xlsx: xl/worksheets/sheet1.xml: a cell is after column 16384 of the sheet` |
+
+A blank cell, a cell in a hidden row and a second cell at the same place do not count. A cell
+without a reference goes after the cell before it, so a long row of such cells can pass the
+last column.
+
 The memory check works like this on each platform:
 
 - macOS: macOS does not apply `RLIMIT_AS` to a process. The parent reads the larger of the
