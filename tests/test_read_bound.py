@@ -139,6 +139,32 @@ def test_the_child_keeps_a_lower_hard_limit_of_its_parent() -> None:
     assert "Hello" in done.stdout.decode()
 
 
+@child
+def test_the_child_finds_a_package_outside_the_default_sys_path() -> None:
+    # A stand-in for ``pip install --user``: the base Python has no groundgate in its
+    # sys.path, and ``-I`` turns off the user site. The caller finds the package from a folder
+    # that the child cannot see by default. The child of read/bound.py and of read/crop.py
+    # gets that folder from the caller.
+    base = getattr(sys, "_base_executable", sys.executable)
+    if subprocess.run([base, "-I", "-c", "import groundgate"], capture_output=True).returncode == 0:
+        pytest.skip("the base Python already finds groundgate")
+    root = str(Path(bound.__file__).absolute().parents[2])
+    script = (
+        f"import sys\nsys.path.insert(0, {root!r})\n"
+        "from groundgate.read import crop, read\n"
+        "print(read('x.html', data=b'<p>Hello</p>').text)\n"
+        "try:\n"
+        "    crop.run(b'%PDF-1.4', 1, [0, 0, 10, 10])\n"
+        "except crop.CropError as e:\n"
+        "    print(e)\n"
+    )
+    done = subprocess.run([base, "-I", "-c", script], capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stderr.decode(errors="replace")
+    out = done.stdout.decode()
+    assert "Hello" in out
+    assert "No module named 'groundgate'" not in out
+
+
 def _alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)

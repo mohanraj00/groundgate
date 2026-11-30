@@ -73,6 +73,8 @@ The memory check works like this on each platform:
   8 GiB of address space.
 - Other platforms: there is no memory check and no CPU limit. Only the wall time and the result
   limits apply.
+- Windows: the child has no process group. A stop does not kill a `tesseract` program that the
+  child started, and that program loses its own timeout of 120 s.
 
 The memory check is a sample. One large allocation can go above 4 GiB between two samples,
 before the parent kills the child. The counts of each reader stay as the first layer for the

@@ -13,6 +13,7 @@ DOCX and XLSX (``read/office.py``, the standard library only), and plain text. W
 
 from __future__ import annotations
 
+import sys
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -135,6 +136,26 @@ def read(
         data = _source(path, kind)
     choice = None if pages is None else list(pages)
     return run(path, kind, choice, source=data, ocr=ocr, document=False)[0]
+
+
+def _child_argv(module: str) -> list[str]:
+    """The argv of a ``python -I`` child that runs ``module`` as ``__main__``.
+
+    ``-I`` removes the user site, the environment variables and the current folder from
+    ``sys.path``. So the child gets the folder of this package from the parent, and puts it in
+    front of the site folders if it is not in ``sys.path``. A ``pip install --user`` install
+    then works in the child too."""
+    root = str(Path(__file__).absolute().parents[2])
+    code = (
+        "import runpy, site, sys\n"
+        f"root = {root!r}\n"
+        "if root not in sys.path:\n"
+        "    sites = set(site.getsitepackages())\n"
+        "    at = next((i for i, p in enumerate(sys.path) if p in sites), len(sys.path))\n"
+        "    sys.path.insert(at, root)\n"
+        f"runpy.run_module({module!r}, run_name='__main__', alter_sys=True)\n"
+    )
+    return [sys.executable, "-I", "-c", code]
 
 
 def _source(path: Path, kind: str) -> bytes:

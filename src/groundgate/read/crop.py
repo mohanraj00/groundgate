@@ -5,7 +5,7 @@ the page edge. pypdfium2 renders it in gray at 300 dpi. A box of more than ``MAX
 pixels renders at a lower dpi. The PNG writer uses ``zlib`` of the standard library.
 
 The PDF is untrusted, and a thread cannot stop pdfium. So the review server calls ``run``, which
-renders the crop in a child process (``python -I -m groundgate.read.crop``) with a time limit of
+renders the crop in a child process (``python -I``) with a time limit of
 ``TIMEOUT`` (10) seconds and a response of at most ``MAX_BYTES`` (4 MiB). The child reads one JSON
 line and the PDF bytes on stdin, and writes the PNG on stdout. The core never imports this module.
 """
@@ -102,7 +102,9 @@ def crop(source: bytes, page: int, box: Sequence[float], max_pixels: int = MAX_P
 
 
 def _argv() -> list[str]:
-    return [sys.executable, "-I", "-m", __name__]
+    from . import _child_argv
+
+    return _child_argv(__name__)
 
 
 def run(source: bytes, page: int, box: Sequence[float]) -> bytes:
