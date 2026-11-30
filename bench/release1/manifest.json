@@ -1288,5 +1288,959 @@
   "sealed": "2026-11-28",
   "agree": 279,
   "owner": 81
+ },
+ "freeze": {
+  "format": "release1-freeze/1",
+  "date": "2026-11-30",
+  "set_sha256": "sha256:df1c05643838a86f937c7ee574a570cfeb314174d43a555167d0bbd9a4f6852d",
+  "code_sha256": "sha256:ef39d496271af4c7a941d35bc9b4f237f20de400e81f6ce527e7c743e553ed69",
+  "profile_sha256": "sha256:d75061a8266f276234755574db79813e0aeafdc68dd7c97274bb1679abeae681",
+  "profile": {
+   "groundgate_profile": 1,
+   "id": "release1",
+   "version": "1.0.1",
+   "description": "Requests on the pinned reader text of a PDF.",
+   "schema": {
+    "fields": {
+     "us_production": {
+      "type": "number",
+      "unit": null
+     },
+     "us_production_u1": {
+      "type": "number",
+      "unit": "%"
+     },
+     "us_production_u2": {
+      "type": "number",
+      "unit": "EUR"
+     },
+     "us_production_u3": {
+      "type": "number",
+      "unit": "GBP"
+     },
+     "us_production_u4": {
+      "type": "number",
+      "unit": "INR"
+     },
+     "us_production_u5": {
+      "type": "number",
+      "unit": "L"
+     },
+     "us_production_u6": {
+      "type": "number",
+      "unit": "USD"
+     },
+     "us_production_u7": {
+      "type": "number",
+      "unit": "days"
+     },
+     "us_production_u8": {
+      "type": "number",
+      "unit": "g"
+     },
+     "us_production_u9": {
+      "type": "number",
+      "unit": "hours"
+     },
+     "us_production_u10": {
+      "type": "number",
+      "unit": "kg"
+     },
+     "us_production_u11": {
+      "type": "number",
+      "unit": "mL"
+     },
+     "us_production_u12": {
+      "type": "number",
+      "unit": "mcg"
+     },
+     "us_production_u13": {
+      "type": "number",
+      "unit": "mg"
+     },
+     "us_production_u14": {
+      "type": "number",
+      "unit": "minutes"
+     },
+     "us_production_u15": {
+      "type": "number",
+      "unit": "months"
+     },
+     "us_production_u16": {
+      "type": "number",
+      "unit": "weeks"
+     },
+     "us_production_u17": {
+      "type": "number",
+      "unit": "years"
+     },
+     "world_reserves": {
+      "type": "number",
+      "unit": null
+     },
+     "world_reserves_u1": {
+      "type": "number",
+      "unit": "%"
+     },
+     "world_reserves_u2": {
+      "type": "number",
+      "unit": "EUR"
+     },
+     "world_reserves_u3": {
+      "type": "number",
+      "unit": "GBP"
+     },
+     "world_reserves_u4": {
+      "type": "number",
+      "unit": "INR"
+     },
+     "world_reserves_u5": {
+      "type": "number",
+      "unit": "L"
+     },
+     "world_reserves_u6": {
+      "type": "number",
+      "unit": "USD"
+     },
+     "world_reserves_u7": {
+      "type": "number",
+      "unit": "days"
+     },
+     "world_reserves_u8": {
+      "type": "number",
+      "unit": "g"
+     },
+     "world_reserves_u9": {
+      "type": "number",
+      "unit": "hours"
+     },
+     "world_reserves_u10": {
+      "type": "number",
+      "unit": "kg"
+     },
+     "world_reserves_u11": {
+      "type": "number",
+      "unit": "mL"
+     },
+     "world_reserves_u12": {
+      "type": "number",
+      "unit": "mcg"
+     },
+     "world_reserves_u13": {
+      "type": "number",
+      "unit": "mg"
+     },
+     "world_reserves_u14": {
+      "type": "number",
+      "unit": "minutes"
+     },
+     "world_reserves_u15": {
+      "type": "number",
+      "unit": "months"
+     },
+     "world_reserves_u16": {
+      "type": "number",
+      "unit": "weeks"
+     },
+     "world_reserves_u17": {
+      "type": "number",
+      "unit": "years"
+     },
+     "events_trends": {
+      "type": "passage"
+     },
+     "salient_statistics": {
+      "type": "record",
+      "members": {
+       "c1": {
+        "type": "string"
+       },
+       "c2": {
+        "type": "string"
+       },
+       "c3": {
+        "type": "string"
+       },
+       "c4": {
+        "type": "string"
+       },
+       "c5": {
+        "type": "string"
+       },
+       "c6": {
+        "type": "string"
+       },
+       "c7": {
+        "type": "string"
+       },
+       "c8": {
+        "type": "string"
+       },
+       "c9": {
+        "type": "string"
+       },
+       "c10": {
+        "type": "string"
+       },
+       "c11": {
+        "type": "string"
+       },
+       "c12": {
+        "type": "string"
+       },
+       "c13": {
+        "type": "string"
+       },
+       "c14": {
+        "type": "string"
+       },
+       "c15": {
+        "type": "string"
+       },
+       "c16": {
+        "type": "string"
+       },
+       "c17": {
+        "type": "string"
+       },
+       "c18": {
+        "type": "string"
+       },
+       "c19": {
+        "type": "string"
+       },
+       "c20": {
+        "type": "string"
+       },
+       "c21": {
+        "type": "string"
+       },
+       "c22": {
+        "type": "string"
+       },
+       "c23": {
+        "type": "string"
+       },
+       "c24": {
+        "type": "string"
+       },
+       "c25": {
+        "type": "string"
+       },
+       "c26": {
+        "type": "string"
+       },
+       "c27": {
+        "type": "string"
+       },
+       "c28": {
+        "type": "string"
+       },
+       "c29": {
+        "type": "string"
+       },
+       "c30": {
+        "type": "string"
+       },
+       "c31": {
+        "type": "string"
+       },
+       "c32": {
+        "type": "string"
+       },
+       "c33": {
+        "type": "string"
+       },
+       "c34": {
+        "type": "string"
+       },
+       "c35": {
+        "type": "string"
+       },
+       "c36": {
+        "type": "string"
+       },
+       "c37": {
+        "type": "string"
+       },
+       "c38": {
+        "type": "string"
+       },
+       "c39": {
+        "type": "string"
+       },
+       "c40": {
+        "type": "string"
+       },
+       "c41": {
+        "type": "string"
+       },
+       "c42": {
+        "type": "string"
+       },
+       "c43": {
+        "type": "string"
+       },
+       "c44": {
+        "type": "string"
+       },
+       "c45": {
+        "type": "string"
+       },
+       "c46": {
+        "type": "string"
+       },
+       "c47": {
+        "type": "string"
+       },
+       "c48": {
+        "type": "string"
+       },
+       "c49": {
+        "type": "string"
+       },
+       "c50": {
+        "type": "string"
+       },
+       "c51": {
+        "type": "string"
+       },
+       "c52": {
+        "type": "string"
+       },
+       "c53": {
+        "type": "string"
+       },
+       "c54": {
+        "type": "string"
+       },
+       "c55": {
+        "type": "string"
+       },
+       "c56": {
+        "type": "string"
+       },
+       "c57": {
+        "type": "string"
+       },
+       "c58": {
+        "type": "string"
+       },
+       "c59": {
+        "type": "string"
+       },
+       "c60": {
+        "type": "string"
+       },
+       "c61": {
+        "type": "string"
+       },
+       "c62": {
+        "type": "string"
+       },
+       "c63": {
+        "type": "string"
+       },
+       "c64": {
+        "type": "string"
+       }
+      }
+     },
+     "decision_date": {
+      "type": "date",
+      "formats": [
+       "YYYY-MM-DD",
+       "D/M/YYYY",
+       "M/D/YYYY",
+       "D.M.YYYY",
+       "D Month YYYY",
+       "Month D, YYYY"
+      ]
+     },
+     "disposition": {
+      "type": "passage"
+     },
+     "award_amount": {
+      "type": "number",
+      "unit": null
+     },
+     "award_amount_u1": {
+      "type": "number",
+      "unit": "%"
+     },
+     "award_amount_u2": {
+      "type": "number",
+      "unit": "EUR"
+     },
+     "award_amount_u3": {
+      "type": "number",
+      "unit": "GBP"
+     },
+     "award_amount_u4": {
+      "type": "number",
+      "unit": "INR"
+     },
+     "award_amount_u5": {
+      "type": "number",
+      "unit": "L"
+     },
+     "award_amount_u6": {
+      "type": "number",
+      "unit": "USD"
+     },
+     "award_amount_u7": {
+      "type": "number",
+      "unit": "days"
+     },
+     "award_amount_u8": {
+      "type": "number",
+      "unit": "g"
+     },
+     "award_amount_u9": {
+      "type": "number",
+      "unit": "hours"
+     },
+     "award_amount_u10": {
+      "type": "number",
+      "unit": "kg"
+     },
+     "award_amount_u11": {
+      "type": "number",
+      "unit": "mL"
+     },
+     "award_amount_u12": {
+      "type": "number",
+      "unit": "mcg"
+     },
+     "award_amount_u13": {
+      "type": "number",
+      "unit": "mg"
+     },
+     "award_amount_u14": {
+      "type": "number",
+      "unit": "minutes"
+     },
+     "award_amount_u15": {
+      "type": "number",
+      "unit": "months"
+     },
+     "award_amount_u16": {
+      "type": "number",
+      "unit": "weeks"
+     },
+     "award_amount_u17": {
+      "type": "number",
+      "unit": "years"
+     },
+     "panel": {
+      "type": "record",
+      "members": {
+       "c1": {
+        "type": "string"
+       },
+       "c2": {
+        "type": "string"
+       },
+       "c3": {
+        "type": "string"
+       },
+       "c4": {
+        "type": "string"
+       },
+       "c5": {
+        "type": "string"
+       },
+       "c6": {
+        "type": "string"
+       },
+       "c7": {
+        "type": "string"
+       },
+       "c8": {
+        "type": "string"
+       },
+       "c9": {
+        "type": "string"
+       },
+       "c10": {
+        "type": "string"
+       },
+       "c11": {
+        "type": "string"
+       },
+       "c12": {
+        "type": "string"
+       },
+       "c13": {
+        "type": "string"
+       },
+       "c14": {
+        "type": "string"
+       },
+       "c15": {
+        "type": "string"
+       },
+       "c16": {
+        "type": "string"
+       },
+       "c17": {
+        "type": "string"
+       },
+       "c18": {
+        "type": "string"
+       },
+       "c19": {
+        "type": "string"
+       },
+       "c20": {
+        "type": "string"
+       },
+       "c21": {
+        "type": "string"
+       },
+       "c22": {
+        "type": "string"
+       },
+       "c23": {
+        "type": "string"
+       },
+       "c24": {
+        "type": "string"
+       },
+       "c25": {
+        "type": "string"
+       },
+       "c26": {
+        "type": "string"
+       },
+       "c27": {
+        "type": "string"
+       },
+       "c28": {
+        "type": "string"
+       },
+       "c29": {
+        "type": "string"
+       },
+       "c30": {
+        "type": "string"
+       },
+       "c31": {
+        "type": "string"
+       },
+       "c32": {
+        "type": "string"
+       },
+       "c33": {
+        "type": "string"
+       },
+       "c34": {
+        "type": "string"
+       },
+       "c35": {
+        "type": "string"
+       },
+       "c36": {
+        "type": "string"
+       },
+       "c37": {
+        "type": "string"
+       },
+       "c38": {
+        "type": "string"
+       },
+       "c39": {
+        "type": "string"
+       },
+       "c40": {
+        "type": "string"
+       },
+       "c41": {
+        "type": "string"
+       },
+       "c42": {
+        "type": "string"
+       },
+       "c43": {
+        "type": "string"
+       },
+       "c44": {
+        "type": "string"
+       },
+       "c45": {
+        "type": "string"
+       },
+       "c46": {
+        "type": "string"
+       },
+       "c47": {
+        "type": "string"
+       },
+       "c48": {
+        "type": "string"
+       },
+       "c49": {
+        "type": "string"
+       },
+       "c50": {
+        "type": "string"
+       },
+       "c51": {
+        "type": "string"
+       },
+       "c52": {
+        "type": "string"
+       },
+       "c53": {
+        "type": "string"
+       },
+       "c54": {
+        "type": "string"
+       },
+       "c55": {
+        "type": "string"
+       },
+       "c56": {
+        "type": "string"
+       },
+       "c57": {
+        "type": "string"
+       },
+       "c58": {
+        "type": "string"
+       },
+       "c59": {
+        "type": "string"
+       },
+       "c60": {
+        "type": "string"
+       },
+       "c61": {
+        "type": "string"
+       },
+       "c62": {
+        "type": "string"
+       },
+       "c63": {
+        "type": "string"
+       },
+       "c64": {
+        "type": "string"
+       }
+      }
+     },
+     "report_date": {
+      "type": "date",
+      "formats": [
+       "YYYY-MM-DD",
+       "D/M/YYYY",
+       "M/D/YYYY",
+       "D.M.YYYY",
+       "D Month YYYY",
+       "Month D, YYYY"
+      ]
+     },
+     "purpose": {
+      "type": "passage"
+     },
+     "cbo_total": {
+      "type": "number",
+      "unit": null
+     },
+     "cbo_total_u1": {
+      "type": "number",
+      "unit": "%"
+     },
+     "cbo_total_u2": {
+      "type": "number",
+      "unit": "EUR"
+     },
+     "cbo_total_u3": {
+      "type": "number",
+      "unit": "GBP"
+     },
+     "cbo_total_u4": {
+      "type": "number",
+      "unit": "INR"
+     },
+     "cbo_total_u5": {
+      "type": "number",
+      "unit": "L"
+     },
+     "cbo_total_u6": {
+      "type": "number",
+      "unit": "USD"
+     },
+     "cbo_total_u7": {
+      "type": "number",
+      "unit": "days"
+     },
+     "cbo_total_u8": {
+      "type": "number",
+      "unit": "g"
+     },
+     "cbo_total_u9": {
+      "type": "number",
+      "unit": "hours"
+     },
+     "cbo_total_u10": {
+      "type": "number",
+      "unit": "kg"
+     },
+     "cbo_total_u11": {
+      "type": "number",
+      "unit": "mL"
+     },
+     "cbo_total_u12": {
+      "type": "number",
+      "unit": "mcg"
+     },
+     "cbo_total_u13": {
+      "type": "number",
+      "unit": "mg"
+     },
+     "cbo_total_u14": {
+      "type": "number",
+      "unit": "minutes"
+     },
+     "cbo_total_u15": {
+      "type": "number",
+      "unit": "months"
+     },
+     "cbo_total_u16": {
+      "type": "number",
+      "unit": "weeks"
+     },
+     "cbo_total_u17": {
+      "type": "number",
+      "unit": "years"
+     },
+     "cbo_table": {
+      "type": "record",
+      "members": {
+       "c1": {
+        "type": "string"
+       },
+       "c2": {
+        "type": "string"
+       },
+       "c3": {
+        "type": "string"
+       },
+       "c4": {
+        "type": "string"
+       },
+       "c5": {
+        "type": "string"
+       },
+       "c6": {
+        "type": "string"
+       },
+       "c7": {
+        "type": "string"
+       },
+       "c8": {
+        "type": "string"
+       },
+       "c9": {
+        "type": "string"
+       },
+       "c10": {
+        "type": "string"
+       },
+       "c11": {
+        "type": "string"
+       },
+       "c12": {
+        "type": "string"
+       },
+       "c13": {
+        "type": "string"
+       },
+       "c14": {
+        "type": "string"
+       },
+       "c15": {
+        "type": "string"
+       },
+       "c16": {
+        "type": "string"
+       },
+       "c17": {
+        "type": "string"
+       },
+       "c18": {
+        "type": "string"
+       },
+       "c19": {
+        "type": "string"
+       },
+       "c20": {
+        "type": "string"
+       },
+       "c21": {
+        "type": "string"
+       },
+       "c22": {
+        "type": "string"
+       },
+       "c23": {
+        "type": "string"
+       },
+       "c24": {
+        "type": "string"
+       },
+       "c25": {
+        "type": "string"
+       },
+       "c26": {
+        "type": "string"
+       },
+       "c27": {
+        "type": "string"
+       },
+       "c28": {
+        "type": "string"
+       },
+       "c29": {
+        "type": "string"
+       },
+       "c30": {
+        "type": "string"
+       },
+       "c31": {
+        "type": "string"
+       },
+       "c32": {
+        "type": "string"
+       },
+       "c33": {
+        "type": "string"
+       },
+       "c34": {
+        "type": "string"
+       },
+       "c35": {
+        "type": "string"
+       },
+       "c36": {
+        "type": "string"
+       },
+       "c37": {
+        "type": "string"
+       },
+       "c38": {
+        "type": "string"
+       },
+       "c39": {
+        "type": "string"
+       },
+       "c40": {
+        "type": "string"
+       },
+       "c41": {
+        "type": "string"
+       },
+       "c42": {
+        "type": "string"
+       },
+       "c43": {
+        "type": "string"
+       },
+       "c44": {
+        "type": "string"
+       },
+       "c45": {
+        "type": "string"
+       },
+       "c46": {
+        "type": "string"
+       },
+       "c47": {
+        "type": "string"
+       },
+       "c48": {
+        "type": "string"
+       },
+       "c49": {
+        "type": "string"
+       },
+       "c50": {
+        "type": "string"
+       },
+       "c51": {
+        "type": "string"
+       },
+       "c52": {
+        "type": "string"
+       },
+       "c53": {
+        "type": "string"
+       },
+       "c54": {
+        "type": "string"
+       },
+       "c55": {
+        "type": "string"
+       },
+       "c56": {
+        "type": "string"
+       },
+       "c57": {
+        "type": "string"
+       },
+       "c58": {
+        "type": "string"
+       },
+       "c59": {
+        "type": "string"
+       },
+       "c60": {
+        "type": "string"
+       },
+       "c61": {
+        "type": "string"
+       },
+       "c62": {
+        "type": "string"
+       },
+       "c63": {
+        "type": "string"
+       },
+       "c64": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "routes": [
+    {
+     "field": "decision_date",
+     "route": "checked",
+     "status": "draft",
+     "date": "2026-11-30",
+     "documents": 15,
+     "bound": "0.4507"
+    },
+    {
+     "field": "report_date",
+     "route": "checked",
+     "status": "draft",
+     "date": "2026-11-30",
+     "documents": 15,
+     "bound": "0.4507"
+    }
+   ],
+   "gold_sha256": "sha256:3cebcd0402937c4447cdc7209f749985eb402ee3c0043a54cd5e6dbe46849c7a"
+  },
+  "transport": {
+   "effort": "medium",
+   "id": "codex-cli-exec",
+   "model": "gpt-6.2-sol",
+   "version": "codex-cli 0.169.0"
+  },
+  "calibration_run_sha256": "sha256:6f98a2e3868528c4d4215ec838d062f450870cfde1609ac4127b6e17fee28f82",
+  "calibration_measure_sha256": "sha256:790129f66b43ce702a20e7330be495462782a2cee535aeb856ab031d103cf33d"
  }
 }
