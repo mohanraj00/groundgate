@@ -1,0 +1,1909 @@
+{
+ "format": "regulatory-slots/1",
+ "seed": "sha256:3be371f9e74b7379fa356618749201b8a0390b38aa6633774d399a32253a11b3",
+ "draw": "for each part and field, the candidates with the lowest sha256 of seed, id, field and the candidate key, one a line with LF",
+ "schema": {
+  "section_text": {
+   "type": "passage",
+   "description": "The full text of the named section, without its heading and without the source note in brackets at its end."
+  },
+  "definition": {
+   "type": "passage",
+   "description": "The definition of the named term in the named definitions section: the text after the term, to the end of its paragraph and of the paragraphs that continue it."
+  },
+  "table_value": {
+   "type": "number",
+   "description": "The number in the named cell of the named table, with the unit or the currency that the column header or the cell states. A cell with more than one number has no value."
+  },
+  "table_rows": {
+   "type": "record",
+   "description": "The body rows of the named table, one record for each row, with one member for each column header. An empty cell is null."
+  },
+  "effective_date": {
+   "type": "date",
+   "formats": [
+    "YYYY-MM-DD"
+   ],
+   "description": "The date from which the named section, or the rate or fee that it sets, applies, if the section text states one. A date of a source note in brackets is not an effective date."
+  }
+ },
+ "slots_per_part": {
+  "section_text": 2,
+  "definition": 0,
+  "table_value": 1,
+  "table_rows": 2,
+  "effective_date": 0
+ },
+ "slots": [
+  {
+   "slot": "r001",
+   "split": "heldout",
+   "id": "cfr-12-32",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 32.1 Authority, purpose and scope."
+   },
+   "request_text": "The text of § 32.1 Authority, purpose and scope."
+  },
+  {
+   "slot": "r002",
+   "split": "heldout",
+   "id": "cfr-12-32",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 32.5 Combination rules."
+   },
+   "request_text": "The text of § 32.5 Combination rules."
+  },
+  {
+   "slot": "r003",
+   "split": "heldout",
+   "id": "cfr-12-32",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 32.9 Credit exposure arising from derivative and securities financing transactions.",
+    "table": "Table 1—Conversion Factor Matrix for Calculating Potential Future Credit Exposure 1",
+    "row": 1,
+    "row_label": "1 year or less",
+    "column": "Foreign exchange rate and gold"
+   },
+   "request_text": "The number in Table 1—Conversion Factor Matrix for Calculating Potential Future Credit Exposure 1 (§ 32.9 Credit exposure arising from derivative and securities financing transactions.), body row 1 (first cell: “1 year or less”), column “Foreign exchange rate and gold”"
+  },
+  {
+   "slot": "r004",
+   "split": "heldout",
+   "id": "cfr-12-32",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 32.9 Credit exposure arising from derivative and securities financing transactions.",
+    "name": "Table 1—Conversion Factor Matrix for Calculating Potential Future Credit Exposure 1",
+    "columns": [
+     "Original maturity 2",
+     "Interest rate",
+     "Foreign exchange rate and gold",
+     "Equity",
+     "Other 3 (includes commodities and precious metals except gold)"
+    ]
+   },
+   "request_text": "The body rows of Table 1—Conversion Factor Matrix for Calculating Potential Future Credit Exposure 1 (§ 32.9 Credit exposure arising from derivative and securities financing transactions.), with the members “Original maturity 2”; “Interest rate”; “Foreign exchange rate and gold”; “Equity”; “Other 3 (includes commodities and precious metals except gold)”"
+  },
+  {
+   "slot": "r005",
+   "split": "heldout",
+   "id": "cfr-33-242",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 242.2 Applicability."
+   },
+   "request_text": "The text of § 242.2 Applicability."
+  },
+  {
+   "slot": "r006",
+   "split": "heldout",
+   "id": "cfr-33-242",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 242.3 References."
+   },
+   "request_text": "The text of § 242.3 References."
+  },
+  {
+   "slot": "r007",
+   "split": "heldout",
+   "id": "cfr-33-242",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 242.6 Fee schedule.",
+    "table": "Table 1 to § 242.6—Fee Schedule; Standard Corps-Wide Charges for FPMS Tasks Requiring More Than Ten Minutes and Up to One Day",
+    "row": 2,
+    "row_label": "2",
+    "column": "Fee"
+   },
+   "request_text": "The number in Table 1 to § 242.6—Fee Schedule; Standard Corps-Wide Charges for FPMS Tasks Requiring More Than Ten Minutes and Up to One Day (§ 242.6 Fee schedule.), body row 2 (first cell: “2”), column “Fee”"
+  },
+  {
+   "slot": "r008",
+   "split": "heldout",
+   "id": "cfr-33-242",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 242.6 Fee schedule.",
+    "name": "Table 1 to § 242.6—Fee Schedule; Standard Corps-Wide Charges for FPMS Tasks Requiring More Than Ten Minutes and Up to One Day",
+    "columns": [
+     "Level",
+     "Description of work",
+     "Fee"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to § 242.6—Fee Schedule; Standard Corps-Wide Charges for FPMS Tasks Requiring More Than Ten Minutes and Up to One Day (§ 242.6 Fee schedule.), with the members “Level”; “Description of work”; “Fee”"
+  },
+  {
+   "slot": "r009",
+   "split": "heldout",
+   "id": "cfr-26-51",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 51.10 Refund claims."
+   },
+   "request_text": "The text of § 51.10 Refund claims."
+  },
+  {
+   "slot": "r010",
+   "split": "heldout",
+   "id": "cfr-26-51",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 51.6 Notice of preliminary fee calculation."
+   },
+   "request_text": "The text of § 51.6 Notice of preliminary fee calculation."
+  },
+  {
+   "slot": "r011",
+   "split": "heldout",
+   "id": "cfr-26-51",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 51.5 Fee calculation.",
+    "table": "table 2 of § 51.5 Fee calculation.",
+    "row": 2,
+    "row_label": "More than $5,000,000 but not more than $125,000,000",
+    "column": "Percentage of branded prescription drug sales taken into account is:"
+   },
+   "request_text": "The number in table 2 of § 51.5 Fee calculation., body row 2 (first cell: “More than $5,000,000 but not more than $125,000,000”), column “Percentage of branded prescription drug sales taken into account is:”"
+  },
+  {
+   "slot": "r012",
+   "split": "heldout",
+   "id": "cfr-26-51",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 51.5 Fee calculation.",
+    "name": "table 1 of § 51.5 Fee calculation.",
+    "columns": [
+     "Fee year",
+     "Applicable amount"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 51.5 Fee calculation., with the members “Fee year”; “Applicable amount”"
+  },
+  {
+   "slot": "r013",
+   "split": "heldout",
+   "id": "cfr-26-51",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 51.4 Information provided by the agencies.",
+    "name": "table 1 of § 51.4 Information provided by the agencies.",
+    "columns": [
+     "HCPCS",
+     "NDC",
+     "Part B amount"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 51.4 Information provided by the agencies., with the members “HCPCS”; “NDC”; “Part B amount”"
+  },
+  {
+   "slot": "r014",
+   "split": "heldout",
+   "id": "cfr-30-870",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 870.12 Reclamation fee."
+   },
+   "request_text": "The text of § 870.12 Reclamation fee."
+  },
+  {
+   "slot": "r015",
+   "split": "heldout",
+   "id": "cfr-30-870",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 870.20 How to calculate excess moisture in LOW-rank coals."
+   },
+   "request_text": "The text of § 870.20 How to calculate excess moisture in LOW-rank coals."
+  },
+  {
+   "slot": "r016",
+   "split": "heldout",
+   "id": "cfr-30-870",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 870.13 Fee rates.",
+    "table": "table 1 of § 870.13 Fee rates.",
+    "row": 2,
+    "row_label": "(2) Underground mining fee",
+    "column": "Amount of fee"
+   },
+   "request_text": "The number in table 1 of § 870.13 Fee rates., body row 2 (first cell: “(2) Underground mining fee”), column “Amount of fee”"
+  },
+  {
+   "slot": "r017",
+   "split": "heldout",
+   "id": "cfr-30-870",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 870.13 Fee rates.",
+    "name": "table 1 of § 870.13 Fee rates.",
+    "columns": [
+     "Type of fee",
+     "Type of coal",
+     "Amount of fee"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 870.13 Fee rates., with the members “Type of fee”; “Type of coal”; “Amount of fee”"
+  },
+  {
+   "slot": "r018",
+   "split": "heldout",
+   "id": "cfr-30-203",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 203.78 Do I keep relief approved by BSEE under this part for my lease, unit or project if prices rise significantly?"
+   },
+   "request_text": "The text of § 203.78 Do I keep relief approved by BSEE under this part for my lease, unit or project if prices rise significantly?"
+  },
+  {
+   "slot": "r019",
+   "split": "heldout",
+   "id": "cfr-30-203",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 203.2 How can I obtain royalty relief?"
+   },
+   "request_text": "The text of § 203.2 How can I obtain royalty relief?"
+  },
+  {
+   "slot": "r020",
+   "split": "heldout",
+   "id": "cfr-30-203",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 203.71 How does BSEE allocate a field's suspension volume between my lease and other leases on my field?",
+    "table": "table 1 of § 203.71 How does BSEE allocate a field's suspension volume between my lease and other leases on my field?",
+    "row": 3,
+    "row_label": "(3) We assign another lease that you operate to your field while we are evaluating your application,",
+    "column": "And . . ."
+   },
+   "request_text": "The number in table 1 of § 203.71 How does BSEE allocate a field's suspension volume between my lease and other leases on my field?, body row 3 (first cell: “(3) We assign another lease that you operate to your field while we are evaluating your application,”), column “And . . .”"
+  },
+  {
+   "slot": "r021",
+   "split": "heldout",
+   "id": "cfr-30-203",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 203.45 If I drill a certified unsuccessful well, what royalty relief will my lease earn?",
+    "name": "table 1 of § 203.45 If I drill a certified unsuccessful well, what royalty relief will my lease earn?",
+    "columns": [
+     "If you have a certified unsuccessful well that is:—",
+     "Then your lease earns an RSS on this volume of oil and gas production as prescribed in this section and § 203.46:—"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 203.45 If I drill a certified unsuccessful well, what royalty relief will my lease earn?, with the members “If you have a certified unsuccessful well that is:—”; “Then your lease earns an RSS on this volume of oil and gas production as prescribed in this section and § 203.46:—”"
+  },
+  {
+   "slot": "r022",
+   "split": "heldout",
+   "id": "cfr-30-203",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 203.4 How do the provisions in this part apply to different types of leases and projects?",
+    "name": "table 4 of § 203.4 How do the provisions in this part apply to different types of leases and projects?",
+    "columns": [
+     "Redetermination conditions",
+     "End-of-life lease",
+     "Deep water / Expansion project",
+     "Deep water / Pre-act lease",
+     "Deep water / Development project"
+    ]
+   },
+   "request_text": "The body rows of table 4 of § 203.4 How do the provisions in this part apply to different types of leases and projects?, with the members “Redetermination conditions”; “End-of-life lease”; “Deep water / Expansion project”; “Deep water / Pre-act lease”; “Deep water / Development project”"
+  },
+  {
+   "slot": "r023",
+   "split": "heldout",
+   "id": "cfr-46-382",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 382.2 Data submission."
+   },
+   "request_text": "The text of § 382.2 Data submission."
+  },
+  {
+   "slot": "r024",
+   "split": "heldout",
+   "id": "cfr-46-382",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 382.4 Waivers."
+   },
+   "request_text": "The text of § 382.4 Waivers."
+  },
+  {
+   "slot": "r025",
+   "split": "heldout",
+   "id": "cfr-46-382",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 382.2 Data submission.",
+    "table": "table 1 of § 382.2 Data submission.",
+    "row": 1,
+    "row_label": "April 1-September 30",
+    "column": "Due date"
+   },
+   "request_text": "The number in table 1 of § 382.2 Data submission., body row 1 (first cell: “April 1-September 30”), column “Due date”"
+  },
+  {
+   "slot": "r026",
+   "split": "heldout",
+   "id": "cfr-46-382",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 382.2 Data submission.",
+    "name": "table 1 of § 382.2 Data submission.",
+    "columns": [
+     "Period",
+     "Due date"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 382.2 Data submission., with the members “Period”; “Due date”"
+  },
+  {
+   "slot": "r027",
+   "split": "heldout",
+   "id": "cfr-1-17",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 17.4 Procedure and timing for emergency publication."
+   },
+   "request_text": "The text of § 17.4 Procedure and timing for emergency publication."
+  },
+  {
+   "slot": "r028",
+   "split": "heldout",
+   "id": "cfr-1-17",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 17.7 Criteria for deferred schedule."
+   },
+   "request_text": "The text of § 17.7 Criteria for deferred schedule."
+  },
+  {
+   "slot": "r029",
+   "split": "heldout",
+   "id": "cfr-1-17",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 17.2 Procedure and timing for regular schedule.",
+    "name": "table 1 of § 17.2 Procedure and timing for regular schedule.",
+    "columns": [
+     "Received before 2:00 p.m.",
+     "Filed for public inspection",
+     "Published"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 17.2 Procedure and timing for regular schedule., with the members “Received before 2:00 p.m.”; “Filed for public inspection”; “Published”"
+  },
+  {
+   "slot": "r030",
+   "split": "heldout",
+   "id": "cfr-36-1227",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1227.14 How do I obtain copies of the GRS?"
+   },
+   "request_text": "The text of § 1227.14 How do I obtain copies of the GRS?"
+  },
+  {
+   "slot": "r031",
+   "split": "heldout",
+   "id": "cfr-36-1227",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1227.3 What standards are used as guidance for this part?"
+   },
+   "request_text": "The text of § 1227.3 What standards are used as guidance for this part?"
+  },
+  {
+   "slot": "r032",
+   "split": "heldout",
+   "id": "cfr-36-1227",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 1227.12 When must agencies apply the GRS?",
+    "table": "table 1 of § 1227.12 When must agencies apply the GRS?",
+    "row": 2,
+    "row_label": "(2) Your agency does not have an existing schedule for these records.",
+    "column": "Then . . ."
+   },
+   "request_text": "The number in table 1 of § 1227.12 When must agencies apply the GRS?, body row 2 (first cell: “(2) Your agency does not have an existing schedule for these records.”), column “Then . . .”"
+  },
+  {
+   "slot": "r033",
+   "split": "heldout",
+   "id": "cfr-36-1227",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 1227.12 When must agencies apply the GRS?",
+    "name": "table 1 of § 1227.12 When must agencies apply the GRS?",
+    "columns": [
+     "When NARA issues a new or revised GRS, and . . .",
+     "Then . . ."
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 1227.12 When must agencies apply the GRS?, with the members “When NARA issues a new or revised GRS, and . . .”; “Then . . .”"
+  },
+  {
+   "slot": "r034",
+   "split": "heldout",
+   "id": "cfr-43-11",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 11.63 Injury determination phase—pathway determination."
+   },
+   "request_text": "The text of § 11.63 Injury determination phase—pathway determination."
+  },
+  {
+   "slot": "r035",
+   "split": "heldout",
+   "id": "cfr-43-11",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 11.12 Biennial review of regulations."
+   },
+   "request_text": "The text of § 11.12 Biennial review of regulations."
+  },
+  {
+   "slot": "r036",
+   "split": "heldout",
+   "id": "cfr-43-11",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 11.83 Damage determination phase—use value methodologies.",
+    "table": "table 1 of § 11.83 Damage determination phase—use value methodologies.",
+    "row": 14,
+    "row_label": "(x) Resource Equivalency Analysis",
+    "column": "Description"
+   },
+   "request_text": "The number in table 1 of § 11.83 Damage determination phase—use value methodologies., body row 14 (first cell: “(x) Resource Equivalency Analysis”), column “Description”"
+  },
+  {
+   "slot": "r037",
+   "split": "heldout",
+   "id": "cfr-43-11",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 11.83 Damage determination phase—use value methodologies.",
+    "name": "table 1 of § 11.83 Damage determination phase—use value methodologies.",
+    "columns": [
+     "Type of Methodology",
+     "Description"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 11.83 Damage determination phase—use value methodologies., with the members “Type of Methodology”; “Description”"
+  },
+  {
+   "slot": "r038",
+   "split": "heldout",
+   "id": "cfr-13-301",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 301.2 Applicant eligibility."
+   },
+   "request_text": "The text of § 301.2 Applicant eligibility."
+  },
+  {
+   "slot": "r039",
+   "split": "heldout",
+   "id": "cfr-13-301",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 301.7 Investment Assistance application."
+   },
+   "request_text": "The text of § 301.7 Investment Assistance application."
+  },
+  {
+   "slot": "r040",
+   "split": "heldout",
+   "id": "cfr-13-301",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 301.4 Investment rates.",
+    "table": "Table 2",
+    "row": 1,
+    "row_label": "Projects that involve broad Regional planning and coordination with other entities outside the Eligible Applicant's political jurisdiction or area of authority,",
+    "column": "Maximum allowable investment rates (percentage)"
+   },
+   "request_text": "The number in Table 2 (§ 301.4 Investment rates.), body row 1 (first cell: “Projects that involve broad Regional planning and coordination with other entities outside the Eligible Applicant's political jurisdiction or area of authority,”), column “Maximum allowable investment rates (percentage)”"
+  },
+  {
+   "slot": "r041",
+   "split": "heldout",
+   "id": "cfr-13-301",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 301.4 Investment rates.",
+    "name": "Table 1",
+    "columns": [
+     "Projects located in regions in which:",
+     "Maximum allowable investment rates (percentage)"
+    ]
+   },
+   "request_text": "The body rows of Table 1 (§ 301.4 Investment rates.), with the members “Projects located in regions in which:”; “Maximum allowable investment rates (percentage)”"
+  },
+  {
+   "slot": "r042",
+   "split": "heldout",
+   "id": "cfr-13-301",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 301.4 Investment rates.",
+    "name": "Table 2",
+    "columns": [
+     "Projects",
+     "Maximum allowable investment rates (percentage)"
+    ]
+   },
+   "request_text": "The body rows of Table 2 (§ 301.4 Investment rates.), with the members “Projects”; “Maximum allowable investment rates (percentage)”"
+  },
+  {
+   "slot": "r043",
+   "split": "heldout",
+   "id": "cfr-43-3835",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 3835.14 How do I submit a small miner waiver request for newly-recorded mining claims?"
+   },
+   "request_text": "The text of § 3835.14 How do I submit a small miner waiver request for newly-recorded mining claims?"
+  },
+  {
+   "slot": "r044",
+   "split": "heldout",
+   "id": "cfr-43-3835",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 3835.13 How long do the waivers last and how do I renew them?"
+   },
+   "request_text": "The text of § 3835.13 How long do the waivers last and how do I renew them?"
+  },
+  {
+   "slot": "r045",
+   "split": "heldout",
+   "id": "cfr-43-3835",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 3835.13 How long do the waivers last and how do I renew them?",
+    "table": "table 1 of § 3835.13 How long do the waivers last and how do I renew them?",
+    "row": 3,
+    "row_label": "(c) Reclamation",
+    "column": "Renewal requirements"
+   },
+   "request_text": "The number in table 1 of § 3835.13 How long do the waivers last and how do I renew them?, body row 3 (first cell: “(c) Reclamation”), column “Renewal requirements”"
+  },
+  {
+   "slot": "r046",
+   "split": "heldout",
+   "id": "cfr-43-3835",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 3835.1 How do I qualify for a waiver?",
+    "name": "table 1 of § 3835.1 How do I qualify for a waiver?",
+    "columns": [
+     "Type of waiver",
+     "Qualifications"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 3835.1 How do I qualify for a waiver?, with the members “Type of waiver”; “Qualifications”"
+  },
+  {
+   "slot": "r047",
+   "split": "heldout",
+   "id": "cfr-43-3835",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 3835.31 When do I file an annual FLPMA document?",
+    "name": "table 1 of § 3835.31 When do I file an annual FLPMA document?",
+    "columns": [
+     "Your situation",
+     "Affidavit of assessment work required",
+     "Notice of intent to hold required"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 3835.31 When do I file an annual FLPMA document?, with the members “Your situation”; “Affidavit of assessment work required”; “Notice of intent to hold required”"
+  },
+  {
+   "slot": "r048",
+   "split": "heldout",
+   "id": "cfr-8-1103",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1103.7 Fees."
+   },
+   "request_text": "The text of § 1103.7 Fees."
+  },
+  {
+   "slot": "r049",
+   "split": "heldout",
+   "id": "cfr-8-1103",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1103.3 Denials, appeals, and precedent decisions."
+   },
+   "request_text": "The text of § 1103.3 Denials, appeals, and precedent decisions."
+  },
+  {
+   "slot": "r050",
+   "split": "heldout",
+   "id": "cfr-8-1103",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 1103.7 Fees.",
+    "table": "Table 3 to Paragraph (b)(4)(i)",
+    "row": 1,
+    "row_label": "Form EOIR-40, Application for Suspension of Deportation",
+    "column": "Current EOIR (286(m)) fee"
+   },
+   "request_text": "The number in Table 3 to Paragraph (b)(4)(i) (§ 1103.7 Fees.), body row 1 (first cell: “Form EOIR-40, Application for Suspension of Deportation”), column “Current EOIR (286(m)) fee”"
+  },
+  {
+   "slot": "r051",
+   "split": "heldout",
+   "id": "cfr-8-1103",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 1103.7 Fees.",
+    "name": "Table 2 to Paragraph (b)(2)",
+    "columns": [
+     "Immigration fee type",
+     "Current EOIR (286(m)) fee",
+     "Current OBBBA fee",
+     "Current EOIR total fees except any biometrics fees"
+    ]
+   },
+   "request_text": "The body rows of Table 2 to Paragraph (b)(2) (§ 1103.7 Fees.), with the members “Immigration fee type”; “Current EOIR (286(m)) fee”; “Current OBBBA fee”; “Current EOIR total fees except any biometrics fees”"
+  },
+  {
+   "slot": "r052",
+   "split": "heldout",
+   "id": "cfr-8-1103",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 1103.7 Fees.",
+    "name": "Table 3 to Paragraph (b)(4)(i)",
+    "columns": [
+     "Immigration fee type",
+     "Current EOIR (286(m)) fee",
+     "Current OBBBA fee",
+     "Current EOIR total fees except any biometrics fees"
+    ]
+   },
+   "request_text": "The body rows of Table 3 to Paragraph (b)(4)(i) (§ 1103.7 Fees.), with the members “Immigration fee type”; “Current EOIR (286(m)) fee”; “Current OBBBA fee”; “Current EOIR total fees except any biometrics fees”"
+  },
+  {
+   "slot": "r053",
+   "split": "heldout",
+   "id": "cfr-20-640",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 640.9 Information, reports and studies."
+   },
+   "request_text": "The text of § 640.9 Information, reports and studies."
+  },
+  {
+   "slot": "r054",
+   "split": "heldout",
+   "id": "cfr-20-640",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 640.4 Standard for conformity."
+   },
+   "request_text": "The text of § 640.4 Standard for conformity."
+  },
+  {
+   "slot": "r055",
+   "split": "heldout",
+   "id": "cfr-20-640",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 640.5 Criteria for compliance.",
+    "table": "table 1 of § 640.5 Criteria for compliance.",
+    "row": 4,
+    "row_label": "Performance to be achieved for the 12-mo. period ending on March 31 of each year",
+    "column": "Percentage of first payments issued—days following end of first compensable week / 14 days, waiting week States"
+   },
+   "request_text": "The number in table 1 of § 640.5 Criteria for compliance., body row 4 (first cell: “Performance to be achieved for the 12-mo. period ending on March 31 of each year”), column “Percentage of first payments issued—days following end of first compensable week / 14 days, waiting week States”"
+  },
+  {
+   "slot": "r056",
+   "split": "heldout",
+   "id": "cfr-20-640",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 640.5 Criteria for compliance.",
+    "name": "table 1 of § 640.5 Criteria for compliance.",
+    "columns": [
+     "column 1",
+     "Percentage of first payments issued—days following end of first compensable week / 14 days, waiting week States",
+     "Percentage of first payments issued—days following end of first compensable week / 21 days, nonwaiting week States 1",
+     "Percentage of first payments issued—days following end of first compensable week / 35 days, all States"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 640.5 Criteria for compliance., with the members “column 1”; “Percentage of first payments issued—days following end of first compensable week / 14 days, waiting week States”; “Percentage of first payments issued—days following end of first compensable week / 21 days, nonwaiting week States 1”; “Percentage of first payments issued—days following end of first compensable week / 35 days, all States”"
+  },
+  {
+   "slot": "r057",
+   "split": "heldout",
+   "id": "cfr-26-57",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 57.7 Notification and fee payment."
+   },
+   "request_text": "The text of § 57.7 Notification and fee payment."
+  },
+  {
+   "slot": "r058",
+   "split": "heldout",
+   "id": "cfr-26-57",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 57.6302-1 Method of paying the health insurance providers fee."
+   },
+   "request_text": "The text of § 57.6302-1 Method of paying the health insurance providers fee."
+  },
+  {
+   "slot": "r059",
+   "split": "heldout",
+   "id": "cfr-26-57",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 57.4 Fee calculation.",
+    "table": "table 1 of § 57.4 Fee calculation.",
+    "row": 4,
+    "row_label": "2017",
+    "column": "Applicable amount"
+   },
+   "request_text": "The number in table 1 of § 57.4 Fee calculation., body row 4 (first cell: “2017”), column “Applicable amount”"
+  },
+  {
+   "slot": "r060",
+   "split": "heldout",
+   "id": "cfr-26-57",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 57.4 Fee calculation.",
+    "name": "table 1 of § 57.4 Fee calculation.",
+    "columns": [
+     "Fee year",
+     "Applicable amount"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 57.4 Fee calculation., with the members “Fee year”; “Applicable amount”"
+  },
+  {
+   "slot": "r061",
+   "split": "heldout",
+   "id": "cfr-26-57",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 57.4 Fee calculation.",
+    "name": "table 2 of § 57.4 Fee calculation.",
+    "columns": [
+     "Covered entity's net premiums written during the data year that are:",
+     "Percentage of net premiums written taken into account is:"
+    ]
+   },
+   "request_text": "The body rows of table 2 of § 57.4 Fee calculation., with the members “Covered entity's net premiums written during the data year that are:”; “Percentage of net premiums written taken into account is:”"
+  },
+  {
+   "slot": "r062",
+   "split": "heldout",
+   "id": "cfr-42-447",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 447.90 FFP: Conditions related to pending investigations of credible allegations of fraud against the Medicaid program."
+   },
+   "request_text": "The text of § 447.90 FFP: Conditions related to pending investigations of credible allegations of fraud against the Medicaid program."
+  },
+  {
+   "slot": "r063",
+   "split": "heldout",
+   "id": "cfr-42-447",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 447.271 Upper limits based on customary charges."
+   },
+   "request_text": "The text of § 447.271 Upper limits based on customary charges."
+  },
+  {
+   "slot": "r064",
+   "split": "heldout",
+   "id": "cfr-42-447",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 447.52 Cost sharing.",
+    "table": "table 1 of § 447.52 Cost sharing.",
+    "row": 1,
+    "row_label": "Outpatient Services (physician visit, physical therapy, etc.)",
+    "column": "Maximum allowable cost sharing / Individuals with family income 101-150% of the FPL"
+   },
+   "request_text": "The number in table 1 of § 447.52 Cost sharing., body row 1 (first cell: “Outpatient Services (physician visit, physical therapy, etc.)”), column “Maximum allowable cost sharing / Individuals with family income 101-150% of the FPL”"
+  },
+  {
+   "slot": "r065",
+   "split": "heldout",
+   "id": "cfr-42-447",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 447.53 Cost sharing for drugs.",
+    "name": "table 1 of § 447.53 Cost sharing for drugs.",
+    "columns": [
+     "Services",
+     "Maximum allowable cost sharing / Individuals with family income ≤150% of the FPL",
+     "Maximum allowable cost sharing / Individuals with family income >150% of the FPL"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 447.53 Cost sharing for drugs., with the members “Services”; “Maximum allowable cost sharing / Individuals with family income ≤150% of the FPL”; “Maximum allowable cost sharing / Individuals with family income >150% of the FPL”"
+  },
+  {
+   "slot": "r066",
+   "split": "heldout",
+   "id": "cfr-42-447",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 447.52 Cost sharing.",
+    "name": "table 1 of § 447.52 Cost sharing.",
+    "columns": [
+     "Services",
+     "Maximum allowable cost sharing / Individuals with family income ≤100% of the FPL",
+     "Maximum allowable cost sharing / Individuals with family income 101-150% of the FPL",
+     "Maximum allowable cost sharing / Individuals with family income >150% of the FPL"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 447.52 Cost sharing., with the members “Services”; “Maximum allowable cost sharing / Individuals with family income ≤100% of the FPL”; “Maximum allowable cost sharing / Individuals with family income 101-150% of the FPL”; “Maximum allowable cost sharing / Individuals with family income >150% of the FPL”"
+  },
+  {
+   "slot": "r067",
+   "split": "heldout",
+   "id": "cfr-40-113",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 113.2 Applicability."
+   },
+   "request_text": "The text of § 113.2 Applicability."
+  },
+  {
+   "slot": "r068",
+   "split": "heldout",
+   "id": "cfr-40-113",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 113.1 Purpose."
+   },
+   "request_text": "The text of § 113.1 Purpose."
+  },
+  {
+   "slot": "r069",
+   "split": "heldout",
+   "id": "cfr-40-113",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "table": "table 1 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "row": 3,
+    "row_label": "III",
+    "column": "Capacity (barrels)"
+   },
+   "request_text": "The number in table 1 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity., body row 3 (first cell: “III”), column “Capacity (barrels)”"
+  },
+  {
+   "slot": "r070",
+   "split": "heldout",
+   "id": "cfr-40-113",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "name": "table 1 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "columns": [
+     "Size class",
+     "Capacity (barrels)",
+     "Limit (dollars)"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity., with the members “Size class”; “Capacity (barrels)”; “Limit (dollars)”"
+  },
+  {
+   "slot": "r071",
+   "split": "heldout",
+   "id": "cfr-40-113",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "name": "table 2 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity.",
+    "columns": [
+     "Size class",
+     "Capacity (barrels)",
+     "Limit (dollars)"
+    ]
+   },
+   "request_text": "The body rows of table 2 of § 113.4 Size classes and associated liability limits for fixed onshore oil storage facilities, 1,000 barrels or less capacity., with the members “Size class”; “Capacity (barrels)”; “Limit (dollars)”"
+  },
+  {
+   "slot": "r072",
+   "split": "heldout",
+   "id": "cfr-7-1400",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1400.1 Applicability."
+   },
+   "request_text": "The text of § 1400.1 Applicability."
+  },
+  {
+   "slot": "r073",
+   "split": "heldout",
+   "id": "cfr-7-1400",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 1400.103 Charitable organizations."
+   },
+   "request_text": "The text of § 1400.103 Charitable organizations."
+  },
+  {
+   "slot": "r074",
+   "split": "heldout",
+   "id": "cfr-7-1400",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 1400.601 Definitions.",
+    "table": "Table 1 to Paragraph (iii) of the Definition of Significant Contribution of the Combination of Active Personal Labor and Active Personal Management",
+    "row": 1,
+    "row_label": "475",
+    "column": "Combination of active personal labor and active personal management minimum requirement for a significant contribution / Meets the minimum threshold for significant contribution, in hours"
+   },
+   "request_text": "The number in Table 1 to Paragraph (iii) of the Definition of Significant Contribution of the Combination of Active Personal Labor and Active Personal Management (§ 1400.601 Definitions.), body row 1 (first cell: “475”), column “Combination of active personal labor and active personal management minimum requirement for a significant contribution / Meets the minimum threshold for significant contribution, in hours”"
+  },
+  {
+   "slot": "r075",
+   "split": "heldout",
+   "id": "cfr-7-1400",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 1400.601 Definitions.",
+    "name": "Table 1 to Paragraph (iii) of the Definition of Significant Contribution of the Combination of Active Personal Labor and Active Personal Management",
+    "columns": [
+     "Combination of active personal labor and active personal management minimum requirement for a significant contribution / Management contribution in hours",
+     "Combination of active personal labor and active personal management minimum requirement for a significant contribution / Labor contribution in hours",
+     "Combination of active personal labor and active personal management minimum requirement for a significant contribution / Meets the minimum threshold for significant contribution, in hours"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to Paragraph (iii) of the Definition of Significant Contribution of the Combination of Active Personal Labor and Active Personal Management (§ 1400.601 Definitions.), with the members “Combination of active personal labor and active personal management minimum requirement for a significant contribution / Management contribution in hours”; “Combination of active personal labor and active personal management minimum requirement for a significant contribution / Labor contribution in hours”; “Combination of active personal labor and active personal management minimum requirement for a significant contribution / Meets the minimum threshold for significant contribution, in hours”"
+  },
+  {
+   "slot": "r076",
+   "split": "heldout",
+   "id": "cfr-7-1400",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 1400.1 Applicability.",
+    "name": "Table 1 to Paragraph (f)",
+    "columns": [
+     "Payment or benefit",
+     "Limitation per person or legal entity ($)"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to Paragraph (f) (§ 1400.1 Applicability.), with the members “Payment or benefit”; “Limitation per person or legal entity ($)”"
+  },
+  {
+   "slot": "r077",
+   "split": "heldout",
+   "id": "cfr-45-158",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 158.140 Reimbursement for clinical services provided to enrollees."
+   },
+   "request_text": "The text of § 158.140 Reimbursement for clinical services provided to enrollees."
+  },
+  {
+   "slot": "r078",
+   "split": "heldout",
+   "id": "cfr-45-158",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 158.221 Formula for calculating an issuer's medical loss ratio."
+   },
+   "request_text": "The text of § 158.221 Formula for calculating an issuer's medical loss ratio."
+  },
+  {
+   "slot": "r079",
+   "split": "heldout",
+   "id": "cfr-45-158",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 158.232 Calculating the credibility adjustment.",
+    "table": "Table 2 to § 158.232: Deductible Factor",
+    "row": 1,
+    "row_label": "<$2,500",
+    "column": "Deductible factor"
+   },
+   "request_text": "The number in Table 2 to § 158.232: Deductible Factor (§ 158.232 Calculating the credibility adjustment.), body row 1 (first cell: “<$2,500”), column “Deductible factor”"
+  },
+  {
+   "slot": "r080",
+   "split": "heldout",
+   "id": "cfr-45-158",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 158.232 Calculating the credibility adjustment.",
+    "name": "Table 1 to § 158.232: Base Credibility Factors",
+    "columns": [
+     "Life-years",
+     "Base credibility factor"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to § 158.232: Base Credibility Factors (§ 158.232 Calculating the credibility adjustment.), with the members “Life-years”; “Base credibility factor”"
+  },
+  {
+   "slot": "r081",
+   "split": "heldout",
+   "id": "cfr-45-158",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 158.232 Calculating the credibility adjustment.",
+    "name": "Table 2 to § 158.232: Deductible Factor",
+    "columns": [
+     "Health plan deductible",
+     "Deductible factor"
+    ]
+   },
+   "request_text": "The body rows of Table 2 to § 158.232: Deductible Factor (§ 158.232 Calculating the credibility adjustment.), with the members “Health plan deductible”; “Deductible factor”"
+  },
+  {
+   "slot": "r082",
+   "split": "heldout",
+   "id": "cfr-20-225",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 225.43 PIA's subject to cost-of-living increases."
+   },
+   "request_text": "The text of § 225.43 PIA's subject to cost-of-living increases."
+  },
+  {
+   "slot": "r083",
+   "split": "heldout",
+   "id": "cfr-20-225",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 225.15 Overall Minimum PIA."
+   },
+   "request_text": "The text of § 225.15 Overall Minimum PIA."
+  },
+  {
+   "slot": "r084",
+   "split": "heldout",
+   "id": "cfr-20-225",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 225.34 How the amount of the DRC is figured.",
+    "table": "table 2 of § 225.34 How the amount of the DRC is figured.",
+    "row": 2,
+    "row_label": "2004",
+    "column": "Delayed retirement credit percent"
+   },
+   "request_text": "The number in table 2 of § 225.34 How the amount of the DRC is figured., body row 2 (first cell: “2004”), column “Delayed retirement credit percent”"
+  },
+  {
+   "slot": "r085",
+   "split": "heldout",
+   "id": "cfr-20-225",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 225.35 When a PIA used in computing a retirement annuity can be increased for DRC's.",
+    "name": "table 1 of § 225.35 When a PIA used in computing a retirement annuity can be increased for DRC's.",
+    "columns": [
+     "DRC's earned for month in",
+     "Are added to PIA"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 225.35 When a PIA used in computing a retirement annuity can be increased for DRC's., with the members “DRC's earned for month in”; “Are added to PIA”"
+  },
+  {
+   "slot": "r086",
+   "split": "heldout",
+   "id": "cfr-20-225",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 225.34 How the amount of the DRC is figured.",
+    "name": "table 2 of § 225.34 How the amount of the DRC is figured.",
+    "columns": [
+     "Year employee attains full retirement age",
+     "Delayed retirement credit percent"
+    ]
+   },
+   "request_text": "The body rows of table 2 of § 225.34 How the amount of the DRC is figured., with the members “Year employee attains full retirement age”; “Delayed retirement credit percent”"
+  },
+  {
+   "slot": "r087",
+   "split": "heldout",
+   "id": "cfr-37-384",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 384.5 Confidential information."
+   },
+   "request_text": "The text of § 384.5 Confidential information."
+  },
+  {
+   "slot": "r088",
+   "split": "heldout",
+   "id": "cfr-37-384",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 384.2 Definitions."
+   },
+   "request_text": "The text of § 384.2 Definitions."
+  },
+  {
+   "slot": "r089",
+   "split": "heldout",
+   "id": "cfr-37-384",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 384.3 Royalty fees for ephemeral recordings.",
+    "table": "Table 1 to Paragraph (a)(1)",
+    "row": 1,
+    "row_label": "2024",
+    "column": "Rate (%)"
+   },
+   "request_text": "The number in Table 1 to Paragraph (a)(1) (§ 384.3 Royalty fees for ephemeral recordings.), body row 1 (first cell: “2024”), column “Rate (%)”"
+  },
+  {
+   "slot": "r090",
+   "split": "heldout",
+   "id": "cfr-37-384",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 384.3 Royalty fees for ephemeral recordings.",
+    "name": "Table 1 to Paragraph (a)(1)",
+    "columns": [
+     "Year",
+     "Rate (%)"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to Paragraph (a)(1) (§ 384.3 Royalty fees for ephemeral recordings.), with the members “Year”; “Rate (%)”"
+  },
+  {
+   "slot": "r091",
+   "split": "heldout",
+   "id": "cfr-24-985",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 985.103 SEMAP score and overall performance rating."
+   },
+   "request_text": "The text of § 985.103 SEMAP score and overall performance rating."
+  },
+  {
+   "slot": "r092",
+   "split": "heldout",
+   "id": "cfr-24-985",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 985.105 HUD SEMAP responsibilities."
+   },
+   "request_text": "The text of § 985.105 HUD SEMAP responsibilities."
+  },
+  {
+   "slot": "r093",
+   "split": "heldout",
+   "id": "cfr-24-985",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 985.2 Definitions.",
+    "table": "table 1 of § 985.2 Definitions.",
+    "row": 3,
+    "row_label": "601-2000",
+    "column": "Minimum number of files or records to be sampled"
+   },
+   "request_text": "The number in table 1 of § 985.2 Definitions., body row 3 (first cell: “601-2000”), column “Minimum number of files or records to be sampled”"
+  },
+  {
+   "slot": "r094",
+   "split": "heldout",
+   "id": "cfr-24-985",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 985.2 Definitions.",
+    "name": "table 1 of § 985.2 Definitions.",
+    "columns": [
+     "Universe",
+     "Minimum number of files or records to be sampled"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 985.2 Definitions., with the members “Universe”; “Minimum number of files or records to be sampled”"
+  },
+  {
+   "slot": "r095",
+   "split": "heldout",
+   "id": "cfr-42-402",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 402.9 Failure to request a hearing."
+   },
+   "request_text": "The text of § 402.9 Failure to request a hearing."
+  },
+  {
+   "slot": "r096",
+   "split": "heldout",
+   "id": "cfr-42-402",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 402.209 Scope and effect of exclusion."
+   },
+   "request_text": "The text of § 402.209 Scope and effect of exclusion."
+  },
+  {
+   "slot": "r097",
+   "split": "heldout",
+   "id": "cfr-42-402",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 402.205 Length of exclusion.",
+    "table": "table 2 of § 402.205 Length of exclusion.",
+    "row": 10,
+    "row_label": "1882(t)(2)",
+    "column": "Code of Federal Regulations section"
+   },
+   "request_text": "The number in table 2 of § 402.205 Length of exclusion., body row 10 (first cell: “1882(t)(2)”), column “Code of Federal Regulations section”"
+  },
+  {
+   "slot": "r098",
+   "split": "heldout",
+   "id": "cfr-42-402",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 402.205 Length of exclusion.",
+    "name": "table 2 of § 402.205 Length of exclusion.",
+    "columns": [
+     "Social Security Act paragraph",
+     "Code of Federal Regulations section"
+    ]
+   },
+   "request_text": "The body rows of table 2 of § 402.205 Length of exclusion., with the members “Social Security Act paragraph”; “Code of Federal Regulations section”"
+  },
+  {
+   "slot": "r099",
+   "split": "heldout",
+   "id": "cfr-42-402",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 402.205 Length of exclusion.",
+    "name": "table 1 of § 402.205 Length of exclusion.",
+    "columns": [
+     "Social Security Act paragraph",
+     "Code of Federal Regulations section"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 402.205 Length of exclusion., with the members “Social Security Act paragraph”; “Code of Federal Regulations section”"
+  },
+  {
+   "slot": "r100",
+   "split": "heldout",
+   "id": "cfr-40-73",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 73.20 Phase II early reduction credits."
+   },
+   "request_text": "The text of § 73.20 Phase II early reduction credits."
+  },
+  {
+   "slot": "r101",
+   "split": "heldout",
+   "id": "cfr-40-73",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 73.50 Scope and submission of transfers."
+   },
+   "request_text": "The text of § 73.50 Scope and submission of transfers."
+  },
+  {
+   "slot": "r102",
+   "split": "heldout",
+   "id": "cfr-40-73",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 73.10 Initial allocations for phase I and phase II.",
+    "table": "table 2 of § 73.10 Initial allocations for phase I and phase II.",
+    "row": 3,
+    "row_label": "FL",
+    "column": "Unit"
+   },
+   "request_text": "The number in table 2 of § 73.10 Initial allocations for phase I and phase II., body row 3 (first cell: “FL”), column “Unit”"
+  },
+  {
+   "slot": "r103",
+   "split": "heldout",
+   "id": "cfr-40-73",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 73.21 Phase II repowering allowances.",
+    "name": "table 1 of § 73.21 Phase II repowering allowances.",
+    "columns": [
+     "Unit",
+     "Year 2000 adjusted basic allowances"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 73.21 Phase II repowering allowances., with the members “Unit”; “Year 2000 adjusted basic allowances”"
+  },
+  {
+   "slot": "r104",
+   "split": "heldout",
+   "id": "cfr-40-73",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 73.70 Auctions.",
+    "name": "Table I—Allowance Schedule for Auctions",
+    "columns": [
+     "Year of purchase",
+     "Spot auction",
+     "Advance auction",
+     "Advance auction*"
+    ]
+   },
+   "request_text": "The body rows of Table I—Allowance Schedule for Auctions (§ 73.70 Auctions.), with the members “Year of purchase”; “Spot auction”; “Advance auction”; “Advance auction*”"
+  },
+  {
+   "slot": "r105",
+   "split": "heldout",
+   "id": "cfr-12-607",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 607.6 Payment of assessment."
+   },
+   "request_text": "The text of § 607.6 Payment of assessment."
+  },
+  {
+   "slot": "r106",
+   "split": "heldout",
+   "id": "cfr-12-607",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 607.7 Late-payment charges on assessments."
+   },
+   "request_text": "The text of § 607.7 Late-payment charges on assessments."
+  },
+  {
+   "slot": "r107",
+   "split": "heldout",
+   "id": "cfr-12-607",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 607.3 Assessment of banks, associations, and designated other System entities.",
+    "table": "table 1 of § 607.3 Assessment of banks, associations, and designated other System entities.",
+    "row": 7,
+    "row_label": "7,000",
+    "column": "Assessment rate"
+   },
+   "request_text": "The number in table 1 of § 607.3 Assessment of banks, associations, and designated other System entities., body row 7 (first cell: “7,000”), column “Assessment rate”"
+  },
+  {
+   "slot": "r108",
+   "split": "heldout",
+   "id": "cfr-12-607",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 607.3 Assessment of banks, associations, and designated other System entities.",
+    "name": "table 1 of § 607.3 Assessment of banks, associations, and designated other System entities.",
+    "columns": [
+     "Average risk-adjusted asset size range (in millions) / Over",
+     "Average risk-adjusted asset size range (in millions) / To",
+     "Assessment rate"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 607.3 Assessment of banks, associations, and designated other System entities., with the members “Average risk-adjusted asset size range (in millions) / Over”; “Average risk-adjusted asset size range (in millions) / To”; “Assessment rate”"
+  },
+  {
+   "slot": "r109",
+   "split": "heldout",
+   "id": "cfr-5-591",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 591.218 How does OPM compute price indexes?"
+   },
+   "request_text": "The text of § 591.218 How does OPM compute price indexes?"
+  },
+  {
+   "slot": "r110",
+   "split": "heldout",
+   "id": "cfr-5-591",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 591.304 Criteria for determining remoteness."
+   },
+   "request_text": "The text of § 591.304 Criteria for determining remoteness."
+  },
+  {
+   "slot": "r111",
+   "split": "heldout",
+   "id": "cfr-5-591",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 591.227 What adjustment factors does OPM add to the price indexes?",
+    "table": "table 1 of § 591.227 What adjustment factors does OPM add to the price indexes?",
+    "row": 3,
+    "row_label": "Juneau, AK",
+    "column": "Amount"
+   },
+   "request_text": "The number in table 1 of § 591.227 What adjustment factors does OPM add to the price indexes?, body row 3 (first cell: “Juneau, AK”), column “Amount”"
+  },
+  {
+   "slot": "r112",
+   "split": "heldout",
+   "id": "cfr-5-591",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 591.215 Where does OPM collect prices in the COLA and DC areas?",
+    "name": "Survey Areas",
+    "columns": [
+     "COLA and reference areas",
+     "Survey areas and geographic coverage"
+    ]
+   },
+   "request_text": "The body rows of Survey Areas (§ 591.215 Where does OPM collect prices in the COLA and DC areas?), with the members “COLA and reference areas”; “Survey areas and geographic coverage”"
+  },
+  {
+   "slot": "r113",
+   "split": "heldout",
+   "id": "cfr-5-591",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 591.228 How does OPM convert the price index plus adjustment factor to a COLA rate?",
+    "name": "table 1 of § 591.228 How does OPM convert the price index plus adjustment factor to a COLA rate?",
+    "columns": [
+     "Price index plus adjustment factor",
+     "COLA rate subject to paragraph (b) of this section"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 591.228 How does OPM convert the price index plus adjustment factor to a COLA rate?, with the members “Price index plus adjustment factor”; “COLA rate subject to paragraph (b) of this section”"
+  },
+  {
+   "slot": "r114",
+   "split": "heldout",
+   "id": "cfr-37-385",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 385.21 Royalty rates and calculations."
+   },
+   "request_text": "The text of § 385.21 Royalty rates and calculations."
+  },
+  {
+   "slot": "r115",
+   "split": "heldout",
+   "id": "cfr-37-385",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 385.11 Royalty rates."
+   },
+   "request_text": "The text of § 385.11 Royalty rates."
+  },
+  {
+   "slot": "r116",
+   "split": "heldout",
+   "id": "cfr-37-385",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 385.21 Royalty rates and calculations.",
+    "table": "Table 1 to Paragraph (b)(1)",
+    "row": 1,
+    "row_label": "Percent of Service Provider Revenue",
+    "column": "2024"
+   },
+   "request_text": "The number in Table 1 to Paragraph (b)(1) (§ 385.21 Royalty rates and calculations.), body row 1 (first cell: “Percent of Service Provider Revenue”), column “2024”"
+  },
+  {
+   "slot": "r117",
+   "split": "heldout",
+   "id": "cfr-37-385",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 385.21 Royalty rates and calculations.",
+    "name": "Table 2 to Paragraph (b)(1)",
+    "columns": [
+     "Type of offering",
+     "TCC prong calculation"
+    ]
+   },
+   "request_text": "The body rows of Table 2 to Paragraph (b)(1) (§ 385.21 Royalty rates and calculations.), with the members “Type of offering”; “TCC prong calculation”"
+  },
+  {
+   "slot": "r118",
+   "split": "heldout",
+   "id": "cfr-44-61",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 61.6 Maximum amounts of coverage available."
+   },
+   "request_text": "The text of § 61.6 Maximum amounts of coverage available."
+  },
+  {
+   "slot": "r119",
+   "split": "heldout",
+   "id": "cfr-44-61",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 61.11 Effective date and time of coverage under the Standard Flood Insurance Policy—New Business Applications and Endorsements."
+   },
+   "request_text": "The text of § 61.11 Effective date and time of coverage under the Standard Flood Insurance Policy—New Business Applications and Endorsements."
+  },
+  {
+   "slot": "r120",
+   "split": "heldout",
+   "id": "cfr-44-61",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 61.6 Maximum amounts of coverage available.",
+    "table": "Table 1 to Paragraph (a)—Maximum Amounts of Coverage Available 1",
+    "row": 9,
+    "row_label": "Non-Residential Property",
+    "column": "Emergency Program / Amount"
+   },
+   "request_text": "The number in Table 1 to Paragraph (a)—Maximum Amounts of Coverage Available 1 (§ 61.6 Maximum amounts of coverage available.), body row 9 (first cell: “Non-Residential Property”), column “Emergency Program / Amount”"
+  },
+  {
+   "slot": "r121",
+   "split": "heldout",
+   "id": "cfr-44-61",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 61.6 Maximum amounts of coverage available.",
+    "name": "Table 1 to Paragraph (a)—Maximum Amounts of Coverage Available 1",
+    "columns": [
+     "Occupancy",
+     "Emergency Program / Amount",
+     "Regular Program / Amount"
+    ]
+   },
+   "request_text": "The body rows of Table 1 to Paragraph (a)—Maximum Amounts of Coverage Available 1 (§ 61.6 Maximum amounts of coverage available.), with the members “Occupancy”; “Emergency Program / Amount”; “Regular Program / Amount”"
+  },
+  {
+   "slot": "r122",
+   "split": "heldout",
+   "id": "cfr-44-61",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 61.9 Establishment of chargeable rates.",
+    "name": "table 1 of § 61.9 Establishment of chargeable rates.",
+    "columns": [
+     "Type of structure",
+     "A zone 1 rates per year per $100 coverage on: / structure / RCBAP 3 / High rise",
+     "A zone 1 rates per year per $100 coverage on: / structure / RCBAP 3 / Low rise",
+     "A zone 1 rates per year per $100 coverage on: / structure / All other",
+     "A zone 1 rates per year per $100 coverage on: / Contents",
+     "V zone 2 rates per year per $100 coverage on: / Structure / RCBAP 3 / High rise",
+     "V zone 2 rates per year per $100 coverage on: / Structure / RCBAP 3 / Low rise",
+     "V zone 2 rates per year per $100 coverage on: / Structure / All other",
+     "V zone 2 rates per year per $100 coverage on: / Contents"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 61.9 Establishment of chargeable rates., with the members “Type of structure”; “A zone 1 rates per year per $100 coverage on: / structure / RCBAP 3 / High rise”; “A zone 1 rates per year per $100 coverage on: / structure / RCBAP 3 / Low rise”; “A zone 1 rates per year per $100 coverage on: / structure / All other”; “A zone 1 rates per year per $100 coverage on: / Contents”; “V zone 2 rates per year per $100 coverage on: / Structure / RCBAP 3 / High rise”; “V zone 2 rates per year per $100 coverage on: / Structure / RCBAP 3 / Low rise”; “V zone 2 rates per year per $100 coverage on: / Structure / All other”; “V zone 2 rates per year per $100 coverage on: / Contents”"
+  },
+  {
+   "slot": "r123",
+   "split": "heldout",
+   "id": "cfr-29-548",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 548.4 Application for authorization of a “basic rate.”"
+   },
+   "request_text": "The text of § 548.4 Application for authorization of a “basic rate.”"
+  },
+  {
+   "slot": "r124",
+   "split": "heldout",
+   "id": "cfr-29-548",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 548.300 Introductory statement."
+   },
+   "request_text": "The text of § 548.300 Introductory statement."
+  },
+  {
+   "slot": "r125",
+   "split": "heldout",
+   "id": "cfr-29-548",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 548.306 Average earnings for year or quarter year preceding the current quarter.",
+    "table": "table 1 of § 548.306 Average earnings for year or quarter year preceding the current quarter.",
+    "row": 4,
+    "row_label": "4",
+    "column": "Hours worked"
+   },
+   "request_text": "The number in table 1 of § 548.306 Average earnings for year or quarter year preceding the current quarter., body row 4 (first cell: “4”), column “Hours worked”"
+  },
+  {
+   "slot": "r126",
+   "split": "heldout",
+   "id": "cfr-29-548",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 548.306 Average earnings for year or quarter year preceding the current quarter.",
+    "name": "table 1 of § 548.306 Average earnings for year or quarter year preceding the current quarter.",
+    "columns": [
+     "Line No.",
+     "Quarters",
+     "Pay",
+     "Pay",
+     "Hours worked",
+     "Hours worked"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 548.306 Average earnings for year or quarter year preceding the current quarter., with the members “Line No.”; “Quarters”; “Pay”; “Pay”; “Hours worked”; “Hours worked”"
+  },
+  {
+   "slot": "r127",
+   "split": "heldout",
+   "id": "cfr-20-234",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 234.10 General."
+   },
+   "request_text": "The text of § 234.10 General."
+  },
+  {
+   "slot": "r128",
+   "split": "heldout",
+   "id": "cfr-20-234",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 234.40 General."
+   },
+   "request_text": "The text of § 234.40 General."
+  },
+  {
+   "slot": "r129",
+   "split": "heldout",
+   "id": "cfr-20-234",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 234.48 Computation of the gross RLS amount.",
+    "table": "Table I",
+    "row": 9,
+    "row_label": "9.85",
+    "column": "Period"
+   },
+   "request_text": "The number in Table I (§ 234.48 Computation of the gross RLS amount.), body row 9 (first cell: “9.85”), column “Period”"
+  },
+  {
+   "slot": "r130",
+   "split": "heldout",
+   "id": "cfr-20-234",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 234.48 Computation of the gross RLS amount.",
+    "name": "Table II",
+    "columns": [
+     "Compensation per Month",
+     "Period"
+    ]
+   },
+   "request_text": "The body rows of Table II (§ 234.48 Computation of the gross RLS amount.), with the members “Compensation per Month”; “Period”"
+  },
+  {
+   "slot": "r131",
+   "split": "heldout",
+   "id": "cfr-20-234",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 234.53 Computation of the lump-sum refund payment.",
+    "name": "table 1 of § 234.53 Computation of the lump-sum refund payment.",
+    "columns": [
+     "Year",
+     "Amount",
+     "Percentage"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 234.53 Computation of the lump-sum refund payment., with the members “Year”; “Amount”; “Percentage”"
+  },
+  {
+   "slot": "r132",
+   "split": "heldout",
+   "id": "cfr-47-61",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 61.134 Concurrences for through services."
+   },
+   "request_text": "The text of § 61.134 Concurrences for through services."
+  },
+  {
+   "slot": "r133",
+   "split": "heldout",
+   "id": "cfr-47-61",
+   "field": "section_text",
+   "kind": "passage",
+   "request": {
+    "section": "§ 61.87 Cancellation of tariffs."
+   },
+   "request_text": "The text of § 61.87 Cancellation of tariffs."
+  },
+  {
+   "slot": "r134",
+   "split": "heldout",
+   "id": "cfr-47-61",
+   "field": "table_value",
+   "kind": "number",
+   "request": {
+    "section": "§ 61.54 Composition of tariffs.",
+    "table": "table 1 of § 61.54 Composition of tariffs.",
+    "row": 3,
+    "row_label": "3",
+    "column": "Number of revision except as indicated"
+   },
+   "request_text": "The number in table 1 of § 61.54 Composition of tariffs., body row 3 (first cell: “3”), column “Number of revision except as indicated”"
+  },
+  {
+   "slot": "r135",
+   "split": "heldout",
+   "id": "cfr-47-61",
+   "field": "table_rows",
+   "kind": "record",
+   "request": {
+    "section": "§ 61.54 Composition of tariffs.",
+    "name": "table 1 of § 61.54 Composition of tariffs.",
+    "columns": [
+     "Page",
+     "Number of revision except as indicated"
+    ]
+   },
+   "request_text": "The body rows of table 1 of § 61.54 Composition of tariffs., with the members “Page”; “Number of revision except as indicated”"
+  }
+ ]
+}
