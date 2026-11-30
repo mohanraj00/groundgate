@@ -17,9 +17,14 @@ docs/design/document-model.md §5.1:
 
 These files are untrusted input. ``_Zip`` refuses a file larger than MAX_FILE, more than
 MAX_MEMBERS members, a member name outside the archive, and a total expanded size larger than
-MAX_EXPANDED. ``_parse`` refuses a DOCTYPE, so no entity is declared or loaded, and an element
-deeper than MAX_XML_DEPTH. An XLSX text longer than MAX_TEXT is refused, because one short
-shared string can repeat in each cell. DOCX text is never longer than its XML.
+MAX_EXPANDED. It counts the members before ``zipfile`` reads the central directory.
+``_parse`` refuses a DOCTYPE, so no entity is declared or loaded, and an element deeper than
+MAX_XML_DEPTH. A DOCX ``basedOn`` chain longer than MAX_STYLE_CHAIN styles is refused, so a
+style lookup walks at most MAX_STYLE_CHAIN styles, and the cache of lookups holds at most
+MAX_MEMO entries. An XLSX text longer than MAX_TEXT is refused, because one short
+shared string can repeat in each cell. An XLSX with more than MAX_CELLS cells with text, or a
+cell or row without a reference that comes after the last column or row, is refused. DOCX text
+is never longer than its XML.
 
 A DOCX gives the text of the document after its tracked changes: deleted text, deleted table
 rows and cells, and moved-from text give no text. Of the branches of ``mc:AlternateContent``,
@@ -48,6 +53,11 @@ MAX_MEMBERS = 10_000
 MAX_EXPANDED = 256 * 2**20  # the sum of the expanded sizes of all members
 MAX_XML_DEPTH = 512
 MAX_TEXT = 64 * 2**20  # the code points of an XLSX text: a shared string can repeat in each cell
+MAX_STYLE_CHAIN = 64  # the styles in a DOCX ``basedOn`` chain
+MAX_CELLS = 2**20  # the cells with text in an XLSX file, before the reader keeps one more
+MAX_ROWS = 2**20  # the rows of a sheet
+MAX_MEMO = 2**12  # the entries of the DOCX style lookup cache
+_CENTRAL = b"PK\x01\x02"  # the signature of each entry of a zip central directory
 
 # The namespaces of the transitional and the strict forms of Office Open XML.
 NAMESPACES = {
@@ -89,6 +99,10 @@ class _Zip:
         self.path = path
         if len(data) > MAX_FILE:
             raise ReadError(f"{path}: the file is larger than {MAX_FILE} bytes")
+        # ``zipfile`` makes an object for each entry of the central directory. Each entry starts
+        # with ``_CENTRAL``, so this count is never less than the number of members.
+        if data.count(_CENTRAL) > MAX_MEMBERS:
+            raise ReadError(f"{path}: the zip file has more than {MAX_MEMBERS} members")
         try:
             self.zip = zipfile.ZipFile(io.BytesIO(data))
             infos = self.zip.infolist()
@@ -255,41 +269,94 @@ class _Styles:
         self.default = False
         self.default_align: str | None = None
         self.default_paragraph: str | None = None  # the style of a paragraph with no pStyle
+        # The result of a lookup for a style with ``basedOn``. Another style needs one step and
+        # no entry. A full cache is cleared, so a file with many styles keeps at most MAX_MEMO
+        # entries, and a lookup without an entry walks at most MAX_STYLE_CHAIN styles.
+        self.memo: dict[tuple[str, str | None], Any] = {}
+
+    def check(self, what: str) -> None:
+        """Refuse a ``basedOn`` chain of more than MAX_STYLE_CHAIN styles. The chain of a style
+        has the distinct styles from it along ``basedOn``. Each style is visited one time."""
+        length: dict[str, int] = {}
+        for first in self.based_on:
+            path: list[str] = []
+            at: dict[str, int] = {}
+            style: str | None = first
+            while style is not None and style not in length and style not in at:
+                at[style] = len(path)
+                path.append(style)
+                style = self.based_on.get(style)
+            if style is None:
+                base = 0
+            elif style in length:
+                base = length[style]
+            else:  # a cycle: each style of the cycle reaches each other one
+                cycle = path[at[style] :]
+                for member in cycle:
+                    length[member] = len(cycle)
+                path, base = path[: at[style]], len(cycle)
+            for member in reversed(path):
+                base += 1
+                length[member] = base
+            if length[first] > MAX_STYLE_CHAIN:
+                raise ReadError(
+                    f"{what}: a basedOn chain of more than {MAX_STYLE_CHAIN} styles is not read"
+                )
 
     def hidden(self, style: str | None) -> bool:
         """``style`` toggles hidden text. In a style, ``vanish`` turns the inherited value over,
         and ``vanish`` 0 keeps it, so an odd count of ``vanish`` in the ``basedOn`` chain hides."""
+        key = ("vanish", style)
+        if key in self.memo:
+            return bool(self.memo[key])
+        first = style
         seen: set[str] = set()
         on = False
         while style is not None and style not in seen:
             on ^= self.vanish.get(style, False)
             seen.add(style)
             style = self.based_on.get(style)
+        if first in self.based_on:
+            self._keep(("vanish", first), on)
         return on
 
     def vert_align(self, style: str | None) -> str | None:
-        return self._find(self.align, style)
+        return self._find("align", self.align, style)
 
     def level(self, style: str | None) -> int | None:
         """The heading level of a paragraph style, or 0 for body text, or None."""
-        return self._find(self.levels, style)
+        return self._find("levels", self.levels, style)
 
     def listed(self, style: str | None) -> bool:
-        found = self._find(self.lists, style)
+        found = self._find("lists", self.lists, style)
         return bool(found)
 
     def paragraph(self, style: str | None) -> str | None:
         """The style of a paragraph: its ``pStyle``, or the default paragraph style."""
         return style if style is not None else self.default_paragraph
 
-    def _find(self, table: dict[str, _T], style: str | None) -> _T | None:
+    def _find(self, name: str, table: dict[str, _T], style: str | None) -> _T | None:
+        key = (name, style)
+        if key in self.memo:
+            found: _T | None = self.memo[key]
+            return found
+        found = None
         seen: set[str] = set()
-        while style is not None and style not in seen:
-            if style in table:
-                return table[style]
-            seen.add(style)
-            style = self.based_on.get(style)
-        return None
+        at = style
+        while at is not None and at not in seen:
+            if at in table:
+                found = table[at]
+                break
+            seen.add(at)
+            at = self.based_on.get(at)
+        if style in self.based_on:
+            self._keep(key, found)
+        return found
+
+    def _keep(self, key: tuple[str, str | None], value: Any) -> None:
+        if len(self.memo) >= MAX_MEMO:
+            self.memo.clear()
+        self.memo[key] = value
 
 
 def _styles(z: _Zip, document: str) -> _Styles:
@@ -346,6 +413,7 @@ def _styles(z: _Zip, document: str) -> _Styles:
             current.clear()
 
     _parse(z.read(member), f"{z.path}: {member}", start, end)
+    out.check(f"{z.path}: {member}")
     return out
 
 
@@ -703,6 +771,7 @@ class _Rich:
 
 
 def _shared_strings(z: _Zip, workbook: str) -> list[str]:
+    """The shared strings of ``workbook``, in order."""
     member = z.target(workbook, "sharedStrings")
     out: list[str] = []
     if member is None:
@@ -733,10 +802,14 @@ def _shared_strings(z: _Zip, workbook: str) -> list[str]:
 
 
 class _Sheet:
-    """The handlers of one worksheet. ``cells`` maps (row, column) to the value."""
+    """The handlers of one worksheet. ``cells`` maps (row, column) to the value. ``left`` is the
+    number of cells that the reader can still keep in the workbook (MAX_CELLS)."""
 
-    def __init__(self, shared: list[str]) -> None:
+    def __init__(self, shared: list[str], blank: list[bool], what: str, left: int) -> None:
         self.shared = shared
+        self.blank = blank  # for each shared string: True if it has only white space
+        self.what = what
+        self.left = left
         self.cells: dict[tuple[int, int], str] = {}
         self.merges: list[tuple[int, int, int, int]] = []
         self.hidden_columns: list[tuple[int, int]] = []  # first and last, from 0
@@ -755,14 +828,20 @@ class _Sheet:
         if tag == "x:row":
             r = attrs.get("r", "")
             self.row = (
-                int(r) - 1 if r.isascii() and r.isdigit() and 0 < int(r) <= 2**20 else self.row + 1
+                int(r) - 1
+                if r.isascii() and r.isdigit() and 0 < int(r) <= MAX_ROWS
+                else self.row + 1
             )
+            if self.row >= MAX_ROWS:
+                raise ReadError(f"{self.what}: a row is after row {MAX_ROWS} of the sheet")
             hidden = attrs.get("hidden")
             self.row_hidden = self.rows_hidden if hidden is None else hidden.lower() not in OFF
             self.column = -1
         elif tag == "x:c":
             place = _cell_place(attrs.get("r"))
             row, column = place if place else (max(self.row, 0), self.column + 1)
+            if column >= MAX_COLUMNS:
+                raise ReadError(f"{self.what}: a cell is after column {MAX_COLUMNS} of the sheet")
             self.row, self.column = row, column
             self.cell = {"type": attrs.get("t", "n"), "rich": _Rich()}
         elif tag == "x:sheetFormatPr":
@@ -795,13 +874,23 @@ class _Sheet:
         cell, self.cell = self.cell, None
         value = cell["rich"].value()
         if cell["type"] == "s":
+            # The blank flag of a shared string, not a scan of it: one long string can be the
+            # value of each cell.
             index = value.strip()
             ok = index.isascii() and index.isdigit() and int(index) < len(self.shared)
+            blank = not ok or self.blank[int(index)]
             value = self.shared[int(index)] if ok else ""
-        elif cell["type"] == "b":
-            value = {"0": "FALSE", "1": "TRUE"}.get(value.strip(), value)
-        if value.strip() and not self.row_hidden:
-            self.cells.setdefault((self.row, self.column), value)
+        else:
+            if cell["type"] == "b":
+                value = {"0": "FALSE", "1": "TRUE"}.get(value.strip(), value)
+            blank = not value.strip()
+        place = (self.row, self.column)
+        if blank or self.row_hidden or place in self.cells:
+            return
+        if self.left <= 0:
+            raise ReadError(f"{self.what}: the file has more than {MAX_CELLS} cells with text")
+        self.left -= 1
+        self.cells[place] = value
 
 
 def _ranges(ranges: list[tuple[int, int]]) -> Callable[[int], bool]:
@@ -845,10 +934,13 @@ def _budget(z: _Zip, w: _Writer, value: str) -> None:
 def _xlsx(z: _Zip, nodes: _Nodes) -> None:
     workbook = _main(z, "xl/workbook.xml")
     shared = _shared_strings(z, workbook)
+    blank = [not value.strip() for value in shared]
     w = nodes.w
+    left = MAX_CELLS
     for name, member in _sheets(z, workbook):
-        sheet = _Sheet(shared)
-        _parse(z.read(member), f"{z.path}: {member}", sheet.start, sheet.end, sheet.chars)
+        sheet = _Sheet(shared, blank, f"{z.path}: {member}", left)
+        _parse(z.read(member), sheet.what, sheet.start, sheet.end, sheet.chars)
+        left = sheet.left
         spans: dict[tuple[int, int], tuple[int, int]] = {}
         for r0, c0, r1, c1 in sheet.merges:
             spans.setdefault((r0, c0), (min(r1 - r0 + 1, MAX_SPAN), min(c1 - c0 + 1, MAX_SPAN)))

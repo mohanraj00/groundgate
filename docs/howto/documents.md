@@ -269,7 +269,10 @@ program shows it. Then the quotes match.
 
 The reader refuses a file larger than 64 MiB, more than 10,000 members in the zip, a member name
 outside the archive, and more than 256 MiB of expanded XML. It refuses a DOCTYPE too, so no XML
-entity is loaded. These files are untrusted input.
+entity is loaded. It also refuses a DOCX style chain of more than 64 styles, and an XLSX file
+with more than 1,048,576 cells with text, or a cell or a row without a reference after the last
+column or row of the sheet. These files are untrusted input. [read()](../api/read.md#limits)
+has the list.
 
 ## Checklist
 

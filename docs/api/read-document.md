@@ -68,6 +68,8 @@ object against its text. A node is information only: `admit` never reads one.
 - `ReadLimitError` (a `ReadError`): the read went above an outer time or memory limit. The
   limits and the `read-refusal@1` receipt are the same as for [read()](read.md#limits).
 - `ImportError`: a PDF without `groundgate[pdf]`.
+- `ReadError`: a DOCX or XLSX file above a [count of the reader](read.md#limits), for example a
+  `basedOn` chain of more than 64 styles or more than 1,048,576 cells with text.
 - `FileNotFoundError` and the other `OSError` types, when `data` is `None` and `path` cannot be
   read. `read_document` reads the file before it checks the suffix.
 - `DocumentError` (a `ValueError`): `Document.from_dict` refuses an object, for example

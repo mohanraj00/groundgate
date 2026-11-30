@@ -5,6 +5,12 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The DOCX and XLSX reader counts more of its work. A DOCX `basedOn` chain of more than 64
+  styles gives a `ReadError`, so a style lookup walks at most 64 styles, and the style cache
+  holds at most 4,096 entries. An XLSX file with more than 1,048,576 cells with text, or a
+  cell or a row without a reference after the last column or row, gives a `ReadError`, and a
+  blank shared string is not scanned for each cell. The zip member count comes before the zip
+  directory is parsed (#749).
 - The HTML reader refuses more than 65,536 open elements inside a hidden element, and closes a
   hidden element without a scan, so deep hidden nesting reads in linear time. The XML reader
   refuses a DOCTYPE and an element deeper than 512 levels with a `ReadError`, and walks the

@@ -701,3 +701,126 @@ def test_xlsx_string_escapes(tmp_path: Path) -> None:
     sheet = f'<sheetData><row r="1"><c r="A1" t="inlineStr">{inline}</c></row></sheetData>'
     text, _ = _nodes(_write(tmp_path, "e.xlsx", xlsx([("S", "visible", sheet)])))
     assert text == "S\n\n500 600 mg _x000D_ �"
+
+
+def _chain(n: int, vanish: bool = False, cycle: bool = False) -> str:
+    """``n`` character styles S0 to S{n-1}. Each one is based on the one before it."""
+    out = []
+    for k in range(n):
+        base = f'<w:basedOn w:val="S{k - 1}"/>' if k else ""
+        if cycle and k == 0:
+            base = f'<w:basedOn w:val="S{n - 1}"/>'
+        rpr = "<w:rPr><w:vanish/></w:rPr>" if vanish else ""
+        out.append(f'<w:style w:type="character" w:styleId="S{k}">{base}{rpr}</w:style>')
+    return "".join(out)
+
+
+def test_docx_style_chain_at_the_limit_reads_each_run(tmp_path: Path) -> None:
+    n = office.MAX_STYLE_CHAIN
+    # Each style turns ``vanish`` over: S63 has 64 turns and shows, S62 has 63 and hides.
+    runs = 2_000 * (_p("a", rpr='<w:rStyle w:val="S63"/>') + _p("b", rpr='<w:rStyle w:val="S62"/>'))
+    path = _write(tmp_path, "chain.docx", docx(runs, styles=_chain(n, vanish=True)))
+    assert read(path).text == "\n\n".join(["a"] * 2_000)
+
+
+@pytest.mark.parametrize("cycle", [False, True])
+def test_docx_style_chain_above_the_limit_is_refused(tmp_path: Path, cycle: bool) -> None:
+    n = office.MAX_STYLE_CHAIN + 1
+    path = _write(tmp_path, "chain.docx", docx(_p("x"), styles=_chain(n, cycle=cycle)))
+    message = f"basedOn chain of more than {office.MAX_STYLE_CHAIN} styles is not read"
+    for reader in (read, read_document):
+        with pytest.raises(ReadError, match=message):
+            reader(path)
+
+
+def test_docx_long_style_chain_is_refused_in_linear_time(tmp_path: Path) -> None:
+    # Before the fix, 4,000 runs on a chain of 4,000 styles took about 2.3 s and gave text.
+    runs = "".join(_p("x", rpr=f'<w:rStyle w:val="S{k}"/>') for k in range(4_000))
+    path = _write(tmp_path, "chain.docx", docx(runs, styles=_chain(4_000)))
+    with pytest.raises(ReadError, match="basedOn chain"):
+        read(path)
+
+
+def test_xlsx_long_blank_shared_string_is_not_scanned_for_each_cell(tmp_path: Path) -> None:
+    # Before the fix, each cell scanned the 1 MiB string: 20,000 cells took about 6.3 s.
+    cells = "".join(f'<c r="A{i}" t="s"><v>0</v></c>' for i in range(1, 20_001))
+    rows = f'<sheetData><row r="1">{cells}</row></sheetData>'
+    path = _write(tmp_path, "blank.xlsx", xlsx([("S", "visible", rows)], shared=[" " * 2**20]))
+    assert read(path).warnings == ("blank.xlsx: no text was extracted",)
+
+
+def test_xlsx_cell_budget(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(office, "MAX_CELLS", 4)
+    # Blank cells and a second cell at the same place do not count.
+    two = '<sheetData><row r="1"><c r="A1"><v>1</v></c><c r="A1"><v>9</v></c>'
+    two += '<c r="B1"><v> </v></c><c r="C1"><v>2</v></c></row></sheetData>'
+    path = _write(tmp_path, "fits.xlsx", xlsx([("S", "visible", two), ("T", "visible", two)]))
+    assert read(path).text == "S\n\n1\t2\n\nT\n\n1\t2"
+    three = two.replace("</row>", '<c r="D1"><v>3</v></c></row>')
+    path = _write(tmp_path, "over.xlsx", xlsx([("S", "visible", two), ("T", "visible", three)]))
+    for reader in (read, read_document):
+        with pytest.raises(ReadError, match="more than 4 cells with text"):
+            reader(path)
+
+
+@pytest.mark.parametrize(
+    ("rows", "message"),
+    [
+        ('<row r="1"><c r="XFD1"><v>1</v></c><c><v>2</v></c></row>', "after column 16384"),
+        ('<row r="1048576"><c><v>1</v></c></row><row><c><v>2</v></c></row>', "after row 1048576"),
+    ],
+)
+def test_xlsx_implicit_place_outside_the_sheet_is_refused(
+    tmp_path: Path, rows: str, message: str
+) -> None:
+    path = _write(tmp_path, "far.xlsx", xlsx([("S", "visible", f"<sheetData>{rows}</sheetData>")]))
+    with pytest.raises(ReadError, match=message):
+        read(path)
+
+
+def test_member_count_is_checked_before_zipfile_reads_the_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = docx(_p("x"), extra={f"e{i}": b"" for i in range(office.MAX_MEMBERS)})
+
+    def refuse(*_: object) -> None:
+        raise AssertionError("zipfile read the central directory")
+
+    monkeypatch.setattr(office.zipfile, "ZipFile", refuse)
+    with pytest.raises(ReadError, match=f"more than {office.MAX_MEMBERS} members"):
+        read(_write(tmp_path, "many.docx", data))
+
+
+def test_xlsx_explicit_reference_outside_the_sheet_goes_to_the_next_place(tmp_path: Path) -> None:
+    # Only an implicit place is refused. A reference outside the sheet reads as no reference.
+    rows = '<row r="1"><c r="A1"><v>1</v></c><c r="XFE1"><v>2</v></c></row>'
+    path = _write(tmp_path, "ref.xlsx", xlsx([("S", "visible", f"<sheetData>{rows}</sheetData>")]))
+    assert read(path).text == "S\n\n1\t2"
+
+
+def test_docx_style_cache_keeps_only_styles_with_a_base() -> None:
+    styles = office._Styles()
+    styles.based_on["B"] = "A"
+    styles.vanish["A"] = True
+    for k in range(1_000):  # names that the file does not declare
+        assert not styles.hidden(f"U{k}")
+        assert styles.vert_align(f"U{k}") is None
+    assert styles.memo == {}
+    assert styles.hidden("B") and styles.hidden("A")
+    assert styles.memo == {("vanish", "B"): True}
+
+
+def test_docx_style_cache_has_a_size_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(office, "MAX_MEMO", 8)
+    styles = office._Styles()
+    styles.based_on["B"] = "A"
+    styles.vanish["A"] = True
+    for k in range(1_000):  # declared styles with a base, as in a file with many short chains
+        styles.based_on[f"S{k}"] = "B"
+    for k in range(1_000):
+        assert styles.hidden(f"S{k}")
+        assert styles.vert_align(f"S{k}") is None
+        assert styles.level(f"S{k}") is None
+        assert not styles.listed(f"S{k}")
+        assert len(styles.memo) <= 8
+    assert styles.hidden("B")
