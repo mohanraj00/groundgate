@@ -63,7 +63,8 @@ object against its text. A node is information only: `admit` never reads one.
 ## Errors
 
 - `ReadError`: `notes.csv: unsupported file type .csv`, `x.txt is not UTF-8`,
-  `x.xml: not well-formed XML (...)`, and the PDF, OCR and zip faults of `read`.
+  `x.xml: not well-formed XML (...)`, the [HTML and XML counts](read.md#limits), and the PDF,
+  OCR and zip faults of `read`.
 - `ReadLimitError` (a `ReadError`): the read went above an outer time or memory limit. The
   limits and the `read-refusal@1` receipt are the same as for [read()](read.md#limits).
 - `ImportError`: a PDF without `groundgate[pdf]`.

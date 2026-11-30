@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The HTML reader refuses more than 65,536 open elements inside a hidden element, and closes a
+  hidden element without a scan, so deep hidden nesting reads in linear time. The XML reader
+  refuses a DOCTYPE and an element deeper than 512 levels with a `ReadError`, and walks the
+  tree without recursion. Before, 5,000 levels gave a `RecursionError` (#749).
 - `read` and `read_document` read a PDF, HTML, XML, DOCX or XLSX file in a child process with
   a time limit (900 s of CPU, 1800 s of wall time) and a memory limit (4 GiB). A read above a
   limit gives `ReadLimitError` with a `read-refusal@1` receipt, and `groundgate read --refusal`

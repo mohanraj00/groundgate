@@ -88,6 +88,18 @@ that lower limit. An unprivileged process cannot raise a hard limit.
 A read near a limit can give a reading on one machine and a refusal on a slower machine. The
 counts do not depend on the machine, and they give the specific reason for most bad files.
 
+The HTML and XML readers (`read/markup.py`) have these counts:
+
+| Limit | Value | Refusal |
+|---|---|---|
+| Open elements inside a hidden HTML element | 65,536 | `x.html: HTML with more than 65536 open elements in a hidden element is not read` |
+| XML depth | 512 elements | `x.xml: XML deeper than 512 elements is not read` |
+| XML DOCTYPE | none | `x.xml: XML with a DOCTYPE is not read` |
+
+An XML file with a DOCTYPE is refused, so the reader never declares or loads an entity. The
+XML of a DOCX or XLSX file has the same depth limit and the same DOCTYPE refusal. Other HTML
+elements have no count: the nodes stop at a depth of 256, and the text continues.
+
 ## Errors
 
 - `ReadLimitError` (a `ReadError`): the read went above an outer limit, for example
@@ -108,8 +120,8 @@ counts do not depend on the machine, and they give the specific reason for most 
 - `ReadError`: `the reader process stopped with signal N`, if the child stops for another
   reason, and `the reader process gave a malformed result (...)`.
 - `ReadError` (a `ValueError`): `x.csv: unsupported file type .csv`, `x.txt is not UTF-8`,
-  `page.xml: not well-formed XML (...)`, `x.pdf: not a readable PDF (...)`, and the size and
-  zip limits of a DOCX or XLSX file.
+  `page.xml: not well-formed XML (...)`, `x.pdf: not a readable PDF (...)`, the HTML and XML
+  counts above, and the size and zip limits of a DOCX or XLSX file.
 - `ReadError`: with `ocr=True`, `page N has no text layer, and OCR needs tesseract: ...` and
   the other tesseract faults.
 - `ImportError`: `PDF support needs pdfminer.six: pip install 'groundgate[pdf]'`.
