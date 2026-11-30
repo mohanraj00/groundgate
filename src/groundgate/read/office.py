@@ -22,7 +22,8 @@ MAX_EXPANDED. It counts the members before ``zipfile`` reads the central directo
 MAX_XML_DEPTH. A DOCX ``basedOn`` chain longer than MAX_STYLE_CHAIN styles is refused, and
 each style resolves one time. An XLSX text longer than MAX_TEXT is refused, because one short
 shared string can repeat in each cell. An XLSX with more than MAX_CELLS cells with text, or a
-cell or row outside the sheet, is refused. DOCX text is never longer than its XML.
+cell or row without a reference that comes after the last column or row, is refused. DOCX text
+is never longer than its XML.
 
 A DOCX gives the text of the document after its tracked changes: deleted text, deleted table
 rows and cells, and moved-from text give no text. Of the branches of ``mc:AlternateContent``,

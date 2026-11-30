@@ -789,3 +789,10 @@ def test_member_count_is_checked_before_zipfile_reads_the_directory(
     monkeypatch.setattr(office.zipfile, "ZipFile", refuse)
     with pytest.raises(ReadError, match=f"more than {office.MAX_MEMBERS} members"):
         read(_write(tmp_path, "many.docx", data))
+
+
+def test_xlsx_explicit_reference_outside_the_sheet_goes_to_the_next_place(tmp_path: Path) -> None:
+    # Only an implicit place is refused. A reference outside the sheet reads as no reference.
+    rows = '<row r="1"><c r="A1"><v>1</v></c><c r="XFE1"><v>2</v></c></row>'
+    path = _write(tmp_path, "ref.xlsx", xlsx([("S", "visible", f"<sheetData>{rows}</sheetData>")]))
+    assert read(path).text == "S\n\n1\t2"
