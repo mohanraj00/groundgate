@@ -193,8 +193,13 @@ def _read_here(
             text = xml_text(data)
         except ET.ParseError as e:
             raise ReadError(f"{path}: not well-formed XML ({e})") from e
+        except ReadError as e:  # a refusal of markup.py has no file name
+            raise ReadError(f"{path}: {e}") from e
     elif kind == "html":
-        text = html_text(_decode(data, path))
+        try:
+            text = html_text(_decode(data, path))
+        except ReadError as e:
+            raise ReadError(f"{path}: {e}") from e
     elif kind in ("docx", "xlsx"):
         from .office import office_nodes
 

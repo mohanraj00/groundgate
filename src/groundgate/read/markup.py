@@ -11,6 +11,11 @@ the same on every Python version.
   are not evaluated. A hidden cell, row or row group can keep its place in the grid, so its
   table, and each table that holds it, gives no rows and no cells.
 
+The input is untrusted. HTML with more than MAX_HIDDEN open elements inside a hidden element is
+refused. XML with a DOCTYPE is refused, so no entity is declared or loaded, and XML deeper than
+MAX_XML_DEPTH elements is refused. Each refusal is a ``ReadError`` with no file name; the caller
+adds the name.
+
 ``html_nodes`` and ``xml_nodes`` also give the nodes of the document model (``document.py``).
 They use the same writer, so the text is the text of ``html_text`` and ``xml_text``.
 """
@@ -20,6 +25,7 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
+from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 
@@ -37,6 +43,14 @@ CELL = {"td", "th"}
 SCRIPTS = {"sup": "^", "sub": "_"}
 _WS = re.compile(r"\s+")
 _HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
+MAX_HIDDEN = 2**16  # open elements inside a hidden HTML element
+MAX_XML_DEPTH = 512  # the same limit as the XML of a DOCX or XLSX file (office.py)
+
+
+def _refuse(message: str) -> NoReturn:
+    from . import ReadError  # read/__init__.py imports this module
+
+    raise ReadError(message)
 
 
 class _Writer:
@@ -117,6 +131,7 @@ class _HTML(HTMLParser):
         self.pre = 0
         self.in_head = False
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
+        self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "head":
@@ -128,7 +143,11 @@ class _HTML(HTMLParser):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None:
                 self.nodes.drop_table()  # the hidden part can keep its place in the grid
             if tag not in VOID:
+                if len(self.hide) >= MAX_HIDDEN:
+                    _refuse(f"HTML with more than {MAX_HIDDEN} open elements in a hidden element "
+                            "is not read")  # fmt: skip
                 self.hide.append(tag)
+                self.hidden[tag] = self.hidden.get(tag, 0) + 1
             return
         if tag in SKIP:
             self.skip += 1
@@ -161,8 +180,12 @@ class _HTML(HTMLParser):
             self.in_head = False
             return
         if self.hide:
-            if tag in self.hide:
-                del self.hide[len(self.hide) - 1 - self.hide[::-1].index(tag) :]
+            if self.hidden.get(tag):  # close the innermost open ``tag`` and each element in it
+                while True:
+                    top = self.hide.pop()
+                    self.hidden[top] -= 1
+                    if top == tag:
+                        break
             return
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
@@ -201,7 +224,8 @@ def _local(tag: object) -> str:
 
 
 def xml_text(data: bytes) -> str:
-    """Text of an XML document. Raises ``xml.etree.ElementTree.ParseError``."""
+    """Text of an XML document. Raises ``xml.etree.ElementTree.ParseError``, or ``ReadError``
+    for a DOCTYPE or an element deeper than MAX_XML_DEPTH."""
     return _xml(data, None).result()
 
 
@@ -217,15 +241,47 @@ def xml_nodes(data: bytes) -> tuple[str, list[Raw], Raw | None]:
     return (*_final(w, raws, open_table), open_table)
 
 
+class _Builder(ET.TreeBuilder):
+    """A tree builder that refuses a DOCTYPE and an element deeper than MAX_XML_DEPTH, while
+    expat parses. The refusal of a DOCTYPE comes before expat reads its entity declarations."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.depth = 0
+
+    def start(self, tag: Any, attrs: Any) -> ET.Element:
+        self.depth += 1
+        if self.depth > MAX_XML_DEPTH:
+            _refuse(f"XML deeper than {MAX_XML_DEPTH} elements is not read")
+        return super().start(tag, attrs)
+
+    def end(self, tag: Any) -> ET.Element:
+        self.depth -= 1
+        return super().end(tag)
+
+    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
+        _refuse("XML with a DOCTYPE is not read")
+
+
+def _parse_xml(data: bytes) -> ET.Element:
+    parser = ET.XMLParser(target=_Builder())
+    parser.feed(data)
+    root: ET.Element = parser.close()
+    return root
+
+
 def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Writer:
     w = w or _Writer()
-    root = ET.fromstring(data)
+    root = _parse_xml(data)
     spl = isinstance(root.tag, str) and root.tag.startswith("{" + SPL_NAMESPACE + "}")
+    # A walk with a stack, not with recursion: each frame is the element, its tag, its role,
+    # the number of sections around it and its next children.
+    Frame = tuple[ET.Element, str, str | None, int, Any]
 
-    def walk(e: ET.Element, sections: int) -> None:
+    def enter(e: ET.Element, sections: int) -> Frame | None:
         tag = _local(e.tag)
         if tag in SKIP:
-            return
+            return None
         w.start(tag)
         role = (SPL_ROLES if spl else XML_ROLES).get(tag) if nodes is not None else None
         if nodes is not None and role is not None:
@@ -245,15 +301,26 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
             sections += 1
         if e.text:
             w.text(e.text)
-        for child in e:
-            walk(child, sections)
-            if child.tail:
+        return e, tag, role, sections, iter(e)
+
+    first = enter(root, 0)
+    stack = [first] if first is not None else []
+    while stack:
+        e, tag, role, sections, children = stack[-1]
+        child = next(children, None)
+        if child is not None:
+            frame = enter(child, sections)
+            if frame is not None:
+                stack.append(frame)
+            elif child.tail:
                 w.text(child.tail)
+            continue
+        stack.pop()
         if nodes is not None and role is not None:
             nodes.close(tag)
         w.end(tag)
-
-    walk(root, 0)
+        if stack and e.tail:
+            w.text(e.tail)
     return w
 
 

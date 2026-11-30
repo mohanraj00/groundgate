@@ -51,7 +51,7 @@ from ..canonical import jcs
 from ..codes import DESCRIPTIONS, INFO
 from ..escape import escape
 from ..model import PacketError, Schema
-from ..read import READER
+from ..read import READER, ReadError
 from ..read.layout import Layout
 from ..read.markup import html_text
 from ..text import (
@@ -233,6 +233,15 @@ class _Doc:
     held: int = 0  # the label tasks that the page leaves out (SPEC §4.18)
 
 
+def _html_gives(source: str, text: str) -> bool:
+    """True if ``source``, read as HTML, gives ``text``. A source that the HTML reader refuses
+    gives no text."""
+    try:
+        return unicodedata.normalize("NFC", html_text(source)) == text
+    except ReadError:
+        return False
+
+
 def _named(record: Mapping[str, Any]) -> bool:
     """True if an answer record gives its task and its verdict as strings. ``resolve`` refuses
     the other records, but a set or a dict key must not fail on them first."""
@@ -404,7 +413,7 @@ class Review:
             if (
                 text is not None
                 and unicodedata.normalize("NFC", text) != packet.text
-                and unicodedata.normalize("NFC", html_text(text)) == packet.text
+                and _html_gives(text, packet.text)
             ):
                 doc.kind, doc.html = "html", text
         return doc
