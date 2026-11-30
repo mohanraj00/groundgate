@@ -385,6 +385,9 @@ def test_proposers_split_each_admitted_value_by_its_proposers(
     )
     with pytest.raises(SystemExit):
         proposers.main([*args, "--split", "heldout", "--out", str(second / "out")])
+    for bad in (["--policy", "structure"], ["--policy", "a=admit", "--policy", "a=admit"]):
+        with pytest.raises(SystemExit):
+            proposers.main([*args, "--split", "heldout", "--out", str(out), *bad])
 
 
 def test_proposers_refuse_a_record_of_another_split_or_profile(two_sets: Any) -> None:
@@ -459,3 +462,154 @@ def test_the_recorder_keeps_the_candidates_of_each_admission(monkeypatch: Any) -
         groundgate.admit("text", None, candidates=[{"id": "b"}])
     assert calls == [([{"id": "a"}], "receipt"), ([{"id": "b"}], "receipt")]
     assert groundgate.admit("text", None, []) == "receipt"
+
+
+TABLE_XML = (
+    "<TABLE><THEAD><TR><TH>Code</TH><TH>Rate</TH></TR></THEAD><TBODY>"
+    "<TR><TD>Alpha</TD><TD>33</TD></TR><TR><TD>Beta</TD><TD>46</TD></TR></TBODY></TABLE>"
+)
+
+
+def table_part(part: int, tables: int, heading: int | None = None) -> bytes:
+    """A part with ``tables`` tables of 2 body rows. ``heading`` gives another part number in
+    the heading, so the identity check fails."""
+    raw = part_xml(part).decode().replace("</P></DIV8>", "</P>" + TABLE_XML * tables + "</DIV8>")
+    if heading is not None:
+        raw = raw.replace(f"PART {part}\u2014", f"PART {heading}\u2014")
+    return raw.encode()
+
+
+def table_set(tmp_path: Path) -> tuple[Path, Path]:
+    here, out = tmp_path / "set", tmp_path / "out"
+    here.mkdir()
+    out.mkdir()
+    parts = {391: table_part(391, 0), 392: table_part(392, 2), 393: table_part(393, 2, 1),
+             394: table_part(394, 3), 395: table_part(395, 2)}  # fmt: skip
+    body = members("2026-11-30", tuple(parts)) | {
+        "splits": {"heldout": 2},
+        "table_rule": {"min_tables": 2, "take": 2},
+    }
+    (here / "members.json").write_text(json.dumps(body))
+    for p, raw in parts.items():
+        if p != 395:  # the rule stops before the last candidate, so it needs no file
+            (out / f"cfr-9-{p}.xml").write_bytes(raw)
+    return here, out
+
+
+def test_a_table_rule_keeps_the_first_candidates_with_tables(tmp_path: Path) -> None:
+    here, out = table_set(tmp_path)
+    assert sources.main(["--set", str(here), "--out", str(out)]) == 0
+    manifest = json.loads((here / "manifest.json").read_text())
+    assert [d["id"] for d in manifest["documents"]] == ["cfr-9-392", "cfr-9-394"]
+    assert {d["selection_status"] for d in manifest["documents"]} == {"frozen_member"}
+    assert manifest["selection_complete"] is True
+    seed = sources.split_seed([d["source_sha256"] for d in manifest["documents"]])
+    assert manifest["split_rule"]["seed"] == seed
+    checks = json.loads((here / "source_checks.json").read_text())["documents"]
+    assert [(c["id"], c["selection_status"], c["record_tables"]) for c in checks] == [
+        ("cfr-9-391", "too_few_tables", 0),
+        ("cfr-9-392", "frozen_member", 2),
+        ("cfr-9-393", "on_hold", 2),
+        ("cfr-9-394", "frozen_member", 3),
+    ]
+
+
+def test_a_set_with_no_table_rule_keeps_its_old_source_checks(tmp_path: Path) -> None:
+    here, out = source_set(tmp_path, "2026-11-28")
+    assert sources.main(["--set", str(here), "--out", str(out)]) == 0
+    checks = json.loads((here / "source_checks.json").read_text())["documents"]
+    assert all("record_tables" not in c and "selection_status" not in c for c in checks)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [{"min_tables": 0, "take": 2}, {"min_tables": 2, "take": 6}, {"take": 2}, [2, 2]],
+)
+def test_sources_refuse_a_table_rule_that_is_not_valid(tmp_path: Path, rule: Any) -> None:
+    here, out = table_set(tmp_path)
+    body = json.loads((here / "members.json").read_text()) | {"table_rule": rule}
+    (here / "members.json").write_text(json.dumps(body))
+    with pytest.raises(SystemExit):
+        sources.main(["--set", str(here), "--out", str(out)])
+
+
+PER_PART = {"section_text": 0, "definition": 0, "table_value": 0, "table_rows": 3,
+            "effective_date": 1}  # fmt: skip
+
+
+def test_slots_per_part_gives_the_counts_of_the_set(tmp_path: Path) -> None:
+    here, out = table_set(tmp_path)
+    assert sources.main(["--set", str(here), "--out", str(out)]) == 0
+    body = json.loads((here / "members.json").read_text())
+    body |= {"notice_review": "No notice of the publisher.", "slots_per_part": PER_PART}
+    (here / "members.json").write_text(json.dumps(body))
+    assert slots.main(["--set", str(here), "--sources", str(out)]) == 0
+    drawn = json.loads((here / "slots.json").read_text())
+    assert drawn["slots_per_part"] == PER_PART
+    by = Counter((s["id"], s["field"]) for s in drawn["slots"])
+    # 392 has 2 tables, so it gets 2 of its 3 table_rows slots. 394 has 3.
+    assert by == {("cfr-9-392", "table_rows"): 2, ("cfr-9-392", "effective_date"): 1,
+                  ("cfr-9-394", "table_rows"): 3, ("cfr-9-394", "effective_date"): 1}  # fmt: skip
+    assert len({s["request"]["name"] for s in drawn["slots"] if s["id"] == "cfr-9-394"
+                and s["field"] == "table_rows"}) == 3  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        PER_PART | {"table_value": 3},
+        PER_PART | {"table_rows": 6},
+        PER_PART | {"table_rows": -1},
+        PER_PART | {"table_rows": 1.0},
+        {k: v for k, v in PER_PART.items() if k != "definition"},
+        dict.fromkeys(PER_PART, 0),
+    ],
+)
+def test_slots_refuse_counts_that_are_not_valid(tmp_path: Path, counts: Any) -> None:
+    here, out = table_set(tmp_path)
+    assert sources.main(["--set", str(here), "--out", str(out)]) == 0
+    body = json.loads((here / "members.json").read_text())
+    body |= {"notice_review": "No notice.", "slots_per_part": counts}
+    (here / "members.json").write_text(json.dumps(body))
+    with pytest.raises(SystemExit):
+        slots.main(["--set", str(here), "--sources", str(out)])
+
+
+def no_tables(prompt: str) -> str:
+    """The fake transport, but each table answer is absent."""
+    body = json.loads(Client()(prompt))
+    for answer in body["slots"]:
+        if "rows" in answer:
+            slot = answer["slot"]
+            answer.clear()
+            answer.update(slot=slot, status="absent")
+    return json.dumps(body)
+
+
+def test_a_policy_arm_scores_the_same_replies_with_another_role(two_sets: Any) -> None:
+    _, second, source_dir, cache = two_sets
+    run.Benchmark(second, source_dir, cache).calibrate(TRANSPORT, Client())
+    run.Benchmark(second, source_dir, cache).freeze("2026-11-28")
+    run.Benchmark(second, source_dir, cache).heldout(TRANSPORT, no_tables)
+    published = json.loads((second / "results.json").read_text())["total"]
+    base = proposers.replay(second, source_dir, cache, "heldout")
+    arm = proposers.replay(second, source_dir, cache, "heldout", {"structure": "admit"})
+    # The run profile sends a table with no model row to review; the arm admits it.
+    assert base["total"]["admitted"] == published["admitted"] == 16
+    assert set(base["groups"]) == {"unnamed"}
+    assert arm["total"]["admitted"] == 20
+    assert arm["groups"]["proposer:structure"]["total"]["admitted_right"] == 4
+    assert arm["arm"] == {
+        "policy": {"structure": "admit"},
+        "profile_sha256": run.profile_digest(
+            proposers.arm_profile(
+                run.Benchmark(second, source_dir, cache).manifest["freeze"]["profile"],
+                {"structure": "admit"},
+            )
+        ),
+    }
+    assert arm["arm"]["profile_sha256"] != base["arm"]["profile_sha256"]
+    assert base["arm"]["policy"] == {}
+    for bad in ({"structure": "review"}, {"model": "admit"}, {" ": "admit"}):
+        with pytest.raises(ValueError, match="policy"):
+            proposers.replay(second, source_dir, cache, "heldout", bad)

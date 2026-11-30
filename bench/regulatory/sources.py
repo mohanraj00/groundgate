@@ -17,10 +17,15 @@ before it writes a file, so a rerun cannot change the members or the split. ``--
 for a new freeze that the owner approves. The script also writes the reader text of each part
 next to its XML, as ``<id>.txt``.
 
-The checks are the identity (the part number and the title in the XML), the section count,
-the text, the language and the printed notices. The split comes from a seed that is the
-SHA-256 of the source digests in member order, so nobody chooses it after the download. The
-script makes no model call and reads no label.
+The checks are the identity (the part number and the title in the XML), the section count, the
+text, the language and the printed notices. A ``members.json`` with a ``table_rule`` lists
+candidates, not members (#511). The script reads the candidates in list order and keeps the first
+``take`` that pass the checks and have at least ``min_tables`` tables that a ``table_rows`` slot
+can ask for. This rule reads the table structure only, as ``slots.py`` does. It stops after
+``take`` parts, so it downloads no more candidates than it needs. ``source_checks.json`` gives each
+candidate that it read, and ``manifest.json`` gives only the members. The split comes from a seed
+that is the SHA-256 of the source digests in member order, so nobody chooses it after the download.
+The script makes no model call and reads no label.
 """
 
 from __future__ import annotations
@@ -37,6 +42,11 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
+
+try:
+    from .slots import record_tables
+except ImportError:  # run as a script
+    from slots import record_tables  # type: ignore[no-redef]
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -87,6 +97,8 @@ class SetConfig:
     download_approved: str | None
     notice_review: str | None
     from_file: bool
+    take: int | None = None  # with a table rule: the members to keep from the candidates
+    min_tables: int = 0
 
 
 def set_config(directory: Path) -> SetConfig:
@@ -102,7 +114,20 @@ def set_config(directory: Path) -> SetConfig:
         for m in body["members"]
     )
     splits = body["splits"]
-    if set(splits) - {"calibration", "heldout"} or sum(splits.values()) != len(members):
+    take, min_tables = None, 0
+    rule = body.get("table_rule")
+    if rule is not None:
+        if (
+            not isinstance(rule, dict)
+            or set(rule) != {"min_tables", "take"}
+            or any(type(n) is not int or n < 1 for n in rule.values())
+            or rule["take"] > len(members)
+        ):
+            raise ValueError(f"{path}: table_rule needs min_tables and take, from 1 up")
+        take, min_tables = rule["take"], rule["min_tables"]
+    if set(splits) - {"calibration", "heldout"} or sum(splits.values()) != (
+        len(members) if take is None else take
+    ):
         raise ValueError(f"{path}: the split counts do not match the members")
     if len({member_id(t, p) for t, p, _, _ in members}) != len(members):
         raise ValueError(f"{path}: a member is listed two times")
@@ -113,6 +138,8 @@ def set_config(directory: Path) -> SetConfig:
         body.get("download_approved"),
         body.get("notice_review"),
         True,
+        take,
+        min_tables,
     )
 
 
@@ -175,6 +202,7 @@ def check(
     citation = json.loads(meta).get("citation")
     sections = [d for d in root.iter() if d.get("TYPE") == "SECTION"]
     tables = sum(1 for _ in root.iter("TABLE")) + sum(1 for _ in root.iter("GPOTABLE"))
+    records = record_tables(root)
     text = read(f"{member_id(title, part)}.xml", data=raw).text
     tokens = re.findall(r"[a-z]+", text.lower())
     english = {w: tokens.count(w) for w in _ENGLISH}
@@ -199,6 +227,7 @@ def check(
         "sections": len(sections),
         "sections_listed": listed,
         "tables": tables,
+        "record_tables": records,
         "text_characters": len(text),
         "text_sha256": sha(text.encode()),
         "language": {"language": "English", "word_counts": english},
@@ -234,6 +263,9 @@ def main(argv: list[str] | None = None) -> int:
     pinned = {d["id"]: d for d in manifest.get("documents", [])}
     docs, checks, files, changed = [], [], {}, []
     for title, part, words, listed in config.members:
+        kept = sum(d["selection_status"] == "frozen_member" for d in docs)
+        if config.take is not None and kept == config.take:
+            break
         path = args.out / f"{member_id(title, part)}.xml"
         if args.fetch:
             raw = fetch(title, part, config.date)
@@ -248,12 +280,19 @@ def main(argv: list[str] | None = None) -> int:
         files[path] = raw
         files[path.with_suffix(".txt")] = text.encode()
         url = API.format(date=config.date, title=title, part=part)
+        status = "frozen_member" if not c["problems"] else "on_hold"
+        if status == "frozen_member" and c["record_tables"] < config.min_tables:
+            status = "too_few_tables"
         checks.append({"id": member_id(title, part), "source": url, **c})
+        if config.take is None:
+            del checks[-1]["record_tables"]  # a set with no table rule keeps its old checks
+        else:
+            checks[-1]["selection_status"] = status
         docs.append({
             "id": member_id(title, part),
             "kind": "regulatory",
             "split": None,
-            "selection_status": "frozen_member" if not c["problems"] else "on_hold",
+            "selection_status": status,
             "citation": c["identity"]["citation"],
             "heading": c["identity"]["heading"],
             "source": url,
@@ -295,9 +334,10 @@ def main(argv: list[str] | None = None) -> int:
         "note": "Text files stay in local work storage with the XML. Only their hashes are "
         "published.",
     }
-    manifest["documents"] = docs
+    manifest["documents"] = docs if config.take is None else members
     if config.from_file:
-        manifest["selection_complete"] = len(members) == len(config.members)
+        need = len(config.members) if config.take is None else config.take
+        manifest["selection_complete"] = len(members) == need
     manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     (here / "source_checks.json").write_text(
         json.dumps(

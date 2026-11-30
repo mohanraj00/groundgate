@@ -10,6 +10,9 @@ cell. The seed is the split seed of ``manifest.json``:
     uv run python bench/regulatory/slots.py --sources DIR --set bench/regulatory2
 
 A set folder with a ``members.json`` also gets the pin of its slots in its ``manifest.json``.
+Its ``slots_per_part`` can give other slot counts for each field (#511), for example more
+``table_rows`` slots and no ``definition`` slots. It names each field once. ``table_value`` has at
+most the default count, because the profile has one number field for each of these slots.
 
 The script makes no model call and reads no label.
 """
@@ -80,6 +83,25 @@ def _texts(e: ET.Element) -> list[str]:
 
 def text_of(e: ET.Element) -> str:
     return " ".join("".join(_texts(e)).split())
+
+
+MAX_PER_PART = 5  # the most slots of one field in one part
+
+
+def counts_of(members: dict[str, Any]) -> dict[str, int] | None:
+    """The slot counts of ``members.json`` for each field, or None for the defaults."""
+    raw = members.get("slots_per_part")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) != set(FIELDS):
+        raise ValueError("slots_per_part must name each field once")
+    for field, n in raw.items():
+        top = FIELDS[field][1] if field == "table_value" else MAX_PER_PART
+        if type(n) is not int or not 0 <= n <= top:
+            raise ValueError(f"slots_per_part: {field} must be a whole number from 0 to {top}")
+    if not any(raw.values()):
+        raise ValueError("slots_per_part gives no slot")
+    return dict(raw)
 
 
 def rank(seed: str, *key: str) -> str:
@@ -184,7 +206,14 @@ def definitions(root: ET.Element) -> list[dict[str, Any]]:
     return out
 
 
-def slots_of(doc: str, raw: bytes, seed: str) -> list[dict[str, Any]]:
+def record_tables(root: ET.Element) -> int:
+    """The tables that a ``table_rows`` slot can ask for: 2 to MAX_ROWS body rows."""
+    return sum(2 <= len(t["body"]) <= MAX_ROWS for t in tables(root))
+
+
+def slots_of(
+    doc: str, raw: bytes, seed: str, counts: dict[str, int] | None = None
+) -> list[dict[str, Any]]:
     root = ET.fromstring(raw)
     secs = [{"key": head(s), "section": head(s)} for s in sections(root)]
     tabs = tables(root)
@@ -211,7 +240,7 @@ def slots_of(doc: str, raw: bytes, seed: str) -> list[dict[str, Any]]:
     }
     out = []
     for field, (kind, k) in FIELDS.items():
-        for it in draw(seed, doc, field, pools[field], k):
+        for it in draw(seed, doc, field, pools[field], k if counts is None else counts[field]):
             req = {x: v for x, v in it.items() if x not in ("key", "body")}
             out.append({"id": doc, "field": field, "kind": kind, "request": req})
     return out
@@ -249,13 +278,18 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"{here}: the labels are sealed, so the slots are frozen")
         if not json.loads((here / "members.json").read_text()).get("notice_review"):
             ap.error(f"{here}: read the notice matches and write notice_review first")
+    members = here / "members.json"
+    try:
+        counts = counts_of(json.loads(members.read_text())) if members.exists() else None
+    except ValueError as exc:
+        ap.error(f"{here}: {exc}")
     seed = manifest["split_rule"]["seed"]
     slots = []
     for d in manifest["documents"]:
         raw = (args.sources / f"{d['id']}.xml").read_bytes()
         if "sha256:" + hashlib.sha256(raw).hexdigest() != d["source_sha256"]:
             ap.error(f"{d['id']}: the XML is not the pinned source")
-        for s in slots_of(d["id"], raw, seed):
+        for s in slots_of(d["id"], raw, seed, counts):
             slots.append({"split": d["split"], **s, "request_text": request_text(s)})
     for n, s in enumerate(slots, 1):
         s["slot"] = f"r{n:03d}"
@@ -265,6 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         "draw": "for each part and field, the candidates with the lowest sha256 of seed, id, "
         "field and the candidate key, one a line with LF",
         "schema": SCHEMA,
+        **({} if counts is None else {"slots_per_part": counts}),
         "slots": [{"slot": s.pop("slot"), **s} for s in slots],
     }
     raw = (json.dumps(out, indent=1, ensure_ascii=False) + "\n").encode()
