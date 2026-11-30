@@ -9,12 +9,13 @@ import sys
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 if TYPE_CHECKING:
-    from bench.regulatory import passes, run, slots, sources
+    from bench.regulatory import passes, proposers, run, slots, sources
     from bench.regulatory.test_run import REQUESTS, SCHEMA, TEXT, TRANSPORT, XML, Client, pretty
 
 ROOT = Path(__file__).parent.parent
@@ -27,7 +28,7 @@ def _bench() -> Iterator[None]:
     module is loaded, so the teardown removes them again."""
     path, loaded = list(sys.path), set(sys.modules)
     sys.path.insert(0, str(ROOT))
-    names = {m: f"bench.regulatory.{m}" for m in ("passes", "run", "slots", "sources")}
+    names = {m: f"bench.regulatory.{m}" for m in ("passes", "proposers", "run", "slots", "sources")}
     g = globals()
     for name, module in names.items():
         g[name] = importlib.import_module(module)
@@ -353,3 +354,108 @@ def test_the_run_refuses_a_part_in_both_sets(tmp_path: Path) -> None:
     }))  # fmt: skip
     with pytest.raises(ValueError, match="in its calibration set"):
         run.Benchmark(second, source_dir, tmp_path / "cache")
+
+
+def test_proposers_split_each_admitted_value_by_its_proposers(
+    two_sets: Any, tmp_path: Path
+) -> None:
+    _, second, source_dir, cache = two_sets
+    run.Benchmark(second, source_dir, cache).calibrate(TRANSPORT, Client())
+    out = tmp_path / "calibration"
+    args = ["--set", str(second), "--sources", str(source_dir), "--cache", str(cache)]
+    proposers.main([*args, "--split", "calibration", "--out", str(out)])
+    body = json.loads((out / "proposers.json").read_text())
+    groups = body["groups"]
+    # The table cells have a model and a structure candidate, and both admit each cell.
+    assert set(groups) == {"agreement", "unnamed"}
+    assert groups["agreement"]["total"]["admitted_right"] == 5
+    assert set(groups["agreement"]["kinds"]) == {"record"}
+    assert groups["unnamed"]["total"]["admitted_right"] == 20
+    assert all(g["total"]["escapes"] == 0 for g in groups.values())
+    assert "| agreement | total | 5 | 0 |" in (out / "PROPOSERS.md").read_text()
+    run.Benchmark(second, source_dir, cache).freeze("2026-11-28")
+    run.Benchmark(second, source_dir, cache).heldout(TRANSPORT, Client())
+    held = proposers.replay(second, source_dir, cache, "heldout")
+    assert held["groups"]["agreement"]["total"]["admitted"] == 4
+    assert held["groups"]["unnamed"]["total"]["admitted"] == 16
+    results = json.loads((second / "results.json").read_text())
+    assert (
+        sum(g["total"]["admitted"] for g in held["groups"].values())
+        == (results["total"]["admitted"])
+    )
+    with pytest.raises(SystemExit):
+        proposers.main([*args, "--split", "heldout", "--out", str(second / "out")])
+
+
+def test_proposers_refuse_a_record_of_another_split_or_profile(two_sets: Any) -> None:
+    _, second, source_dir, cache = two_sets
+    run.Benchmark(second, source_dir, cache).calibrate(TRANSPORT, Client())
+    path = cache / "calibration" / "run.json"
+    record = json.loads(path.read_text())
+    path.write_text(json.dumps(record | {"split": "heldout"}))
+    with pytest.raises(ValueError, match="not of this split"):
+        proposers.replay(second, source_dir, cache, "calibration")
+    path.write_text(json.dumps(record | {"profile_sha256": "0" * 64}))
+    with pytest.raises(ValueError, match="profile differs"):
+        proposers.replay(second, source_dir, cache, "calibration")
+
+
+def decision(candidate_id: str, outcome: str = "admitted") -> Any:
+    return SimpleNamespace(candidate_id=candidate_id, outcome=outcome)
+
+
+def test_proposer_groups_need_an_admitted_decision_for_each_admitted_slot() -> None:
+    from bench.regulatory.score import Answer
+
+    slots_ = [{"slot": "r001"}, {"slot": "r002"}, {"slot": "r003"}]
+    answers = {"r001": Answer("admitted"), "r002": Answer("admitted"), "r003": Answer()}
+    candidates = [
+        {"id": "r001"},
+        {"id": "r002.1.1.model", "proposer": "model"},
+        {"id": "r002.1.1.structure", "proposer": "structure"},
+        {"id": "r003", "proposer": "structure"},
+    ]
+    receipt = SimpleNamespace(decisions=[
+        decision("r001"), decision("r002.1.1.model"), decision("r002.1.1.structure"),
+        decision("r003", "needs_verification"),
+    ])  # fmt: skip
+    assert proposers.slot_groups(slots_, answers, [(candidates, receipt)]) == {
+        "r001": "unnamed",
+        "r002": "agreement",
+    }
+    only = SimpleNamespace(decisions=[decision("r001"), decision("r002.1.1.structure")])
+    assert proposers.slot_groups(slots_, answers, [(candidates, only)])["r002"] == (
+        "proposer:structure"
+    )
+    missing = SimpleNamespace(decisions=[decision("r001")])
+    with pytest.raises(ValueError, match="no admitted decision"):
+        proposers.slot_groups(slots_, answers, [(candidates, missing)])
+    stray = SimpleNamespace(decisions=[decision("r009")])
+    with pytest.raises(ValueError, match="no single slot"):
+        proposers.slot_groups(slots_, answers, [([{"id": "r009"}], stray)])
+    with pytest.raises(ValueError, match="nonblank string"):
+        proposers.proposer_of({"proposer": " "})
+
+
+def test_proposer_measure_holds_each_admitted_value_once() -> None:
+    from bench.regulatory.score import Answer, score
+
+    slots_ = [{"slot": f"r00{i}", "field": "section_text", "kind": "passage"} for i in (1, 2)]
+    labels = {s["slot"]: {"status": "value", "value": "x"} for s in slots_}
+    answers = {"r001": Answer("admitted", "x"), "r002": Answer("admitted", "y")}
+    result = proposers.measure(slots_, labels, answers, {"r001": "unnamed", "r002": "a"}, score)
+    assert result["unnamed"]["total"]["escapes"] == 0
+    assert result["a"]["total"]["escapes"] == 1
+    with pytest.raises(ValueError, match="each admitted value once"):
+        proposers.measure(slots_, labels, answers, {"r001": "unnamed"}, score)
+
+
+def test_the_recorder_keeps_the_candidates_of_each_admission(monkeypatch: Any) -> None:
+    import groundgate
+
+    monkeypatch.setattr(groundgate, "admit", lambda *a, **k: "receipt")
+    with proposers.recorded() as calls:
+        groundgate.admit("text", None, [{"id": "a"}])
+        groundgate.admit("text", None, candidates=[{"id": "b"}])
+    assert calls == [([{"id": "a"}], "receipt"), ([{"id": "b"}], "receipt")]
+    assert groundgate.admit("text", None, []) == "receipt"
