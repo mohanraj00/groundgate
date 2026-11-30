@@ -722,9 +722,10 @@ A null member can also send its record to review (spec 1.0, #820). If the gate f
 the record and the column of the member in the text, and the cell there has text, the record gets
 `RECORD_MEMBER_UNREAD`. The record line then gives the span of the cell in `unread`. The gate
 finds the column from the other rows of the same table, or from a header line that holds the
-aliases of the members. It never uses the order of the members in the schema. If it cannot find
-the row or the column, the record does not change. A dash or `n/a` in the cell is text, so the
-record goes to review.
+aliases of the members. It never uses the order of the members in the schema. If the quote of a
+value covers several cells and the value is in two or more of them, the gate reads the one in the
+column of the member (#824). If it cannot find the row or the column, the record does not change.
+A dash or `n/a` in the cell is text, so the record goes to review.
 
 A later document that amends the document, such as a corrigendum, is a reference with `set`: its
 position in the document set ([SPEC §4.13](../SPEC.md)). The schema member `checks` compares the

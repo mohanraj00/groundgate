@@ -7517,6 +7517,153 @@ vector(
     ],
 )  # fmt: skip
 
+# ---------------------------------- a value with two or more places in its row (spec 1.0, #824)
+JOBS_ROW = "Employment\t2,000\t1,900\t2,000\t2,000\t1,900"
+JOBS_TAB = f"Name\t2021\t2022\t2023\t2024\t2025\n{JOBS_ROW}\nOutput\t50\t52\t54\t56\t58\n"
+JOBS = {"fields": {"jobs": {"type": "record", "members": {
+    "name": {"type": "string", "aliases": ["Name"]},
+    **{f"y{y}": {"type": "number", "aliases": [str(y)]} for y in range(2021, 2026)}}}}}  # fmt: skip
+
+
+def job(cid: str, member: str, record: str, value: str, quote: str | None = None, n: int = 1,
+        expect: tuple[str, list[str]] = ADMIT) -> dict[str, Any]:  # fmt: skip
+    """A candidate for ``jobs.<member>``, with the n-th occurrence of ``quote`` (default: the
+    value) as its quote."""
+    return c(cid, f"jobs.{member}", value, None, [q(quote or value, n)], expect,
+             record=record)  # fmt: skip
+
+
+def job_line(record: str, outcome: str = "admitted", unread: dict[str, tuple[int, int]] | None = None,
+             **members: str | None) -> dict[str, Any]:  # fmt: skip
+    """A record line of ``jobs``. A member that ``members`` does not give is null."""
+    want: dict[str, Any] = {"members": {m: members.get(m) for m in JOBS["fields"]["jobs"]["members"]},
+                            "source": "document", "ref": None, "replaced": False}  # fmt: skip
+    if unread is not None:
+        want["unread"] = {m: {"start": a, "end": b} for m, (a, b) in unread.items()}
+    return rec(record, outcome, [MRU] if unread else [], field="jobs", **want)
+
+
+vector(
+    "185-record-unread-repeated-value",
+    "The quote of the 2023 value of r1 is its whole row, and 2,000 is in slots 1, 3 and 4 of that "
+    "row. So the value has three places. The sibling row r2 gives slot 3 as the column of y2023, "
+    "so the place of the value is the 2,000 in slot 3. Record r1 gives no 2025 value, the sibling "
+    "row gives slot 5 as its column, and slot 5 of the row of r1 holds 1,900. The member y2025 is "
+    "unread, and r1 goes to review. Before #824 the place was the first 2,000, in slot 1, so the "
+    "check stopped and r1 stayed admitted (spec 1.0, #824).",
+    JOBS_TAB,
+    JOBS,
+    [
+        job("a0", "name", "r1", "Employment", expect=RNA),
+        job("a1", "y2021", "r1", "2,000", expect=RNA),
+        job("a2", "y2022", "r1", "1,900", expect=RNA),
+        job("a3", "y2023", "r1", "2,000", JOBS_ROW, expect=RNA),
+        job("a4", "y2024", "r1", "2,000", n=3, expect=RNA),
+        job("b0", "name", "r2", "Output"),
+        *(job(f"b{i}", f"y{2020 + i}", "r2", v) for i, v in enumerate(["50", "52", "54", "56", "58"], 1)),
+    ],
+    records=[
+        job_line("r1", REVIEW, {"y2025": (65, 70)}, name="Employment", y2021="2000",
+                 y2022="1900", y2023="2000", y2024="2000"),
+        job_line("r2", name="Output", y2021="50", y2022="52", y2023="54", y2024="56", y2025="58"),
+    ],
+)  # fmt: skip
+
+vector(
+    "186-record-unread-repeated-no-column",
+    "The same row with no sibling row. The header names the name in slot 0 and 2025 in slot 5, "
+    "and no other member. The 2023 value of r1 has three places, and the column of y2023 is not "
+    "known. So the gate cannot tell which 2,000 is the value, the check stops, and r1 is "
+    "admitted, although slot 5 holds 1,900 (spec 1.0, #824).",
+    f"Name\t\t\t\t\t2025\n{JOBS_ROW}\n",
+    JOBS,
+    [
+        job("a0", "name", "r1", "Employment"),
+        job("a3", "y2023", "r1", "2,000", JOBS_ROW),
+    ],
+    records=[job_line("r1", name="Employment", y2023="2000")],
+)  # fmt: skip
+
+vector(
+    "187-record-unread-repeated-text-row",
+    "A text reading with spaces and no tab. The quote of the 2022 value of r1 is its whole row, "
+    "and 73 is in slots 1 and 2. The sibling row r2 gives slot 2 as the column of y2022, so the "
+    "place is the second 73. Record r1 gives no 2021 value, its column is slot 1, and slot 1 "
+    "holds the first 73. The member y2021 is unread, and r1 goes to review (spec 1.0, #824).",
+    "Item  2021  2022  2023\nShare  73  73  69\nTrade  10  12  14\n",
+    {"fields": {"share": {"type": "record", "members": {
+        "item": {"type": "string", "aliases": ["Item"]},
+        **{f"y{y}": {"type": "number", "aliases": [str(y)]} for y in range(2021, 2024)}}}}},
+    [
+        c("a0", "share.item", "Share", None, [q("Share")], RNA, record="r1"),
+        c("a2", "share.y2022", "73", None, [q("Share  73  73  69")], RNA, record="r1"),
+        c("a3", "share.y2023", "69", None, [q("69")], RNA, record="r1"),
+        c("b0", "share.item", "Trade", None, [q("Trade")], record="r2"),
+        c("b1", "share.y2021", "10", None, [q("10")], record="r2"),
+        c("b2", "share.y2022", "12", None, [q("12")], record="r2"),
+        c("b3", "share.y2023", "14", None, [q("14")], record="r2"),
+    ],
+    records=[
+        rec("r1", REVIEW, [MRU], field="share", unread={"y2021": {"start": 30, "end": 32}},
+            members={"item": "Share", "y2021": None, "y2022": "73", "y2023": "69"},
+            source="document", ref=None, replaced=False),
+        rec("r2", field="share", members={"item": "Trade", "y2021": "10", "y2022": "12",
+            "y2023": "14"}, source="document", ref=None, replaced=False),
+    ],
+)  # fmt: skip
+
+COUNTS = {"fields": {"counts": {"type": "record", "members": {
+    "name": {"type": "string", "aliases": ["Name"]},
+    "a": {"type": "integer", "aliases": ["A"]},
+    "b": {"type": "integer", "aliases": ["B"]}}}}}  # fmt: skip
+
+vector(
+    "188-record-unread-integer-member",
+    "Member a is an integer. The quote of its value 10 in r1 is the whole row, so before #822 its "
+    "place was the span of the quote, the place was not in one slot, and the check stopped. Now "
+    "the place of an integer is its number token, in slot 1. The sibling row r2 gives slot 2 as "
+    "the column of b, and slot 2 of the row of r1 holds 12. The member b is unread, and r1 goes "
+    "to review (spec 1.0, #822).",
+    "Name\tA\tB\nFirst\t10\t12\nSecond\t7\t9\n",
+    COUNTS,
+    [
+        c("a0", "counts.name", "First", None, [q("First")], RNA, record="r1"),
+        c("a1", "counts.a", "10", None, [q("First\t10\t12")], RNA, record="r1"),
+        c("b0", "counts.name", "Second", None, [q("Second")], record="r2"),
+        c("b1", "counts.a", "7", None, [q("7")], record="r2"),
+        c("b2", "counts.b", "9", None, [q("9")], record="r2"),
+    ],
+    records=[
+        rec("r1", REVIEW, [MRU], field="counts", unread={"b": {"start": 18, "end": 20}},
+            members={"name": "First", "a": "10", "b": None}, source="document", ref=None,
+            replaced=False),
+        rec("r2", field="counts", members={"name": "Second", "a": "7", "b": "9"},
+            source="document", ref=None, replaced=False),
+    ],
+)  # fmt: skip
+
+vector(
+    "189-record-unread-integer-empty-cell",
+    "The same integer member, and the cell of b in the row of r1 is empty. The place of 10 is its "
+    "number token in slot 1, the column of b is slot 2, and slot 2 is empty. So b is not unread, "
+    "and r1 is admitted (spec 1.0, #822).",
+    "Name\tA\tB\nFirst\t10\t\nSecond\t7\t9\n",
+    COUNTS,
+    [
+        c("a0", "counts.name", "First", None, [q("First")], record="r1"),
+        c("a1", "counts.a", "10", None, [q("First\t10\t")], record="r1"),
+        c("b0", "counts.name", "Second", None, [q("Second")], record="r2"),
+        c("b1", "counts.a", "7", None, [q("7")], record="r2"),
+        c("b2", "counts.b", "9", None, [q("9")], record="r2"),
+    ],
+    records=[
+        rec("r1", field="counts", members={"name": "First", "a": "10", "b": None},
+            source="document", ref=None, replaced=False),
+        rec("r2", field="counts", members={"name": "Second", "a": "7", "b": "9"},
+            source="document", ref=None, replaced=False),
+    ],
+)  # fmt: skip
+
 
 def _items_with(**member: Any) -> dict[str, Any]:
     out = items()

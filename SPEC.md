@@ -4,7 +4,7 @@ Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Versi
 `groundgate/1.0`.
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
-was on main only and has no release, with one change (#820). A record with a null member whose
+was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
 place in the row of the record has text goes to review (§4.12, `RECORD_MEMBER_UNREAD`). Such a
 record gets the code, the member `unread` and the outcome `needs_verification`, and each value of
 it that passed gets `RECORD_NOT_ADMITTED`. Each other decision keeps the outcome, the codes, the
@@ -1729,10 +1729,12 @@ below reads such cells.
 reference. An **open member** is a member with no decision that passed and no rejected decision
 of a `corroborate` proposer. A **blank line** is a line that holds only whitespace.
 
-1. The **place** of a value is a span of its text: the number token of a number (§4.1), the
-   occurrence of the value that the gate found in the evidence for a string (#140), and otherwise
-   the span of its evidence item.
-2. The **row** of a record is the one line of its text that holds the place of each value of the
+1. The **places** of a value are spans of its text. For a number or an integer, they are the
+   number tokens (§4.1) of its evidence item that give the value at step 10. For a string, they
+   are the occurrences of the value in its evidence item, where a whitespace run matches any
+   whitespace run (#140). Otherwise the place is the span of its evidence item. Most values have
+   one place (#822, #824).
+2. The **row** of a record is the one line of its text that holds each place of each value of the
    record. A line goes from the line break before it, or the start of the text, to the line break
    after it, or the end of the text.
 3. The **slots** of a line with a tab are the texts between its tabs: slot 0 is the text before
@@ -1742,9 +1744,9 @@ of a `corroborate` proposer. A **blank line** is a line that holds only whitespa
    after the last cell. A place is in a slot when it lies wholly in that slot.
 4. The **sibling rows** of a row are the rows of the other records of the same record field in
    the same text, with the same number of slots as the row, and with no blank line between the
-   two lines. In a sibling row, each value of a member gives the index of the slot that holds its
-   place. The **column** of a member is that index when one or more values give an index and all
-   give the same one.
+   two lines. In a sibling row, each value of a member that has one place gives the index of the
+   slot that holds its place. A value with two or more places gives no index. The **column** of a
+   member is that index when one or more values give an index and all give the same one.
 5. When no value of a sibling row gives an index for a member, the gate reads the **header**:
    the nearest line above the row, with no blank line between, that has the same number of slots
    and names two or more members. A line **names** a member at slot k when slot k is the one slot
@@ -1752,10 +1754,14 @@ of a `corroborate` proposer. A **blank line** is a line that holds only whitespa
    (§4.5), and slot k holds no mention of an alias of another member. The column of the member is
    then k. Otherwise the column is not known. The gate never reads the order of the members in
    the schema.
-6. The check stops, and the record does not change, when the row is not found, when a place is
-   not wholly in one slot, or when a value of the record is not in the slot of the known column
-   of its member.
-7. An open member with a known column k is **unread** when slot k of the row holds a character
+6. A value with two or more places has its **place** in the slot of the known column of its
+   member: the one of its places that lies in that slot. So a value that repeats across the cells
+   of its evidence item is read at its own cell (#824).
+7. The check stops, and the record does not change, when the row is not found, when a place is
+   not wholly in one slot, when a value of the record is not in the slot of the known column of
+   its member, or when a value with two or more places has no known column or has not exactly one
+   place in the slot of that column.
+8. An open member with a known column k is **unread** when slot k of the row holds a character
    that is not whitespace, and no value of the record has its place in slot k. The record then
    gets `RECORD_MEMBER_UNREAD`, and the record line gives the member `unread` (§5).
 

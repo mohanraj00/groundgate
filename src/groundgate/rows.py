@@ -116,7 +116,7 @@ class Row:
     field: str
     record: str
     page: Page
-    places: tuple[tuple[str, Span], ...]  # (member, place) of each value that passed
+    places: tuple[tuple[str, tuple[Span, ...]], ...]  # (member, places) of each value that passed
     open: tuple[str, ...]  # the members with no value that passed and no rejected corroborate
 
 
@@ -125,37 +125,41 @@ def unread(rows: Sequence[Row], aliases: Mapping[str, Mapping[str, tuple[str, ..
     """The span of the slot of each unread member of each record, without the whitespace at its
     two ends (SPEC §4.12, spec 1.0, #820). ``aliases`` maps a record field to the aliases of each
     member that has them."""
-    placed: list[tuple[Row, Span, tuple[Span, ...], tuple[tuple[str, int | None], ...]]] = []
+    Slots = tuple[tuple[str, tuple[int | None, ...]], ...]
+    placed: list[tuple[Row, Span, tuple[Span, ...], Slots]] = []
     for r in rows:
-        if not r.places:
+        spans = [p for _, ps in r.places for p in ps]
+        if not spans:
             continue
-        line = r.page.line(r.places[0][1][0])
-        if any(r.page.line(a) != line or b > line[1] for _, (a, b) in r.places):
+        line = r.page.line(spans[0][0])
+        if any(r.page.line(a) != line or b > line[1] for a, b in spans):
             continue  # no row: the places are on two or more lines
         slots = r.page.slots(*line)
         if slots is not None:
-            placed.append((r, line, slots, tuple((m, _slot(slots, p)) for m, p in r.places)))
-    # the slots of each member in each group of rows, and of each record alone
+            at = tuple((m, tuple(_slot(slots, p) for p in ps)) for m, ps in r.places)
+            placed.append((r, line, slots, at))
+    # the slots of each member in each group of rows; a value with two or more places gives none
     groups: dict[tuple[str, int, int, int], dict[str, Counter[int]]] = defaultdict(
         lambda: defaultdict(Counter)
     )
     for r, line, slots, at in placed:
         key = (r.field, id(r.page), r.page.block(line[0]), len(slots))
-        for m, k in at:
-            if k is not None:
-                groups[key][m][k] += 1
+        for m, ks in at:
+            if len(ks) == 1 and ks[0] is not None:
+                groups[key][m][ks[0]] += 1
     out: dict[tuple[str, str], dict[str, Span]] = {}
     for r, line, slots, at in placed:
-        index = [(m, k) for m, k in at if k is not None]
-        if not r.open or len(index) < len(at):
+        if not r.open or any(k is None for _, ks in at for k in ks):
             continue  # nothing to check, or a place is not wholly in one slot
         group = groups[r.field, id(r.page), r.page.block(line[0]), len(slots)]
         own: dict[str, Counter[int]] = defaultdict(Counter)
-        for m, k in index:
-            own[m][k] += 1
+        for m, ks in at:
+            if len(ks) == 1 and ks[0] is not None:
+                own[m][ks[0]] += 1
         names = _Header(r.page, r.field, aliases.get(r.field, {}), line[0], len(slots))
-        columns = {m: _column(group[m] - own[m], names, m) for m in {*own, *r.open}}
-        if any(columns[m] is not None and columns[m] != k for m, k in index):
+        columns = {m: _column(group[m] - own[m], names, m) for m in {*own, *dict(at), *r.open}}
+        index = _index(at, columns)
+        if index is None:
             continue  # a value is not in the slot of the known column of its member
         used = {k for _, k in index}
         found = {}
@@ -172,6 +176,24 @@ def unread(rows: Sequence[Row], aliases: Mapping[str, Mapping[str, tuple[str, ..
         if found:
             out[r.field, r.record] = found
     return out
+
+
+def _index(at: Sequence[tuple[str, tuple[int | None, ...]]], columns: Mapping[str, int | None]
+           ) -> list[tuple[str, int]] | None:  # fmt: skip
+    """The slot of each value: its one place, or the one of its places in the slot of the known
+    column of its member (SPEC §4.12, rule 6). None when the check stops (rule 7)."""
+    out = []
+    for m, ks in at:
+        k = columns[m]
+        if len(ks) == 1:
+            if k is not None and k != ks[0]:
+                return None
+            out.append((m, ks[0]))
+        elif k is None or ks.count(k) != 1:
+            return None
+        else:
+            out.append((m, k))
+    return [(m, k) for m, k in out if k is not None]
 
 
 @dataclass

@@ -388,6 +388,7 @@ class _At:
     start: int | None = None  # a string value's first occurrence in the span (#140)
     end: int | None = None  # the end of that occurrence
     ambiguous: bool = False  # the value is at an ambiguous date mention (SPEC §4.11)
+    places: tuple[tuple[int, int], ...] = ()  # each token or occurrence of the value (#824)
 
     @property
     def pos(self) -> int:
@@ -636,7 +637,8 @@ def _value_at(
         if normalize_ws(value) not in normalize_ws(t.text[s:e]):
             return None, "VALUE_NOT_IN_EVIDENCE"
         start, end = _string_place(t, value, span)
-        return _At(item, t, span, None, start=start, end=end), None
+        places = tuple(m.span() for m in quote_pattern(value).finditer(t.text, *span))
+        return _At(item, t, span, None, start=start, end=end, places=places), None
     assert isinstance(value, Decimal)
     prefixes, suffixes = ctx.schema.units.get(f.unit, ([], [])) if f.unit else ([], [])
     signs = prefixes if f.unit is not None else None  # brackets make a sign only with a unit
@@ -705,7 +707,8 @@ def _value_at(
         assert k.value is not None
         plain = {k.value, scaled_value(t.text, k)}
         derived = not need and not dropped and value not in plain
-        return _At(item, t, span, k, need, derived=derived, dropped=dropped)
+        places = tuple((h.start, h.end) for h, _ in hits)
+        return _At(item, t, span, k, need, derived=derived, dropped=dropped, places=places)
 
     if f.unit is None:
         return at(*hits[0]), None
@@ -2087,7 +2090,7 @@ def _unread(
         if id(t) not in pages:
             pages[id(t)] = Page(t.text, t.named)
         texts[fid, rid] = t
-        places = tuple((p.field.name.split(".", 1)[1], _value_place(p)) for p in got)
+        places = tuple((p.field.name.split(".", 1)[1], _value_places(p)) for p in got)
         have = {m for m, _ in places} | set(rejected.get((fid, rid), {}))
         open_ = tuple(m for m in ctx.schema.records[fid].members if m not in have)
         rows.append(Row(fid, rid, pages[id(t)], places, open_))
@@ -2106,16 +2109,17 @@ def _unread(
     }
 
 
-def _value_place(p: _Passed) -> tuple[int, int]:
-    """The place of a value that passed: its number token, the occurrence of a string value
-    (#140), or the span of its evidence item (SPEC §4.12, rule 1)."""
+def _value_places(p: _Passed) -> tuple[tuple[int, int], ...]:
+    """The places of a value that passed: each number token of a number or an integer that gives
+    the value (#822), each occurrence of a string value (#140), or the span of its evidence item
+    (SPEC §4.12, rule 1)."""
     at = p.at
     assert at is not None
-    if p.field.type == "number" and at.token is not None:
-        return at.token.start, at.token.end
+    if p.field.type in ("number", "integer") and at.token is not None:
+        return at.places or ((at.token.start, at.token.end),)
     if p.field.type == "string" and at.start is not None and at.end is not None:
-        return at.start, at.end
-    return at.span
+        return at.places or ((at.start, at.end),)
+    return (at.span,)
 
 
 _Far = list[tuple[int, str | None]]  # the furthest edges of the two proposers that reach furthest
