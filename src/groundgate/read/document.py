@@ -517,10 +517,16 @@ def _read_document_here(
                 text, raws, open_table = xml_nodes(source)
             except ET.ParseError as e:
                 raise ReadError(f"{path}: not well-formed XML ({e})") from e
+            except ReadError as e:  # a refusal of markup.py has no file name
+                raise ReadError(f"{path}: {e}") from e
         elif suffix in HTML_SUFFIXES:
             from .markup import html_nodes
 
-            text, raws, open_table = html_nodes(_decode(source, path))
+            html = _decode(source, path)
+            try:
+                text, raws, open_table = html_nodes(html)
+            except ReadError as e:
+                raise ReadError(f"{path}: {e}") from e
         elif suffix in OFFICE_SUFFIXES:
             from .office import office_nodes
 

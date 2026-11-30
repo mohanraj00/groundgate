@@ -10,9 +10,11 @@ import pytest
 
 import groundgate as gg
 from groundgate.cli import main
-from groundgate.read import Layout, ReadError, read
+from groundgate.read import Layout, ReadError, markup, read
+from groundgate.read.document import read_document
 from groundgate.read.markup import html_text, xml_text
 from groundgate.read.pdf import LIGATURES
+from groundgate.review.serve import _html_gives
 
 from pdfgen import make_pdf
 
@@ -452,6 +454,75 @@ def test_html(html: str, text: str) -> None:
 )  # fmt: skip
 def test_xml(xml: str, text: str) -> None:
     assert xml_text(xml.encode()) == text
+
+
+def test_deep_hidden_html_reads_in_linear_time() -> None:
+    # Each end tag closes the top hidden element without a scan of the open elements. Before
+    # the fix, this test took about 47 s; now it takes about 0.5 s.
+    n = 60_000
+    page = "<div hidden>" + "<span>" * n + "x" + "</span>" * n + "</div><p>after</p>"
+    assert html_text(page) == "after"
+    assert read_document("x.html", data=page.encode())[0].text == "after"
+    stray = "<div hidden>" + "<span>" * n + "</b>" * 200_000 + "</div><p>after</p>"
+    assert html_text(stray) == "after"  # an end tag of no open element is ignored
+    assert html_text("<div hidden><b><i>x</b>y</div>z") == "z"  # </b> also closes <i>
+
+
+def test_html_with_too_many_open_hidden_elements_is_refused(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    fits = "<div hidden>" + "<b>" * (markup.MAX_HIDDEN - 1) + "</div>z"
+    assert html_text(fits) == "z"
+    page = fits.replace("<div hidden>", "<div hidden><b>").encode()
+    message = f"x.html: HTML with more than {markup.MAX_HIDDEN} open elements"
+    with pytest.raises(ReadError, match=message):
+        read("x.html", data=page)
+    with pytest.raises(ReadError, match=message):
+        read_document("x.html", data=page)
+    assert not _html_gives(page.decode(), "z")  # the review page shows the text view
+    (tmp_path / "x.html").write_bytes(page)
+    assert main(["read", str(tmp_path / "x.html")]) == 2
+    assert "HTML with more than" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "xml",
+    [
+        b'<!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;">]><r>&b;</r>',
+        b'<!DOCTYPE r SYSTEM "file:///etc/passwd"><r>x</r>',
+        b"<?xml version='1.0'?>\n<!DOCTYPE r><r>x</r>",
+    ],
+)
+def test_xml_with_a_doctype_is_refused(xml: bytes) -> None:
+    for reader in (read, read_document):
+        with pytest.raises(ReadError, match=r"^x\.xml: XML with a DOCTYPE is not read$"):
+            reader("x.xml", data=xml)
+
+
+def test_deep_xml_is_refused_and_not_a_recursion_error(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    depth = markup.MAX_XML_DEPTH
+    fits = b"<a>" * depth + b"x" + b"</a>" * depth
+    assert read("x.xml", data=fits).text == "x"
+    assert read_document("x.xml", data=fits)[0].text == "x"
+    message = f"^x\\.xml: XML deeper than {depth} elements is not read$"
+    for n in (depth + 1, 5_000, 200_000):
+        deep = b"<a>" * n + b"</a>" * n
+        for reader in (read, read_document):
+            with pytest.raises(ReadError, match=message):
+                reader("x.xml", data=deep)
+    (tmp_path / "deep.xml").write_bytes(b"<a>" * 5_000 + b"</a>" * 5_000)
+    assert main(["read", str(tmp_path / "deep.xml")]) == 2
+    assert "deeper than" in capsys.readouterr().err
+
+
+def test_the_xml_walk_keeps_the_order_of_text_and_tails() -> None:
+    xml = b"<r>a<p>b<script>no</script>c<p>d</p>e</p>f<td>g</td><td>h</td></r>"
+    assert xml_text(xml) == "a\n\nbc\n\nd\n\ne\n\nfg\th"  # the same as the recursive walk
+    nodes = markup.xml_nodes(xml)[1]
+    assert [(r.start, r.end, r.parent) for r in nodes] == [(1, 11, None), (5, 8, 0), (14, 15, None),
+                                                           (16, 17, None)]  # fmt: skip
 
 
 def test_html_xml_and_text_files(tmp_path: Path) -> None:
