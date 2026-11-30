@@ -7261,6 +7261,263 @@ vector(
 )  # fmt: skip
 
 
+# ------------------------------------------------- a null member at a cell with text (spec 1.0, #820)
+STATS_TAB = "Item\t2024\t2025\nProduction, mine\t1,200\t1,300\nConsumption, apparent\t900\t1,100\n"
+STATS_TEXT = "Item  2024  2025\nProduction, mine  1,200  1,300\nConsumption, apparent  900  1,100\n"
+STATS = {"fields": {"stats": {"type": "record", "members": {
+    "item": {"type": "string", "aliases": ["Item"]},
+    "y2024": {"type": "number", "aliases": ["2024"]},
+    "y2025": {"type": "number", "aliases": ["2025"]}}}}}  # fmt: skip
+MRU = "RECORD_MEMBER_UNREAD"
+
+
+def stat(cid: str, member: str, record: str, value: str, n: int = 1,
+         expect: tuple[str, list[str]] = ADMIT, ref: str | None = None) -> dict[str, Any]:  # fmt: skip
+    """A candidate for the member ``member`` of ``stats`` in ``record``, with the n-th
+    occurrence of ``value`` as its quote. ``ref`` cites a reference."""
+    where = {} if ref is None else {"source": "reference", "ref": ref}
+    return c(cid, f"stats.{member}", value, None, [q(value, n, **where)], expect, record=record)
+
+
+def stat_line(record: str, item: str | None, y2024: str | None, y2025: str | None,
+              unread: dict[str, tuple[int, int]] | None = None, source: str = "document",
+              ref: str | None = None) -> dict[str, Any]:  # fmt: skip
+    """A record line of ``stats``. ``unread`` is its member ``unread`` (spec 1.0), as the span
+    of the slot of each unread member in UTF-8 bytes."""
+    want: dict[str, Any] = {"members": {"item": item, "y2024": y2024, "y2025": y2025},
+                            "source": source, "ref": ref, "replaced": False}  # fmt: skip
+    if unread is not None:
+        want["unread"] = {m: {"start": a, "end": b} for m, (a, b) in unread.items()}
+    return rec(record, REVIEW if unread else "admitted", [MRU] if unread else [], field="stats",
+               **want)  # fmt: skip
+
+
+vector(
+    "174-record-unread-number-cell",
+    "A table of the document has a tab between its cells. Record r1 gives the item and the 2024 "
+    "cell of row 2, and gives no 2025 value. Record r2 is a sibling row with 3 slots, and its "
+    "2025 value is in slot 2. So the column of y2025 is 2, and slot 2 of the row of r1 holds "
+    "1,300. The member y2025 is unread: r1 gets RECORD_MEMBER_UNREAD and goes to review, and "
+    "its values get RECORD_NOT_ADMITTED. The member unread gives the span of the cell. Record r2 "
+    "has each member and is admitted (spec 1.0, #820).",
+    STATS_TAB,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine", expect=RNA),
+        stat("a2", "y2024", "r1", "1,200", expect=RNA),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "1200", None, {"y2025": (38, 43)}),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+    ],
+)  # fmt: skip
+
+vector(
+    "175-record-unread-label-cell",
+    "Record r2 gives the two numbers of row 3 and no item. The sibling row r1 has its item in "
+    "slot 0, so slot 0 of the row of r2 is the column of the item, and it holds the label "
+    "Consumption, apparent. The item is unread, and r2 goes to review (spec 1.0, #820).",
+    STATS_TAB,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a2", "y2024", "r1", "1,200"),
+        stat("a3", "y2025", "r1", "1,300"),
+        stat("b2", "y2024", "r2", "900", expect=RNA),
+        stat("b3", "y2025", "r2", "1,100", expect=RNA),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "1200", "1300"),
+        stat_line("r2", None, "900", "1100", {"item": (44, 65)}),
+    ],
+)  # fmt: skip
+
+vector(
+    "176-record-unread-text-row",
+    "The same table as a text reading: spaces between the cells and no tab. The slots of a line "
+    "are the text before its first number token, then each number token. The column of y2025 "
+    "comes from the sibling row r2, and slot 2 of the row of r1 holds 1,300. So r1 goes to "
+    "review, as with tabs (spec 1.0, #820).",
+    STATS_TEXT,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine", expect=RNA),
+        stat("a2", "y2024", "r1", "1,200", expect=RNA),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "1200", None, {"y2025": (42, 47)}),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+    ],
+)  # fmt: skip
+
+vector(
+    "177-record-unread-header",
+    "Only record r1 cites the table, so there is no sibling row. The nearest line above the row, "
+    "with no blank line between, has 3 slots and a mention of an alias of each member in its "
+    "own slot. The alias 2025 is in slot 2, so the column of y2025 is 2. Slot 2 of the row "
+    "holds 1,300, and r1 goes to review (spec 1.0, #820).",
+    STATS_TAB,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine", expect=RNA),
+        stat("a2", "y2024", "r1", "1,200", expect=RNA),
+    ],
+    records=[stat_line("r1", "Production, mine", "1200", None, {"y2025": (38, 43)})],
+)  # fmt: skip
+
+vector(
+    "178-record-unread-reference",
+    "The table is in a reference. The rule reads the text of the record, so a record of a "
+    "reference gets the same check. The span of the member unread is in the text of the "
+    "reference (spec 1.0, #820).",
+    "Annual report. Table 2 is attached.\n",
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine", expect=RNA, ref="t2"),
+        stat("a2", "y2024", "r1", "1,200", expect=RNA, ref="t2"),
+        stat("b1", "item", "r2", "Consumption, apparent", ref="t2"),
+        stat("b2", "y2024", "r2", "900", ref="t2"),
+        stat("b3", "y2025", "r2", "1,100", ref="t2"),
+    ],
+    references=[{"id": "t2", "text": STATS_TAB}],
+    records=[
+        stat_line("r1", "Production, mine", "1200", None, {"y2025": (38, 43)},
+                  source="reference", ref="t2"),
+        stat_line("r2", "Consumption, apparent", "900", "1100", source="reference", ref="t2"),
+    ],
+)  # fmt: skip
+
+vector(
+    "179-record-unread-empty-cell",
+    "The 2024 cell of row 2 holds only a space. Record r1 gives the item and the 2025 value and "
+    "no 2024 value. The sibling row r2 gives the column 1 for y2024, and slot 1 of the row of "
+    "r1 has no character that is not whitespace. So r1 gets no code and is admitted with a null "
+    "y2024 (spec 1.0, #820).",
+    "Item\t2024\t2025\nProduction, mine\t \t1,300\nConsumption, apparent\t900\t1,100\n",
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a3", "y2025", "r1", "1,300"),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", None, "1300"),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+    ],
+)  # fmt: skip
+
+vector(
+    "180-record-unread-row-not-found",
+    "Record r1 cites its item in row 2 and its 2024 value in row 3. The places of its values are "
+    "on two lines, so the row is not found, and r1 gets no code for its null y2025. Record r2 "
+    "has each member (spec 1.0, #820).",
+    STATS_TAB,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a2", "y2024", "r1", "900"),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "900", None),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+    ],
+)  # fmt: skip
+
+vector(
+    "181-record-unread-column-not-known",
+    "The table has no header line, and only record r1 cites it. No sibling row and no header "
+    "gives the column of y2025, so the column is not known. The gate does not use the order of "
+    "the members in the schema, and r1 is admitted with a null y2025 (spec 1.0, #820).",
+    "Production, mine\t1,200\t1,300\n",
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a2", "y2024", "r1", "1,200"),
+    ],
+    records=[stat_line("r1", "Production, mine", "1200", None)],
+)  # fmt: skip
+
+vector(
+    "182-record-unread-columns-disagree",
+    "Record r3 gives the value 150 of row 4 as its 2025 value, in slot 1. For r1, the sibling "
+    "rows r2 and r3 give the slots 2 and 1 for y2025. They disagree, so the column is not known. "
+    "The header names the column, but the gate reads the header only when no sibling row gives "
+    "a slot. For r3, the sibling row r2 gives slot 2 for y2025, and its value is in slot 1, so "
+    "the check stops. Each record is admitted (spec 1.0, #820).",
+    STATS_TAB + "Exports\t150\t175\n",
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a2", "y2024", "r1", "1,200"),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+        stat("c1", "item", "r3", "Exports"),
+        stat("c3", "y2025", "r3", "150"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "1200", None),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+        stat_line("r3", "Exports", None, "150"),
+    ],
+)  # fmt: skip
+
+vector(
+    "183-record-unread-each-member",
+    "Each record gives each member, so no member is open, and the rule gives no code (spec 1.0, "
+    "#820).",
+    STATS_TAB,
+    STATS,
+    [
+        stat("a1", "item", "r1", "Production, mine"),
+        stat("a2", "y2024", "r1", "1,200"),
+        stat("a3", "y2025", "r1", "1,300"),
+        stat("b1", "item", "r2", "Consumption, apparent"),
+        stat("b2", "y2024", "r2", "900"),
+        stat("b3", "y2025", "r2", "1,100"),
+    ],
+    records=[
+        stat_line("r1", "Production, mine", "1200", "1300"),
+        stat_line("r2", "Consumption, apparent", "900", "1100"),
+    ],
+)  # fmt: skip
+
+vector(
+    "184-record-unread-shared-slot",
+    "A text reading of a parts list: the code and the name share slot 0, the text before the "
+    "price. Record r1 gives each member. Record r2 gives no name, and the sibling row r1 gives "
+    "slot 0 as its column. Slot 0 of the row of r2 also holds the code of r2, so the gate cannot "
+    "tell if the text there is a name. The name is not unread, and r2 is admitted (spec 1.0, "
+    "#820).",
+    "Part list\nHG Hinge  4.20\nBK Bracket  12.50\n",
+    {"fields": {"parts": {"type": "record", "members": {
+        "code": {"type": "string", "required": True}, "name": {"type": "string"},
+        "price": {"type": "number"}}}}},
+    [
+        c("a1", "parts.code", "HG", None, [q("HG")], record="r1"),
+        c("a2", "parts.name", "Hinge", None, [q("Hinge")], record="r1"),
+        c("a3", "parts.price", "4.20", None, [q("4.20")], record="r1"),
+        c("b1", "parts.code", "BK", None, [q("BK")], record="r2"),
+        c("b3", "parts.price", "12.50", None, [q("12.50")], record="r2"),
+    ],
+    records=[
+        rec("r1", field="parts", members={"code": "HG", "name": "Hinge", "price": "4.2"}),
+        rec("r2", field="parts", members={"code": "BK", "name": None, "price": "12.5"}),
+    ],
+)  # fmt: skip
+
+
 def _items_with(**member: Any) -> dict[str, Any]:
     out = items()
     out["members"] = {**out["members"], **member}
@@ -10240,6 +10497,34 @@ receipt_vector(
               "codes": ["RECORD_MEMBER_REJECTED"], "source": "document", "ref": None,
               "replaced": False, "members": {"lock": "Eisenhower", "toll": None},
               "rejected": {"toll": ["NULL_STRING_LITERAL"]}}],
+)  # fmt: skip
+
+receipt_vector(
+    "receipt-13-record-unread",
+    "A text reading of a table (spec 1.0, #820). The record gives the item and the 2024 value of "
+    "row 2, and no 2025 value. The header line gives the column of the 2025 value, and its cell "
+    "in the row holds 1,300. So the record line has `RECORD_MEMBER_UNREAD` and the member "
+    "`unread` with the span of the cell, and the two values go to review.",
+    {"document": STATS_TEXT, "schema": STATS,
+     "candidates": [
+         {"id": "u1", "field": "stats.item", "value": "Production, mine", "record": "r1",
+          "evidence": [q("Production, mine")]},
+         {"id": "u2", "field": "stats.y2024", "value": "1,200", "record": "r1",
+          "evidence": [q("1,200")]}]},
+    [decided("u1", "stats.item", "needs_verification", ["RECORD_NOT_ADMITTED"],
+             "Production, mine", None, "document", (17, 33), record="r1"),
+     decided("u2", "stats.y2024", "needs_verification", ["RECORD_NOT_ADMITTED"], "1200", None,
+             "document", (35, 40), record="r1")],
+    (0, 2, 0),
+    {"fields": {"stats": {"type": "record", "required": False, "members": {
+        "item": after(type="string", aliases=["Item"]), "y2024": after(aliases=["2024"]),
+        "y2025": after(aliases=["2025"])}}},
+     "units": {}},
+    records=[{"field": "stats", "record": "r1", "outcome": "needs_verification",
+              "codes": ["RECORD_MEMBER_UNREAD"], "source": "document", "ref": None,
+              "replaced": False,
+              "members": {"item": "Production, mine", "y2024": "1200", "y2025": None},
+              "unread": {"y2025": {"start": 42, "end": 47}}}],
 )  # fmt: skip
 
 

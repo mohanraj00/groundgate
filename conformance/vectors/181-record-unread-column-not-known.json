@@ -1,0 +1,90 @@
+{
+ "name": "181-record-unread-column-not-known",
+ "description": "The table has no header line, and only record r1 cites it. No sibling row and no header gives the column of y2025, so the column is not known. The gate does not use the order of the members in the schema, and r1 is admitted with a null y2025 (spec 1.0, #820).",
+ "document": "Production, mine\t1,200\t1,300\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "stats.y2024",
+   "value": "1,200",
+   "evidence": [
+    {
+     "start": 17,
+     "end": 22,
+     "text": "1,200"
+    }
+   ],
+   "record": "r1"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Production, mine",
+     "y2024": "1200",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

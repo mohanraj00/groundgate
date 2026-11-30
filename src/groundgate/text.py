@@ -905,7 +905,7 @@ def _one_column(text: str, end: int, pos: int) -> bool:
 
 # -------------------------------------------------------------- evidence items
 
-_LONE_DASH = re.compile("(?<!\\S)[-\u2013\u2014](?!\\S)")
+LONE_DASH = re.compile("(?<!\\S)[-\u2013\u2014](?!\\S)")
 _NOT_SPACE = re.compile(r"\S")
 _EMPTY_TAB = re.compile(r"(?<=\t)[ \r]*(?=\t|\n|\Z)")
 _NEXT_SLOT = re.compile(r"[ \r]*\t[ \r]*(?:[-\u2013\u2014][ \r]*)?(?=\t|\n|\Z)")
@@ -1595,7 +1595,7 @@ def cell_spans(text: str, start: int, end: int, prefixes: list[str]) -> list[tup
     numbers = {t.start for t in toks}
     spans = {t.start: t.end for t in toks}
     # one character past the end, so that the lookahead reads the text as it stands
-    for m in _LONE_DASH.finditer(text, start, min(len(text), end + 1)):
+    for m in LONE_DASH.finditer(text, start, min(len(text), end + 1)):
         if m.end() <= end:
             spans.setdefault(m.start(), m.end())
     empty: dict[int, int] = {}

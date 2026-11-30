@@ -1,0 +1,157 @@
+{
+ "name": "receipt-13-record-unread",
+ "description": "A text reading of a table (spec 1.0, #820). The record gives the item and the 2024 value of row 2, and no 2025 value. The header line gives the column of the 2025 value, and its cell in the row holds 1,300. So the record line has `RECORD_MEMBER_UNREAD` and the member `unread` with the span of the cell, and the two values go to review.",
+ "document": "Item  2024  2025\nProduction, mine  1,200  1,300\nConsumption, apparent  900  1,100\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "record": "r1",
+   "evidence": [
+    {
+     "start": 17,
+     "end": 33,
+     "text": "Production, mine"
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "field": "stats.y2024",
+   "value": "1,200",
+   "record": "r1",
+   "evidence": [
+    {
+     "start": 35,
+     "end": 40,
+     "text": "1,200"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:61c596240ad71ef4e84adf6275255f5326e1b0220a21b596063058857ac07e22",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:d8278fe34890df425c9a1757c6c4820237bad9d6a9436e2d1c2afb1882a1ee57",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
+   "decisions": [
+    {
+     "candidate_id": "u1",
+     "candidate_sha256": "sha256:b9d7dac91bd2e07b4ba85fc2d63af79f9b02bbbbf20320e607c410dea1ab939a",
+     "field": "stats.item",
+     "key": null,
+     "proposer": null,
+     "outcome": "needs_verification",
+     "codes": [
+      "RECORD_NOT_ADMITTED"
+     ],
+     "value": "Production, mine",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 17,
+      "end": 33
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "record": "r1"
+    },
+    {
+     "candidate_id": "u2",
+     "candidate_sha256": "sha256:e0c7841a90ea210be47f877f131e454b3a047b1450fa2048f6eb235882699f1f",
+     "field": "stats.y2024",
+     "key": null,
+     "proposer": null,
+     "outcome": "needs_verification",
+     "codes": [
+      "RECORD_NOT_ADMITTED"
+     ],
+     "value": "1200",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 35,
+      "end": 40
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "record": "r1"
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "records": [
+    {
+     "field": "stats",
+     "record": "r1",
+     "outcome": "needs_verification",
+     "codes": [
+      "RECORD_MEMBER_UNREAD"
+     ],
+     "source": "document",
+     "ref": null,
+     "replaced": false,
+     "members": {
+      "item": "Production, mine",
+      "y2024": "1200",
+      "y2025": null
+     },
+     "unread": {
+      "y2025": {
+       "start": 42,
+       "end": 47
+      }
+     }
+    }
+   ],
+   "summary": {
+    "admitted": 0,
+    "needs_verification": 2,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:e05b8c54af03e85218a719f16dab05aadef8333f0717ba750d1f46f55b32e66b"
+  }
+ }
+}

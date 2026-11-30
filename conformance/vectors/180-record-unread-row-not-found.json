@@ -1,0 +1,155 @@
+{
+ "name": "180-record-unread-row-not-found",
+ "description": "Record r1 cites its item in row 2 and its 2024 value in row 3. The places of its values are on two lines, so the row is not found, and r1 gets no code for its null y2025. Record r2 has each member (spec 1.0, #820).",
+ "document": "Item\t2024\t2025\nProduction, mine\t1,200\t1,300\nConsumption, apparent\t900\t1,100\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 15,
+     "end": 31,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "stats.y2024",
+   "value": "900",
+   "evidence": [
+    {
+     "start": 66,
+     "end": 69,
+     "text": "900"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b1",
+   "field": "stats.item",
+   "value": "Consumption, apparent",
+   "evidence": [
+    {
+     "start": 44,
+     "end": 65,
+     "text": "Consumption, apparent"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "stats.y2024",
+   "value": "900",
+   "evidence": [
+    {
+     "start": 66,
+     "end": 69,
+     "text": "900"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "stats.y2025",
+   "value": "1,100",
+   "evidence": [
+    {
+     "start": 70,
+     "end": 75,
+     "text": "1,100"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Production, mine",
+     "y2024": "900",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "stats",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Consumption, apparent",
+     "y2024": "900",
+     "y2025": "1100"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

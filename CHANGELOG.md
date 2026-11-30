@@ -5,6 +5,11 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- Spec 1.0 changes one decision of spec 0.13. A record with a null member whose cell in the row
+  of the record has text goes to review with `RECORD_MEMBER_UNREAD`, and the record line gives
+  the span of that cell in `unread`. The gate finds the row and the column in the text: the tabs
+  or the number tokens of the line, the other rows of the same table, or a header line with the
+  aliases of the members. If it cannot find them, the record does not change (#820).
 - The DOCX and XLSX reader counts more of its work. A DOCX `basedOn` chain of more than 64
   styles gives a `ReadError`, so a style lookup walks at most 64 styles, and the style cache
   holds at most 4,096 entries. An XLSX file with more than 1,048,576 cells with text, or a
@@ -20,8 +25,8 @@ spec version, and receipts name the spec version they were decided under.
   limit gives `ReadLimitError` with a `read-refusal@1` receipt, and `groundgate read --refusal`
   writes it. SPEC §8.5 lists `read-refusal@1`. The constitution is now version 3: a third
   module starts a process (#791).
-- Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13,
-  and a receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
+- Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13
+  with the one change of #820, and each other receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
   because its prefix is `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and
   `verify` names that release. Spec 0.13 has no release, so for a receipt of spec 0.13 `verify`
   names no release. `docs/stability.md` gives the steps to upgrade from 0.17.0. Each docs page

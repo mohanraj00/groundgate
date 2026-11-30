@@ -46,6 +46,8 @@ from .profile import check_profile
 from .records import Value
 from .records import decide as decide_records
 from .releases import release_of
+from .rows import Page, Row
+from .rows import unread as unread_members
 from .text import (
     SCALED_DIGITS,
     HeadingIndex,
@@ -2055,12 +2057,65 @@ def _records(
             text = (p.source, ref)
             values[f.record, rid].append(Value(member, p.value, text, p.source, ref, doubtful))
             passed[f.record, rid].append(p)
-    lines, checks = decide_records(ctx.schema, ids, values, positions, rejected)
+    unread = _unread(ctx, ids, passed, rejected)
+    lines, checks = decide_records(ctx.schema, ids, values, positions, rejected, unread)
     for line in lines:
         if line.outcome != "admitted":
             for p in passed[line.field, line.record]:
                 p.flags.append("RECORD_NOT_ADMITTED")
     return lines, checks
+
+
+def _unread(
+    ctx: _Ctx,
+    ids: list[tuple[str, str]],
+    passed: Mapping[tuple[str, str], list[_Passed]],
+    rejected: Mapping[tuple[str, str], Mapping[str, set[str]]],
+) -> dict[tuple[str, str], dict[str, tuple[int, int]]]:
+    """The span of the slot of each unread member, in UTF-8 bytes (SPEC §4.12, spec 1.0, #820).
+    A record is read only when each value that passed is in one text, the document or a
+    reference."""
+    pages: dict[int, Page] = {}
+    texts: dict[tuple[str, str], _Text] = {}
+    rows: list[Row] = []
+    for fid, rid in dict.fromkeys(ids):
+        got = passed.get((fid, rid), [])
+        ats = [p.at for p in got if p.source in ("document", "reference") and p.at is not None]
+        if not ats or len(ats) < len(got) or len({id(at.t) for at in ats}) != 1:
+            continue  # no value, the outside path, or two texts
+        t = ats[0].t
+        if id(t) not in pages:
+            pages[id(t)] = Page(t.text, t.named)
+        texts[fid, rid] = t
+        places = tuple((p.field.name.split(".", 1)[1], _value_place(p)) for p in got)
+        have = {m for m, _ in places} | set(rejected.get((fid, rid), {}))
+        open_ = tuple(m for m in ctx.schema.records[fid].members if m not in have)
+        rows.append(Row(fid, rid, pages[id(t)], places, open_))
+    aliases = {
+        fid: {
+            m: words
+            for m in rf.members
+            if (words := ctx.schema.fields[rf.member(m)].aliases) is not None
+        }
+        for fid, rf in ctx.schema.records.items()
+    }
+    found = unread_members(rows, aliases)
+    return {
+        key: {m: _bytes(texts[key], span) for m, span in spans.items()}
+        for key, spans in found.items()
+    }
+
+
+def _value_place(p: _Passed) -> tuple[int, int]:
+    """The place of a value that passed: its number token, the occurrence of a string value
+    (#140), or the span of its evidence item (SPEC §4.12, rule 1)."""
+    at = p.at
+    assert at is not None
+    if p.field.type == "number" and at.token is not None:
+        return at.token.start, at.token.end
+    if p.field.type == "string" and at.start is not None and at.end is not None:
+        return at.start, at.end
+    return at.span
 
 
 _Far = list[tuple[int, str | None]]  # the furthest edges of the two proposers that reach furthest
