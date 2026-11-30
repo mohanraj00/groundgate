@@ -267,7 +267,9 @@ class _Styles:
         self.default = False
         self.default_align: str | None = None
         self.default_paragraph: str | None = None  # the style of a paragraph with no pStyle
-        self.memo: dict[tuple[str, str | None], Any] = {}  # the result of each style lookup
+        # The result of a lookup for a style with ``basedOn``. Another style needs one step and
+        # no entry, so a file with many unknown style names adds no entries.
+        self.memo: dict[tuple[str, str | None], Any] = {}
 
     def check(self, what: str) -> None:
         """Refuse a ``basedOn`` chain of more than MAX_STYLE_CHAIN styles. The chain of a style
@@ -311,7 +313,8 @@ class _Styles:
             on ^= self.vanish.get(style, False)
             seen.add(style)
             style = self.based_on.get(style)
-        self.memo[("vanish", first)] = on
+        if first in self.based_on:
+            self.memo[("vanish", first)] = on
         return on
 
     def vert_align(self, style: str | None) -> str | None:
@@ -343,7 +346,8 @@ class _Styles:
                 break
             seen.add(at)
             at = self.based_on.get(at)
-        self.memo[key] = found
+        if style in self.based_on:
+            self.memo[key] = found
         return found
 
 

@@ -796,3 +796,15 @@ def test_xlsx_explicit_reference_outside_the_sheet_goes_to_the_next_place(tmp_pa
     rows = '<row r="1"><c r="A1"><v>1</v></c><c r="XFE1"><v>2</v></c></row>'
     path = _write(tmp_path, "ref.xlsx", xlsx([("S", "visible", f"<sheetData>{rows}</sheetData>")]))
     assert read(path).text == "S\n\n1\t2"
+
+
+def test_docx_style_cache_keeps_only_styles_with_a_base() -> None:
+    styles = office._Styles()
+    styles.based_on["B"] = "A"
+    styles.vanish["A"] = True
+    for k in range(1_000):  # names that the file does not declare
+        assert not styles.hidden(f"U{k}")
+        assert styles.vert_align(f"U{k}") is None
+    assert styles.memo == {}
+    assert styles.hidden("B") and styles.hidden("A")
+    assert styles.memo == {("vanish", "B"): True}
