@@ -1,0 +1,155 @@
+{
+ "name": "179-record-unread-empty-cell",
+ "description": "The 2024 cell of row 2 holds only a space. Record r1 gives the item and the 2025 value and no 2024 value. The sibling row r2 gives the column 1 for y2024, and slot 1 of the row of r1 has no character that is not whitespace. So r1 gets no code and is admitted with a null y2024 (spec 1.0, #820).",
+ "document": "Item\t2024\t2025\nProduction, mine\t \t1,300\nConsumption, apparent\t900\t1,100\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 15,
+     "end": 31,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a3",
+   "field": "stats.y2025",
+   "value": "1,300",
+   "evidence": [
+    {
+     "start": 34,
+     "end": 39,
+     "text": "1,300"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b1",
+   "field": "stats.item",
+   "value": "Consumption, apparent",
+   "evidence": [
+    {
+     "start": 40,
+     "end": 61,
+     "text": "Consumption, apparent"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "stats.y2024",
+   "value": "900",
+   "evidence": [
+    {
+     "start": 62,
+     "end": 65,
+     "text": "900"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "stats.y2025",
+   "value": "1,100",
+   "evidence": [
+    {
+     "start": 66,
+     "end": 71,
+     "text": "1,100"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Production, mine",
+     "y2024": null,
+     "y2025": "1300"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "stats",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Consumption, apparent",
+     "y2024": "900",
+     "y2025": "1100"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

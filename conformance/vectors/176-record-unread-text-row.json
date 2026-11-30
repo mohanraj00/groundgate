@@ -1,0 +1,167 @@
+{
+ "name": "176-record-unread-text-row",
+ "description": "The same table as a text reading: spaces between the cells and no tab. The slots of a line are the text before its first number token, then each number token. The column of y2025 comes from the sibling row r2, and slot 2 of the row of r1 holds 1,300. So r1 goes to review, as with tabs (spec 1.0, #820).",
+ "document": "Item  2024  2025\nProduction, mine  1,200  1,300\nConsumption, apparent  900  1,100\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 17,
+     "end": 33,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "stats.y2024",
+   "value": "1,200",
+   "evidence": [
+    {
+     "start": 35,
+     "end": 40,
+     "text": "1,200"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b1",
+   "field": "stats.item",
+   "value": "Consumption, apparent",
+   "evidence": [
+    {
+     "start": 48,
+     "end": 69,
+     "text": "Consumption, apparent"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "stats.y2024",
+   "value": "900",
+   "evidence": [
+    {
+     "start": 71,
+     "end": 74,
+     "text": "900"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "stats.y2025",
+   "value": "1,100",
+   "evidence": [
+    {
+     "start": 76,
+     "end": 81,
+     "text": "1,100"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_UNREAD"
+    ],
+    "members": {
+     "item": "Production, mine",
+     "y2024": "1200",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false,
+    "unread": {
+     "y2025": {
+      "start": 42,
+      "end": 47
+     }
+    }
+   },
+   {
+    "field": "stats",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Consumption, apparent",
+     "y2024": "900",
+     "y2025": "1100"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

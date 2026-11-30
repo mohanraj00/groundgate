@@ -973,6 +973,8 @@ class RecordLine:
     members: tuple[tuple[str, str | None], ...]  # (member, value) in the order of the schema
     # (member, codes) of the rejected decisions of a corroborate proposer (spec 0.13, #736)
     rejected: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    # (member, (start, end)) of each unread member, in UTF-8 bytes (spec 1.0, #820)
+    unread: tuple[tuple[str, tuple[int, int]], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -987,6 +989,8 @@ class RecordLine:
         }
         if self.rejected:  # only with RECORD_MEMBER_REJECTED (SPEC §5)
             out["rejected"] = {m: list(codes) for m, codes in self.rejected}
+        if self.unread:  # only with RECORD_MEMBER_UNREAD (SPEC §5)
+            out["unread"] = {m: {"start": a, "end": b} for m, (a, b) in self.unread}
         return out
 
 

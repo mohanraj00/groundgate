@@ -1,0 +1,141 @@
+{
+ "name": "184-record-unread-shared-slot",
+ "description": "A text reading of a parts list: the code and the name share slot 0, the text before the price. Record r1 gives each member. Record r2 gives no name, and the sibling row r1 gives slot 0 as its column. Slot 0 of the row of r2 also holds the code of r2, so the gate cannot tell if the text there is a name. The name is not unread, and r2 is admitted (spec 1.0, #820).",
+ "document": "Part list\nHG Hinge  4.20\nBK Bracket  12.50\n",
+ "schema": {
+  "fields": {
+   "parts": {
+    "type": "record",
+    "members": {
+     "code": {
+      "type": "string",
+      "required": true
+     },
+     "name": {
+      "type": "string"
+     },
+     "price": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "parts.code",
+   "value": "HG",
+   "evidence": [
+    {
+     "start": 10,
+     "end": 12,
+     "text": "HG"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "parts.name",
+   "value": "Hinge",
+   "evidence": [
+    {
+     "start": 13,
+     "end": 18,
+     "text": "Hinge"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a3",
+   "field": "parts.price",
+   "value": "4.20",
+   "evidence": [
+    {
+     "start": 20,
+     "end": 24,
+     "text": "4.20"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b1",
+   "field": "parts.code",
+   "value": "BK",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 27,
+     "text": "BK"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "parts.price",
+   "value": "12.50",
+   "evidence": [
+    {
+     "start": 37,
+     "end": 42,
+     "text": "12.50"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "parts",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "code": "HG",
+     "name": "Hinge",
+     "price": "4.2"
+    }
+   },
+   {
+    "field": "parts",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "code": "BK",
+     "name": null,
+     "price": "12.5"
+    }
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 """Steps 14 and 15: the records of a record field and the checks across a document set
 (SPEC §4.12, §4.13, #613). The steps read only the decisions of the member fields. They never
-read the text."""
+read the text: ``rows.unread`` reads it for a null member (spec 1.0, #820)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ RECORD_CODES = (  # SPEC §4.12 order; it is part of every receipt hash
     "RECORD_MEMBER_CONFLICT",
     "RECORD_SOURCE_MIXED",
     "RECORD_MEMBER_REJECTED",
+    "RECORD_MEMBER_UNREAD",
     "SET_REPLACES_NOTHING",
     "SET_DUPLICATE",
     "SET_CONFLICT",
@@ -46,6 +47,7 @@ class _Record:
     position: int | None = None  # the position of its text in the document set
     replaced: bool = False
     rejected: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    unread: tuple[tuple[str, tuple[int, int]], ...] = ()
 
 
 def decide(
@@ -54,14 +56,19 @@ def decide(
     values: Mapping[tuple[str, str], Sequence[Value]],
     positions: Mapping[str, int],
     rejected: Mapping[tuple[str, str], Mapping[str, set[str]]] | None = None,
+    unread: Mapping[tuple[str, str], Mapping[str, tuple[int, int]]] | None = None,
 ) -> tuple[tuple[RecordLine, ...], tuple[CheckResult, ...]]:
     """The record lines, sorted by field and record, and the check results, sorted by id.
 
     ``ids`` holds each (record field, record id) that a decision names. ``values`` holds the
     decisions that passed of each record. ``positions`` maps a reference id to its position in
     the document set; the document has the position 0. ``rejected`` maps a record to the codes
-    of each member that has a rejected decision of a corroborate proposer (spec 0.13, #736)."""
+    of each member that has a rejected decision of a corroborate proposer (spec 0.13, #736).
+    ``unread`` maps a record to the span of the slot of each unread member, in UTF-8 bytes
+    (spec 1.0, #820). It counts only for a record with no RECORD_MEMBER_MISSING and no
+    RECORD_SOURCE_MIXED."""
     rejected = rejected or {}
+    unread = unread or {}
     records: dict[tuple[str, str], _Record] = {}
     for fid, rid in sorted(set(ids)):
         rf = schema.records[fid]
@@ -95,6 +102,11 @@ def decide(
                 r.position = 0
             elif r.source == "reference" and r.ref is not None:
                 r.position = positions.get(r.ref)
+        if not r.codes & {"RECORD_MEMBER_MISSING", "RECORD_SOURCE_MIXED"}:
+            spans = unread.get((fid, rid), {})  # a null member at a cell with text (#820)
+            r.unread = tuple((m, spans[m]) for m in rf.members if m in spans)
+            if r.unread:
+                r.codes.add("RECORD_MEMBER_UNREAD")
         records[fid, rid] = r
 
     found: dict[str, set[str]] = {c.id: set() for c in schema.checks}
@@ -145,6 +157,7 @@ def decide(
                 r.replaced,
                 tuple(r.members.items()),
                 r.rejected,
+                r.unread,
             )
         )
     checks = tuple(CheckResult(cid, tuple(sorted(found[cid]))) for cid in sorted(found))

@@ -4,9 +4,13 @@ Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Versi
 `groundgate/1.0`.
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
-was on main only and has no release. Spec 1.0 changes no decision of spec 0.13, and the receipt
-differs only in the version string: the member `groundgate` is `1.0`, and each digest changes
-because its prefix holds the version string (§6).
+was on main only and has no release, with one change (#820). A record with a null member whose
+place in the row of the record has text goes to review (§4.12, `RECORD_MEMBER_UNREAD`). Such a
+record gets the code, the member `unread` and the outcome `needs_verification`, and each value of
+it that passed gets `RECORD_NOT_ADMITTED`. Each other decision keeps the outcome, the codes, the
+values and the members that spec 0.13 gives it, and its receipt differs only in the version
+string: the member `groundgate` is `1.0`, and each digest changes because its prefix holds the
+version string (§6).
 
 Spec 0.13 changed one decision of spec 0.12 (#736). A candidate of a `corroborate` proposer (§2.4) at a
 member of a record that is rejected sends its record to review (§4.12, `RECORD_MEMBER_REJECTED`).
@@ -1661,9 +1665,9 @@ the value `2101-01-01` with `DATE_OUT_OF_RANGE`.
 
 ### 4.12 Records (step 14)
 
-A `record` field (#613) holds an array of records, for example the rows of a table. Records add
-no reading rule. Each member value is decided by steps 1 to 12 as the value of a field, and
-step 14 reads only the decisions.
+A `record` field (#613) holds an array of records, for example the rows of a table. Each member
+value is decided by steps 1 to 12 as the value of a field. Step 14 reads the decisions, and it
+reads the text only to find the place of a null member (below).
 
 ```json
 {"fields": {"items": {"type": "record", "required": true, "members": {
@@ -1709,6 +1713,7 @@ are, in this order:
 | `RECORD_MEMBER_CONFLICT` | Two decisions of one member passed with two canonical values. |
 | `RECORD_SOURCE_MIXED` | The decisions that passed are in two or more texts. |
 | `RECORD_MEMBER_REJECTED` | A decision of a member is rejected, and its candidate has a `proposer` that the policy maps to `corroborate` (§2.4). Spec 0.13, #736. |
+| `RECORD_MEMBER_UNREAD` | A member of the record is null, and the text shows a character that is not whitespace at its place in the row of the record (below). Spec 1.0, #820. |
 
 `RECORD_MEMBER_REJECTED` reads the rejected decisions of the record also, the decisions with
 the code `RECORD_INVALID` excepted, because they have no record. A proposer such as the structure
@@ -1716,7 +1721,48 @@ reader proposes a value at each cell with text. When the gate rejects that value
 `n/a` (`NULL_STRING_LITERAL`, §4 step 3), the cell has text and the record has no value of that
 member. So the record goes to review. The `rejected` member of the record line (§5) gives the
 code of each such decision. A cell with no candidate gives no code: its member stays null. A
-rejected candidate of an `admit` proposer, or with no `proposer`, gives no code either.
+rejected candidate of an `admit` proposer, or with no `proposer`, gives no code either. The rule
+below reads such cells.
+
+**A null member at a cell with text (spec 1.0, #820).** Step 14 checks each record that has no
+`RECORD_MEMBER_MISSING` and no `RECORD_SOURCE_MIXED`, and whose text is the document or a
+reference. An **open member** is a member with no decision that passed and no rejected decision
+of a `corroborate` proposer. A **blank line** is a line that holds only whitespace.
+
+1. The **place** of a value is a span of its text: the number token of a number (§4.1), the
+   occurrence of the value that the gate found in the evidence for a string (#140), and otherwise
+   the span of its evidence item.
+2. The **row** of a record is the one line of its text that holds the place of each value of the
+   record. A line goes from the line break before it, or the start of the text, to the line break
+   after it, or the end of the text.
+3. The **slots** of a line with a tab are the texts between its tabs: slot 0 is the text before
+   the first tab, and a slot can be empty. The slots of a line with no tab are the text before its
+   first cell, then each cell. A **cell** is a number token (§4.1) or a lone dash (§4.5, rule 5).
+   Such a line has no slots when a character that is not whitespace lies between two cells or
+   after the last cell. A place is in a slot when it lies wholly in that slot.
+4. The **sibling rows** of a row are the rows of the other records of the same record field in
+   the same text, with the same number of slots as the row, and with no blank line between the
+   two lines. In a sibling row, each value of a member gives the index of the slot that holds its
+   place. The **column** of a member is that index when one or more values give an index and all
+   give the same one.
+5. When no value of a sibling row gives an index for a member, the gate reads the **header**:
+   the nearest line above the row, with no blank line between, that has the same number of slots
+   and names two or more members. A line **names** a member at slot k when slot k is the one slot
+   of the line that holds a mention of an alias of the member, matched as key mentions are
+   (§4.5), and slot k holds no mention of an alias of another member. The column of the member is
+   then k. Otherwise the column is not known. The gate never reads the order of the members in
+   the schema.
+6. The check stops, and the record does not change, when the row is not found, when a place is
+   not wholly in one slot, or when a value of the record is not in the slot of the known column
+   of its member.
+7. An open member with a known column k is **unread** when slot k of the row holds a character
+   that is not whitespace, and no value of the record has its place in slot k. The record then
+   gets `RECORD_MEMBER_UNREAD`, and the record line gives the member `unread` (§5).
+
+An empty slot, a row or a column that the gate cannot find, a slot that the gate cannot tell
+from a slot of another member, and a member that the source gives in prose give no code. So a
+null member says that the source has no text at its place, or that the gate could not find the
+place. A dash, `n/a` or a footnote mark in the slot is text, so its record goes to review.
 
 The checks of the document set (§4.13, step 15) can add `SET_REPLACES_NOTHING`,
 `SET_DUPLICATE` and `SET_CONFLICT`, in this order, after the codes above. The record
@@ -1728,13 +1774,16 @@ The checks of the document set (§4.13, step 15) can add `SET_REPLACES_NOTHING`,
 3. Otherwise `admitted`.
 
 So a record is admitted only when each required member has an admitted value, each value
-that passed is admitted, and no candidate of a `corroborate` proposer at a member is rejected. After step 15, each decision that passed, of a record that is not
+that passed is admitted, no candidate of a `corroborate` proposer at a member is rejected, and no
+null member is unread. After step 15, each decision that passed, of a record that is not
 admitted, gets the flag `RECORD_NOT_ADMITTED` (§3.3). So a value of an incomplete or doubtful
 record never stays admitted alone.
 
 **What an admitted record says (#709).** This paragraph changes no decision. Each member value
 of an admitted record that is not null passed the checks of its member field. A null member
-says that no value of that member passed. It does not say that the cell in the source is empty.
+says that no value of that member passed, and that the gate found no text at its place in the row
+(spec 1.0, #820). When the gate cannot find the row or the column, a null member does not say
+that the cell in the source is empty.
 The gate checks each member value alone. It does not check that the member values of one record
 come from the same row. The gate reads only the records that the candidates name. So it does not
 check that the records are all the rows of a table. An app that needs the whole table, or an empty cell, gets that from
@@ -2685,7 +2734,7 @@ Decision members:
 | `passage_sha256` | digest or null | the decision is of a `passage` field (§4.17) | The digest of the passage text, or null for a rejected decision. |
 | `locator` | object or null | the packet gives places (§4.15) | `page` and `box`, or null. |
 
-Four entries of a list have a member that is not always present:
+Five entries of a list have a member that is not always present:
 
 | Member | Entry of | Present |
 |---|---|---|
@@ -2693,6 +2742,7 @@ Four entries of a list have a member that is not always present:
 | `answer` | `judgments` | the question is `key` |
 | `cut` | `headers` of `evidence_units` | the form is cut |
 | `rejected` | `records` | the record line has `RECORD_MEMBER_REJECTED` (§4.12, spec 0.13) |
+| `unread` | `records` | the record line has `RECORD_MEMBER_UNREAD` (§4.12, spec 1.0) |
 
 `document.id` is the document id that the caller gives, or null. It is a label of the app:
 groundgate copies it and reads nothing from it. Give a string: the reference implementation
@@ -2852,6 +2902,19 @@ code once, in code point order:
 ```
 
 A record line without this code has no member `rejected`.
+
+A record line with the code `RECORD_MEMBER_UNREAD` has the member `unread` (spec 1.0, #820). It
+maps each unread member to the span of its slot, without the whitespace at its two ends, as
+`{"start", "end"}` in UTF-8 bytes of the text of the record (§2.2):
+
+```json
+{"field": "stats", "record": "r1", "outcome": "needs_verification",
+ "codes": ["RECORD_MEMBER_UNREAD"], "source": "document", "ref": null, "replaced": false,
+ "members": {"item": "Production, mine", "y2024": "1200", "y2025": null},
+ "unread": {"y2025": {"start": 42, "end": 47}}}
+```
+
+A record line without this code has no member `unread`.
 
 When the schema has checks (§4.13), the receipt has a member `checks`: each check as
 `{"id", "holds", "records"}`, sorted by `id`. `records` lists the ids of the records that the

@@ -38,7 +38,8 @@ Each file in `vectors/` is a complete, language-agnostic test case:
   A vector without it has a schema with no relations.
 - `expected.records` (optional): the receipt's record lines (SPEC §4.12, §5), in receipt order,
   each with the members to compare. A line has `rejected` only when the receipt line has it
-  (spec 0.13). A vector without it has a schema with no record field.
+  (spec 0.13), and `unread` only when the receipt line has it (spec 1.0). A vector without it
+  has a schema with no record field.
 - `completeness` (optional): the packet's completeness (SPEC §4.16). `expected.completeness` is
   then the receipt's `completeness` member. A vector without it expects a receipt with no such
   member.

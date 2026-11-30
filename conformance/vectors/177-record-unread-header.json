@@ -1,0 +1,102 @@
+{
+ "name": "177-record-unread-header",
+ "description": "Only record r1 cites the table, so there is no sibling row. The nearest line above the row, with no blank line between, has 3 slots and a mention of an alias of each member in its own slot. The alias 2025 is in slot 2, so the column of y2025 is 2. Slot 2 of the row holds 1,300, and r1 goes to review (spec 1.0, #820).",
+ "document": "Item\t2024\t2025\nProduction, mine\t1,200\t1,300\nConsumption, apparent\t900\t1,100\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 15,
+     "end": 31,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "stats.y2024",
+   "value": "1,200",
+   "evidence": [
+    {
+     "start": 32,
+     "end": 37,
+     "text": "1,200"
+    }
+   ],
+   "record": "r1"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_UNREAD"
+    ],
+    "members": {
+     "item": "Production, mine",
+     "y2024": "1200",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false,
+    "unread": {
+     "y2025": {
+      "start": 38,
+      "end": 43
+     }
+    }
+   }
+  ]
+ }
+}

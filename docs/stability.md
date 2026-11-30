@@ -90,9 +90,10 @@ receipt of an accepted packet takes a new spec version, also when the packet has
 The 0.17.0 release implements spec 0.12. The 1.0.0 release implements spec 1.0. These are the
 changes for the data that 0.17.0 wrote:
 
-- **One decision.** A candidate of a `corroborate` proposer at a member of a rejected record now
-  sends its record to review (`RECORD_MEMBER_REJECTED`, #736). Each other decision keeps its
-  outcome, its codes and its values.
+- **Two decisions.** A candidate of a `corroborate` proposer at a member of a rejected record now
+  sends its record to review (`RECORD_MEMBER_REJECTED`, #736). A record with a null member whose
+  cell in the row of the record has text now goes to review (`RECORD_MEMBER_UNREAD`, #820). Each
+  other decision keeps its outcome, its codes and its values.
 - **The digests.** The prefix of each digest is `groundgate/1.0:`, not `groundgate/0.12:`
   (SPEC §6). So each digest in a receipt of 1.0.0 differs from the digest that 0.17.0 gives to the
   same object. The order of the decisions in a receipt can also change, because the receipt sorts

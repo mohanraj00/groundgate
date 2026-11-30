@@ -1,0 +1,203 @@
+{
+ "name": "182-record-unread-columns-disagree",
+ "description": "Record r3 gives the value 150 of row 4 as its 2025 value, in slot 1. For r1, the sibling rows r2 and r3 give the slots 2 and 1 for y2025. They disagree, so the column is not known. The header names the column, but the gate reads the header only when no sibling row gives a slot. For r3, the sibling row r2 gives slot 2 for y2025, and its value is in slot 1, so the check stops. Each record is admitted (spec 1.0, #820).",
+ "document": "Item\t2024\t2025\nProduction, mine\t1,200\t1,300\nConsumption, apparent\t900\t1,100\nExports\t150\t175\n",
+ "schema": {
+  "fields": {
+   "stats": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "stats.item",
+   "value": "Production, mine",
+   "evidence": [
+    {
+     "start": 15,
+     "end": 31,
+     "text": "Production, mine"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "stats.y2024",
+   "value": "1,200",
+   "evidence": [
+    {
+     "start": 32,
+     "end": 37,
+     "text": "1,200"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b1",
+   "field": "stats.item",
+   "value": "Consumption, apparent",
+   "evidence": [
+    {
+     "start": 44,
+     "end": 65,
+     "text": "Consumption, apparent"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "stats.y2024",
+   "value": "900",
+   "evidence": [
+    {
+     "start": 66,
+     "end": 69,
+     "text": "900"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "stats.y2025",
+   "value": "1,100",
+   "evidence": [
+    {
+     "start": 70,
+     "end": 75,
+     "text": "1,100"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "c1",
+   "field": "stats.item",
+   "value": "Exports",
+   "evidence": [
+    {
+     "start": 76,
+     "end": 83,
+     "text": "Exports"
+    }
+   ],
+   "record": "r3"
+  },
+  {
+   "id": "c3",
+   "field": "stats.y2025",
+   "value": "150",
+   "evidence": [
+    {
+     "start": 84,
+     "end": 87,
+     "text": "150"
+    }
+   ],
+   "record": "r3"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "stats",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Production, mine",
+     "y2024": "1200",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "stats",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Consumption, apparent",
+     "y2024": "900",
+     "y2025": "1100"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "stats",
+    "record": "r3",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Exports",
+     "y2024": null,
+     "y2025": "150"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}
