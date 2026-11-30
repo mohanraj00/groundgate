@@ -1,6 +1,6 @@
 # Regulatory texts: a third held-out split for each proposer
 
-Status: the 30 sources pass their checks, and the 135 slots are drawn and pinned. The label
+Status: the 30 sources pass their checks, and the 136 slots are drawn and pinned. The label
 passes come next. No model call was made on this set.
 
 #511 asks for the admitted error rate of each proposer (`unnamed`, `proposer:structure`) and of
@@ -12,7 +12,8 @@ split weights the slots to `table_rows`, and every member has at least one table
 ## Members
 
 All 30 members are held-out. The profile comes from the 5 calibration parts of
-`bench/regulatory`, as in `bench/regulatory2`. Record tables are tables with 2 to 30 body rows.
+`bench/regulatory`, as in `bench/regulatory2`. Record tables are tables with 2 to 30 body rows and no two columns of
+the same name.
 
 | Part | Heading | Sections | Record tables | Slots |
 |---|---|---:|---:|---:|
@@ -43,9 +44,9 @@ All 30 members are held-out. The profile comes from the 5 calibration parts of
 | 5 CFR 591 | Allowances and Differentials | 65 | 4 | 5 |
 | 37 CFR 385 | Rates and Terms for Use of Nondramatic Musical Works in the Making and Distributing of Physical and Digital Phonorecords | 10 | 1 | 4 |
 | 44 CFR 61 | Insurance Coverage and Rates | 16 | 2 | 5 |
-| 29 CFR 548 | Authorization of Established Basic Rates for Computing Overtime Pay | 22 | 1 | 4 |
 | 20 CFR 234 | Lump-Sum Payments | 39 | 3 | 5 |
 | 47 CFR 61 | Tariffs | 57 | 1 | 4 |
+| 33 CFR 138 | Evidence of Financial Responsibility for Water Pollution (Vessels) and OPA 90 Limits of Liability (Vessels, Deepwater Ports and Onshore Facilities) | 22 | 2 | 5 |
 
 ## Selection
 
@@ -76,8 +77,14 @@ enough record tables. It reads the table structure only.
 - The first rule was `min_tables` 2. I downloaded all 183 candidates, and 18 passed.
 - Reason for the change: 18 parts cannot give 30. The owner asked for 30 parts.
 - The change: `min_tables` 1, with the same order and the same files and no new download. The
-  first 30 passing parts are the members. 16 of them have 2 or more record tables.
+  first 30 passing parts are the members. 17 of them have 2 or more record tables.
 - I made this change before any label or model output on this set.
+- The review of the first draw found a table with two `Pay` and two `Hours worked` columns in
+  29 CFR 548. A label row and an admitted row hold one value for each column name, so the
+  score cannot see a wrong value in the column of the same name. A set with a table rule now
+  leaves out such a table, in the table count and in the draw. 29 CFR 548 had no other record
+  table, so it left the members, and 33 CFR 138, the next part in the order, took its place.
+  The published draws of `bench/regulatory` and `bench/regulatory2` do not change.
 
 The check put one candidate on hold: 37 CFR 386 fails the language check (the word "and" is
 not in its text). The rule does not keep a part on hold, so the next part takes its place.
@@ -87,7 +94,7 @@ not in its text). The rule does not keep a part on hold, so the next part takes 
 Each member is the XML of one part at 2026-11-27 from the eCFR versioner API. The parts are US
 government works (17 U.S.C. 105). The XML and the reader text stay in local work storage.
 `manifest.json` gives the URL and the digest of each member. `source_checks.json` gives the
-URL, the digests and the checks of each of the 169 candidates that the rule read.
+URL, the digests and the checks of each of the 170 candidates that the rule read.
 
 ```bash
 WORK=/path/outside/the/repo/regulatory3
@@ -106,7 +113,7 @@ uv run python bench/regulatory/slots.py --set bench/regulatory3 --sources "$WORK
 
 `slots_per_part` in `members.json` sets the counts for each part: 2 `table_rows`, 1
 `table_value`, 2 `section_text`, and no `definition` or `effective_date`. A part with one
-record table gets one `table_rows` slot. The draw gave 135 slots: 60 `section_text`, 46
+record table gets one `table_rows` slot. The draw gave 136 slots: 60 `section_text`, 47
 `table_rows` and 29 `table_value`.
 
 Design input: in the blind label passes of `bench/regulatory2`, pass a marked 13 of 14

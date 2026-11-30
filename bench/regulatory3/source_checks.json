@@ -5111,7 +5111,7 @@
    "sections": 22,
    "sections_listed": 22,
    "tables": 1,
-   "record_tables": 1,
+   "record_tables": 0,
    "text_characters": 62307,
    "text_sha256": "sha256:b8d108015e7de56e656f5d844319b85c066de9fc4790240739165220e4cd6c88",
    "language": {
@@ -5130,7 +5130,7 @@
     "review": "I read each match of the 30 members on 2026-11-30. No notice of the publisher is in the sources. 24 members have no match. The 96 matches of the other 6 are regulation text: 37 CFR 384 (29) and 37 CFR 385 (54) set copyright royalty rates and terms; 43 CFR 11 (9) names reproduction of fish and birds and reproducible results; 43 CFR 3835 (2) asks for a legible reproduction of a document; 13 CFR 301 (1) names patents and copyrights; 42 CFR 447 (1) is a paragraph mark (c) in the source text."
    },
    "problems": [],
-   "selection_status": "frozen_member"
+   "selection_status": "too_few_tables"
   },
   {
    "id": "cfr-20-234",
@@ -5474,6 +5474,38 @@
      "and": 467,
      "to": 661,
      "for": 375
+    }
+   },
+   "notice": {
+    "matches": 0,
+    "examples": [],
+    "review": "I read each match of the 30 members on 2026-11-30. No notice of the publisher is in the sources. 24 members have no match. The 96 matches of the other 6 are regulation text: 37 CFR 384 (29) and 37 CFR 385 (54) set copyright royalty rates and terms; 43 CFR 11 (9) names reproduction of fish and birds and reproducible results; 43 CFR 3835 (2) asks for a legible reproduction of a document; 13 CFR 301 (1) names patents and copyrights; 42 CFR 447 (1) is a paragraph mark (c) in the source text."
+   },
+   "problems": [],
+   "selection_status": "frozen_member"
+  },
+  {
+   "id": "cfr-33-138",
+   "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-27/title-33.xml?part=138",
+   "identity": {
+    "citation": "33 CFR Part 138",
+    "heading": "PART 138—EVIDENCE OF FINANCIAL RESPONSIBILITY FOR WATER POLLUTION (VESSELS) AND OPA 90 LIMITS OF LIABILITY (VESSELS, DEEPWATER PORTS AND ONSHORE FACILITIES)",
+    "date": "2026-11-27"
+   },
+   "sections": 22,
+   "sections_listed": 22,
+   "tables": 2,
+   "record_tables": 2,
+   "text_characters": 75506,
+   "text_sha256": "sha256:62651e9c1bf16055929b6c82371d8c7d1aaba13162585518b74950b28c9cee0b",
+   "language": {
+    "language": "English",
+    "word_counts": {
+     "the": 934,
+     "of": 471,
+     "and": 265,
+     "to": 295,
+     "for": 226
     }
    },
    "notice": {

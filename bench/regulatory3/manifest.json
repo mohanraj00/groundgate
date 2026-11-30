@@ -1,6 +1,6 @@
 {
  "split_rule": {
-  "seed": "sha256:3be371f9e74b7379fa356618749201b8a0390b38aa6633774d399a32253a11b3",
+  "seed": "sha256:ed1f648b0e19b2c09804d122d529be1eefdc8a7b75993c3f7d539cbd79956d6d",
   "seed_method": "sha256 over the source_sha256 of the members in member order, one a line with LF",
   "rule": "all members are heldout; the seed draws the slots"
  },
@@ -498,24 +498,6 @@
    "text_sha256": "sha256:790a579d0368297da2938c0ef50117ef25e8b097b1541af1a1a527e59aaa199b"
   },
   {
-   "id": "cfr-29-548",
-   "kind": "regulatory",
-   "split": "heldout",
-   "selection_status": "frozen_member",
-   "citation": "29 CFR Part 548",
-   "heading": "PART 548—AUTHORIZATION OF ESTABLISHED BASIC RATES FOR COMPUTING OVERTIME PAY",
-   "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-27/title-29.xml?part=548",
-   "page": "https://www.ecfr.gov/current/title-29/part-548",
-   "point_in_time": "2026-11-27",
-   "source_bytes": 75590,
-   "source_sha256": "sha256:3bb1dd9cbc88efc38f96996a97583464faa22eff8f582599eacb82b6527f1cf6",
-   "download_approved": "2026-11-30",
-   "source_retention": "original XML in local work storage; not committed",
-   "terms_group": "A",
-   "license": "US government work (17 U.S.C. 105): no copyright in the United States.",
-   "text_sha256": "sha256:b8d108015e7de56e656f5d844319b85c066de9fc4790240739165220e4cd6c88"
-  },
-  {
    "id": "cfr-20-234",
    "kind": "regulatory",
    "split": "heldout",
@@ -550,14 +532,32 @@
    "terms_group": "A",
    "license": "US government work (17 U.S.C. 105): no copyright in the United States.",
    "text_sha256": "sha256:bfad7984d7528586c564d054bcd334450807f6b07dcda215c1f79fb02e510824"
+  },
+  {
+   "id": "cfr-33-138",
+   "kind": "regulatory",
+   "split": "heldout",
+   "selection_status": "frozen_member",
+   "citation": "33 CFR Part 138",
+   "heading": "PART 138—EVIDENCE OF FINANCIAL RESPONSIBILITY FOR WATER POLLUTION (VESSELS) AND OPA 90 LIMITS OF LIABILITY (VESSELS, DEEPWATER PORTS AND ONSHORE FACILITIES)",
+   "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-27/title-33.xml?part=138",
+   "page": "https://www.ecfr.gov/current/title-33/part-138",
+   "point_in_time": "2026-11-27",
+   "source_bytes": 86717,
+   "source_sha256": "sha256:76fc237395444a25d7e5daa7608ea1dee90565fbb31da12c43629046f201ff4d",
+   "download_approved": "2026-11-30",
+   "source_retention": "original XML in local work storage; not committed",
+   "terms_group": "A",
+   "license": "US government work (17 U.S.C. 105): no copyright in the United States.",
+   "text_sha256": "sha256:62651e9c1bf16055929b6c82371d8c7d1aaba13162585518b74950b28c9cee0b"
   }
  ],
  "selection_complete": true,
  "slots": {
   "file": "slots.json",
-  "count": 135,
+  "count": 136,
   "calibration": 0,
-  "heldout": 135,
-  "sha256": "sha256:28b33a3a647cd73d7746554b5fa2def729ab0911e567bb484b9599e494ffdb3f"
+  "heldout": 136,
+  "sha256": "sha256:0c19bfca303aaf52deada8e013302f6ffe283200fe331e1399fcf51bcad70137"
  }
 }

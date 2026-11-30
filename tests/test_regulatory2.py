@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import json
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
@@ -552,6 +553,19 @@ def test_slots_per_part_gives_the_counts_of_the_set(tmp_path: Path) -> None:
                   ("cfr-9-394", "table_rows"): 3, ("cfr-9-394", "effective_date"): 1}  # fmt: skip
     assert len({s["request"]["name"] for s in drawn["slots"] if s["id"] == "cfr-9-394"
                 and s["field"] == "table_rows"}) == 3  # fmt: skip
+
+
+def test_a_table_rule_leaves_out_a_table_with_two_columns_of_one_name() -> None:
+    twice = TABLE_XML.replace("<TH>Code</TH>", "<TH>Rate</TH>")
+    raw = part_xml(392).decode().replace("</P></DIV8>", "</P>" + twice + TABLE_XML + "</DIV8>")
+    root = ET.fromstring(raw)
+    assert len(slots.tables(root)) == 2  # the published draws keep both tables
+    assert [t["columns"] for t in slots.tables(root, distinct=True)] == [["Code", "Rate"]]
+    assert slots.record_tables(root) == 1
+    for distinct, names in ((False, 2), (True, 1)):
+        drawn = slots.slots_of("cfr-9-392", raw.encode(), "seed", PER_PART, distinct)
+        tables = {s["request"]["name"] for s in drawn if s["field"] == "table_rows"}
+        assert len(tables) == names
 
 
 @pytest.mark.parametrize(

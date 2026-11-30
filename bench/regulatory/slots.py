@@ -165,9 +165,11 @@ def grid(rows: list[ET.Element], tag: str) -> list[list[str]]:
     return out
 
 
-def tables(root: ET.Element) -> list[dict[str, Any]]:
+def tables(root: ET.Element, distinct: bool = False) -> list[dict[str, Any]]:
     """Each table with a name, its column headers and its body grid. A table whose header
-    and body widths differ is left out."""
+    and body widths differ is left out. With ``distinct``, so is a table with two columns of
+    the same name, because a label row and an admitted row hold one value for each column
+    name. The sets with a table rule use it; the published draws of the older sets do not."""
     found = []
     for sec in sections(root):
         for n, t in enumerate(sec.iter("TABLE"), 1):
@@ -187,6 +189,8 @@ def tables(root: ET.Element) -> list[dict[str, Any]]:
                     if r[c] and (not parts or parts[-1] != r[c]):
                         parts.append(r[c])
                 cols.append(" / ".join(parts) or f"column {c + 1}")
+            if distinct and len(set(cols)) != len(cols):
+                continue
             found.append({"section": head(sec), "name": name, "columns": cols, "body": bg})
     return found
 
@@ -208,15 +212,19 @@ def definitions(root: ET.Element) -> list[dict[str, Any]]:
 
 def record_tables(root: ET.Element) -> int:
     """The tables that a ``table_rows`` slot can ask for: 2 to MAX_ROWS body rows."""
-    return sum(2 <= len(t["body"]) <= MAX_ROWS for t in tables(root))
+    return sum(2 <= len(t["body"]) <= MAX_ROWS for t in tables(root, distinct=True))
 
 
 def slots_of(
-    doc: str, raw: bytes, seed: str, counts: dict[str, int] | None = None
+    doc: str,
+    raw: bytes,
+    seed: str,
+    counts: dict[str, int] | None = None,
+    distinct: bool = False,
 ) -> list[dict[str, Any]]:
     root = ET.fromstring(raw)
     secs = [{"key": head(s), "section": head(s)} for s in sections(root)]
-    tabs = tables(root)
+    tabs = tables(root, distinct)
     cells, whole = [], []
     for t in tabs:
         rows = t["body"]
@@ -279,17 +287,19 @@ def main(argv: list[str] | None = None) -> int:
         if not json.loads((here / "members.json").read_text()).get("notice_review"):
             ap.error(f"{here}: read the notice matches and write notice_review first")
     members = here / "members.json"
+    body = json.loads(members.read_text()) if members.exists() else {}
     try:
-        counts = counts_of(json.loads(members.read_text())) if members.exists() else None
+        counts = counts_of(body)
     except ValueError as exc:
         ap.error(f"{here}: {exc}")
+    distinct = "table_rule" in body
     seed = manifest["split_rule"]["seed"]
     slots = []
     for d in manifest["documents"]:
         raw = (args.sources / f"{d['id']}.xml").read_bytes()
         if "sha256:" + hashlib.sha256(raw).hexdigest() != d["source_sha256"]:
             ap.error(f"{d['id']}: the XML is not the pinned source")
-        for s in slots_of(d["id"], raw, seed, counts):
+        for s in slots_of(d["id"], raw, seed, counts, distinct):
             slots.append({"split": d["split"], **s, "request_text": request_text(s)})
     for n, s in enumerate(slots, 1):
         s["slot"] = f"r{n:03d}"
