@@ -9,7 +9,7 @@ and `admit` both read this text, so the evidence spans of a receipt point into i
 
 ```text
 groundgate read FILE [-o FILE] [--pages RANGES] [--layout FILE] [--completeness FILE]
-                     [--document FILE] [--ocr] [--store DIR]
+                     [--document FILE] [--ocr] [--refusal FILE] [--store DIR]
 ```
 
 | Option | Default | Effect |
@@ -20,6 +20,7 @@ groundgate read FILE [-o FILE] [--pages RANGES] [--layout FILE] [--completeness 
 | `--completeness FILE` | none | Also write the completeness of the reading as JSON (SPEC §4.16). |
 | `--document FILE` | none | Also write `document@1`: the text key and the nodes, such as headings and tables. |
 | `--ocr` | off | OCR a PDF page with no text layer. Needs `groundgate[ocr]` and the `tesseract` program. |
+| `--refusal FILE` | none | If the read goes above a time or memory limit, write its `read-refusal@1` receipt as JSON ([limits](../api/read.md#limits)). |
 | `--store DIR` | none | Write the source, the text, the layout and a reading to the store, and print the reading key. |
 
 The suffix of `FILE` selects the format: `.pdf`, `.xml`, `.html`, `.htm`, `.xhtml`, `.docx`,
@@ -62,6 +63,8 @@ Each error prints `groundgate: <message>` on stderr and exits 2.
 | `FILE is not UTF-8` | A text file does not decode as UTF-8 (`ReadError`). |
 | `FILE: not a readable PDF (...)` | The PDF reader cannot parse the file (`ReadError`). |
 | `PDF support needs pdfminer.six: pip install 'groundgate[pdf]'` | The `[pdf]` extra is not installed (`ImportError`). |
+| `FILE: the read used more than 4 GiB of memory (parent RSS watchdog); see docs/api/read.md` | The read went above an outer limit (`ReadLimitError`). The time limits give `900 seconds of time (RLIMIT_CPU)` or `1800 seconds of time (wall timeout)`. |
+| `FILE: the reader process stopped with signal N` | The child process of the read stopped for another reason (`ReadError`). |
 | `--layout needs a PDF` | `--layout` with a file that is not a PDF. |
 | `argument --pages: bad page range '3-1'` | A range is not `N` or `N-M` with 1 <= N <= M <= 100000 (usage error). |
 

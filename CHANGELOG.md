@@ -5,6 +5,11 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `read` and `read_document` read a PDF, HTML, XML, DOCX or XLSX file in a child process with
+  a time limit (900 s of CPU, 1800 s of wall time) and a memory limit (4 GiB). A read above a
+  limit gives `ReadLimitError` with a `read-refusal@1` receipt, and `groundgate read --refusal`
+  writes it. SPEC §8.5 lists `read-refusal@1`. The constitution is now version 3: a third
+  module starts a process (#791).
 - Spec 1.0. It is the first stable spec version. Its decisions are the decisions of spec 0.13,
   and a receipt differs only in the version string: `groundgate` is `1.0`, and each digest changes
   because its prefix is `groundgate/1.0:`. A receipt of spec 0.12 verifies with 0.17.0, and

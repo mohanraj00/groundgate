@@ -64,6 +64,8 @@ object against its text. A node is information only: `admit` never reads one.
 
 - `ReadError`: `notes.csv: unsupported file type .csv`, `x.txt is not UTF-8`,
   `x.xml: not well-formed XML (...)`, and the PDF, OCR and zip faults of `read`.
+- `ReadLimitError` (a `ReadError`): the read went above an outer time or memory limit. The
+  limits and the `read-refusal@1` receipt are the same as for [read()](read.md#limits).
 - `ImportError`: a PDF without `groundgate[pdf]`.
 - `FileNotFoundError` and the other `OSError` types, when `data` is `None` and `path` cannot be
   read. `read_document` reads the file before it checks the suffix.

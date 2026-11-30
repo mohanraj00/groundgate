@@ -3189,6 +3189,7 @@ The runner and the reader. They are not part of this specification:
 |---|---|---|
 | `groundgate-run/6` | 6 | [docs/design/runner.md](docs/design/runner.md) §8. The store kind of the record is `run@6`. |
 | `groundgate_layout` | `0.1` | [docs/design/document-model.md](docs/design/document-model.md) §3 |
+| `read-refusal@1` | 1 | [docs/api/read.md](docs/api/read.md#limits): the receipt of `ReadLimitError` (#791) |
 
 Formats of the review step, in [docs/design/review.md](docs/design/review.md):
 

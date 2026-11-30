@@ -48,8 +48,65 @@ An `Extracted` with these members:
 - `ocr`: the tesseract version when OCR read a page, otherwise `None`.
 - `completeness`: `status` (`complete`, `partial` or `no_text`) and the `missing` pages.
 
+## Limits
+
+Each reader counts the parts of a document that it knows, for example the decoded bytes and the
+pages of a PDF (`read/pdf_limits.py`) or the zip members of a DOCX file. These counts do not
+cover each path inside a parser library. So `read` reads a PDF, HTML, XML, DOCX or XLSX file in
+a child process (`python -I`, `read/bound.py`) with these outer limits:
+
+| Limit | Value | How |
+|---|---|---|
+| CPU time | 900 s | `RLIMIT_CPU` in the child. |
+| Wall time | 1800 s | The parent kills the child. |
+| Memory | 4 GiB | The parent reads the memory of the child every 50 ms and kills it above the limit. |
+| Address space, Linux | 8 GiB | `RLIMIT_AS` in the child, as a backstop. |
+| Result | 512 MiB | The parent stops the read of the result. |
+
+The slowest real read in a sample of 97 long reports took 411 s, and the largest used 1.13 GB.
+
+The memory check works like this on each platform:
+
+- macOS: macOS does not apply `RLIMIT_AS` to a process. The parent reads the larger of the
+  resident size and the physical footprint of the child (`proc_pid_rusage`).
+- Linux: the parent reads `VmRSS` of `/proc/<pid>/status`. `RLIMIT_AS` also stops the child at
+  8 GiB of address space.
+- Other platforms: there is no memory check and no CPU limit. Only the wall time and the result
+  limits apply.
+- Windows: the child has no process group. A stop does not kill a `tesseract` program that the
+  child started, and that program loses its own timeout of 120 s.
+
+The memory check is a sample. One large allocation can go above 4 GiB between two samples,
+before the parent kills the child. The counts of each reader stay as the first layer for the
+known large allocations. The check reads the child only, not a `tesseract` program that the
+child starts for OCR. The child runs in its own process group, so each stop also kills that
+`tesseract` program. A text file is read in the process of the caller.
+
+If the caller already has a lower hard limit for CPU time or address space, the child keeps
+that lower limit. An unprivileged process cannot raise a hard limit.
+
+A read near a limit can give a reading on one machine and a refusal on a slower machine. The
+counts do not depend on the machine, and they give the specific reason for most bad files.
+
 ## Errors
 
+- `ReadLimitError` (a `ReadError`): the read went above an outer limit, for example
+  `x.pdf: the read used more than 4 GiB of memory (parent RSS watchdog); see docs/api/read.md`.
+  `limit` is `time`, `memory` or `response`. `receipt` is a `read-refusal@1` object:
+
+  ```json
+  {"format": "read-refusal@1", "source": "sha256:...", "source_format": "pdf",
+   "reader": {"name": "groundgate.read", "version": "..."},
+   "options": {"pages": null, "ocr": false, "document": false},
+   "limit": "memory", "value": 4294967296, "unit": "bytes",
+   "measure": "parent RSS watchdog", "platform": "darwin"}
+  ```
+
+  `value` is the limit, not the measured use, so one file on one machine gives the same
+  receipt each time. `measure` is `RLIMIT_CPU`, `wall timeout`, `parent RSS watchdog`,
+  `RLIMIT_AS` or `response limit`.
+- `ReadError`: `the reader process stopped with signal N`, if the child stops for another
+  reason, and `the reader process gave a malformed result (...)`.
 - `ReadError` (a `ValueError`): `x.csv: unsupported file type .csv`, `x.txt is not UTF-8`,
   `page.xml: not well-formed XML (...)`, `x.pdf: not a readable PDF (...)`, and the size and
   zip limits of a DOCX or XLSX file.

@@ -1,6 +1,6 @@
 # Groundgate constitution
 
-Version 2, 2026-11-12.
+Version 3, 2026-11-29.
 
 ## Purpose
 
@@ -22,10 +22,11 @@ never get in.
 ## Principles
 
 - **The core has no dependencies.** Anything that needs a package goes behind an extra
-  (`[pdf]`, `[ocr]`, `[langextract]`) and imports it lazily. Only two modules start a
+  (`[pdf]`, `[ocr]`, `[langextract]`) and imports it lazily. Only three modules start a
   process, each with a list of arguments, no shell and a timeout: `read/ocr.py` starts the
-  `tesseract` program, and `read/crop.py` starts `python -I` to render a crop of a scan for the
-  review page.
+  `tesseract` program, `read/crop.py` starts `python -I` to render a crop of a scan for the
+  review page, and `read/bound.py` starts `python -I` to run each read of a PDF, markup or
+  office file with a time limit and a memory limit.
 - **No model inside the decision.** The decision is a pure function of its inputs. A model's
   answer enters only as a recorded input (#66), and the core never imports a model. Examples may
   call models; they cache the output so they rebuild without keys.
@@ -84,6 +85,10 @@ Change this constitution when the owner changes direction or evidence changes a 
 Change the governance block only with a new version of the template in `mohanraj00/.github`.
 
 ## Version log
+
+### Version 3, 2026-11-29
+
+A third module starts a process: `read/bound.py` runs each read of a PDF, markup or office file in a child process with a time limit and a memory limit. Reason: the counts of the readers do not cover each path inside the parser libraries. A security review found paths with no count, and a list of counts cannot be shown to be complete. One outer bound for each read covers them (#791).
 
 ### Version 2, 2026-11-12
 
