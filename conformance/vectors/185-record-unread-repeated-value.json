@@ -1,0 +1,299 @@
+{
+ "name": "185-record-unread-repeated-value",
+ "description": "The quote of the 2023 value of r1 is its whole row, and 2,000 is in slots 1, 3 and 4 of that row. So the value has three places. The sibling row r2 gives slot 3 as the column of y2023, so the place of the value is the 2,000 in slot 3. Record r1 gives no 2025 value, the sibling row gives slot 5 as its column, and slot 5 of the row of r1 holds 1,900. The member y2025 is unread, and r1 goes to review. Before #824 the place was the first 2,000, in slot 1, so the check stopped and r1 stayed admitted (spec 1.0, #824).",
+ "document": "Name\t2021\t2022\t2023\t2024\t2025\nEmployment\t2,000\t1,900\t2,000\t2,000\t1,900\nOutput\t50\t52\t54\t56\t58\n",
+ "schema": {
+  "fields": {
+   "jobs": {
+    "type": "record",
+    "members": {
+     "name": {
+      "type": "string",
+      "aliases": [
+       "Name"
+      ]
+     },
+     "y2021": {
+      "type": "number",
+      "aliases": [
+       "2021"
+      ]
+     },
+     "y2022": {
+      "type": "number",
+      "aliases": [
+       "2022"
+      ]
+     },
+     "y2023": {
+      "type": "number",
+      "aliases": [
+       "2023"
+      ]
+     },
+     "y2024": {
+      "type": "number",
+      "aliases": [
+       "2024"
+      ]
+     },
+     "y2025": {
+      "type": "number",
+      "aliases": [
+       "2025"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a0",
+   "field": "jobs.name",
+   "value": "Employment",
+   "evidence": [
+    {
+     "start": 30,
+     "end": 40,
+     "text": "Employment"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a1",
+   "field": "jobs.y2021",
+   "value": "2,000",
+   "evidence": [
+    {
+     "start": 41,
+     "end": 46,
+     "text": "2,000"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "jobs.y2022",
+   "value": "1,900",
+   "evidence": [
+    {
+     "start": 47,
+     "end": 52,
+     "text": "1,900"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a3",
+   "field": "jobs.y2023",
+   "value": "2,000",
+   "evidence": [
+    {
+     "start": 30,
+     "end": 70,
+     "text": "Employment\t2,000\t1,900\t2,000\t2,000\t1,900"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a4",
+   "field": "jobs.y2024",
+   "value": "2,000",
+   "evidence": [
+    {
+     "start": 59,
+     "end": 64,
+     "text": "2,000"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b0",
+   "field": "jobs.name",
+   "value": "Output",
+   "evidence": [
+    {
+     "start": 71,
+     "end": 77,
+     "text": "Output"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b1",
+   "field": "jobs.y2021",
+   "value": "50",
+   "evidence": [
+    {
+     "start": 78,
+     "end": 80,
+     "text": "50"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "jobs.y2022",
+   "value": "52",
+   "evidence": [
+    {
+     "start": 81,
+     "end": 83,
+     "text": "52"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "jobs.y2023",
+   "value": "54",
+   "evidence": [
+    {
+     "start": 84,
+     "end": 86,
+     "text": "54"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b4",
+   "field": "jobs.y2024",
+   "value": "56",
+   "evidence": [
+    {
+     "start": 87,
+     "end": 89,
+     "text": "56"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b5",
+   "field": "jobs.y2025",
+   "value": "58",
+   "evidence": [
+    {
+     "start": 90,
+     "end": 92,
+     "text": "58"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "jobs",
+    "record": "r1",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_UNREAD"
+    ],
+    "members": {
+     "name": "Employment",
+     "y2021": "2000",
+     "y2022": "1900",
+     "y2023": "2000",
+     "y2024": "2000",
+     "y2025": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false,
+    "unread": {
+     "y2025": {
+      "start": 65,
+      "end": 70
+     }
+    }
+   },
+   {
+    "field": "jobs",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "name": "Output",
+     "y2021": "50",
+     "y2022": "52",
+     "y2023": "54",
+     "y2024": "56",
+     "y2025": "58"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

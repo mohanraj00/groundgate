@@ -1,0 +1,211 @@
+{
+ "name": "187-record-unread-repeated-text-row",
+ "description": "A text reading with spaces and no tab. The quote of the 2022 value of r1 is its whole row, and 73 is in slots 1 and 2. The sibling row r2 gives slot 2 as the column of y2022, so the place is the second 73. Record r1 gives no 2021 value, its column is slot 1, and slot 1 holds the first 73. The member y2021 is unread, and r1 goes to review (spec 1.0, #824).",
+ "document": "Item  2021  2022  2023\nShare  73  73  69\nTrade  10  12  14\n",
+ "schema": {
+  "fields": {
+   "share": {
+    "type": "record",
+    "members": {
+     "item": {
+      "type": "string",
+      "aliases": [
+       "Item"
+      ]
+     },
+     "y2021": {
+      "type": "number",
+      "aliases": [
+       "2021"
+      ]
+     },
+     "y2022": {
+      "type": "number",
+      "aliases": [
+       "2022"
+      ]
+     },
+     "y2023": {
+      "type": "number",
+      "aliases": [
+       "2023"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a0",
+   "field": "share.item",
+   "value": "Share",
+   "evidence": [
+    {
+     "start": 23,
+     "end": 28,
+     "text": "Share"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a2",
+   "field": "share.y2022",
+   "value": "73",
+   "evidence": [
+    {
+     "start": 23,
+     "end": 40,
+     "text": "Share  73  73  69"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a3",
+   "field": "share.y2023",
+   "value": "69",
+   "evidence": [
+    {
+     "start": 38,
+     "end": 40,
+     "text": "69"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b0",
+   "field": "share.item",
+   "value": "Trade",
+   "evidence": [
+    {
+     "start": 41,
+     "end": 46,
+     "text": "Trade"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b1",
+   "field": "share.y2021",
+   "value": "10",
+   "evidence": [
+    {
+     "start": 48,
+     "end": 50,
+     "text": "10"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "share.y2022",
+   "value": "12",
+   "evidence": [
+    {
+     "start": 52,
+     "end": 54,
+     "text": "12"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b3",
+   "field": "share.y2023",
+   "value": "14",
+   "evidence": [
+    {
+     "start": 56,
+     "end": 58,
+     "text": "14"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "share",
+    "record": "r1",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_UNREAD"
+    ],
+    "unread": {
+     "y2021": {
+      "start": 30,
+      "end": 32
+     }
+    },
+    "members": {
+     "item": "Share",
+     "y2021": null,
+     "y2022": "73",
+     "y2023": "69"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "share",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "item": "Trade",
+     "y2021": "10",
+     "y2022": "12",
+     "y2023": "14"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

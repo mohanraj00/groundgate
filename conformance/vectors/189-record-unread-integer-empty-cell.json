@@ -1,0 +1,155 @@
+{
+ "name": "189-record-unread-integer-empty-cell",
+ "description": "The same integer member, and the cell of b in the row of r1 is empty. The place of 10 is its number token in slot 1, the column of b is slot 2, and slot 2 is empty. So b is not unread, and r1 is admitted (spec 1.0, #822).",
+ "document": "Name\tA\tB\nFirst\t10\t\nSecond\t7\t9\n",
+ "schema": {
+  "fields": {
+   "counts": {
+    "type": "record",
+    "members": {
+     "name": {
+      "type": "string",
+      "aliases": [
+       "Name"
+      ]
+     },
+     "a": {
+      "type": "integer",
+      "aliases": [
+       "A"
+      ]
+     },
+     "b": {
+      "type": "integer",
+      "aliases": [
+       "B"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a0",
+   "field": "counts.name",
+   "value": "First",
+   "evidence": [
+    {
+     "start": 9,
+     "end": 14,
+     "text": "First"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "a1",
+   "field": "counts.a",
+   "value": "10",
+   "evidence": [
+    {
+     "start": 9,
+     "end": 18,
+     "text": "First\t10\t"
+    }
+   ],
+   "record": "r1"
+  },
+  {
+   "id": "b0",
+   "field": "counts.name",
+   "value": "Second",
+   "evidence": [
+    {
+     "start": 19,
+     "end": 25,
+     "text": "Second"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b1",
+   "field": "counts.a",
+   "value": "7",
+   "evidence": [
+    {
+     "start": 26,
+     "end": 27,
+     "text": "7"
+    }
+   ],
+   "record": "r2"
+  },
+  {
+   "id": "b2",
+   "field": "counts.b",
+   "value": "9",
+   "evidence": [
+    {
+     "start": 28,
+     "end": 29,
+     "text": "9"
+    }
+   ],
+   "record": "r2"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "counts",
+    "record": "r1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "name": "First",
+     "a": "10",
+     "b": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "counts",
+    "record": "r2",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "name": "Second",
+     "a": "7",
+     "b": "9"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

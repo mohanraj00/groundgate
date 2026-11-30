@@ -5,6 +5,11 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The check of a null member (#820) now reads a value that repeats in its evidence item. If
+  the quote of a value covers several cells and the value is in two or more of them, the gate
+  takes the one in the column of the member. An `integer` member is read at its number token, as
+  a `number` member is. Before, the check stopped in both cases and the record stayed admitted.
+  If the gate does not know the column, the record does not change (#822, #824).
 - Spec 1.0 changes one decision of spec 0.13. A record with a null member whose cell in the row
   of the record has text goes to review with `RECORD_MEMBER_UNREAD`, and the record line gives
   the span of that cell in `unread`. The gate finds the row and the column in the text: the tabs

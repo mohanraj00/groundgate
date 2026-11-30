@@ -169,6 +169,106 @@ def test_a_record_of_the_outside_path_is_not_read() -> None:
     assert UNREAD not in got["r1"]["codes"] and "unread" not in got["r1"]
 
 
+# ---------------------------------------------------------------- a value with two or more places
+
+REPEAT = "Item\t2024\t2025\nMine\t1,200\t1,200\nUse\t900\t1,100\n"
+
+
+def doc(text: str) -> list[dict[str, Any]]:
+    return [{"source": "document", "role": "value", "text": text}]
+
+
+def at(text: str, part: str, n: int = 1) -> tuple[int, int]:
+    """The span of the n-th occurrence of ``part`` in ``text``."""
+    i = -1
+    for _ in range(n):
+        i = text.index(part, i + 1)
+    return i, i + len(part)
+
+
+def test_a_repeated_value_takes_the_slot_of_its_column() -> None:
+    cands = [cand("a", "y2025", "r1", "1,200", evidence=doc("Mine\t1,200\t1,200")),
+             *table(("r2", "item", "Use"), ("r2", "y2024", "900"),
+                    ("r2", "y2025", "1,100"))]  # fmt: skip
+    got = records(REPEAT, cands)
+    # y2025 is the second 1,200, so the item and y2024 are open and unread
+    assert got["r1"]["codes"] == [UNREAD]
+    (a, b), (c, d) = at(REPEAT, "Mine"), at(REPEAT, "1,200")
+    assert got["r1"]["unread"] == {"item": {"start": a, "end": b}, "y2024": {"start": c, "end": d}}
+
+
+def test_a_repeated_value_with_its_column_from_the_header() -> None:
+    text = "Item\t2024\t2025\nMine\t1,200\t1,200\n"
+    cands = [cand("a", "item", "r1", "Mine"),
+             cand("b", "y2024", "r1", "1,200", evidence=doc("Mine\t1,200\t1,200"))]  # fmt: skip
+    got = records(text, cands)
+    a, b = at(text, "1,200", 2)
+    assert got["r1"]["codes"] == [UNREAD]
+    assert got["r1"]["unread"] == {"y2025": {"start": a, "end": b}}
+
+
+def test_a_repeated_string_value_takes_the_slot_of_its_column() -> None:
+    text = "Item\t2024\t2025\nAB\tAB\t5\nCD\tEF\t9\n"
+    page = Page(text, _named(text))
+    r1 = Row("stats", "r1", page, (("item", (at(text, "AB"), at(text, "AB", 2))),),
+             ("y2024", "y2025"))  # fmt: skip
+    r2 = Row("stats", "r2", page, (("item", (at(text, "CD"),)), ("y2024", (at(text, "EF"),)),
+                                   ("y2025", (at(text, "9"),))), ())  # fmt: skip
+    want = {"y2024": at(text, "AB", 2), "y2025": at(text, "\t5")}
+    want["y2025"] = (want["y2025"][0] + 1, want["y2025"][1])
+    assert unread([r1, r2], {}) == {("stats", "r1"): want}
+
+
+def test_two_places_in_the_slot_of_the_column_stop_the_check() -> None:
+    text = "Item\t2024\t2025\nMine\t5 5\t7\nUse\t8\t9\n"
+    page = Page(text, _named(text))
+    r2 = Row("stats", "r2", page, (("item", (at(text, "Use"),)), ("y2024", (at(text, "8"),)),
+                                   ("y2025", (at(text, "9"),))), ())  # fmt: skip
+    first, second = at(text, "5", 2), at(text, "5", 3)  # the first 5 is in the header
+    two = Row("stats", "r1", page, (("y2024", (first, second)),), ("item", "y2025"))
+    one = Row("stats", "r1", page, (("y2024", (first,)),), ("item", "y2025"))
+    assert unread([two, r2], {}) == {}
+    assert unread([one, r2], {}) == {("stats", "r1"): {"item": at(text, "Mine"),
+                                                       "y2025": at(text, "7")}}  # fmt: skip
+
+
+def test_a_sibling_value_with_two_places_gives_no_index() -> None:
+    text = "Mine\t5\t5\nUse\t7\t9\n"
+    page = Page(text, _named(text))
+    r2 = Row("stats", "r2", page, (("item", (at(text, "Use"),)), ("y2025", (at(text, "9"),))),
+             ("y2024",))  # fmt: skip
+    two = Row("stats", "r1", page, (("y2024", (at(text, "5"), at(text, "5", 2))),), ())
+    one = Row("stats", "r1", page, (("y2024", (at(text, "5"),)),), ())
+    assert unread([two, r2], {}) == {}  # no column for y2024, and no header
+    assert unread([one, r2], {}) == {("stats", "r2"): {"y2024": at(text, "7")}}
+
+
+def test_places_on_two_lines_give_no_row() -> None:
+    text = "Mine\t5\t6\nUse\t5\t9\n"
+    page = Page(text, _named(text))
+    r2 = Row("stats", "r2", page, (("item", (at(text, "Use"),)), ("y2025", (at(text, "9"),))), ())
+    two = Row("stats", "r1", page, (("y2024", (at(text, "5"), at(text, "5", 2))),), ("y2025",))
+    one = Row("stats", "r1", page, (("y2024", (at(text, "5"),)),), ("y2025",))
+    assert unread([two, r2], {}) == {}
+    assert unread([one, r2], {}) == {("stats", "r1"): {"y2025": at(text, "6")}}
+
+
+def test_an_integer_member_is_read_at_its_token() -> None:
+    schema = {"fields": {"counts": {"type": "record", "members": {
+        "name": {"type": "string"}, "a": {"type": "integer"},
+        "b": {"type": "integer"}}}}}  # fmt: skip
+    text = "First\t10\t12\nSecond\t7\t9\n"
+    cands = [
+        {"id": "a", "field": "counts.a", "value": "10", "record": "r1",
+         "evidence": doc("First\t10\t12")},
+        {"id": "b", "field": "counts.a", "value": "7", "record": "r2", "evidence": doc("7")},
+        {"id": "c", "field": "counts.b", "value": "9", "record": "r2", "evidence": doc("9")},
+    ]  # fmt: skip
+    got = {x["record"]: x for x in gg.admit(text, schema, cands).to_dict()["records"]}
+    a, b = at(text, "12")
+    assert got["r1"]["codes"] == [UNREAD] and got["r1"]["unread"] == {"b": {"start": a, "end": b}}
+
+
 # ---------------------------------------------------------------- the time
 
 
@@ -192,7 +292,7 @@ def _run(n: int) -> tuple[float, int]:
     rows, pos = [], len(lines[0]) + 1
     for i, line in enumerate(lines[1:]):
         tab = pos + line.index("\t")
-        places = (("item", (pos, tab)), ("y2024", (tab + 1, tab + 1 + len(str(i)))))
+        places = (("item", ((pos, tab),)), ("y2024", ((tab + 1, tab + 1 + len(str(i))),)))
         rows.append(Row("stats", f"r{i}", page, places, ("y2025",)))
         pos += len(line) + 1
     aliases = {"stats": {"item": ("Item",), "y2024": ("2024",), "y2025": ("2025",)}}
