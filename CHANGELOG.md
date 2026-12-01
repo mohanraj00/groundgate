@@ -29,6 +29,11 @@ spec version, and receipts name the spec version they were decided under.
   If an object that a packet needs leaves the store, the next request decides the packet
   again. On a store with 100 packets, a task request after the first request reads no object
   (#697).
+- A label task of the blind audit stays blind to the order of the audit tasks of its packet. In
+  the review API, the label task comes before the ordinary audit task of the same field and
+  key, so an actor who got the ordinary audit task never gets the label task after it. The
+  rebuilt `views/review-queue.json` lists the tasks of the page, so it leaves out a label task
+  that the page holds. No decision and no receipt changes (#766).
 
 ## 1.0.0 (2026-11-30)
 

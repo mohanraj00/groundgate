@@ -2402,7 +2402,11 @@ The **group of an actor** for a packet comes from the answer logs of the packet 
 3. If no blind task agrees with step 2, the group is the review group.
 
 The order of the blind tasks of a packet is the code point order of the field, then of the key
-with null first, then of the task ID.
+with null first, then a label task before another blind task, then of the task ID. A packet can
+have a label task and an ordinary audit task for the same field and key. The ordinary audit task
+exists only for an admitted value, so an actor who got it and then got the label task would know
+that before the label. With the label task first, an actor gets the ordinary audit task only
+after the label task has `agree` actors, and never gets the label task after it (#766).
 
 The actor gets only the tasks of its group. The list gives no other task of the packet. A
 request for another task of the API, for its document or for an answer to it, gives

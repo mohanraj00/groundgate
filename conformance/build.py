@@ -9731,6 +9731,33 @@ group_vector("16-no-review", "A packet with no review task has no review group, 
              "gets no task after the blind tasks have agree actors.",
              {"ben": [rec("b", "correct")], "cy": [rec("c", "correct")]}, [],
              tasks=[GROUP_TASKS[1], GROUP_TASKS[2]])  # fmt: skip
+# A label task of the blind audit (SPEC §4.18) has "label": true. A packet can also have an
+# ordinary audit task for the same field and key, and that task exists only for an admitted
+# value. So the label task comes first, also when its task ID sorts after the other ID: an
+# actor who got the ordinary audit task never gets the label task after it (#766).
+LABELLED = [
+    {"task": "i1", "field": "items", "key": None, "blind": True},
+    {"task": "i2", "field": "items", "key": None, "blind": True, "label": True},
+]
+group_vector("17-label-first", "The label task comes before the ordinary audit task of the "
+             "same field and key, also when its task ID sorts after the other ID.", {},
+             ["i2"], tasks=LABELLED)  # fmt: skip
+group_vector("18-label-then-audit", "ben answered the label task, so the group is the ordinary "
+             "audit task. The actor got the label task first and has no record for it.",
+             {"ben": [rec("i2", "not_in_document")]}, ["i1"], tasks=LABELLED)  # fmt: skip
+group_vector("19-label-field-order", "The label rank comes after the field: the audit task of "
+             "part comes before the label task of rate.", {}, ["j2"],
+             tasks=[{"task": "j1", "field": "rate", "key": None, "blind": True, "label": True},
+                    {"task": "j2", "field": "part", "key": None, "blind": True}])  # fmt: skip
+group_vector("20-label-key-order", "The label rank comes after the key: the audit task with the "
+             "key null comes before the label task with the key express.", {}, ["k2"],
+             tasks=[{"task": "k1", "field": "rate", "key": "express", "blind": True,
+                     "label": True},
+                    {"task": "k2", "field": "rate", "key": None, "blind": True}])  # fmt: skip
+group_vector("21-label-false", "A task with \"label\": false is an ordinary audit task, as a "
+             "task with no label member.", {}, ["m1"],
+             tasks=[{"task": "m1", "field": "items", "key": None, "blind": True, "label": False},
+                    {"task": "m2", "field": "items", "key": None, "blind": True}])  # fmt: skip
 
 
 # The check of agree at each start of the review API (SPEC §4.20, #742).
