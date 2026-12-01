@@ -4,8 +4,8 @@ This example is optional. groundgate does not need koodam. The example shows one
 job of [`examples/job-runner`](../job-runner/README.md) runs as a koodam Agent run, the model
 calls go through the gateway of the run, and the receipt verifies after the pod ends.
 
-The example pins the koodam release `v0.4.0`, which is the commit `1a8c3a1`. An earlier release
-has no run identity and no output digest. [`cluster.py`](cluster.py) holds the pins: the Helm
+The example pins the koodam release `v0.7.0`, which is the commit `bd258d0`, and uses its API
+`core.koodam.dev/v1beta1`. A release before `v0.4.0` has no run identity and no output digest. [`cluster.py`](cluster.py) holds the pins: the Helm
 chart and the controller image of the release, each with its digest.
 
 | File | Content |
@@ -83,7 +83,7 @@ GROUNDGATE_KOODAM=1 uv run pytest tests/test_job_runner_koodam.py
 ## What the stand-in does
 
 [`standin.py`](standin.py) is not koodam. It is a local fake of the parts of the Agent run
-contract of koodam `v0.4.0` that the example uses.
+contract of koodam `v0.7.0` that the example uses.
 
 1. It checks the manifest: the kind, `image`, `command`, one of `model` and `models`, `budget`,
    and no `image` or `command` in the `agent` container of `podTemplate`.
@@ -103,7 +103,7 @@ spend is a made-up price for each word, not a cost.
 
 ## On your cluster
 
-`cluster.py` does these steps on a kind cluster. On a cluster with koodam `v0.4.0`, do them by
+`cluster.py` does these steps on a kind cluster. On a cluster with koodam `v0.7.0`, do them by
 hand:
 
 1. Build an image that holds groundgate, and the two example folders below `/job`. Put its name
