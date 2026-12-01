@@ -17,6 +17,11 @@ with the role of one proposer changed, for example ``structure=admit``. The outp
 digest of that profile, and the total of the arm next to its groups. The arm makes no model
 call, because the proposers other than the model need no model.
 
+``--publish`` keeps the groups of the held-out arm in the ``proposers`` member of the
+``results.json`` of the set, and writes ``RESULTS.md`` again from the results. The run profile
+and the labels must be those of the published result. The arm of the run profile must give the
+published total. So the report takes each group number from ``results.json``.
+
     uv run python -m bench.regulatory.proposers --set bench/regulatory2 --split calibration \\
         --sources SOURCES --cache CACHE --out OUT
 """
@@ -228,6 +233,36 @@ def replay(
     }
 
 
+def publish(directory: Path, results: Json) -> None:
+    """Keep the groups of a held-out arm in the results of the set, and write the report again."""
+    from . import run, score
+
+    if results["split"] != "heldout":
+        raise ValueError("only a held-out arm goes into the results of the set")
+    path = directory / "results.json"
+    body = _json(path)
+    published = body.get("run", {})
+    if published.get("profile_sha256") != results["run_profile_sha256"]:
+        raise ValueError("the arm comes from another run profile than the published result")
+    if published.get("labels_sha256") != results["labels_sha256"]:
+        raise ValueError("the arm uses other labels than the published result")
+    if not results["arm"]["policy"] and results["total"] != body.get("total"):
+        raise ValueError("the arm of the run profile differs from the published total")
+    entry = {
+        "policy": results["arm"]["policy"],
+        "profile_sha256": results["arm"]["profile_sha256"],
+        "total": _trim(results["total"]),
+        "groups": results["groups"],
+    }
+    old = body.get("proposers", {"format": FORMAT, "arms": []})
+    arms = [a for a in old["arms"] if a["policy"] != entry["policy"]] + [entry]
+    arms.sort(key=lambda a: (len(a["policy"]), json.dumps(a["policy"], sort_keys=True)))
+    body["proposers"] = {"format": FORMAT, "arms": arms}
+    run.atomic_text(path, run.encoded(body).decode(), replace=True)
+    report = score.markdown(body, run.set_config(directory).intro)
+    run.atomic_text(directory / "RESULTS.md", report, replace=True)
+
+
 def _check(record: Json, profile: Json) -> None:
     if profile_digest(profile) != record.get("profile_sha256"):
         raise ValueError("the profile differs from the profile of the run record")
@@ -282,6 +317,11 @@ def main(argv: list[str] | None = None) -> None:
         metavar="NAME=ROLE",
         help="score an arm with this proposer role, for example structure=admit",
     )
+    ap.add_argument(
+        "--publish",
+        action="store_true",
+        help="keep the held-out groups in results.json of the set and write RESULTS.md again",
+    )
     args = ap.parse_args(argv)
     policy = {}
     for item in args.policy:
@@ -296,6 +336,8 @@ def main(argv: list[str] | None = None) -> None:
         results = replay(
             directory, args.sources.resolve(), args.cache.resolve(), args.split, policy
         )
+        if args.publish:
+            publish(directory, results)
     except (OSError, ValueError, KeyError) as exc:
         ap.error(f"the replay needs a valid set, cache and run record: {exc}")
     out.mkdir(parents=True, exist_ok=True)

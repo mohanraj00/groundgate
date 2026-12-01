@@ -2,7 +2,8 @@
 
 Status: the 30 sources pass their checks, the 136 slots are drawn and pinned, and the labels
 are sealed: 130 where the two passes agree, 6 from an owner decision. No benchmark model call
-was made on this set before the seal. The profile is frozen, and the held-out run comes next.
+was made on this set before the seal. The profile was frozen before the held-out run. The
+result and its limits are in `RESULTS.md`.
 
 #511 asks for the admitted error rate of each proposer (`unnamed`, `proposer:structure`) and of
 `agreement`, on documents that no rule was written from. `bench/regulatory/extract.py` gives a
