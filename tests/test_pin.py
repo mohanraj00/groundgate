@@ -13,7 +13,7 @@ import groundgate as gg
 from groundgate.cli import main
 from groundgate.pin import check_pin, pin_digest, source_digest
 from groundgate.store import FolderStore
-from groundgate.store.maintain import check, forget_packet
+from groundgate.store.maintain import _edition_form, check, forget_packet
 from groundgate.store.packets import admit_packet, load_packet, put_reading
 
 ROOT = Path(__file__).parent.parent
@@ -156,6 +156,12 @@ def test_store_check_accepts_the_edition(tmp_path: Path, text: str, edition: str
     store, _ = _stored(tmp_path / "s", edition=edition, text=text)
     with store:
         assert check(store).findings == []
+
+
+def test_the_edition_form_puts_the_text_in_nfc() -> None:
+    marker = _edition_form("Révision 2")
+    assert marker in _edition_form("Page 1\nRE\u0301VISION   2\n")
+    assert _edition_form("Re\u0301vision") == _edition_form("Révision")
 
 
 def test_store_check_reports_a_missing_edition(

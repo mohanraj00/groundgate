@@ -359,6 +359,11 @@ def _named(packet: Mapping[str, Any]) -> list[tuple[str, str]]:
     return named
 
 
+def _edition_form(text: str) -> str:
+    """The form of SPEC §4.14 that the edition check compares: NFC, whitespace, case fold."""
+    return fold_text(normalize_ws(normalize("NFC", text)))
+
+
 def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:
     """The problems of the source pin of a packet (#616): a ``pin@1`` object that is not a
     pin of SPEC §4.14, a source digest that differs, or an edition marker that is missing
@@ -376,7 +381,7 @@ def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:
             out.append(f"the pin {k} is not a pin: {printable(str(exc))}")
             continue
         edition = pin["edition"]
-        marker = None if edition is None else fold_text(normalize_ws(normalize("NFC", edition)))
+        marker = None if edition is None else _edition_form(edition)
         for r in _keys(packet["reading"]):
             if objects.kinds.get(r) not in READINGS:
                 continue
@@ -400,7 +405,7 @@ def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:
                     if objects.kinds.get(t) != "text@1":
                         continue
                     text = objects.store.get("text@1", t).decode("utf-8")
-                    if marker not in fold_text(normalize_ws(text)):
+                    if marker not in _edition_form(text):
                         out.append(
                             f"edition_marker_missing: the text {t} of the reading {r} "
                             f"does not contain the edition marker of the pin {k}"
