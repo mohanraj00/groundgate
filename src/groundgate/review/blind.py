@@ -79,8 +79,12 @@ def write_blind_tasks(store: Any, packet_key: str) -> list[tuple[str, dict[str, 
     """Get the packet from ``store``, decide it again, and write its label tasks. Return each
     task key with its task. Raise ``ValueError`` before a write when the receipt does not match
     its inputs, or when the store has a task of the packet with another mode than ``audit``
-    and a label task is new: the blind tasks come first (SPEC §4.20)."""
-    from ..store import MAX_BYTES, check_bytes
+    and a label task is new: the blind tasks come first (SPEC §4.20). The store must list its
+    objects, so a store without ``object_keys`` and ``object_bytes`` raises ``StoreError``
+    before a read (#837)."""
+    from ..store import MAX_BYTES, OBJECTS, check_bytes, need_calls
+
+    need_calls(store, "write_blind_tasks", *OBJECTS)
 
     _, schema, _, problems = checked_packet(store, packet_key)
     if problems or schema is None:

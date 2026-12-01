@@ -124,10 +124,10 @@ def all_model_texts(store: Any) -> dict[str, list[tuple[str, dict[str, Any]]]]:
     object names, in key order. The keys come from the list of store objects, never from an
     object. An object that cannot be read, or that is not such an object, is left out. A
     store that cannot list its objects gives none."""
-    from ..store import StoreError, key
+    from ..store import OBJECTS, StoreError, has_calls, key
 
     out: dict[str, list[tuple[str, dict[str, Any]]]] = {}
-    if not hasattr(store, "object_keys"):  # only a folder store lists its objects
+    if not has_calls(store, *OBJECTS):  # a store with the five calls only lists no object
         return out
     keys, _ = store.object_keys()
     for k in sorted(keys):

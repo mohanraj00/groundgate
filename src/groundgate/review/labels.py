@@ -169,8 +169,9 @@ def labels_view(store: Any) -> bytes:
     record that gives no label, is left out."""
     import json
 
-    from ..store import StoreError, key
+    from ..store import LISTING, StoreError, key, need_calls
 
+    need_calls(store, "labels_view", *LISTING)
     tasks: dict[str, dict[str, Any]] = {}
     keys, _ = store.object_keys()
     for k in keys:
