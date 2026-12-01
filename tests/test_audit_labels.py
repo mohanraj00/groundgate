@@ -4,6 +4,7 @@ docs/design/review.md §5.5, #695). The expectations are written by hand."""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ from test_review_http import (
     error,
     id_of,
     make_store,
+    page_server,
     serving,
     u16,
 )
@@ -35,7 +37,7 @@ from groundgate.review.blind import blind_tasks, is_label_task, write_blind_task
 from groundgate.review.resolve import write_resolution
 from groundgate.review.serve import Review
 from groundgate.review.tasks import write_tasks
-from groundgate.store import FolderStore
+from groundgate.store import FolderStore, reviewer_key
 from groundgate.store.packets import admit_packet
 
 TEXT = "Items: 7\n"
@@ -314,6 +316,40 @@ def test_the_page_checks_a_label_task_with_the_persons_candidate_only(tmp_path: 
              "reason_seen": False, "keys": 0, "ms": 0, **span}
         )  # fmt: skip
     assert record["candidate"]["value"] == "8"
+
+
+def test_the_page_names_a_label_task_by_its_task_id_only(tmp_path: Path) -> None:
+    """#768: the key of a task is a hash over the packet key, and the packet key comes from the
+    proposed value. A labeler with the other inputs of the packet could make a packet for each
+    guess and compare the keys before the label. So the queue and the view of the page give the
+    task ID, and no response has a key of the store."""
+    b = Blind(tmp_path)
+    b.tasks()
+    tk, name = b.task(), id_of(b.task())
+    plain = {"decision": None, "codes_kept": [], "reason_seen": False, "keys": 0, "ms": 0}
+    httpd, store, token = page_server(b.store)
+    with store, serving(httpd, token) as call:
+        seen = [call("GET", "/api/queue")]
+        assert json.loads(seen[0][2])["tasks"] == [{"task": name, "document": "d1", "page": None}]
+        seen.append(call("GET", f"/api/task/{name}"))
+        view = json.loads(seen[-1][2])
+        assert (view["task"], view["mode"], view["choices"]) == (name, "audit", [])
+        seen.append(call("GET", f"/api/reason/{name}"))
+        seen.append(call("POST", "/api/check", {"task": name, "verdict": "correct", **SEVEN}))
+        seen.append(call("POST", "/api/answer", {"task": name, "verdict": "confirm", **plain}))
+        seen.append(call("POST", "/api/answer", {"task": name, "verdict": "unsure", **plain}))
+        assert [status for status, _, _ in seen] == [200, 200, 200, 200, 400, 200]
+        # the key of the task names no task for the page
+        assert call("GET", f"/api/task/{tk}")[0] == 400
+        assert call("POST", "/api/answer", {"task": tk, "verdict": "unsure", **plain})[0] == 400
+        keys, _ = store.object_keys()
+        (record,) = store.read(("answers", b.packet, reviewer_key("ana")))
+    assert record["task"] == tk
+    hashes = {key.partition(":")[2] for key in (*keys, b.packet, record["entry_sha256"])}
+    for _, _, text in seen:
+        assert "sha256" not in text
+        assert not [h for h in hashes if h in text]
+        assert set(re.findall(r"[0-9a-f]{64}", text)) <= {name.partition(":")[2]}
 
 
 def test_audit_labels_writes_no_file_through_a_link(tmp_path: Path) -> None:

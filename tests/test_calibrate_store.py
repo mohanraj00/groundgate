@@ -20,7 +20,7 @@ from groundgate.calibrate import cli, judges, label, stored
 from groundgate.review import format_schema, serve
 from groundgate.review.labels import QUESTIONS, label_task
 from groundgate.review.resolve import write_resolution
-from groundgate.review.serve import CSP, TOKEN_HEADER, Review
+from groundgate.review.serve import CSP, TOKEN_HEADER, Review, task_id
 from groundgate.store import FolderStore, reviewer_key
 from groundgate.store.maintain import rebuild
 
@@ -68,6 +68,14 @@ def sampled(tmp: Path, question: str, store: Path | None) -> Path:
               "--schema", str(s), "--question", question, *more])  # fmt: skip
     cli.main(["split", "--work", str(work)])
     return work
+
+
+KEY = bytes(range(32))  # the key of the task IDs of each review server of the tests
+
+
+def pid(key: str) -> str:
+    """The task ID that the review server gives the task ``key``."""
+    return task_id(KEY, key)
 
 
 @contextmanager
@@ -134,11 +142,11 @@ def label_both(old: Path, new: Path, store: Path, given: dict[str, Any]) -> None
     tasks = json.loads((new / "tasks.json").read_text())
     with FolderStore(store) as s:
         review = Review(s, "ana", only={t["task"] for t in tasks.values()})
-        httpd, url = serve.server(review, 0)
+        httpd, url = serve.server(review, 0, id_key=KEY)
         with running(httpd, url) as call:
             for iid, value in given.items():
                 status, _, text = call("POST", "/api/answer",
-                                       answer(tasks[iid]["task"], **body(value)))  # fmt: skip
+                                       answer(pid(tasks[iid]["task"]), **body(value)))  # fmt: skip
                 assert status == 200, text
 
 
@@ -252,10 +260,11 @@ def test_the_security_rules_hold_for_calibrate_tasks(tmp_path: Path) -> None:
     field_work = sampled(tmp_path / "f", "field", store)
     key_task = next(iter(json.loads((key_work / "tasks.json").read_text()).values()))
     field_task = next(iter(json.loads((field_work / "tasks.json").read_text()).values()))
-    kt, ft = key_task["task"], field_task["task"]
+    key_key, field_key = key_task["task"], field_task["task"]
+    kt, ft = pid(key_key), pid(field_key)  # the page names a task by its task ID
     with FolderStore(store) as s:
         review = Review(s, "ana")
-        httpd, url = serve.server(review, 0)
+        httpd, url = serve.server(review, 0, id_key=KEY)
         with running(httpd, url) as call:
             port = httpd.server_port
             refused = [
@@ -294,14 +303,14 @@ def test_the_security_rules_hold_for_calibrate_tasks(tmp_path: Path) -> None:
         # a calibrate label is not a review answer: the resolution reads it and names no task
         resolved = write_resolution(s, field_task["packet"], None, ["ana"])
         assert resolved.resolution is not None
-        assert not {x["task"] for x in resolved.resolution["slots"]} & {kt, ft}
+        assert not {x["task"] for x in resolved.resolution["slots"]} & {key_key, field_key}
         assert rebuild(s)[1] == "views/calibrate-labels.json"
     view = json.loads((store / "views" / "calibrate-labels.json").read_text())
     assert view == {
         "format": "calibrate-labels@1",
         "labels": sorted(
-            [{"task": ft, "reviewer": "ana", "label": False},
-             {"task": kt, "reviewer": "ana", "label": []}],
+            [{"task": field_key, "reviewer": "ana", "label": False},
+             {"task": key_key, "reviewer": "ana", "label": []}],
             key=lambda row: row["task"],
         ),
     }  # fmt: skip
@@ -396,13 +405,13 @@ def test_a_label_task_is_only_for_a_decision_that_the_sample_takes(tmp_path: Pat
             store_key("task@1", jcs(made[q]).encode()) for q in (("key", flagged), ("field", clean))
         }
         review = Review(s, "ana")
-        httpd, url = serve.server(review, 0)
+        httpd, url = serve.server(review, 0, id_key=KEY)
         with running(httpd, url) as call:
             for tk in handmade:
-                assert call("GET", f"/api/task/{tk}")[0] == 404
-                assert call("POST", "/api/answer", answer(tk, "unsure"))[0] == 404
+                assert call("GET", f"/api/task/{pid(tk)}")[0] == 404
+                assert call("POST", "/api/answer", answer(pid(tk), "unsure"))[0] == 404
             good = store_key("task@1", jcs(made["field", clean]).encode())
-            assert call("POST", "/api/answer", answer(good, "unsure"))[0] == 200
+            assert call("POST", "/api/answer", answer(pid(good), "unsure"))[0] == 200
         (record,) = s.read(("answers", k, reviewer_key("ana")))
         chain = {"sequence", "previous", "entry_sha256"}
         for tk in sorted(handmade):
