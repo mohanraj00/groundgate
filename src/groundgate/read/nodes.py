@@ -221,12 +221,14 @@ def span_number(value: str | None) -> int:
 class PageNodes:
     """The nodes of the PDF text layer, with byte offsets (``read/pdf.py``). A block of prose is
     a paragraph. A table block gives a table, its rows and its cells. ``kind`` is ``None`` for
-    prose, ``layout`` for a table from ``_tables`` and ``rules`` for a ruled table."""
+    prose, ``layout`` for a table from ``_tables`` and ``rules`` for a ruled table. Lines of a
+    prose block that a bookmark marks give a heading (``read/pdf_outline.py``): the paragraph
+    ends before the heading, and a new paragraph starts after it."""
 
     def __init__(self, sink: list[Raw]) -> None:
         self.sink = sink
         self.kind: str | None = None
-        self.table = self.row = -1
+        self.table = self.row = self.heading = -1
         self.rows = self.column = 0
 
     def block(self, kind: str | None, at: int) -> None:
@@ -257,6 +259,18 @@ class PageNodes:
                 self.rows += 1
             else:
                 self.sink[self.row].keep = False
+
+    def open_heading(self, at: int, level: int) -> None:
+        """End the paragraph of the prose block at ``at`` and start a heading there."""
+        self.sink[self.table].end = at
+        self.heading = len(self.sink)
+        self.sink.append(Raw("heading", "markup", at, members={"level": level}))
+
+    def close_heading(self, at: int) -> None:
+        """End the heading at ``at`` and start the next paragraph of the block there."""
+        self.sink[self.heading].end = at
+        self.table = len(self.sink)
+        self.sink.append(Raw("paragraph", "layout", at))
 
     def end_block(self, at: int) -> None:
         self.sink[self.table].end = at
