@@ -2,7 +2,7 @@
 
 Status: the 30 sources pass their checks, the 136 slots are drawn and pinned, and the labels
 are sealed: 130 where the two passes agree, 6 from an owner decision. No benchmark model call
-was made on this set before the seal.
+was made on this set before the seal. The profile is frozen, and the held-out run comes next.
 
 #511 asks for the admitted error rate of each proposer (`unnamed`, `proposer:structure`) and of
 `agreement`, on documents that no rule was written from. `bench/regulatory/extract.py` gives a
@@ -133,6 +133,27 @@ I sealed the labels on 2026-11-30. Pass a and pass b gave 136 answers each. Pass
 slots absent and pass b marked 6, so the absence checks took 14 calls. The label calls were
 74 in all, with no failed job. The passes agreed on 130 slots, and the owner decided the other
 6 (5 `table_value` and 1 `table_rows`).
+
+## Freeze
+
+I froze the profile on 2026-11-30, after the 5 calibration calls and before any model call
+on a held-out part. The `freeze` key of `manifest.json` holds the record. No rule, pack or
+profile changes after this point.
+
+- Arm (a), the frozen profile, `{"structure": "corroborate"}`:
+  `sha256:9a950744d9e53555da40ba1443e1c167ccf1a37834131ca96229c9affb624022`.
+- Arm (b), the frozen profile with `{"structure": "admit"}`:
+  `sha256:52b2a3255e2edf1b96fcc0d95c227d985bc1733ee599bb93c4a82185b5c9e00f`.
+- Model: `gpt-6.2-sol`, effort medium, `codex-cli 0.169.0`.
+
+Two inputs came before the freeze, and the result names both:
+
+- The table rule. The first rule, `min_tables` 2, gave 18 parts of the 30 that the split
+  needs. I changed it to `min_tables` 1, because 18 parts cannot give 30. The Selection
+  section has the counts.
+- The design input. The `bench/regulatory2` label passes marked 13 of 14 `effective_date`
+  slots absent in pass a and 12 in pass b. I used this count only to set `effective_date` to 0
+  for the label budget. The Slots section has the source.
 
 ## The planned run
 
