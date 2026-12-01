@@ -1,0 +1,54 @@
+{
+ "name": "references-05-model-text",
+ "kind": "references",
+ "description": "A model text task has no choice, so the list is empty.",
+ "body": {
+  "format": "task@1",
+  "slot": {
+   "field": "total_revenue",
+   "key": "2025"
+  },
+  "item": "model_text",
+  "mode": "review",
+  "template": "model_text@1",
+  "question": "Which amount is total revenue for 2025?",
+  "parts": [
+   "amount",
+   "scale",
+   "sign",
+   "unit",
+   "field",
+   "key"
+  ],
+  "codes": [
+   "CONFLICTING_CANDIDATES"
+  ],
+  "choices": [],
+  "places": [
+   {
+    "start": 18120,
+    "end": 18125,
+    "page": 41,
+    "box": [
+     72.0,
+     310.5,
+     101.2,
+     321.0
+    ]
+   }
+  ],
+  "model_text": {
+   "statements": 2
+  }
+ },
+ "references": [
+  {
+   "id": "price-list",
+   "text": "Limit: $7,000 or $8,000.",
+   "sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+  }
+ ],
+ "expected": {
+  "references": []
+ }
+}

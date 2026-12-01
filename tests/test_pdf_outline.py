@@ -182,6 +182,27 @@ def test_a_cycle_in_the_outline_or_the_name_tree_ends() -> None:
     assert pdf_outline._place({"Dests": {"old": page}}, LIT("old"), {}) == (7, 500.0)
 
 
+def test_a_reference_cycle_gives_no_object() -> None:
+    doc = _Doc({})
+    ref = {n: PDFObjRef(doc, n) for n in range(1, 10)}  # type: ignore[arg-type]
+    page = [ref[7], LIT("XYZ"), 0, ref[8], 0]
+    doc.objects.update({
+        1: {"First": ref[2]},
+        2: {"Title": b"A", "Dest": ref[8], "Next": ref[3]},  # 8 and 9 name each other
+        3: {"Title": ref[9], "Dest": page, "Next": ref[4]},
+        4: {"Title": b"C", "Dest": page},
+        7: {"Type": LIT("Page")},
+        8: ref[9],
+        9: ref[8],
+    })  # fmt: skip
+    assert pdf_outline.resolve(ref[8]) is None
+    entries = pdf_outline._entries({"Outlines": ref[1]})
+    assert [title for _, title, _ in entries] == ["C"]
+    assert pdf_outline._place({}, entries[0][2], {}) == (7, None)
+    assert pdf_outline._entries({"Outlines": ref[8]}) == []
+    assert pdf_outline._names({"Names": {"Dests": ref[9]}}, {b"a"}) == {}
+
+
 def test_a_malformed_outline_gives_no_heading_and_no_error(tmp_path: Path) -> None:
     plain = tmp_path / "plain.pdf"
     plain.write_bytes(make_pdf(PAGES))

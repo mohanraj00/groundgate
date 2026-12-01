@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ import groundgate as gg
 from groundgate.cli import main
 from groundgate.pin import check_pin, pin_digest, source_digest
 from groundgate.store import FolderStore
-from groundgate.store.maintain import check, forget_packet
+from groundgate.store.maintain import _edition_form, check, forget_packet
 from groundgate.store.packets import admit_packet, load_packet, put_reading
 
 ROOT = Path(__file__).parent.parent
@@ -101,23 +102,30 @@ def test_an_integer_out_of_range_in_a_pin_is_an_invalid_packet() -> None:
         gg.admit(TEXT, SCHEMA, CANDS, pin=_pin(groundgate_pin=2**60))
 
 
-def _stored(root: Path, source: bytes = TEXT.encode()) -> tuple[FolderStore, str]:
-    """A store with a reading of a text file, and a packet whose pin names ``source``."""
+def _stored(
+    root: Path,
+    source: bytes | None = None,
+    *,
+    edition: str | None = "2024 revision 2",
+    text: str = TEXT,
+) -> tuple[FolderStore, str]:
+    """A store with a reading and a pin. The pin can name other source bytes."""
     root.mkdir(parents=True)
     path = root / "doc.txt"
-    path.write_bytes(TEXT.encode())
+    data = text.encode()
+    path.write_bytes(data)
     store = FolderStore(root / "store")
     reading, _ = put_reading(store, path)
-    pin = _pin(source_sha256=source_digest(source))
-    k, _ = admit_packet(store, TEXT, SCHEMA, CANDS, reading=reading, pin=pin)
+    pin = _pin(source_sha256=source_digest(data if source is None else source), edition=edition)
+    k, _ = admit_packet(store, text, SCHEMA, CANDS, reading=reading, pin=pin)
     return store, k
 
 
 def test_the_packet_names_the_pin_and_verify_reads_it(tmp_path: Path) -> None:
-    store, k = _stored(tmp_path / "s")
+    store, k = _stored(tmp_path / "s", edition="Fee")
     with store:
         packet = load_packet(store, k)
-        assert packet.pin == _pin(source_sha256=source_digest(TEXT.encode()))
+        assert packet.pin == _pin(source_sha256=source_digest(TEXT.encode()), edition="Fee")
         assert packet.receipt["pin"]["source_sha256"] == source_digest(TEXT.encode())
         assert gg.verify(packet.receipt, packet.text, packet.schema, packet.candidates,
                          **packet.inputs()).ok  # fmt: skip
@@ -127,11 +135,75 @@ def test_the_packet_names_the_pin_and_verify_reads_it(tmp_path: Path) -> None:
 
 
 def test_store_check_finds_a_pin_whose_bytes_do_not_match(tmp_path: Path) -> None:
-    store, k = _stored(tmp_path / "s", SOURCE)  # the pin names other bytes than the source
+    store, k = _stored(tmp_path / "s", SOURCE, edition="Fee")
     with store:
         findings = check(store).findings
         assert len(findings) == 1
         assert f"the packet {k}" in findings[0] and "has other bytes" in findings[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "edition"),
+    [
+        (TEXT, "Fee\t$90"),
+        (TEXT, "  FEE   $90  "),
+        (TEXT, None),
+        (TEXT + "Révision 2\n", "RE\u0301VİSION 2"),
+    ],
+    ids=["exact", "normalized", "null", "unicode"],
+)
+def test_store_check_accepts_the_edition(tmp_path: Path, text: str, edition: str | None) -> None:
+    store, _ = _stored(tmp_path / "s", edition=edition, text=text)
+    with store:
+        assert check(store).findings == []
+
+
+def test_the_edition_form_puts_the_text_in_nfc() -> None:
+    marker = _edition_form("Révision 2")
+    assert marker in _edition_form("Page 1\nRE\u0301VISION   2\n")
+    assert _edition_form("Re\u0301vision") == _edition_form("Révision")
+
+
+def test_store_check_reports_a_missing_edition(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "s"
+    _, k = _stored(root)
+    assert main(["store", "check", "--store", str(root / "store")]) == 1
+    findings = capsys.readouterr().out.splitlines()
+    assert f"finding: the packet {k}: edition_marker_missing:" in findings[0]
+    assert findings[-1].endswith("1 findings")
+
+
+def test_store_check_compares_the_edition_with_each_reading(tmp_path: Path) -> None:
+    store, k = _stored(tmp_path / "s", edition="Fee")
+    with store:
+        manifest = json.loads(store.get("packet@1", k))
+        reading = json.loads(store.get("reading@2", manifest["reading"]))
+        reading["text"] = store.put("text@1", b"Charge\t$90\n")
+        other = store.put("reading@2", gg.jcs(reading).encode())
+        manifest["reading"] = [manifest["reading"], other]
+        packet = store.put("packet@1", gg.jcs(manifest).encode())
+        findings = check(store).findings
+    assert len(findings) == 1
+    assert f"the packet {packet}: edition_marker_missing:" in findings[0]
+    assert f"the reading {other}" in findings[0]
+
+
+def test_a_missing_edition_keeps_the_stored_receipt_from_main(tmp_path: Path) -> None:
+    store, k = _stored(tmp_path / "s")
+    with store:
+        manifest = json.loads(store.get("packet@1", k))
+        receipt = store.get("receipt@1", manifest["receipt"])
+    # SHA-256 of the stored receipt bytes on f1524eec.
+    expected = "fc75457f864fc8370ca28bd1708c9c6fac37e66a793125d720f855a689464805"
+    assert sha256(receipt).hexdigest() == expected
+
+
+def test_store_check_skips_the_edition_without_a_reading(tmp_path: Path) -> None:
+    with FolderStore(tmp_path / "store") as store:
+        admit_packet(store, TEXT, SCHEMA, CANDS, pin=_pin())
+        assert check(store).findings == []
 
 
 def test_forget_keeps_the_pin(tmp_path: Path) -> None:
@@ -139,6 +211,7 @@ def test_forget_keeps_the_pin(tmp_path: Path) -> None:
     with store:
         states = {kind: state for kind, _, state, _ in forget_packet(store, k, "test")}
         assert states["source@1"] == "deleted" and "pin@1" not in states
+        assert states["text@1"] == "deleted"
         assert check(store).findings == []  # no bytes to compare after forget
 
 

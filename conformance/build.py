@@ -9694,6 +9694,57 @@ REVIEW_API.append({
     ]},
 })  # fmt: skip
 
+# The texts of the references of a task (#702). The document response gives the text of each
+# reference that a choice of the body cites, so a client reads the evidence span of the choice
+# against that text. Each expected list is written by hand: one entry for each id, in code point
+# order of the id. The document text is "Unrelated main document.", and the reference
+# "price-list" is "Limit: $7,000 or $8,000.": $7,000 is at bytes 7 to 13, and $8,000 is at bytes
+# 17 to 23. The same offsets of the document give "ed mai" and "cument".
+PRICE_LIST = {"id": "price-list", "text": "Limit: $7,000 or $8,000.", "sha256": api_key("8")}
+RATES = {"id": "rates", "text": "Rate: 5 % (€ 12)."}
+UNUSED = {"id": "unused", "text": "No choice cites this text."}
+
+
+def in_ref(choice: dict[str, Any], ref: str, start: int, end: int) -> dict[str, Any]:
+    return {**choice, "evidence": {"start": start, "end": end}, "source": "reference", "ref": ref}
+
+
+def references_vector(name: str, description: str, body: dict[str, Any] | None,
+                      references: list[dict[str, Any]],
+                      expected: list[dict[str, str]]) -> None:  # fmt: skip
+    REVIEW_API.append({"name": f"references-{name}", "kind": "references",
+                       "description": description, "body": body, "references": references,
+                       "expected": {"references": expected}})  # fmt: skip
+
+
+references_vector("01-one-reference", "Two choices cite the same reference. The response gives "
+                  "its text one time, and each span of a choice is in UTF-8 bytes of that text.",
+                  {**REVIEW_BODY, "choices": [in_ref(REVIEW_BODY["choices"][0], "price-list", 7, 13),
+                                              in_ref(REVIEW_BODY["choices"][1], "price-list", 17, 23)],
+                   "places": []},
+                  [PRICE_LIST, UNUSED],
+                  [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."}])  # fmt: skip
+references_vector("02-two-references", "A choice of the document gives no text. Two choices "
+                  "cite two references, and the list is in code point order of the id, not in "
+                  "the order of the choices or of the packet. A reference that no choice cites "
+                  "is not in the list. The response gives only the id and the text.",
+                  {**REVIEW_BODY, "choices": [
+                      in_ref(REVIEW_BODY["choices"][0], "rates", 6, 9),
+                      REVIEW_BODY["choices"][1],
+                      in_ref({**REVIEW_BODY["choices"][1], "choice": 3}, "price-list", 7, 13)]},
+                  [UNUSED, RATES, PRICE_LIST],
+                  [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."},
+                   {"ref": "rates", "text": "Rate: 5 % (€ 12)."}])  # fmt: skip
+references_vector("03-document-only", "Each choice cites the document, so the list is empty.",
+                  REVIEW_BODY, [PRICE_LIST], [])  # fmt: skip
+references_vector("04-blind", "A blind task has no body. The list is empty, also when the "
+                  "packet has references: the response tells nothing of the proposed evidence.",
+                  None, [PRICE_LIST, RATES], [])  # fmt: skip
+references_vector("05-model-text", "A model text task has no choice, so the list is empty.",
+                  {**REVIEW_BODY, "item": "model_text", "template": "model_text@1",
+                   "choices": [], "model_text": {"statements": 2}},
+                  [PRICE_LIST], [])  # fmt: skip
+
 # The group of an actor (SPEC §4.20, #703). Each blind task of a packet is a group, and the other
 # tasks of the API of the packet are the review group. The letters stand for the task IDs. The
 # expected group is written by hand from the three steps, in the order of ``tasks``.
