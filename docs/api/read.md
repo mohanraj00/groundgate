@@ -67,11 +67,37 @@ than 12 points above that place wins. If it gives no place, or the page has a ro
 270 degrees, the title must match one run of lines on the page. A line is in at most one heading, and a bookmark below level 6 gives no
 heading. A bookmark with no match, or with a destination that the reader cannot find, gives no
 heading and no error. An outline with more than 16,384 entries gives no headings, and a page
-whose matching looks at more than 1,048,576 runs gives no headings. The rule is in
+whose matching looks at more than 1,048,576 runs gives no headings. A chain of more than 32
+indirect references, as two objects that name each other, gives no object. The rule is in
 `read/pdf_outline.py`.
 
 A heading is information only: the text, the word boxes and the digest of the text do not
 change. A PDF with no bookmarks gives no headings, as before.
+
+## Header cells of a PDF table
+
+`read_document` gives each `cell` node a `header` member. A PDF reader cell gets it only from the
+tagged structure of the PDF, the `TH` and `TD` elements that the author wrote (#827). The reader
+never infers it from the layout.
+
+| Cell | `header` |
+|---|---|
+| Each character of each word is in a `TH` element | `true` |
+| Each character of each word is in a `TD` element | `false` |
+| Characters of `TH` and of `TD`, or a character with no `MCID`, in an `Artifact`, in a form XObject or on a page with no `StructParents` | `null` |
+| A PDF with no tags, or a cell with no text | `null` |
+
+The page `StructParents` and the `ParentTree` give the element of each `MCID`. The nearest `TH`
+or `TD` at or above that element counts, after the `RoleMap`, and a `Table` element or the root
+ends the search. The walk keeps a list, not the call stack, and stops at a depth of 256 and at
+1,048,576 resolved objects, and it follows at most 32 indirect references for one object. A
+malformed tree, a cycle or a limit gives `null` for each cell of
+the document, never an error and never a part of the marks. The rule is in `read/pdf_tags.py`.
+
+The mark is information only: the text, the word boxes and the digest of the text do not
+change. The `document@1` object of a tagged PDF with a table changes, because its cells now have
+marks, so its digest changes too. With the marks, the structure reader can read a PDF table by
+its row labels and column headers, and the runner sends the header rows of a table that it splits.
 
 ## Limits
 

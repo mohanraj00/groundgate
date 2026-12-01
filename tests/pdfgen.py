@@ -6,6 +6,9 @@ Line = tuple[float, float, str] | tuple[float, float, str, float]  # x, y, text[
 # A bookmark: its level from 1, its title, the 0-based page and the top (None: /Fit). A
 # page past the last page names an object that is not a page.
 Mark = tuple[int, str, int, float | None]
+# The tag of a line: None (no marked content), "Artifact", a structure type such as "TH", or
+# "TH/Span" (a Span element in a TH element). Each element is in one Table element.
+Tag = str | None
 
 
 def _string(text: str) -> bytes:
@@ -23,12 +26,18 @@ def make_pdf(
     drawings: list[bytes] | None = None,
     outline: list[Mark] | None = None,
     named: bool = False,
+    tags: list[list[Tag]] | None = None,
+    roles: dict[str, str] | None = None,
+    cycle: bool = False,
 ) -> bytes:
     """Draw in displayed page coordinates, including when the page has a rotation.
 
     ``drawings`` holds raw content-stream operators for each page, such as rules of a table.
     ``outline`` gives bookmarks in outline order. With ``named``, each bookmark has a GoTo
     action to a named destination in the name tree, else an explicit destination.
+    ``tags`` gives a tag for each line of each page and makes a tagged PDF: a structure tree,
+    a ``RoleMap`` from ``roles`` and a ``ParentTree``. With ``cycle``, the outer element of each
+    "X/Y" tag has the inner element as its parent, so the parent chain has a cycle.
     """
     width, height = page_size
     media = (height, width) if rotation in (90, 270) else (width, height)
@@ -45,11 +54,17 @@ def make_pdf(
     ]
     kids = []
     for page, lines in enumerate(pages):
+        marked = tags[page] if tags else [None] * len(lines)
         stream = (drawings[page] if drawings else b"") + b"".join(
-            b"BT /F1 %g Tf %g %g Td " % (line[3] if len(line) > 3 else size, line[0], line[1])
-            + _string(line[2])
-            + b" Tj ET\n"
-            for line in lines
+            _marked(
+                b"BT /F1 %g Tf %g %g Td " % (line[3] if len(line) > 3 else size, line[0], line[1])
+                + _string(line[2])
+                + b" Tj ET",
+                tag,
+                sum(1 for t in marked[:k] if t not in (None, "Artifact")),
+            )
+            + b"\n"
+            for k, (line, tag) in enumerate(zip(lines, marked, strict=True))
         )
         stream = transforms[rotation] + stream
         objects.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"endstream")
@@ -58,6 +73,7 @@ def make_pdf(
             b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %g %g] " % media
             + (b"/CropBox [%g %g %g %g] " % crop_box if crop_box else b"")
             + (b"/Rotate %d " % rotation if rotation else b"")
+            + (b"/StructParents %d " % page if tags else b"")
             + b"/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>" % content
         )
         kids.append(len(objects))
@@ -67,6 +83,8 @@ def make_pdf(
     )
     if outline:
         objects[0] = _outline(objects, outline, kids, named)
+    if tags:
+        objects[0] = objects[0][:-2] + _structure(objects, tags, roles or {}, cycle) + b">>"
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
     for i, body in enumerate(objects, 1):
@@ -196,3 +214,45 @@ def _outline(objects: list[bytes], marks: list[Mark], kids: list[int], named: bo
         pairs = b" ".join(b"(d%04d) " % k + dest(m[2], m[3]) for k, m in enumerate(marks))
         catalog += b"/Names << /Dests << /Names [" + pairs + b"] >> >> "
     return catalog + b">>"
+
+
+def _marked(text: bytes, tag: Tag, mcid: int) -> bytes:
+    if tag is None:
+        return text
+    if tag == "Artifact":
+        return b"/Artifact BMC " + text + b" EMC"
+    return b"/%s << /MCID %d >> BDC " % (tag.split("/")[-1].encode(), mcid) + text + b" EMC"
+
+
+def _structure(
+    objects: list[bytes], tags: list[list[Tag]], roles: dict[str, str], cycle: bool
+) -> bytes:
+    """Append the structure tree of ``tags`` and give the catalog entries that name it."""
+    root = len(objects) + 1
+    table = root + 1
+    objects += [b"", b""]  # the root and the table, filled in below
+    parents = []
+    for page in tags:
+        refs = []
+        for tag in page:
+            if tag in (None, "Artifact"):
+                continue
+            outer, _, inner = tag.rpartition("/")
+            if outer:
+                first, second = len(objects) + 1, len(objects) + 2
+                up = second if cycle else table
+                objects.append(b"<< /S /%s /P %d 0 R >>" % (outer.encode(), up))
+                objects.append(b"<< /S /%s /P %d 0 R >>" % (inner.encode(), first))
+                refs.append(second)
+            else:
+                objects.append(b"<< /S /%s /P %d 0 R >>" % (inner.encode(), table))
+                refs.append(len(objects))
+        parents.append(b"[%s]" % b" ".join(b"%d 0 R" % r for r in refs))
+    nums = b" ".join(b"%d %s" % (k, arr) for k, arr in enumerate(parents))
+    role_map = b" ".join(b"/%s /%s" % (k.encode(), v.encode()) for k, v in roles.items())
+    objects[root - 1] = (
+        b"<< /Type /StructTreeRoot /K %d 0 R /RoleMap << %s >> /ParentTree << /Nums [%s] >> >>"
+        % (table, role_map, nums)
+    )
+    objects[table - 1] = b"<< /S /Table /P %d 0 R >>" % root
+    return b"/MarkInfo << /Marked true >> /StructTreeRoot %d 0 R " % root
