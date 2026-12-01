@@ -63,7 +63,7 @@ from typing import Any
 
 from .labels import QUESTIONS
 from .resolve import CORRECTIONS, VERDICTS
-from .serve import MAX_BODY, MAX_PARTS, ROLES, Refused, Review, _printable
+from .serve import MAX_BODY, MAX_PARTS, ROLES, Refused, Review, ReviewCache, _printable
 from .tasks import DEFAULT_POLICY, check_policy
 
 __all__ = [
@@ -602,8 +602,11 @@ def check_body(body: object, blind: bool = False) -> dict[str, Any]:
 
 class Service:
     """The operations of the review API on the store in the folder ``root``. Each call opens
-    the store, reads it again, and closes it, so the service holds no task, no queue and no log
-    lock between two requests. ``auth`` is the issuers or the static token. ``id_key`` is the
+    the store, reads it again, and closes it, so the service holds no queue, no answer and no
+    log lock between two requests. It keeps a ``ReviewCache``: the task and model text objects
+    and each packet decided again, each under its store key, so a request reads only the
+    objects that are new since the last request (#697). The caller holds one lock around each
+    call, as ``server`` does. ``auth`` is the issuers or the static token. ``id_key`` is the
     key of the task IDs: without it, the service makes a random key, so a task ID is good only
     while this service runs."""
 
@@ -623,6 +626,7 @@ class Service:
         if id_key is not None and len(id_key) < ID_KEY_BYTES:
             raise ValueError(f"the key of the task IDs must have {ID_KEY_BYTES} bytes or more")
         self._id_key = secrets.token_bytes(ID_KEY_BYTES) if id_key is None else id_key
+        self._cache = ReviewCache()  # a store key names each entry (#697)
 
     @property
     def policy(self) -> dict[str, Any]:
@@ -635,8 +639,8 @@ class Service:
             return check_static(authorization, self.auth)
         return check_claim(authorization, self.auth, int(self._clock().timestamp()))
 
-    def _review(self, store: Any, actor: str, only: list[str] | None = None) -> Review:
-        return Review(store, actor, self._policy, clock=self._clock, only=only, page=False)
+    def _review(self, store: Any, actor: str) -> Review:
+        return Review(store, actor, self._policy, clock=self._clock, page=False, cache=self._cache)
 
     def skipped(self) -> list[str]:
         """A line for each packet of the store that gives no task, as ``Review.skipped``."""
