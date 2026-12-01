@@ -48,6 +48,30 @@ An `Extracted` with these members:
 - `ocr`: the tesseract version when OCR read a page, otherwise `None`.
 - `completeness`: `status` (`complete`, `partial` or `no_text`) and the `missing` pages.
 
+## Headings of a PDF
+
+`read` gives text and word boxes, and no heading. The headings of a PDF come from
+[`read_document`](read-document.md) as `heading` nodes, and `groundgate.passage.document_outline`
+turns them into the outline of a packet (SPEC §4.17). The sources:
+
+| Source | Gives headings |
+|---|---|
+| The document outline (the bookmarks) | Yes, from 1.1.0 (#805). |
+| The tagged structure (heading tags) | No. |
+| A layout rule (font size, bold lines) | No. |
+
+A bookmark gives a heading only when one to three consecutive lines of a prose block on the page
+of its destination are equal to its title, after NFC, the ligatures of the reader and whitespace
+collapse. If the destination gives a place on the page, the highest match that does not end more
+than 12 points above that place wins. If it gives no place, or the page has a rotation of 90 or
+270 degrees, the title must match one run of lines on the page. A line is in at most one heading, and a bookmark below level 6 gives no
+heading. A bookmark with no match, or with a destination that the reader cannot find, gives no
+heading and no error. An outline with more than 16,384 entries gives no headings. The rule is in
+`read/pdf_outline.py`.
+
+A heading is information only: the text, the word boxes and the digest of the text do not
+change. A PDF with no bookmarks gives no headings, as before.
+
 ## Limits
 
 Each reader counts the parts of a document that it knows, for example the decoded bytes and the

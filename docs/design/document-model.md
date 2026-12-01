@@ -46,7 +46,7 @@ I choose A. It adds structure and keeps one text.
 - **PDF** (`read/pdf.py`). Words come with boxes in PDF points from the top-left. A page ends with
   `"\n\f"`, a block with a blank line and a cell with a tab. `_tables` builds the rows of a table
   from the height of the text lines, and `grid` gives the cells of a ruled table (#332). The
-  reader does not read font sizes, so it finds no headings.
+  reader does not read font sizes. Its headings come only from the bookmarks (#805).
 - **Text and Markdown.** The reader decodes the bytes and gives the text with no structure.
 - **Layout** (`read/layout.py`, `groundgate_layout` 0.1). Pages and words, each with UTF-8 byte
   offsets into the text. `Layout.locate(start, end)` gives one box for each line of a span.
@@ -149,7 +149,7 @@ heading levels.
 
 | Basis | Meaning | Sources |
 |---|---|---|
-| `markup` | The source marks the node: an element, a style or a cell. | HTML, XML, DOCX, XLSX |
+| `markup` | The source marks the node: an element, a style, a cell or a bookmark. | HTML, XML, DOCX, XLSX, PDF |
 | `rules` | The page draws the rules of the table, and `grid` found the cells (#332). | PDF |
 | `layout` | The reader inferred the node from positions, font sizes or blank lines. | PDF, OCR, text |
 
@@ -160,7 +160,7 @@ heading levels.
 | Other XML | none | the block elements of `markup.py` | none | only the HTML table names |
 | DOCX (#529) | the heading styles | paragraphs | numbered paragraphs | tables |
 | XLSX (#529) | the sheet name | none | none | one table for each sheet |
-| PDF text layer | none in `document@1` | text blocks (`layout`) | none | rows and cells from `_tables` (`layout`) or `grid` (`rules`) |
+| PDF text layer | the lines that a bookmark title matches (`markup`, #805) | text blocks (`layout`) | none | rows and cells from `_tables` (`layout`) or `grid` (`rules`) |
 | OCR (#7) | none | the blocks of the engine (`layout`) | none | none in the first version |
 | Text and Markdown | none | blocks between blank lines (`layout`) | none | none |
 
@@ -168,7 +168,8 @@ A `markup` node says what the author marked, not what the content is. A page can
 place its parts, or a styled `div` as a heading. A hidden element gives no node, because the
 reader drops its text already.
 
-PDF headings from font size are a guess. I do not put them in the first version. They can come
+PDF headings from font size are a guess. I do not put them in the first version. A bookmark
+is not a guess: the author made it, and its title must match the lines (`docs/api/read.md`). They can come
 later as `layout` headings, and the runner can use them, but they stay information only.
 
 ### 5.2 Information only
