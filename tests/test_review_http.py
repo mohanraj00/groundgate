@@ -816,6 +816,9 @@ def test_a_task_key_is_no_task_id(served: Served, monkeypatch: pytest.MonkeyPatc
         response = call(method, path, body)
         return *error(response), json.loads(response[2])["error"]["message"], list(reads)
 
+    # The service keeps the objects that it read (#697), so the first request reads more. After
+    # it, the work of a request does not depend on the key in the request.
+    call("GET", "/v1/tasks")
     seen = []
     for key in (tasks["net_income"], tasks["revenue"], k, "sha256:" + "0" * 64):
         seen.append([
@@ -1522,7 +1525,16 @@ def test_the_service_keeps_no_state_outside_the_store(tmp_path: Path) -> None:
         assert answered == "choose"
         assert call("POST", "/v1/answers", body)[0] == 201
     assert [r["verdict"] for r in records(root, k)] == ["unsure", "choose", "unsure"]
-    assert vars(service).keys() == {"root", "auth", "_policy", "_clock", "_id_key"}
+    assert vars(service).keys() == {"root", "auth", "_policy", "_clock", "_id_key", "_cache"}
+    # the cache: a key of the store names each entry, and it holds no answer (#697)
+    with FolderStore(root) as store:
+        listed = set(store.object_keys()[0])
+    cache = service._cache
+    assert vars(cache).keys() == {"objects", "docs"}
+    assert cache.objects and set(cache.objects) <= listed
+    assert {name[0] for name in cache.docs} == {k}
+    for pk, task_keys, model_texts, page in cache.docs:
+        assert {pk, *task_keys, *model_texts} <= listed and page is False
 
 
 def test_service_policy_returns_a_copy(tmp_path: Path) -> None:

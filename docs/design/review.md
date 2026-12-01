@@ -662,10 +662,16 @@ the contract: the operations, the errors and the claim check. This section gives
   package. The issuer and the service share the secret. A signature with a public key needs a
   package. If a user needs one, it goes behind an extra in a later release.
 - **No state outside the store.** The service opens the store for each request and closes it.
-  It holds no queue and no log lock between two requests, so the CLI and the API work on one
-  store. The cost: each request reads each object of the store to find the model texts, and a
-  list request decides each packet again. A cache is permitted later only if a store key names
-  each entry, because an object never changes.
+  It holds no queue, no answer and no log lock between two requests, so the CLI and the API
+  work on one store. It keeps a cache in which a store key names each entry, because an object
+  never changes (#697). The cache holds the task and model text objects that a request read,
+  and each packet decided again, under the packet key and the keys of its tasks and model
+  texts. So a request lists the objects two times, reads only the objects that are new, and
+  decides only a packet whose tasks or model texts changed. The answer logs are read again for
+  each request. An entry of a packet records each object that its decision got from the
+  store. If one of them leaves the store, for example after a `forget`, the next request
+  decides the packet again, and the packet then gives no task. An object that the store no
+  longer lists leaves the cache.
 - **An audit task is blind.** On the page, an audit task shows its value, and the person
   confirms it (section 8). #643 changed what counts as a label: a person who saw the proposed
   value gives no label for a bound. So the API gives an audit task with no value, and takes
@@ -683,9 +689,10 @@ the contract: the operations, the errors and the claim check. This section gives
   HMAC is random for each start of the service. It is not state: it comes from no store and
   goes to none, and a client reads the list again after a new start. The service never looks
   for the ID of a request in the store: it makes the ID of each task and compares. A lookup by
-  a key would let the time of a `not_found` tell if the key is in the store. The cost is a
-  full read of the store for each request (#697), and a client that cannot name a packet or a
-  log entry. A client that needs them reads the store.
+  a key would let the time of a `not_found` tell if the key is in the store. The cache does
+  not change this: the work of a request depends on the store and on the earlier requests, not
+  on the ID in the request. The cost is a client that cannot name a packet or a log entry. A
+  client that needs them reads the store.
 - **No response gives an index of the receipt.** The receipt sorts its decisions by the digest
   of the candidate. So the indexes of the choices of a review task tell where the candidate of
   a blind task of the same packet is in that order, and a person can test a guess against
