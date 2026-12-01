@@ -10,7 +10,8 @@ element of each ``MCID``: the page's ``StructParents`` number selects an array o
   ``header: false`` when each is in a ``TD`` element. The nearest ``TH`` or ``TD`` above the
   element of the ``MCID`` counts, after the ``RoleMap``.
 - A cell with characters of ``TH`` and of ``TD``, or with a character that has no ``MCID``, in an
-  ``Artifact``, in a form XObject or on a page with no ``StructParents``, gets null.
+  ``Artifact`` at any level of the marked content, in a form XObject or on a page with no
+  ``StructParents``, gets null.
 - The walk of the tree keeps a list, not the call stack, has a depth and a node limit, and stops
   at a cycle. A malformed tree, a cycle or a limit gives no tags for the document: each cell gets
   null, as a PDF with no tags does. It never gives an error or a part of the marks.
@@ -23,9 +24,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any, BinaryIO
 
-from .pdf_outline import resolve
+from .pdf_outline import MAX_REFS, resolve
 
 MAX_NODES = 2**20  # the objects that the walk of one document resolves
+MAX_MEMBERS = 2**23  # the ParentTree array members that the walk reads, also when keys repeat
 MAX_DEPTH = 256  # the depth of the number tree, of a parent chain and of marked content
 MAX_ROLES = 32  # the steps of one RoleMap chain
 CELL_KINDS = ("TH", "TD")
@@ -68,14 +70,29 @@ class _Walk:
     def __init__(self, catalog: dict[str, Any]) -> None:
         self.catalog = catalog
         self.nodes = 0
+        self.members = 0
         self.memo: dict[int, str] = {}  # element object id -> "TH", "TD" or ""
         self.roles: dict[str, Any] = {}
 
     def resolve(self, x: Any) -> Any:
+        """``x`` with its indirect references resolved. A chain of more than ``MAX_REFS``
+        references, as a cycle, makes the tree malformed, so no value is lost in silence."""
+        from pdfminer.pdftypes import PDFObjRef
+
+        self.charge()
+        for _ in range(MAX_REFS):
+            if not isinstance(x, PDFObjRef):
+                return x
+            x = x.resolve()
+        if isinstance(x, PDFObjRef):
+            raise _Malformed("reference chain")
+        return x
+
+    def charge(self) -> None:
+        """Count one resolved object. Above ``MAX_NODES`` the tree is malformed."""
         self.nodes += 1
         if self.nodes > MAX_NODES:
             raise _Malformed("node limit")
-        return resolve(x)
 
     def kinds(self) -> dict[TagKey, str]:
         root = self.resolve(self.catalog.get("StructTreeRoot"))
@@ -93,6 +110,9 @@ class _Walk:
             if not isinstance(array, list):
                 continue  # the parent of an object, not of marked content
             for mcid, element in enumerate(array):
+                self.members += 1  # each member, also when keys repeat and name one array
+                if self.members > MAX_MEMBERS:
+                    raise _Malformed("member limit")
                 if element is None or _null(element):
                     continue
                 kind = self.kind(element)
@@ -230,9 +250,9 @@ def device_class() -> type:
         def key(self) -> TagKey | None:
             if self.over or self.figures or self.parents is None:
                 return None
-            for name, mcid in reversed(self.marked):
-                if name == "Artifact":
-                    return None
+            if any(name == "Artifact" for name, _ in self.marked):
+                return None  # an Artifact at any level, also around an MCID
+            for _, mcid in reversed(self.marked):
                 if mcid is not None:
                     return self.parents, mcid
             return None

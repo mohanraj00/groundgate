@@ -84,15 +84,15 @@ never infers it from the layout.
 |---|---|
 | Each character of each word is in a `TH` element | `true` |
 | Each character of each word is in a `TD` element | `false` |
-| Characters of `TH` and of `TD`, or a character with no `MCID`, in an `Artifact`, in a form XObject or on a page with no `StructParents` | `null` |
+| Characters of `TH` and of `TD`, or a character with no `MCID`, in an `Artifact` at any level, in a form XObject or on a page with no `StructParents` | `null` |
 | A PDF with no tags, or a cell with no text | `null` |
 
 The page `StructParents` and the `ParentTree` give the element of each `MCID`. The nearest `TH`
 or `TD` at or above that element counts, after the `RoleMap`, and a `Table` element or the root
 ends the search. The walk keeps a list, not the call stack, and stops at a depth of 256 and at
-1,048,576 resolved objects, and it follows at most 32 indirect references for one object. A
-malformed tree, a cycle or a limit gives `null` for each cell of
-the document, never an error and never a part of the marks. The rule is in `read/pdf_tags.py`.
+1,048,576 resolved objects and at 8,388,608 `ParentTree` array members read. It follows at most
+32 indirect references for one object. A malformed tree, a cycle, a reference chain that does not end or a limit gives `null`
+for each cell of the document, never an error and never a part of the marks. The rule is in `read/pdf_tags.py`.
 
 The mark is information only: the text, the word boxes and the digest of the text do not
 change. The `document@1` object of a tagged PDF with a table changes, because its cells now have

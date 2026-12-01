@@ -177,7 +177,11 @@ def test_the_walk_of_the_tree_stops_at_a_cycle() -> None:
         pdf_tags._Walk({"StructTreeRoot": ref[1]}).kinds()
     doc.objects[3] = {"Nums": [0, [ref[5], None, ref[1]]]}
     assert pdf_tags._Walk({"StructTreeRoot": ref[1]}).kinds() == {(0, 0): "TH"}
-    for cyclic in ({"Nums": [0, [ref[8]]]}, {"Nums": [0, [ref[5]]], "Kids": [ref[8]]}):
+    for cyclic in (
+        {"Nums": [0, [ref[8]]]},
+        {"Nums": [0, [ref[5]]], "Kids": [ref[8]]},
+        {"Nums": [0, [ref[5]], 1, ref[8]]},  # a good TH array, then a value that never resolves
+    ):
         doc.objects[3] = cyclic  # a reference cycle ends, as a malformed tree
         with pytest.raises(pdf_tags._Malformed):
             pdf_tags._Walk({"StructTreeRoot": ref[1]}).kinds()
@@ -191,6 +195,40 @@ def test_the_walk_of_the_tree_stops_at_a_cycle() -> None:
     walk.roles = {"A": LIT("B"), "B": LIT("A")}  # a RoleMap with a cycle
     with pytest.raises(pdf_tags._Malformed):
         walk.role(LIT("A"))
+
+
+def test_each_member_of_a_repeated_array_counts_to_the_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    doc = _Doc({})
+    ref = {n: PDFObjRef(doc, n) for n in range(1, 6)}  # type: ignore[arg-type]
+    doc.objects.update({
+        1: {"Type": LIT("StructTreeRoot"), "ParentTree": ref[2]},
+        2: {"Nums": [k for n in range(50) for k in (n, ref[3])]},  # 50 keys name one array
+        3: [None] * 100,
+    })  # fmt: skip
+    assert pdf_tags._Walk({"StructTreeRoot": ref[1]}).kinds() == {}
+    monkeypatch.setattr(pdf_tags, "MAX_MEMBERS", 1000)  # 50 x 100 members are above it
+    with pytest.raises(pdf_tags._Malformed):
+        pdf_tags._Walk({"StructTreeRoot": ref[1]}).kinds()
+
+
+def test_an_artifact_around_an_mcid_gives_no_key() -> None:
+    from pdfminer.pdfinterp import PDFResourceManager
+
+    device = pdf_tags.device_class()(PDFResourceManager())
+    device.parents, device.marked, device.over, device.figures = 0, [], 0, 0
+    device.begin_tag(LIT("Span"), {"MCID": 0})
+    assert device.key() == (0, 0)
+    device.end_tag()
+    device.begin_tag(LIT("Artifact"))
+    device.begin_tag(LIT("Span"), {"MCID": 0})  # /Artifact BMC /Span <</MCID 0>> BDC
+    assert device.key() is None
+    device.end_tag()
+    device.end_tag()
+    device.begin_tag(LIT("Span"), {"MCID": 0})
+    device.begin_tag(LIT("Artifact"))
+    assert device.key() is None
 
 
 def test_read_pdf_reads_the_tree_only_for_nodes(
