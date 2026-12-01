@@ -289,14 +289,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: mohanraj00/entelos
-          ref: refs/tags/v1.0.0
+          ref: refs/tags/v1.1.0
           path: _entelos
           persist-credentials: false
       - name: Check the commit of the release tag
         working-directory: _entelos
         run: |
-          if [ "$(git rev-parse HEAD)" != 90bc414b38bd9ccb8251dcfc1c1bfab3d7e5dc98 ]; then
-            echo 'The commit of entelos v1.0.0 does not match the pin.' >&2
+          if [ "$(git rev-parse HEAD)" != 742bd142b2e708e8635bb64f7b48c35d621c171b ]; then
+            echo 'The commit of entelos v1.1.0 does not match the pin.' >&2
             exit 1
           fi
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
