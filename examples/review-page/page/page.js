@@ -4,7 +4,7 @@
 // passage itself, as text.
 const API = 'groundgate-review/1';
 const MAX_ROWS = 500; // the largest table of the kit
-const CONTEXT = 80; // the bytes of the document on each side of an evidence passage
+const CONTEXT = 80; // the bytes of the text on each side of an evidence passage
 const KIT_STYLES = ['/kit/src/tokens/tokens.css', '/kit/src/styles/page.css'];
 const STATES = { pending: 'Pending', passed: 'Passed', failed: 'Failed', unknown: 'Unknown' };
 const token = location.hash.slice(1);
@@ -19,8 +19,8 @@ let current = null;
 // task and sends no second answer, so a response always belongs to the task on the page.
 let busy = false;
 const WAIT = 'The page waits for the response to your answer.';
-const NO_PASSAGE = 'The page cannot show the passage of this value. Its evidence is not in the text of the '
-  + 'document. It can be in a reference text, and the API gives the text of the document only.';
+const NO_PASSAGE = 'The page cannot show the passage of this value. The API gives no text for the source '
+  + 'of its evidence.';
 
 // The page clips a message and a cell of the list. It never clips a text that tells one value
 // or one task from another: an option, a choice, a question, a definition, or a task heading.
@@ -154,7 +154,7 @@ async function loadQueue() {
   });
 }
 
-// The passage of a span of the document, with some text on each side. A span is in UTF-8 bytes.
+// The passage of a span of a text, with some text on each side. A span is in UTF-8 bytes.
 function passage(parent, data, { start, end }) {
   let from = Math.max(0, start - CONTEXT);
   let to = Math.min(data.length, end + CONTEXT);
@@ -174,6 +174,8 @@ async function open(entry, number) {
   const [task, source] = await Promise.all([read(`/v1/tasks/${entry.task}`), read(`/v1/tasks/${entry.task}/document`)]);
   if (busy) return; // an answer started while the page read the task: keep the task on the page
   const data = encoder.encode(source.text);
+  // The text of each reference that a choice cites (#702), by its id.
+  const refs = new Map((source.references ?? []).map((ref) => [ref.ref, encoder.encode(ref.text)]));
   current = { id: entry.task, data, span: null, again: null };
   $('result').replaceChildren();
   const detail = $('detail');
@@ -207,14 +209,18 @@ async function open(entry, number) {
         if (proposed.has(value)) add(row, 'strong', ' (proposed)');
       }
     }
-    // The evidence of a choice can be a span of a reference text, and the API gives the text of
-    // the document only. Each choice names its source. So the page shows a passage only for the
-    // source `document`: the same offsets in the document are other text for another source.
+    // The evidence of a choice can be a span of a reference text. Each choice names its source,
+    // and the document response gives the text of each reference that a choice cites. So the
+    // page reads each span in the text of its source: the same offsets in the document are
+    // other text for a reference.
     choices.forEach((choice, index) => {
       const block = add(detail, 'div', '', { class: 'choice', 'data-choice': String(choice.choice) });
       parts.text(block, `Value ${index + 1}: ${choice.shown}`);
       if (choice.evidence && choice.source === 'document') passage(block, data, choice.evidence);
-      else if (choice.evidence) parts.text(block, NO_PASSAGE, 'caption');
+      else if (choice.evidence && choice.source === 'reference' && refs.has(choice.ref)) {
+        parts.text(block, `In the reference text ${choice.ref}:`, 'caption');
+        passage(block, refs.get(choice.ref), choice.evidence);
+      } else if (choice.evidence) parts.text(block, NO_PASSAGE, 'caption');
       const list = add(block, 'ul', '', { class: 'actions' });
       if (choices.length === 1) action(list, 'answer.confirm', 'Confirm this value');
       else action(list, 'answer.choose', `Choose value ${index + 1}`, { choice: choice.choice });

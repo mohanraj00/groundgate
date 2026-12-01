@@ -5,6 +5,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The passage instruction of `bench/regulatory` asks again for the quote to include the
   heading. #745 dropped these words, and the held-out replies of `bench/regulatory2` and
   `bench/regulatory3` then quoted the section body without its heading line, so the gate
@@ -12,6 +13,11 @@ spec version, and receipts name the spec version they were decided under.
 - `read_document` gives the headings of a PDF from its bookmarks. A bookmark gives a `heading`
   node only when lines of its page are equal to its title, so a passage at a bookmarked heading
   can be admitted. The text of each reading does not change (#805).
+- `read_document` marks a PDF table cell as a header or a data cell from the `TH` and `TD` tags
+  of the PDF, so the structure reader can read a tagged PDF table. A cell with doubt and a PDF
+  with no tags or a malformed tree keep a null mark. The text does not change. The `document@1`
+  object of a tagged PDF with a table changes, and so does its digest. The bookmark and tag
+  reads follow at most 32 indirect references for one object, so a reference cycle ends (#827).
 - The koodam Agent example and its seam test pin koodam `v0.7.0` (commit bd258d0) in place of
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`
@@ -29,6 +35,11 @@ spec version, and receipts name the spec version they were decided under.
   If an object that a packet needs leaves the store, the next request decides the packet
   again. On a store with 100 packets, a task request after the first request reads no object
   (#697).
+- The document response of the review API (`GET /v1/tasks/{task}/document`) has the new member
+  `references`: the id and the text of each reference that a choice of the task cites, in code
+  point order of the id. A client reads the evidence span of a `reference` choice in that text.
+  A blind task gives an empty list. The change is compatible in `groundgate-review/1`, and the
+  example review page now shows the passage of such a choice (#702).
 - A label task of the blind audit stays blind to the order of the audit tasks of its packet. In
   the review API, the label task comes before the ordinary audit task of the same field and
   key, so an actor who got the ordinary audit task never gets the label task after it. The

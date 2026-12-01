@@ -705,8 +705,11 @@ the contract: the operations, the errors and the claim check. This section gives
   number. The service finds the decision, so the record in the store does not change.
 - **A choice names the source of its evidence.** The evidence of a choice can be a span of a
   reference, and the offsets alone do not tell. Each choice has the `source` and the `ref` of
-  its decision. Version 1 gives the document text only, so a client shows a passage only for
-  the source `document`. The text of a reference is not in version 1 (#702).
+  its decision. The document response also gives `references`: the text of each reference
+  that a choice of the task cites, in code point order of the id (#702). A client reads the
+  span of a choice in the text of its source. A blind task gives an empty list, because it
+  has no choice to tell. The list is a new response member, so it is a compatible change in
+  version 1.
 - **A calibrate label task is not in version 1.** It shows its value on purpose, and
   `calibrate label` serves it. An audit task for a closed set is a blind task: its `correct`
   names one option as its `value`, so `answer@1` holds it with no new member (#696). The task

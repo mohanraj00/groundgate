@@ -5,7 +5,8 @@ operations of version 1, and ``server`` puts it behind an HTTP server on 127.0.0
 
 - ``GET /v1/tasks``: the open tasks of the actor, with a page cursor.
 - ``GET /v1/tasks/{task}``: one task, with the statements of a model text.
-- ``GET /v1/tasks/{task}/document``: the text of its document.
+- ``GET /v1/tasks/{task}/document``: the text of its document, and of each reference that a
+  choice cites.
 - ``POST /v1/answers``: one answer.
 
 Each request carries a claim. ``check_claim`` verifies a signed claim against the issuers of
@@ -392,6 +393,28 @@ def _source(
         "source": source if isinstance(source, str) else None,
         "ref": ref if isinstance(ref, str) else None,
     }
+
+
+def reference_texts(
+    body: Mapping[str, Any] | None, references: Sequence[Any] | None
+) -> list[dict[str, str]]:
+    """The ``references`` of a document response (#702): ``{"ref", "text"}`` for each reference
+    of the packet that a choice of ``body`` cites, in code point order of the id. The evidence
+    span of such a choice is in UTF-8 bytes of that text. A blind task has no body, and a
+    model text task has no choice, so each gives an empty list."""
+    cited = {
+        c["ref"]
+        for c in (body or {}).get("choices", ())
+        if c.get("source") == "reference" and isinstance(c.get("ref"), str)
+    }
+    texts = {
+        r["id"]: r["text"]
+        for r in references or ()
+        if isinstance(r, Mapping)
+        and isinstance(r.get("id"), str)
+        and isinstance(r.get("text"), str)
+    }
+    return [{"ref": ref, "text": texts[ref]} for ref in sorted(cited) if ref in texts]
 
 
 def _blind_order(task: Mapping[str, Any]) -> tuple[str, bool, str, bool, str]:
@@ -785,12 +808,19 @@ class Service:
             }
 
     def document(self, actor: str, name: str) -> dict[str, Any]:
-        """GET /v1/tasks/{task}/document: the text of the document of a task."""
+        """GET /v1/tasks/{task}/document: the text of the document of a task, and the text of
+        each reference that a choice of the task cites."""
         from ..store import FolderStore
 
         with FolderStore(self.root) as store:
-            _, _, doc, _, _ = self._one(store, actor, name)
-            return {"api": API, "task": name, "document": doc.document, "text": doc.units.text}
+            _, _, doc, _, view = self._one(store, actor, name)
+            return {
+                "api": API,
+                "task": name,
+                "document": doc.document,
+                "text": doc.units.text,
+                "references": reference_texts(view["body"], doc.packet.references),
+            }
 
     def answer(self, actor: str, body: object) -> dict[str, Any]:
         """POST /v1/answers: check one answer, and append it to the answer log of the actor.

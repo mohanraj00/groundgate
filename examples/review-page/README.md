@@ -96,7 +96,8 @@ origin. It sends each `/v1/` request to the API as it is. The API does each chec
   to a review task and one to an audit task. It needs no browser and no network.
 - `tests/test_review_page_kit_seam.py` loads the page in a headless browser with the pinned
   kit, and answers the two tasks with the buttons of the kit. A second test does the same steps
-  without the kit, and a third test checks a value that cites a reference text. A fourth test
+  without the kit, and a third test checks the passage of a value that cites a reference text
+  (#702). A fourth test
   uses the kit and checks two long values that differ only in their last character: the page
   shows each one in full. On a developer machine, each test skips if no browser with a remote
   debugging pipe is installed, and a test with the kit skips if git cannot get the kit. In CI,
@@ -108,7 +109,7 @@ origin. It sends each `/v1/` request to the API as it is. The API does each chec
 - The page shows the text of the document. It shows no PDF page and no crop of a scan.
 - The page is for one person on one machine. The static token gives one reviewer name.
 - A task ID is good only while the API runs. After a new start, load the page again.
-- The page shows a passage only for evidence in the text of the document. A candidate can cite
-  a reference text of the packet, and the API does not give that text (#702). Each choice of a
-  task names its source. For a choice with a source that is not `document`, the page says that
-  it cannot show the passage.
+- Each choice of a task names the source of its evidence: the document or a reference text of
+  the packet. The page shows the passage of a choice in the text of its source. The document
+  response gives the text of each reference that a choice cites (#702). For a choice with
+  another source, the page says that it cannot show the passage.
