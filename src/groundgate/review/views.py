@@ -25,8 +25,9 @@ def policies(store: Any) -> list[tuple[str, dict[str, Any]]]:
     """Each policy of the views as (key, checked policy), sorted by key: each
     ``review-policy@1`` object of the store that passes the policy check, and the default
     policy. An object that the store cannot read or that fails the check is left out."""
-    from ..store import StoreError, key
+    from ..store import OBJECTS, StoreError, key, need_calls
 
+    need_calls(store, "policies", *OBJECTS)
     found = {key("review-policy@1", jcs(DEFAULT_POLICY).encode("utf-8")): dict(DEFAULT_POLICY)}
     keys, _ = store.object_keys()
     for k in keys:
@@ -49,8 +50,10 @@ def queue_view(store: Any) -> bytes:
     reviewer that gave an answer to the task, so the queue of one reviewer is the tasks that do
     not name it. A packet that ``review serve`` leaves out, and a log that it cannot read, are
     left out here too."""
+    from ..store import LISTING, need_calls
     from .serve import Review, _named
 
+    need_calls(store, "queue_view", *LISTING)
     review = Review(store, "store rebuild", DEFAULT_POLICY, page=False)
     logs = {pk: review._logs(pk) for pk in review.docs}
     queues = []
@@ -147,8 +150,9 @@ def latest_view(store: Any) -> bytes:
     packet of a resolution is stale. The heads are read again after the rows: a packet whose heads
     changed during the build is stale. An object whose members do not match ``resolution@1``
     is left out."""
-    from ..store import StoreError, key
+    from ..store import LISTING, StoreError, key, need_calls
 
+    need_calls(store, "latest_view", *LISTING)
     heads, blind = _log_heads(store)
     rows = set()
     packets = set()  # the packet of each resolution
@@ -195,10 +199,11 @@ def measures_view(store: Any) -> bytes:
     ``skipped`` is the number of skipped lines, because their text can change when only a
     message changes. A splits log that the store cannot read, or that ``read_split`` refuses,
     gives no scope, also if it changes during the build."""
-    from ..store import StoreError
+    from ..store import LISTING, StoreError, need_calls
     from ..store.splits import split_view
     from .measures import measures
 
+    need_calls(store, "measures_view", *LISTING)
     scopes: list[tuple[str | None, str | None]] = [(None, None)]
     names, _ = store.log_names()
     sets = []

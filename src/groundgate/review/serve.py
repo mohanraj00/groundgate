@@ -258,7 +258,9 @@ class Review:
     """The tasks of a store and the queue of one reviewer. Each method takes the request data
     and gives a JSON value, or raises ``Refused``. The caller holds one lock around each call.
 
-    ``store`` is a ``FolderStore``: ``Review`` lists its task objects and answer logs. A packet
+    ``store`` lists its objects and logs, as a ``FolderStore`` does: ``Review`` lists its task
+    objects and answer logs, so a store without ``object_keys``, ``object_bytes`` and
+    ``log_names`` raises ``StoreError`` (#837). A packet
     whose receipt does not match its inputs, or whose input is not in the store, gives no task
     and a line in ``skipped``."""
 
@@ -274,9 +276,10 @@ class Review:
     ) -> None:
         if not isinstance(reviewer, str) or not reviewer.strip():
             raise ValueError("a reviewer name must have a character that is not a space")
-        from ..store import reviewer_key
+        from ..store import LISTING, need_calls, reviewer_key
 
         reviewer_key(reviewer)  # a name that is not NFC or not UTF-8 raises before a write
+        need_calls(store, "Review", *LISTING)
         self.store = store
         self.reviewer = reviewer
         self.policy = check_policy(dict(DEFAULT_POLICY) if policy is None else policy)

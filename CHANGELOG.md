@@ -12,6 +12,12 @@ spec version, and receipts name the spec version they were decided under.
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`
   changes (#839).
+- A review path that lists the store no longer fails with `AttributeError` on a store with the
+  five calls of the `Store` protocol only. `write_tasks`, `write_blind_tasks`, `Review`,
+  `labels_view`, the views and `measures` raise `StoreError` before they read, and the message
+  names each call that the store does not have. The new `Listing` protocol names the three
+  calls (`object_keys`, `object_bytes`, `log_names`), and `docs/design/store.md` §6.1 gives the
+  calls of each path. `FolderStore` has them, so a folder store works as before (#837).
 
 ## 1.0.0 (2026-11-30)
 

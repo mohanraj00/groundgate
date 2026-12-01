@@ -542,9 +542,12 @@ def write_tasks(
     task with the mode ``audit`` for a packet that has a task in the store with another mode
     raises ``ValueError`` before a write. The review API gives each actor one group of the
     tasks of a packet, and a new blind task could go to an actor who got the other tasks
-    (SPEC §4.20)."""
-    from ..store import MAX_BYTES, check_bytes
+    (SPEC §4.20). The store must list its objects, so a store without ``object_keys`` and
+    ``object_bytes`` raises ``StoreError`` before a read (#837)."""
+    from ..store import MAX_BYTES, OBJECTS, check_bytes, need_calls
     from .model_text import FORMAT, check_model_text, model_text_task, stored_model_texts
+
+    need_calls(store, "write_tasks", *OBJECTS)
 
     checked = check_policy(DEFAULT_POLICY if policy is None else policy)
     packet, schema, layout, problems = checked_packet(store, packet_key)
