@@ -34,9 +34,9 @@ with a "slots" list, with exactly one answer per slot. Each answer has "slot" an
 
 For "value" status, include the following members for the kind of the slot.
 - Passage: "heading" is the section number or defined term. "quote" is the entire
-  span from that heading or term to the end of its passage. For a section text
-  request, stop at the end of the section body. Copy the wording and punctuation
-  of the reader text.
+  span from that heading or term to the end of its passage, including the heading.
+  For a section text request, stop at the end of the section body. Copy the wording
+  and punctuation of the reader text.
 - Number: "value" is a decimal string without commas. "unit" is the currency or
   unit stated for the cell, or null. "evidence" is an object with a "value" quote
   from the cell and, if the unit is stated separately, a "unit" quote from the

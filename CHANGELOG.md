@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The passage instruction of `bench/regulatory` asks again for the quote to include the
+  heading. #745 dropped these words, and the held-out replies of `bench/regulatory2` and
+  `bench/regulatory3` then quoted the section body without its heading line, so the gate
+  rejected each one with `PASSAGE_NOT_AT_HEADING`. No published number changes (#804).
 - `read_document` gives the headings of a PDF from its bookmarks. A bookmark gives a `heading`
   node only when lines of its page are equal to its title, so a passage at a bookmarked heading
   can be admitted. The text of each reading does not change (#805).
