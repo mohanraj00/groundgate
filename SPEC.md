@@ -2569,7 +2569,13 @@ and one walk never gives a task two times.
 `definition` is the description of the field in the schema, or null. `options` is the list of
 the options of a closed set field (§2.3) in schema order, and null for each other field. A blind
 task gives it too. The list comes from the schema, not from a candidate, so it tells nothing of
-the proposed value. `answered` is the verdict of
+the proposed value. One case is different (#769). An audit task with a decision is only for an
+admitted value, and for a closed set field with one option the gate can admit only that
+option. So that task and its options together tell the value. `review tasks` makes no audit
+task for such a field, and the service does not give one of a store of an earlier release: its
+ID gives `not_found`. A label task of the blind audit (§4.18) for such a field stays a task of
+the API. It has no decision, so it is the same for a field with an admitted value and a field
+with none. `answered` is the verdict of
 the latest answer of the actor to this task, or null. `body` is the `task@1` object of the store
 without each key of the store and each index of the receipt, with its question, its choices, its
 evidence and its places. For a blind task, `body` is null.

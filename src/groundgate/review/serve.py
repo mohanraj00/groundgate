@@ -457,7 +457,7 @@ class Review:
         if problems or schema is None:
             raise ValueError("the receipt does not match its inputs")
         every = make_tasks(pk, packet.receipt, packet.text, schema, EVERY_TASK,
-                           references=packet.references, layout=layout)  # fmt: skip
+                           references=packet.references, layout=layout, stored=True)  # fmt: skip
         by_slot = {(s.field, s.key, s.decisions): s for s in slots(packet.receipt, schema)}
         by_key: dict[str, tuple[Slot, dict[str, Any]]] = {}
         for t in every:

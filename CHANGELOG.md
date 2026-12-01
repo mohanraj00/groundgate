@@ -29,6 +29,13 @@ spec version, and receipts name the spec version they were decided under.
   If an object that a packet needs leaves the store, the next request decides the packet
   again. On a store with 100 packets, a task request after the first request reads no object
   (#697).
+- `groundgate review tasks` makes no audit task for a closed set field with one option. The
+  gate can admit only that option, and an audit task is only for an admitted value, so the
+  option list of the blind task told the value to an actor of the review API. The review API
+  no longer gives such a task of an older store: its ID gives `not_found`. `review serve` and
+  `review resolve` still read the task and its answers. A review task and a label task of the
+  blind audit for such a field do not change. `make_tasks` has the new argument `stored`
+  (#769).
 
 ## 1.0.0 (2026-11-30)
 

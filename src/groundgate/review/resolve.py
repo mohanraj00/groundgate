@@ -200,7 +200,7 @@ def resolve(
     decisions = receipt["decisions"]
     run = correct or _admit_only(packet)
     texts = {"references": packet.references, "layout": layout}
-    every = make_tasks(packet_key, receipt, packet.text, schema, EVERY_TASK, **texts)
+    every = make_tasks(packet_key, receipt, packet.text, schema, EVERY_TASK, stored=True, **texts)
     made = {
         _store_key("task@1", t)
         for t in make_tasks(packet_key, receipt, packet.text, schema, policy, **texts)

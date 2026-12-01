@@ -1,0 +1,57 @@
+{
+ "name": "task-not-served-one-option-audit",
+ "kind": "task",
+ "description": "An audit task with a decision, for a closed set field with one option, is not a task of the API. The gate can admit only that option, and the task is only for an admitted value. So the options of the task would tell the proposed value. A store of an earlier release can have this task.",
+ "task": {
+  "format": "task@1",
+  "packet": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "slot": {
+   "field": "cycle",
+   "key": null,
+   "decisions": [
+    2
+   ]
+  },
+  "item": "closed_set",
+  "mode": "audit",
+  "template": "closed_set@1",
+  "question": "Is annual the cycle, and does no other option fit?",
+  "parts": [
+   "option",
+   "field"
+  ],
+  "codes": [],
+  "choices": [
+   {
+    "decision": 2,
+    "value": "annual",
+    "unit": null,
+    "shown": "annual",
+    "evidence": {
+     "start": 300,
+     "end": 318
+    }
+   }
+  ],
+  "places": [
+   {
+    "start": 300,
+    "end": 318,
+    "page": null,
+    "box": null
+   }
+  ],
+  "options": [
+   "annual"
+  ]
+ },
+ "sources": {
+  "2": {
+   "source": "document",
+   "ref": null
+  }
+ },
+ "expected": {
+  "served": false
+ }
+}

@@ -61,6 +61,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from .blind import is_label_task
 from .labels import QUESTIONS
 from .resolve import CORRECTIONS, VERDICTS
 from .serve import MAX_BODY, MAX_PARTS, ROLES, Refused, Review, ReviewCache, _printable
@@ -338,7 +339,8 @@ def task_view(
     task: Mapping[str, Any], sources: Mapping[int, Mapping[str, Any]] | Sequence[Any] = ()
 ) -> dict[str, Any] | None:
     """The members of a task response that come from the ``task@1`` object, or None for a task
-    that is not a task of the API: a calibrate label task.
+    that is not a task of the API: a calibrate label task, and an audit task with a decision
+    for a closed set field with one option.
     ``sources`` holds the decisions of the receipt, by their index: each choice gets the
     ``source`` and the ``ref`` of its decision.
 
@@ -348,9 +350,17 @@ def task_view(
 
     ``options`` is the option list of a closed set field in schema order, and None for each
     other task. The list comes from the schema, not from a candidate, so a blind task gives it
-    too: its answer names one option (#696)."""
+    too: its answer names one option (#696).
+
+    An audit task with a decision is only for an admitted value. With one option, the gate can
+    admit only that option, so the list would tell the value (#769). ``review tasks`` makes no
+    such task, and a store of an earlier release can have one. A label task of the blind audit
+    has no decision: it is the same with and without an admitted value, so it stays."""
     blind = task["mode"] == "audit"
     if task["template"] in QUESTIONS:
+        return None
+    one_option = task["item"] == "closed_set" and len(task["options"]) == 1
+    if blind and one_option and not is_label_task(task):
         return None
     body = None
     if not blind:
