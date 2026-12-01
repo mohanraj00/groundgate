@@ -29,6 +29,7 @@ __all__ = [
     "LOGS",
     "MAX_BYTES",
     "FolderStore",
+    "Listing",
     "Locked",
     "NotFound",
     "Store",
@@ -87,6 +88,38 @@ class Store(Protocol):
     def read(self, log: LogName) -> list[Record]: ...
 
     def forget(self, key: str, reason: str) -> None: ...
+
+
+class Listing(Protocol):
+    """The three calls of a store that lists its objects and logs, beside the five of ``Store``.
+    ``FolderStore`` has them. A review path that finds each task, policy, resolution or answer
+    log needs some of them, and ``docs/design/store.md`` names the calls of each path."""
+
+    def object_keys(self) -> tuple[list[str], list[str]]: ...
+
+    def object_bytes(self, key: str) -> bytes: ...
+
+    def log_names(self) -> tuple[list[LogName], list[str]]: ...
+
+
+OBJECTS = ("object_keys", "object_bytes")
+LISTING = (*OBJECTS, "log_names")
+
+
+def has_calls(store: object, *calls: str) -> bool:
+    """True if ``store`` has each of ``calls``."""
+    return all(callable(getattr(store, c, None)) for c in calls)
+
+
+def need_calls(store: object, use: str, *calls: str) -> None:
+    """Raise ``StoreError`` if ``store`` does not have each of ``calls``. The message names
+    ``use`` and each call that is missing, so a store with the five calls of ``Store`` only
+    gets this error and not an ``AttributeError`` (#837)."""
+    missing = [c for c in calls if not callable(getattr(store, c, None))]
+    if missing:
+        raise StoreError(
+            f"{use} needs a store with {', '.join(calls)}; this store has no {', '.join(missing)}"
+        )
 
 
 def key(kind: str, data: bytes) -> str:

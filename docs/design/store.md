@@ -210,6 +210,34 @@ An app with other storage implements the five operations. groundgate ships a con
 module, and the app runs it against its own store. The core holds no storage code: `admit` and
 `verify` take and give plain values, and `groundgate.store` calls them.
 
+### 6.1 The calls of a review path
+
+The five operations are enough to admit a packet and to export it. A review path must also
+find each task, policy, resolution or answer log, so it needs a store that lists them. The
+`Listing` protocol of `groundgate.store` has these three calls, and `FolderStore` has them:
+
+| Call | Use |
+|---|---|
+| `object_keys() -> (keys, problems)` | The key of each object, in order. |
+| `object_bytes(key) -> bytes` | The bytes of an object, with no kind. The caller checks the key. |
+| `log_names() -> (names, problems)` | The name of each log, in order. |
+
+| Review path | Calls that it needs beside the five |
+|---|---|
+| `write_tasks`, `review tasks` | `object_keys`, `object_bytes` |
+| `write_blind_tasks` | `object_keys`, `object_bytes` |
+| `policies` | `object_keys`, `object_bytes` |
+| `Review`, `review serve`, the review API | `object_keys`, `object_bytes`, `log_names` |
+| `queue_view`, `latest_view`, `measures_view` | `object_keys`, `object_bytes`, `log_names` |
+| `labels_view` | `object_keys`, `object_bytes`, `log_names` |
+| `measures`, `review measures` | `log_names` |
+
+If a store does not have a call that a path needs, the path raises `StoreError` before it reads
+the store. The message names the path and each call that is missing (#837). A store with the five
+operations only can have no model text: `write_tasks` writes each one, and it needs the
+listing. Thus `resolve`, `export` and `measures` find no model text in such a store, and they
+need no listing for it.
+
 ## 7. The folder store
 
 ### 7.1 Layout

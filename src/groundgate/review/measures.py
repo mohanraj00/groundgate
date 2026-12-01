@@ -192,10 +192,11 @@ def measures(
     policy of ``review tasks`` applies. With ``set_name`` and ``split``, only the packets of a
     document in that split of the set count. The result counts the packets of the other
     documents, and the split check comes before the receipt check."""
-    from ..store import StoreError
+    from ..store import StoreError, need_calls
     from ..store.packets import load_packet
     from ..store.splits import read_split
 
+    need_calls(store, "measures", "log_names")
     checked = check_policy(DEFAULT_POLICY if policy is None else policy)
     if (set_name is None) != (split is None):
         raise ValueError("give the set and the split together")
