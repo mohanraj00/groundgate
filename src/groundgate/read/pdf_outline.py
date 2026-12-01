@@ -19,7 +19,8 @@ The rule, for each bookmark in outline order:
 
 So a heading always has the text of its bookmark, on the page of its bookmark. A bookmark with
 no match, a destination that the reader cannot find, or a malformed entry gives no heading and
-no error. An outline with more than ``MAX_BOOKMARKS`` entries gives no headings.
+no error. An outline with more than ``MAX_BOOKMARKS`` entries gives no headings, and a page
+whose matching looks at more than ``MAX_MATCH_WORK`` runs gives no headings.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from typing import Any, BinaryIO, NamedTuple, cast
 
 MAX_BOOKMARKS = 2**14  # the outline entries of one read; a larger outline gives no headings
 MAX_NAME_NODES = 2**14  # the nodes of the destination name tree that one read visits
+MAX_MATCH_WORK = 2**20  # the runs that the matching of one page looks at; above: no headings
 MAX_LEVEL = 6  # the levels of a heading node
 HEADING_LINES = 3  # the lines of one heading
 DEST_SLACK = 12.0  # PDF points: a heading can end this far above the place of its bookmark
@@ -171,7 +173,10 @@ def _place(
     top = resolve1(dest[at]) if at is not None and at < len(dest) else None
     if type(top) not in (int, float):  # a bool is not a number
         return dest[0].objid, None
-    value = float(cast(float, top))
+    try:
+        value = float(cast(float, top))
+    except OverflowError:  # an integer too large for a float
+        return dest[0].objid, None
     return dest[0].objid, value if math.isfinite(value) else None
 
 
@@ -209,7 +214,11 @@ def match(
                 runs.setdefault(text, []).append(run)
     out: dict[tuple[int, int], tuple[int, int]] = {}
     used: set[tuple[int, int]] = set()
+    work = 0
     for mark in marks:
+        work += len(runs.get(mark.title, ())) + 1
+        if work > MAX_MATCH_WORK:  # many equal titles and lines: a fixed bound, not a slow read
+            return {}
         free = [
             r
             for r in runs.get(mark.title, ())

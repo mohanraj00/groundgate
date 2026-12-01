@@ -66,7 +66,8 @@ collapse. If the destination gives a place on the page, the highest match that d
 than 12 points above that place wins. If it gives no place, or the page has a rotation of 90 or
 270 degrees, the title must match one run of lines on the page. A line is in at most one heading, and a bookmark below level 6 gives no
 heading. A bookmark with no match, or with a destination that the reader cannot find, gives no
-heading and no error. An outline with more than 16,384 entries gives no headings. The rule is in
+heading and no error. An outline with more than 16,384 entries gives no headings, and a page
+whose matching looks at more than 1,048,576 runs gives no headings. The rule is in
 `read/pdf_outline.py`.
 
 A heading is information only: the text, the word boxes and the digest of the text do not

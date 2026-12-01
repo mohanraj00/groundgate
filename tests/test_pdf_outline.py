@@ -134,6 +134,17 @@ def test_an_outline_above_the_limit_gives_no_headings(
     assert len(_headings(path)[1]) == 3
 
 
+def test_a_page_above_the_match_limit_gives_no_headings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "lease.pdf"
+    path.write_bytes(make_pdf(PAGES, outline=MARKS))
+    monkeypatch.setattr(pdf_outline, "MAX_MATCH_WORK", 3)  # page 1: two marks, each one run
+    assert _headings(path)[1] == [(1, "5 Term")]
+    monkeypatch.setattr(pdf_outline, "MAX_MATCH_WORK", 4)
+    assert len(_headings(path)[1]) == 3
+
+
 class _Doc:
     """Objects by id, for the outline walk."""
 
@@ -166,6 +177,7 @@ def test_a_cycle_in_the_outline_or_the_name_tree_ends() -> None:
     assert pdf_outline._place(catalog, [ref[7], LIT("Fit")], names) == (7, None)
     assert pdf_outline._place(catalog, [ref[7], LIT("XYZ"), 0, float("nan")], names) == (7, None)
     assert pdf_outline._place(catalog, [ref[7], LIT("XYZ"), 0, True], names) == (7, None)
+    assert pdf_outline._place(catalog, [ref[7], LIT("XYZ"), 0, 10**400], names) == (7, None)
     assert pdf_outline._place(catalog, [3, LIT("Fit")], names) is None
     assert pdf_outline._place({"Dests": {"old": page}}, LIT("old"), {}) == (7, 500.0)
 
@@ -179,6 +191,12 @@ def test_a_malformed_outline_gives_no_heading_and_no_error(tmp_path: Path) -> No
         path.write_bytes(data.replace(old, new))  # the same length, so the offsets stay
         text, heads = _headings(path)
         assert text == _headings(plain)[0] and heads == []
+    huge = make_pdf(PAGES, outline=MARKS[:1]).replace(
+        b"/XYZ 0 730 0", b"/XYZ 0 1" + b"0" * 400 + b" 0"
+    )
+    path = tmp_path / "huge.pdf"
+    path.write_bytes(huge)  # a top too large for a float is no place
+    assert _headings(path) == (_headings(plain)[0], [(1, "4 Payment")])
 
 
 def test_read_pdf_reads_bookmarks_only_for_nodes(
