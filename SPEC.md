@@ -1891,6 +1891,16 @@ The packet is invalid when its pin fails one of these checks:
 groundgate checks only the form of the pin. It does not read the source bytes, so it does not
 check `source_sha256` against them. A store that holds the bytes can do that check.
 
+Starting with release 1.1.0, `groundgate store check` compares a non-null `edition` marker
+with the `text@1` of each reading of the packet. It puts the marker and the reading text in
+NFC (§5.2). For both texts, it replaces each whitespace run with one space, removes
+spaces at the two ends, and uses the case fold of §4. If the result for the marker does not
+occur in the result for the reading text, the check reports `edition_marker_missing`. The
+edition check skips a packet with no reading or a null `edition`. It skips a reading if
+`forget` removed its text. This check is a store check, not a rule of a decision. It changes
+no receipt and no conformance vector, and the spec version stays 1.0. An implementation
+that keeps no store does not give it.
+
 The digest of a pin is
 
 `pin_sha256 = "sha256:" + hex(SHA-256("groundgate-pin/1:" + JCS(pin)))`

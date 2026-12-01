@@ -5,6 +5,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The passage instruction of `bench/regulatory` asks again for the quote to include the
   heading. #745 dropped these words, and the held-out replies of `bench/regulatory2` and
   `bench/regulatory3` then quoted the section body without its heading line, so the gate

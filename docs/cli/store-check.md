@@ -18,7 +18,9 @@ groundgate store check --store DIR [--repair]
 
 The check reads the bytes of each object against its key, the chain of each log, and the
 inputs that each packet names. For a packet with a source pin, it compares the source bytes of
-its reading with the `source_sha256` of the pin.
+its reading with the `source_sha256` of the pin. Starting with release 1.1.0, it reports
+`edition_marker_missing` if a non-null edition marker does not occur in a reading's text
+after normalization. See [groundgate store pin](store-pin.md#result) for the comparison rule.
 
 ## Example
 
