@@ -5,6 +5,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The koodam Agent example and its seam test pin koodam `v0.7.0` (commit bd258d0) in place of
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`
