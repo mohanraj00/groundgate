@@ -2587,9 +2587,10 @@ evidence and its places. For a blind task, `body` is null.
 Each choice of a `body` also has `source` and `ref`, from its decision in the receipt (§5).
 `source` is `document` when the `evidence` of the choice is a span of the document. It is
 `reference` when the evidence is a span of a reference of the packet, and `ref` is then the id
-of that reference. If not, `ref` is null. Version 1 gives the text of the document only. So a
-client reads the `evidence` span against the document text only when `source` is `document`:
-the same offsets of the document are other text for a `reference` choice.
+of that reference. If not, `ref` is null. A client reads the `evidence` span against the
+document text only when `source` is `document`: the same offsets of the document are other text
+for a `reference` choice. The document response gives the text of each reference that a choice
+cites (see below).
 
 `statements` is null, except for a model text task (docs/design/review.md §7). Such a task holds
 no model text, so the response gives each statement of its `model-text@1` input, in order:
@@ -2602,11 +2603,20 @@ no model text, so the response gives each statement of its `model-text@1` input,
 cites, and it can be empty.
 
 **GET /v1/tasks/{task}/document** gives the text of the document of the task. Each span of the
-task, and each span of an answer, is in UTF-8 bytes of this text (§2.2).
+task with the source `document`, and each span of an answer, is in UTF-8 bytes of this text
+(§2.2).
 
 ```json
-{"api": "groundgate-review/1", "task": "task:...", "document": "inv-0007", "text": "..."}
+{"api": "groundgate-review/1", "task": "task:...", "document": "inv-0007", "text": "...",
+ "references": [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."}]}
 ```
+
+`references` (#702) has one `{"ref", "text"}` for each reference of the packet that a choice of
+the `body` of the task cites with the source `reference`, in the code point order of `ref`.
+`ref` is the id of the reference, and `text` is its text. The `evidence` span of such a choice
+is in UTF-8 bytes of that text. A reference that no choice cites is not in the list. The list is
+empty for a blind task, because its `body` is null, and for a task with no choice, for example
+a model text task. A client of an earlier release of version 1 ignores the member.
 
 **POST /v1/answers** writes one answer of the actor. The body has `task`, a task ID, and
 `verdict`, and it can have these members:
@@ -2664,7 +2674,8 @@ a hash over one. The record has `choice`, the number of the choice or null, in p
 hold the unit of the proposed value. The store has the full record.
 
 The vectors in `conformance/review-api/` give claims and static tokens with the actor or the
-error, the response members of a task, a task ID, the statements of a model text, pages of
+error, the response members of a task, a task ID, the statements of a model text, the
+references of a document response, pages of
 the list, answer bodies, the group of an actor, the checks of `agree` at start, the candidates
 that the check of a correction leaves out, requests that the service refuses, and the status
 of each error code.
