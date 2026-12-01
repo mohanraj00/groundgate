@@ -1,0 +1,73 @@
+{
+ "name": "references-01-one-reference",
+ "kind": "references",
+ "description": "Two choices cite the same reference. The response gives its text one time, and each span of a choice is in UTF-8 bytes of that text.",
+ "body": {
+  "format": "task@1",
+  "slot": {
+   "field": "total_revenue",
+   "key": "2025"
+  },
+  "item": "number",
+  "mode": "review",
+  "template": "number@1",
+  "question": "Which amount is total revenue for 2025?",
+  "parts": [
+   "amount",
+   "scale",
+   "sign",
+   "unit",
+   "field",
+   "key"
+  ],
+  "codes": [
+   "CONFLICTING_CANDIDATES"
+  ],
+  "choices": [
+   {
+    "choice": 1,
+    "value": "4200000",
+    "unit": "USD",
+    "shown": "$4,200,000 (written 4,200, in thousands)",
+    "evidence": {
+     "start": 7,
+     "end": 13
+    },
+    "source": "reference",
+    "ref": "price-list"
+   },
+   {
+    "choice": 2,
+    "value": "4200",
+    "unit": "USD",
+    "shown": "$4,200",
+    "evidence": {
+     "start": 17,
+     "end": 23
+    },
+    "source": "reference",
+    "ref": "price-list"
+   }
+  ],
+  "places": []
+ },
+ "references": [
+  {
+   "id": "price-list",
+   "text": "Limit: $7,000 or $8,000.",
+   "sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+  },
+  {
+   "id": "unused",
+   "text": "No choice cites this text."
+  }
+ ],
+ "expected": {
+  "references": [
+   {
+    "ref": "price-list",
+    "text": "Limit: $7,000 or $8,000."
+   }
+  ]
+ }
+}

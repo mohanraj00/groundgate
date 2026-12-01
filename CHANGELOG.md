@@ -29,6 +29,11 @@ spec version, and receipts name the spec version they were decided under.
   If an object that a packet needs leaves the store, the next request decides the packet
   again. On a store with 100 packets, a task request after the first request reads no object
   (#697).
+- The document response of the review API (`GET /v1/tasks/{task}/document`) has the new member
+  `references`: the id and the text of each reference that a choice of the task cites, in code
+  point order of the id. A client reads the evidence span of a `reference` choice in that text.
+  A blind task gives an empty list. The change is compatible in `groundgate-review/1`, and the
+  example review page now shows the passage of such a choice (#702).
 
 ## 1.0.0 (2026-11-30)
 
