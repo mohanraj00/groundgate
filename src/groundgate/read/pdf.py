@@ -26,7 +26,7 @@ import itertools
 import os
 import threading
 import unicodedata
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -35,6 +35,7 @@ from .grid import RULE_WIDTH, Grid, Rule, grids
 from .layout import Box, Page, Word, _same_line
 from .nodes import PageNodes, Raw
 from .ocr import OcrLine, Scan
+from .pdf_outline import Bookmark, bookmarks, match
 
 LIGATURES = str.maketrans(
     {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
@@ -202,6 +203,19 @@ def _visible(page: Any) -> Rect:
     return min(cx0, cx1), min(cy0, cy1), max(cx0, cx1), max(cy0, cy1)
 
 
+def _place_of(page: Any, top: float) -> Callable[[float], float | None]:
+    """The place of a destination ``y`` (PDF user space) on ``page``, in points from ``top``,
+    the top of the visible page in the coordinates of ``_visible``. With a rotation of 90 or
+    270 degrees, ``y`` is not a vertical place, and the place is None."""
+    _, y0, _, y1 = page.mediabox
+    rotate = page.rotate % 360
+    if rotate == 0:
+        return lambda y: top - (y - y0)
+    if rotate == 180:
+        return lambda y: top - (y1 - y)
+    return lambda y: None
+
+
 def read_pdf(
     path: str | Path,
     pages: Iterable[int] | None = None,
@@ -341,6 +355,7 @@ def _read_pages(
     words: list[Word] = []
     dropped: dict[int, int] = {}
     marks = None if nodes is None else PageNodes(nodes)
+    outline: dict[int, list[Bookmark]] = {} if marks is None else bookmarks(fp, LIGATURES)
     for i, pdf_page in enumerate(PDFPage.get_pages(fp, index)):
         number = wanted[i] if wanted is not None else i + 1  # get_pages keeps document order
         if i >= limits.MAX_PAGES:
@@ -383,6 +398,10 @@ def _read_pages(
             confidence = [c for b in scanned for line in b for _, _, c in line]
             table = [[[[(t, box) for t, box, _ in line]] for line in b] for b in scanned]
             kinds.extend(None for _ in table)
+        heads: dict[tuple[int, int], tuple[int, int]] = {}
+        if marks and pdf_page.pageid in outline:
+            heads = match(table, kinds, outline[pdf_page.pageid], _place_of(pdf_page, vy1))
+        ends = {(bi, last) for (bi, _), (last, _) in heads.items()}
         first = len(words)
         for bi, rows in enumerate(table):
             if bi:
@@ -393,6 +412,8 @@ def _read_pages(
                 if ri:
                     out.add(LINE_BREAK)
                 if marks:
+                    if (bi, ri) in heads:
+                        marks.open_heading(out.size, heads[(bi, ri)][1])
                     marks.start_row(out.size)
                 for ci, cell in enumerate(cells):
                     if ci:
@@ -408,6 +429,8 @@ def _read_pages(
                         marks.end_cell(out.size)
                 if marks:
                     marks.end_row(out.size)
+                    if (bi, ri) in ends:
+                        marks.close_heading(out.size)
             if marks:
                 marks.end_block(out.size)
         if confidence:  # each word of a scanned page has its confidence (doubt below 1)

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 Line = tuple[float, float, str] | tuple[float, float, str, float]  # x, y, text[, size]
+# A bookmark: its level from 1, its title, the 0-based page and the top (None: /Fit). A
+# page past the last page names an object that is not a page.
+Mark = tuple[int, str, int, float | None]
 
 
 def _string(text: str) -> bytes:
@@ -18,10 +21,14 @@ def make_pdf(
     crop_box: tuple[float, float, float, float] | None = None,
     rotation: int = 0,
     drawings: list[bytes] | None = None,
+    outline: list[Mark] | None = None,
+    named: bool = False,
 ) -> bytes:
     """Draw in displayed page coordinates, including when the page has a rotation.
 
     ``drawings`` holds raw content-stream operators for each page, such as rules of a table.
+    ``outline`` gives bookmarks in outline order. With ``named``, each bookmark has a GoTo
+    action to a named destination in the name tree, else an explicit destination.
     """
     width, height = page_size
     media = (height, width) if rotation in (90, 270) else (width, height)
@@ -58,6 +65,8 @@ def make_pdf(
         b" ".join(b"%d 0 R" % k for k in kids),
         len(kids),
     )
+    if outline:
+        objects[0] = _outline(objects, outline, kids, named)
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
     for i, body in enumerate(objects, 1):
@@ -126,3 +135,64 @@ def make_scan(
         xref,
     )
     return bytes(out)
+
+
+def _title(text: str) -> bytes:
+    """A PDF text string in UTF-16BE with a byte order mark."""
+    return b"<FEFF" + text.encode("utf-16-be").hex().upper().encode() + b">"
+
+
+def _outline(objects: list[bytes], marks: list[Mark], kids: list[int], named: bool) -> bytes:
+    """Append the outline objects of ``marks`` and give the catalog that names them."""
+    root = len(objects) + 1
+    numbers = [root + 1 + k for k in range(len(marks))]
+    parent: list[int] = []
+    stack: list[int] = []  # the open entries, by index
+    for k, (level, *_) in enumerate(marks):
+        del stack[level - 1 :]
+        parent.append(stack[-1] if stack else -1)
+        stack.append(k)
+    children: dict[int, list[int]] = {}
+    for k, p in enumerate(parent):
+        children.setdefault(p, []).append(k)
+
+    def dest(page: int, top: float | None) -> bytes:
+        tail = b"/Fit" if top is None else b"/XYZ 0 %g 0" % top
+        target = kids[page] if page < len(kids) else 3  # past the last page: the font object
+        return b"[%d 0 R %s]" % (target, tail)
+
+    def links(k: int) -> bytes:
+        out = b""
+        mine = children.get(k, [])
+        if mine:
+            out += b"/First %d 0 R /Last %d 0 R /Count %d " % (
+                numbers[mine[0]],
+                numbers[mine[-1]],
+                len(mine),
+            )
+        return out
+
+    objects.append(b"<< /Type /Outlines " + links(-1) + b">>")
+    for k, (_, title, page, top) in enumerate(marks):
+        sibs = children[parent[k]]
+        at = sibs.index(k)
+        body = (
+            b"<< /Title "
+            + _title(title)
+            + b" /Parent %d 0 R " % (root if parent[k] < 0 else numbers[parent[k]])
+        )
+        if at:
+            body += b"/Prev %d 0 R " % numbers[sibs[at - 1]]
+        if at + 1 < len(sibs):
+            body += b"/Next %d 0 R " % numbers[sibs[at + 1]]
+        body += links(k)
+        if named:
+            body += b"/A << /S /GoTo /D (d%04d) >> >>" % k
+        else:
+            body += b"/Dest " + dest(page, top) + b" >>"
+        objects.append(body)
+    catalog = b"<< /Type /Catalog /Pages 2 0 R /Outlines %d 0 R " % root
+    if named:
+        pairs = b" ".join(b"(d%04d) " % k + dest(m[2], m[3]) for k, m in enumerate(marks))
+        catalog += b"/Names << /Dests << /Names [" + pairs + b"] >> >> "
+    return catalog + b">>"
