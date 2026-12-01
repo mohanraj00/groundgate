@@ -15,6 +15,13 @@ spec version, and receipts name the spec version they were decided under.
   names each call that the store does not have. The new `Listing` protocol names the three
   calls (`object_keys`, `object_bytes`, `log_names`), and `docs/design/store.md` §6.1 gives the
   calls of each path. `FolderStore` has them, so a folder store works as before (#837).
+- The review API no longer reads each object of the store for each request. The service keeps
+  a cache in which a store key names each entry: the task and model text objects that it read,
+  and each packet decided again. A request reads only the new objects, and decides only a
+  packet whose tasks or model texts changed. The answer logs are read again for each request.
+  If an object that a packet needs leaves the store, the next request decides the packet
+  again. On a store with 100 packets, a task request after the first request reads no object
+  (#697).
 
 ## 1.0.0 (2026-11-30)
 

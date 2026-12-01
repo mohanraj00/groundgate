@@ -40,7 +40,7 @@ import secrets
 import threading
 import unicodedata
 from collections.abc import Callable, Collection, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -76,7 +76,7 @@ from ..text import (
 )
 from .blind import blind_tasks, is_label_task
 from .labels import QUESTIONS, label_tasks
-from .model_text import all_model_texts, check_model_text, model_text_task, statement_views
+from .model_text import FORMAT, check_model_text, model_text_task, statement_views
 from .resolve import (
     CLOSED_SET_REFUSAL,
     CORRECTIONS,
@@ -248,6 +248,49 @@ def _named(record: Mapping[str, Any]) -> bool:
     return isinstance(record.get("task"), str) and isinstance(record.get("verdict"), str)
 
 
+class ReviewCache:
+    """What a ``Review`` can keep from one load to the next (#697). A store key names each
+    entry, and an object never changes, so no entry goes stale:
+
+    - ``objects``: for each object key that a load read, its kind and its JSON value when it
+      is a ``task@1`` or a ``model-text@1`` object, else ``None``.
+    - ``docs``: each packet decided again, under its packet key, the keys of its tasks and the
+      keys of its model texts. The entry also records each key that the decision got from the
+      store, and if the store had that object.
+
+    A load reads only the objects that the cache does not have. It decides a packet again if an
+    object that the decision got has gone from the store, or has come into it. So a ``forget``
+    takes effect at the next load. A load drops each entry of an object that the store does not
+    list, and, with no ``only``, each packet that it did not load. The answer logs are never in
+    the cache. One cache serves one store, and one load at a time."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, tuple[str, Any] | None] = {}
+        self.docs: dict[tuple[Any, ...], tuple[_Doc | None, dict[str, bool], str]] = {}
+
+
+class _Gets:
+    """A store that records the key of each ``get``, and if the store had the object."""
+
+    def __init__(self, store: Any) -> None:
+        self._store = store
+        self.seen: dict[str, bool] = {}
+
+    def get(self, kind: str, key: str) -> bytes:
+        from ..store import StoreError
+
+        try:
+            data: bytes = self._store.get(kind, key)
+        except StoreError:
+            self.seen[key] = False
+            raise
+        self.seen[key] = True
+        return data
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._store, name)
+
+
 def _task_key(task: Mapping[str, Any]) -> str:
     from ..store import key
 
@@ -262,7 +305,11 @@ class Review:
     objects and answer logs, so a store without ``object_keys``, ``object_bytes`` and
     ``log_names`` raises ``StoreError`` (#837). A packet
     whose receipt does not match its inputs, or whose input is not in the store, gives no task
-    and a line in ``skipped``."""
+    and a line in ``skipped``.
+
+    ``cache`` keeps the objects and the packets of the store from one load to the next, so a
+    load reads only the new objects. The review API keeps one for each service. Without it,
+    each load reads each object one time."""
 
     def __init__(
         self,
@@ -273,6 +320,7 @@ class Review:
         clock: Callable[[], datetime] | None = None,
         only: Collection[str] | None = None,
         page: bool = True,
+        cache: ReviewCache | None = None,
     ) -> None:
         if not isinstance(reviewer, str) or not reviewer.strip():
             raise ValueError("a reviewer name must have a character that is not a space")
@@ -291,43 +339,47 @@ class Review:
         self.crops: dict[str, tuple[str, int, tuple[float, ...]]] = {}  # -> source, page, box
         self._page = page  # False for the review API: it keeps each task and its groups
         self._only = None if only is None else frozenset(only)  # calibrate label: its tasks
+        self._cache = ReviewCache() if cache is None else cache  # the review API keeps one
         self._load()
 
     # Loading
 
     def _load(self) -> None:
-        from ..store import StoreError, key
-
         keys, _ = self.store.object_keys()
-        self._inputs = all_model_texts(self.store)
         # A listing reads each object folder at a different time, so it can give a task without
         # a task that was written before it. `review tasks` writes the audit tasks of a packet
         # before its other tasks. So a second listing gives each blind task of a review task of
         # the first listing, and the review group never comes before its blind tasks (§4.20).
         later, _ = self.store.object_keys()
         first = set(keys)
+        present = first | set(later)
+        cache = self._cache
+        cache.objects = {k: v for k, v in cache.objects.items() if k in present}
+        self._present = present
+        self._inputs: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+        for k in sorted(present):  # each model text, as `all_model_texts` gives them
+            obj = self._object(k)
+            if obj is not None and obj[0] == FORMAT:
+                value = obj[1]
+                if isinstance(value, dict) and isinstance(value.get("packet"), str):
+                    self._inputs.setdefault(value["packet"], []).append((k, value))
         found: dict[str, list[str]] = {}
         for k in [*keys, *(k for k in later if k not in first)]:
             if self._only is not None and k not in self._only:
-                continue  # before the read: the review API loads one task for each request
-            try:
-                data = self.store.object_bytes(k)
-            except StoreError:
                 continue
-            if key("task@1", data) != k:
+            obj = self._object(k)
+            if obj is None or obj[0] != "task@1":
                 continue
-            try:
-                task = json.loads(data)
-            except (ValueError, RecursionError):  # deep nesting fits in a store object
-                continue
+            task = obj[1]
             if not isinstance(task, dict) or (k not in first and task.get("mode") != "audit"):
                 continue
             pk = task.get("packet")
             if isinstance(pk, str) and _KEY.fullmatch(pk):
                 found.setdefault(pk, []).append(k)
+        used: set[tuple[Any, ...]] = set()
         for pk in sorted(found):
             try:
-                doc = self._doc(pk, found[pk])
+                doc = self._kept_doc(pk, found[pk], used)
             except Exception as exc:  # a packet in the store is untrusted input (§9)
                 self.skipped.append(f"packet {pk}: {_printable(str(exc))}")
                 continue
@@ -343,12 +395,65 @@ class Review:
             for tk in doc.tasks:
                 self.tasks[tk] = pk
             self._refresh(pk)
+        if self._only is None:  # a packet that this load did not use leaves the cache
+            cache.docs = {n: kept for n, kept in cache.docs.items() if n in used}
 
-    def _doc(self, pk: str, stored: list[str]) -> _Doc:
+    def _object(self, k: str) -> tuple[str, Any] | None:
+        """The kind and the JSON value of the object ``k`` when it is a ``task@1`` or a
+        ``model-text@1`` object, else ``None``. The cache gives it, or the store does: then the
+        cache keeps it. An object that the store cannot read is not kept, so the next load reads
+        it again."""
+        from ..store import StoreError, key
+
+        if k in self._cache.objects:
+            return self._cache.objects[k]
+        try:
+            data = self.store.object_bytes(k)
+        except StoreError:
+            return None
+        found: tuple[str, Any] | None = None
+        for kind in ("task@1", FORMAT):
+            if key(kind, data) == k:
+                try:
+                    found = (kind, json.loads(data))
+                except (ValueError, RecursionError):  # deep nesting fits in a store object
+                    found = None
+                break
+        self._cache.objects[k] = found
+        return found
+
+    def _kept_doc(self, pk: str, stored: list[str], used: set[tuple[Any, ...]]) -> _Doc:
+        """The packet ``pk`` decided again, from the cache when each object that its decision
+        got from the store is still there, and each object that it did not find is still gone.
+        A decision that fails is kept too, with its message, but not a failure of the store."""
+        from ..store import StoreError
+
+        inputs = self._inputs.get(pk, [])
+        name = (pk, tuple(sorted(set(stored))), tuple(k for k, _ in inputs), self._page)
+        used.add(name)
+        kept = self._cache.docs.get(name)
+        if kept is not None and all((k in self._present) == had for k, had in kept[1].items()):
+            if kept[0] is None:
+                raise ValueError(kept[2])
+            return replace(kept[0], open=[])
+        gets = _Gets(self.store)
+        try:
+            doc = self._doc(pk, stored, gets)
+        except StoreError:
+            self._cache.docs.pop(name, None)
+            raise
+        except Exception as exc:
+            self._cache.docs[name] = (None, gets.seen, str(exc))
+            raise
+        self._cache.docs[name] = (doc, gets.seen, "")
+        return replace(doc, open=[])
+
+    def _doc(self, pk: str, stored: list[str], store: Any = None) -> _Doc:
         from ..store import StoreError
         from ..store.packets import load_reading
 
-        packet, schema, layout, problems = checked_packet(self.store, pk)
+        store = self.store if store is None else store
+        packet, schema, layout, problems = checked_packet(store, pk)
         if problems or schema is None:
             raise ValueError("the receipt does not match its inputs")
         every = make_tasks(pk, packet.receipt, packet.text, schema, EVERY_TASK,
@@ -402,14 +507,14 @@ class Review:
             for w in layout.words:
                 doc.words.setdefault(w.box.page, []).append(w)
             with contextlib.suppress(StoreError):
-                reading = load_reading(self.store, packet.reading) if packet.reading else {}
+                reading = load_reading(store, packet.reading) if packet.reading else {}
                 reader, source = reading.get("reader"), reading.get("source")
                 if (isinstance(reader, Mapping) and reader.get("name") == f"{READER}+tesseract"
                         and isinstance(source, str) and _KEY.fullmatch(source)):  # fmt: skip
                     doc.scan = source
         elif packet.reading is not None:
             try:
-                raw = self.store.get("source@1", load_reading(self.store, packet.reading)["source"])
+                raw = store.get("source@1", load_reading(store, packet.reading)["source"])
                 text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
             except (StoreError, UnicodeDecodeError):
                 text = None  # the text view still works
