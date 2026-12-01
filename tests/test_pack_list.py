@@ -17,6 +17,7 @@ EXPECTED = [
     ("component-datasheets", "kind"),
     ("electronics", "vocabulary"),
     ("finance", "vocabulary"),
+    ("mass", "vocabulary"),
     ("us-10k", "kind"),
     ("us-government-reports", "kind"),
 ]

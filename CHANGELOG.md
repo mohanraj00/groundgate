@@ -5,6 +5,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The built-in pack `mass` 1.0.0 gives the metric ton (`t`) when the schema names it (#806).
 - The koodam Agent example and its seam test pin koodam `v0.7.0` (commit bd258d0) in place of
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`

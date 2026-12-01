@@ -37,6 +37,7 @@ BUILT_IN_SHA256 = {
     ("electronics", "1.0.0"): (
         "sha256:af8570f97b8e06fcceae56949a6e3b5ffab4992413cf8b6f474b6239989dbc5b"
     ),
+    ("mass", "1.0.0"): "sha256:14aca11f5bf44dc174e2c4ceda23d8e2c39f282e9a4891224632fc59933dd1dd",
     ("us-10k", "1.0.0"): "sha256:ea4115fd9215c89b78369cd1291cf8482cb185602e037c076a8c17c8edbab102",
     ("us-government-reports", "1.0.0"): (
         "sha256:604297bba0b9543fae9d3099eaa6a810f2bdb0fcd0cf5f527d6903b374e44974"
