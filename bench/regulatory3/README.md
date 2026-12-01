@@ -1,7 +1,8 @@
 # Regulatory texts: a third held-out split for each proposer
 
-Status: the 30 sources pass their checks, and the 136 slots are drawn and pinned. The label
-passes come next. No model call was made on this set.
+Status: the 30 sources pass their checks, the 136 slots are drawn and pinned, and the labels
+are sealed: 130 where the two passes agree, 6 from an owner decision. No benchmark model call
+was made on this set before the seal.
 
 #511 asks for the admitted error rate of each proposer (`unnamed`, `proposer:structure`) and of
 `agreement`, on documents that no rule was written from. `bench/regulatory/extract.py` gives a
@@ -127,6 +128,11 @@ fewer. This count sets the label budget only. It changes no rule, pack or profil
 The labels use the method of `bench/regulatory` with `--set bench/regulatory3` on each
 command of `passes.py` and `bench/label/decide.py`. `passes.py seal` writes `labels.json` and
 its digest into the manifest before any benchmark model output on this set.
+
+I sealed the labels on 2026-11-30. Pass a and pass b gave 136 answers each. Pass a marked 8
+slots absent and pass b marked 6, so the absence checks took 14 calls. The label calls were
+74 in all, with no failed job. The passes agreed on 130 slots, and the owner decided the other
+6 (5 `table_value` and 1 `table_rows`).
 
 ## The planned run
 
