@@ -118,4 +118,55 @@ def markdown(results: Json, intro: str | None = None) -> str:
             f"{'-' if miss is None else format(miss, '.2%')} | "
             f"{row['admitted_error_upper_95']:.2%} |"
         )
+    if "proposers" in results:
+        lines.extend(proposer_lines(results["proposers"]["arms"]))
     return "\n".join(lines) + "\n"
+
+
+def proposer_lines(arms: list[Json]) -> list[str]:
+    """The groups of each arm, from the ``proposers`` member of the results."""
+
+    def name(arm: Json) -> str:
+        policy = arm["policy"]
+        return ", ".join(f"`{k}` {v}" for k, v in policy.items()) or "the frozen profile"
+
+    def bound(raw: float | None) -> str:
+        return "-" if raw is None else f"{raw:.2%}"
+
+    lines = [
+        "",
+        "## Groups for each proposer",
+        "",
+        "`bench/regulatory/proposers.py --publish` replays the cached replies of this run with "
+        "each arm. Each admitted value goes to one group: `unnamed` for a model value alone, "
+        "`proposer:<id>` for one other proposer alone, and `agreement` for two or more "
+        "proposers. An arm names the proposer roles that differ from the frozen profile.",
+        "",
+        "| Arm | Group | Slice | Admits | Admitted right | Escapes | Bound |",
+        "|---|---|---|---:|---:|---:|---:|",
+    ]
+    for arm in arms:
+        rows = [("all", "total", arm["total"])]
+        for group, slices in sorted(arm["groups"].items()):
+            rows.append((group, "total", slices["total"]))
+            rows.extend(
+                (group, f"field: {f}", r) for f, r in sorted(slices.get("fields", {}).items())
+            )
+        for group, label, r in rows:
+            lines.append(
+                f"| {name(arm)} | {group} | {label} | {r['admitted']} | {r['admitted_right']} "
+                f"| {r['escapes']} | {bound(r.get('admitted_error_upper_95'))} |"
+            )
+    if len(arms) > 1:
+        lines.append("")
+        if all(a["groups"] == arms[0]["groups"] for a in arms):
+            lines.append("- All arms give the same groups and the same numbers.")
+        else:
+            lines.append("- The arms give different groups or numbers.")
+        for arm in arms:
+            lines.append(
+                f"- The groups of {name(arm)}: "
+                + ", ".join(f"`{g}`" for g in sorted(arm["groups"]))
+                + "."
+            )
+    return lines

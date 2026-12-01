@@ -627,3 +627,40 @@ def test_a_policy_arm_scores_the_same_replies_with_another_role(two_sets: Any) -
     for bad in ({"structure": "review"}, {"model": "admit"}, {" ": "admit"}):
         with pytest.raises(ValueError, match="policy"):
             proposers.replay(second, source_dir, cache, "heldout", bad)
+
+
+def test_publish_keeps_each_arm_in_the_results_and_the_report(
+    two_sets: Any, tmp_path: Path
+) -> None:
+    from bench.regulatory.score import markdown
+
+    _, second, source_dir, cache = two_sets
+    run.Benchmark(second, source_dir, cache).calibrate(TRANSPORT, Client())
+    run.Benchmark(second, source_dir, cache).freeze("2026-11-28")
+    run.Benchmark(second, source_dir, cache).heldout(TRANSPORT, no_tables)
+    args = ["--set", str(second), "--sources", str(source_dir), "--cache", str(cache)]
+    args += ["--split", "heldout", "--out", str(tmp_path / "out"), "--publish"]
+    proposers.main([*args, "--policy", "structure=admit"])
+    proposers.main(args)
+    results = json.loads((second / "results.json").read_text())
+    arms = results["proposers"]["arms"]
+    # The arm of the run profile comes first, and each arm keeps its own groups.
+    assert [a["policy"] for a in arms] == [{}, {"structure": "admit"}]
+    assert arms[0]["total"]["admitted"] == results["total"]["admitted"] == 16
+    assert arms[1]["groups"]["proposer:structure"]["total"]["admitted_right"] == 4
+    report = (second / "RESULTS.md").read_text()
+    assert report == markdown(results, run.set_config(second).intro)
+    assert "| the frozen profile | unnamed | total | 16 | 16 | 0 |" in report
+    assert "| `structure` admit | proposer:structure | total | 4 | 4 | 0 |" in report
+    assert "- The arms give different groups or numbers." in report
+    # A second publish of the same arm replaces it and gives the same bytes.
+    before = (second / "results.json").read_bytes()
+    proposers.main(args)
+    assert (second / "results.json").read_bytes() == before
+    # The arm of the run profile must give the published total.
+    results["total"]["admitted_right"] += 1
+    (second / "results.json").write_text(json.dumps(results))
+    with pytest.raises(SystemExit):
+        proposers.main(args)
+    with pytest.raises(ValueError, match="held-out"):
+        proposers.publish(second, {"split": "calibration"})
