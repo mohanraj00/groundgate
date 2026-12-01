@@ -13,6 +13,11 @@ spec version, and receipts name the spec version they were decided under.
 - `read_document` gives the headings of a PDF from its bookmarks. A bookmark gives a `heading`
   node only when lines of its page are equal to its title, so a passage at a bookmarked heading
   can be admitted. The text of each reading does not change (#805).
+- `read_document` marks a PDF table cell as a header or a data cell from the `TH` and `TD` tags
+  of the PDF, so the structure reader can read a tagged PDF table. A cell with doubt and a PDF
+  with no tags or a malformed tree keep a null mark. The text does not change. The `document@1`
+  object of a tagged PDF with a table changes, and so does its digest. The bookmark and tag
+  reads follow at most 32 indirect references for one object, so a reference cycle ends (#827).
 - The koodam Agent example and its seam test pin koodam `v0.7.0` (commit bd258d0) in place of
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`

@@ -46,7 +46,8 @@ I choose A. It adds structure and keeps one text.
 - **PDF** (`read/pdf.py`). Words come with boxes in PDF points from the top-left. A page ends with
   `"\n\f"`, a block with a blank line and a cell with a tab. `_tables` builds the rows of a table
   from the height of the text lines, and `grid` gives the cells of a ruled table (#332). The
-  reader does not read font sizes. Its headings come only from the bookmarks (#805).
+  reader does not read font sizes. Its headings come only from the bookmarks (#805), and the
+  header mark of a cell comes only from the `TH` and `TD` tags (#827).
 - **Text and Markdown.** The reader decodes the bytes and gives the text with no structure.
 - **Layout** (`read/layout.py`, `groundgate_layout` 0.1). Pages and words, each with UTF-8 byte
   offsets into the text. `Layout.locate(start, end)` gives one box for each line of a span.
@@ -160,7 +161,7 @@ heading levels.
 | Other XML | none | the block elements of `markup.py` | none | only the HTML table names |
 | DOCX (#529) | the heading styles | paragraphs | numbered paragraphs | tables |
 | XLSX (#529) | the sheet name | none | none | one table for each sheet |
-| PDF text layer | the lines that a bookmark title matches (`markup`, #805) | text blocks (`layout`) | none | rows and cells from `_tables` (`layout`) or `grid` (`rules`) |
+| PDF text layer | the lines that a bookmark title matches (`markup`, #805) | text blocks (`layout`) | none | rows and cells from `_tables` (`layout`) or `grid` (`rules`); the header mark from the `TH` and `TD` tags (#827) |
 | OCR (#7) | none | the blocks of the engine (`layout`) | none | none in the first version |
 | Text and Markdown | none | blocks between blank lines (`layout`) | none | none |
 
