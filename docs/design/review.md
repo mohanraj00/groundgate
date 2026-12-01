@@ -404,6 +404,8 @@ so each place of that document gets a crop. The crop comes from the source in th
     API still give it. The API cannot leave it out: the first record of an actor fixes its
     group (SPEC §4.20), so an actor who answered that task would get a second blind task of
     the packet. A store with no such task has no blind task with one option and a decision.
+    Issue #858 is for the task of an older store: a later change keeps it in the group
+    history and does not give it, or gives it without its options.
   - A label task of the blind audit (section 5.5) for such a field stays. It has no decision,
     so it is the same with and without an admitted value, and its one option tells nothing of
     a decision. The option comes from the schema, which the labeler can read. The rate rule
