@@ -400,8 +400,10 @@ so each place of that document gets a crop. The crop comes from the source in th
   not sample such a slot. A review task of the field stays, because it is not blind. Three
   points keep older stores and the blind audit correct:
   - A release before this rule made the task. `Review` and `resolve` still know it
-    (`make_tasks` with `stored`), so an answer to it still resolves. The page still gives it,
-    with its value as each audit task of the page. The review API does not give it.
+    (`make_tasks` with `stored`), so an answer to it still resolves. The page and the review
+    API still give it. The API cannot leave it out: the first record of an actor fixes its
+    group (SPEC §4.20), so an actor who answered that task would get a second blind task of
+    the packet. A store with no such task has no blind task with one option and a decision.
   - A label task of the blind audit (section 5.5) for such a field stays. It has no decision,
     so it is the same with and without an admitted value, and its one option tells nothing of
     a decision. The option comes from the schema, which the labeler can read. The rate rule

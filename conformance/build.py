@@ -9604,7 +9604,8 @@ task_vector("09-blind-closed-set-label", "A label task of a closed set field has
             {"mode": "audit", "field": "billing", "key": None,
              "options": ["monthly", "quarterly", "annual"], "body": None})  # fmt: skip
 # A closed set field with one option (#769). An audit task with a decision is only for an
-# admitted value, so that task and the one option together tell the value.
+# admitted value, so that task and the one option together tell the value. `review tasks`
+# makes no such task. The label task and the review task of the field stay.
 ONE_OPTION_AUDIT_TASK = {
     **CLOSED_AUDIT_TASK, "slot": {"field": "cycle", "key": None, "decisions": [2]},
     "question": "Is annual the cycle, and does no other option fit?", "options": ["annual"],
@@ -9613,11 +9614,6 @@ ONE_OPTION_LABEL_TASK = {
     **ONE_OPTION_AUDIT_TASK, "slot": {"field": "cycle", "key": None, "decisions": []},
     "question": "Which option is the cycle?", "parts": ["field"], "choices": [], "places": [],
 }  # fmt: skip
-task_vector("not-served-one-option-audit", "An audit task with a decision, for a closed set "
-            "field with one option, is not a task of the API. The gate can admit only that "
-            "option, and the task is only for an admitted value. So the options of the task "
-            "would tell the proposed value. A store of an earlier release can have this task.",
-            ONE_OPTION_AUDIT_TASK, None, {"2": IN_DOCUMENT})  # fmt: skip
 task_vector("11-blind-one-option-label", "A label task of a closed set field with one option "
             "is a task of the API. It has no decision, so it is the same for a field with an "
             "admitted value and a field with none, and its options tell nothing of a decision.",

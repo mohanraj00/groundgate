@@ -1771,11 +1771,14 @@ def test_review_api_serves_until_ctrl_c(
     assert status == 200 and len(json.loads(body)["tasks"]) == 1
 
 
-def test_the_api_gives_no_audit_task_of_a_field_with_one_option(tmp_path: Path) -> None:
-    """#769: an audit task with a decision is only for an admitted value. For a closed set
-    field with one option, the options of the blind task would tell that value. ``review
-    tasks`` makes no such task, and the API does not give one of a store of an earlier
-    release. The label task of the field has no decision, so the API gives it."""
+def test_an_audit_task_of_one_option_of_an_earlier_release_keeps_its_group(
+    tmp_path: Path,
+) -> None:
+    """#769: ``review tasks`` makes no audit task for a closed set field with one option,
+    because the options of the blind task would tell the admitted value. A store of an earlier
+    release can have that task and an answer to it. The API still gives it: the first record
+    of an actor fixes its group, so a task that left the API would give that actor a second
+    blind task of the packet."""
     root = tmp_path / "store"
     schema = {"fields": {"cycle": {"type": "string", "options": ["annual"]}}}
     text = "The cycle is annual.\n"
@@ -1790,13 +1793,16 @@ def test_the_api_gives_no_audit_task_of_a_field_with_one_option(tmp_path: Path) 
         (old,) = make_tasks(k, packet.receipt, packet.text, checked, EVERY, stored=True)
         assert (old["mode"], old["slot"]["decisions"], old["options"]) == ("audit", [0], ["annual"])
         stored = store.put("task@1", jcs(old).encode("utf-8"))
+    fill(root, stored, "ana")  # ana answered the task of the earlier release
     service = Service(root, ISSUERS, clock=lambda: CLOCK, id_key=KEY)
-    with serving(api.server(service), {"Authorization": claim()}) as call:
-        listed = json.loads(call("GET", "/v1/tasks")[2])["tasks"]
-        assert listed == [{"task": id_of(label), "document": "doc-1", "mode": "audit",
-                           "field": "cycle", "key": None}]  # fmt: skip
-        task = json.loads(call("GET", f"/v1/tasks/{id_of(label)}")[2])
-        assert (task["options"], task["body"]) == (["annual"], None)
-        assert error(call("GET", f"/v1/tasks/{id_of(stored)}")) == (404, "not_found")
-        sent = {"task": id_of(stored), "verdict": "unsure"}
-        assert error(call("POST", "/v1/answers", sent)) == (404, "not_found")
+    with serving(api.server(service, first_agree=1), {"Authorization": claim()}) as call:
+        # the group of ana is that task only: no other blind task of the packet
+        assert json.loads(call("GET", "/v1/tasks")[2])["tasks"] == []
+        assert call("GET", f"/v1/tasks/{id_of(stored)}")[0] == 200
+        assert error(call("GET", f"/v1/tasks/{id_of(label)}")) == (403, "not_assigned")
+        sent = {"task": id_of(label), "verdict": "not_in_document"}
+        assert error(call("POST", "/v1/answers", sent)) == (403, "not_assigned")
+        # an actor with no record gets one blind task of the packet
+        ben = {"Authorization": claim(sub="ben")}
+        (listed,) = json.loads(call("GET", "/v1/tasks", headers=ben)[2])["tasks"]
+        assert listed["task"] in (id_of(label), id_of(stored)) and listed["mode"] == "audit"
