@@ -1,6 +1,6 @@
 # groundgate pack list
 
-Release: 1.1.0 (spec 1.0).
+Release: 1.0.0 (spec 1.0).
 
 `groundgate pack list` lists the built-in packs of the wheel and the status of each pack. Use it
 to see which packs a schema can name, and whether a pack has a measured route.
