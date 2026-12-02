@@ -1,0 +1,20 @@
+{
+ "name": "references-04-blind",
+ "kind": "references",
+ "description": "A blind task has no body. The list is empty, also when the packet has references: the response tells nothing of the proposed evidence.",
+ "body": null,
+ "references": [
+  {
+   "id": "price-list",
+   "text": "Limit: $7,000 or $8,000.",
+   "sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+  },
+  {
+   "id": "rates",
+   "text": "Rate: 5 % (€ 12)."
+  }
+ ],
+ "expected": {
+  "references": []
+ }
+}
