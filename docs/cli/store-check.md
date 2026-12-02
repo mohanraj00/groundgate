@@ -1,6 +1,6 @@
 # groundgate store check
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate store check` checks each object, each log chain and each packet of a store folder.
 With `--repair`, it also cuts a torn last line from a log.
@@ -40,7 +40,8 @@ The command prints these lines, in this order:
 - `cut from LOG: TEXT` for each line that `--repair` cut.
 - `input deleted: KIND KEY` for each input that `store forget` removed. This is not a finding.
 - `not checked: the run record KEY, because its text is not in the store`.
-- `finding: ...` for each problem.
+- `finding: ...` for each problem. Starting with release 1.1.0, `finding: the packet KEY: edition_marker_missing: ...`
+  names a reading text that does not contain the non-null `edition` marker of the pin.
 - `checked N objects and M logs: K findings`.
 
 An answer log with a torn last line gives a finding. `--repair` cuts the line:

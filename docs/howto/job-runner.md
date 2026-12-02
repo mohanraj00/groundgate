@@ -1,6 +1,6 @@
 # Run groundgate under a job runner
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 A job runner starts a process, gives it limits and removes it when it ends. A container, a batch
 queue and a cluster job are job runners. This page runs an extraction as such a job, and it keeps

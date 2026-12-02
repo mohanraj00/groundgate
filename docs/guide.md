@@ -1,6 +1,6 @@
 # Guide
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 This page is the reference. For a task, start with the [how-to guides](README.md).
 
@@ -62,7 +62,7 @@ the program itself, with no shell and a timeout of 120 seconds for each page, in
 gives the words and boxes of the engine, one line of words on each line and a blank line between
 two paragraphs. It gives no tables. `Extracted.ocr` is the tesseract version. The reader of the
 reading is `groundgate.read+tesseract`, and its version holds both versions, for example
-`1.0.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
+`1.1.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
 layer and no image keeps the warning to OCR the PDF first. `read --store --ocr` does not use the
 reading cache.
 
