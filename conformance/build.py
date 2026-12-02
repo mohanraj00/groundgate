@@ -5060,6 +5060,48 @@ bad_pack("pack-l6-finance-gain",
                  "fields": {"fee": {"type": "integer"}}})  # fmt: skip
 
 
+# ---------------------------------------------------------------- the mass pack (#806)
+vector(
+    "mass-pack-units",
+    "With the mass pack, the metric ton has five suffixes. The unit can come from a heading, "
+    "a column header or the text. The base scale word thousand gives a factor of 1,000. "
+    "The short ton, the long ton and uppercase T give no unit t.",
+    "Harvest (in thousand metric tons)\n\nGrain\t12\n\n\n"
+    "Region\t2025 metric tons\t2024\nNorth\t23\t17\n\n\n"
+    "The loads were 34 t, 45 metric ton, 56 metric tons, 67 tonne and 78 tonnes.\n"
+    "The yield was 89 thousand metric tons.\n"
+    "The weights were 91 short tons. The weights were 92 long tons. The weights were 93 T.",
+    {
+        "packs": [{"id": "mass", "version": "1.0.0"}],
+        "fields": {"mass": {"type": "number", "unit": "t", "multiple": True,
+                            "aliases": ["Grain", "North"]}},
+    },
+    [
+        c("heading", "mass", "12000", "t",
+          [q("12"), row("Grain"), q("in thousand", role="scale"), q("metric tons", role="unit")],
+          ("admitted", ["VALUE_DERIVED"])),
+        c("column", "mass", "23", "t",
+          [q("23"), row("North"), q("2025 metric tons", role="unit")]),
+        c("symbol", "mass", "34", "t", q("34 t")),
+        c("metric_ton", "mass", "45", "t", q("45 metric ton")),
+        c("metric_tons", "mass", "56", "t", q("56 metric tons")),
+        c("tonne", "mass", "67", "t", q("67 tonne")),
+        c("tonnes", "mass", "78", "t", q("78 tonnes")),
+        c("scaled", "mass", "89000", "t", q("89 thousand metric tons")),
+        c("short", "mass", "91", "t", q("91 short tons"), (REVIEW, ["PART_MISSING"], ["unit"])),
+        c("long", "mass", "92", "t", q("92 long tons"), (REVIEW, ["PART_MISSING"], ["unit"])),
+        c("uppercase", "mass", "93", "t", q("93 T"), (REVIEW, ["PART_MISSING"], ["unit"])),
+    ],
+)  # fmt: skip
+vector(
+    "mass-pack-not-named",
+    "Without the mass pack, tonnes does not count as a suffix. The first unit suffix after 5 is kg.",
+    "The list gives 5 tonnes, 10 kg.",
+    {"fields": {"weight": {"type": "number", "unit": "kg"}}},
+    [c("weight", "weight", "5", "kg", q("5 tonnes"))],
+)
+
+
 # ---------------------------------------------------------------- the fold of each letter (#356)
 # SPEC §4: two letters match when they have the same fold. The long s (U+017F) folds to s, the
 # dotless i (U+0131) and the dotted capital I (U+0130) to i, and the Kelvin sign (U+212A) to k.

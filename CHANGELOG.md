@@ -5,6 +5,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The built-in pack `mass` 1.0.0 gives the metric ton (`t`) when the schema names it (#806).
 - `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The passage instruction of `bench/regulatory` asks again for the quote to include the
   heading. #745 dropped these words, and the held-out replies of `bench/regulatory2` and

@@ -489,3 +489,30 @@ def test_l6_compares_words_by_the_fold() -> None:
     own = {"id": "words-x-test", "version": "1.0.0"}
     with pytest.raises(gg.PacketError, match="L6"):
         gg.admit(LOSS_DOC, {"packs": [FINANCE, own], "fields": AMOUNT}, [LOSS_CAND], packs=[gain])
+
+
+def test_mass_pack_passes_the_checks_with_all_built_in_packs() -> None:
+    from groundgate.pack import BUILT_IN_SHA256
+
+    entries = [{"id": pid, "version": version} for pid, version in sorted(BUILT_IN_SHA256)]
+    schema = gg.Schema.from_dict({"packs": entries, "fields": {"mass": {"unit": "t"}}})
+    assert schema.units["t"] == ([], ["metric tons", "metric ton", "tonnes", "tonne", "t"])
+
+
+def test_a_given_pack_can_keep_its_own_tonnes_suffix() -> None:
+    own = pack("weight-x-test", units={"weight": {"suffixes": ["tonnes"]}})
+    schema = gg.Schema.from_dict(
+        {
+            "packs": [{"id": "weight-x-test", "version": "1.0.0"}],
+            "fields": {"mass": {"type": "number", "unit": "weight"}},
+        },
+        [own],
+    )
+    assert "t" not in schema.units
+    candidate = {**cand("w", "mass", "5", "5 tonnes"), "unit": "weight"}
+    decision = gg.admit("The parcel weighs 5 tonnes.", schema, [candidate]).decisions[0]
+    assert (decision.outcome, decision.unit, decision.packs) == (
+        "admitted",
+        "weight",
+        ("weight-x-test",),
+    )

@@ -1,7 +1,7 @@
 # groundgate specification v1.0
 
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
-`groundgate/1.0`.
+`groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -1435,6 +1435,7 @@ built-in packs of this spec version. Each file is `src/groundgate/packs/<id>/<ve
 |---|---|---|---|---|
 | `finance` | `1.0.0` | vocabulary | | `sha256:822c91124cbd23f29e683873975d4f3f85f2207dbbb02ca3664f0ef74848162b` |
 | `electronics` | `1.0.0` | vocabulary | | `sha256:af8570f97b8e06fcceae56949a6e3b5ffab4992413cf8b6f474b6239989dbc5b` |
+| `mass` | `1.0.0` | vocabulary | | `sha256:14aca11f5bf44dc174e2c4ceda23d8e2c39f282e9a4891224632fc59933dd1dd` |
 | `us-10k` | `1.0.0` | kind | `finance` | `sha256:ea4115fd9215c89b78369cd1291cf8482cb185602e037c076a8c17c8edbab102` |
 | `us-government-reports` | `1.0.0` | kind | `finance` | `sha256:604297bba0b9543fae9d3099eaa6a810f2bdb0fcd0cf5f527d6903b374e44974` |
 | `annual-reports` | `1.0.0` | kind | `finance` | `sha256:ca2433ec6dd249581310c977b29a54b4c70aa65acd3561701285a2f4ccf150e7` |
@@ -1454,6 +1455,9 @@ Retired built-in versions of this spec version: none.
 No built-in pack has a status row, so each route that it gives is `draft`. `electronics` gives
 the unit forms of `C`, `V` and `mA` (§4.3). The kind packs give field templates (§4.9) and no
 words.
+
+groundgate 1.1.0 adds `mass`, which gives the unit `t` with the suffixes `t`, `metric ton`,
+`metric tons`, `tonne` and `tonnes`.
 
 `finance` gives the loss words of §4.6. A loss word only helps to admit a value: without `finance`, a sign item that holds
 only a loss word fails, and the decision goes to review. The currency names of a currency

@@ -30,6 +30,7 @@ benefit-summaries	1.0.0	kind	example
 component-datasheets	1.0.0	kind	example
 electronics	1.0.0	vocabulary	example
 finance	1.0.0	vocabulary	example
+mass	1.0.0	vocabulary	example
 us-10k	1.0.0	kind	example
 us-government-reports	1.0.0	kind	example
 ```
