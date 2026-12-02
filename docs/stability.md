@@ -8,9 +8,9 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0 and 1.1.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and it verifies
-each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec 0.13, which was
-on main only and has no release, with one change (#820, #822, #824).
+The 1.0.0 and 1.1.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
+it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec
+0.13, which was on main only and has no release, with one change (#820, #822, #824).
 
 This page is the promise of 1.x. An open issue for a later 1.x release, such as #829, is a plan,
 not a promise. Such an issue can change a decision only with a new spec version and new vectors,
@@ -178,7 +178,9 @@ inputs. Keep the receipt of spec 0.12 if you must prove the earlier decision.
 
 The 1.1.0 release keeps spec 1.0. It adds optional inputs and outputs that 1.0.0 refuses or does
 not give. So the receipt of each packet that 1.0.0 accepts does not change (SPEC §5 and §8.1).
-A 1.0.0 user does not need to do anything. Each receipt of 1.0.0 verifies with 1.1.0.
+Each receipt of 1.0.0 verifies with 1.1.0. A caller of the public API and the packs does not
+need to do anything. A user of the review commands, of `store check` or of the experimental
+readers can need a change. Each item below says what to do.
 
 These parts are new, and each is optional:
 
@@ -204,7 +206,8 @@ These parts are new, and each is optional:
   not by a store key, and a store key in a request gives status 400 (#768). `review tasks` makes no
   audit task for a closed set field with one option (#769), and the blind audit keeps the order
   of the label tasks from its packet (#766). A review path that lists the store raises
-  `StoreError` for a store that lacks the three calls of the new `Listing` protocol (#837).
+  `StoreError` for a store that lacks the three calls of the new `Listing` protocol (#837). A
+  custom store must give the three calls of `Listing` before it can serve a review path.
   A script that sends a store key to the page of `review serve` must send the task ID instead.
 
 The result of the measure of the release candidate is in
