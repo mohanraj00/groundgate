@@ -242,7 +242,12 @@ store as **label tasks**:
 - The page leaves out the label tasks of a packet that has another task, and its start lines
   say so. The page has no blind group, and another task can show a value, such as the choices
   of a review task or an audit task. The review API keeps the label tasks, because its groups
-  keep the blind tasks apart (§4.20).
+  keep the blind tasks apart (§4.20). The rebuilt queue `views/review-queue.json` lists the
+  tasks of the page, so it leaves out the same label tasks (#766).
+- In the review API, a label task comes before the ordinary audit task of the same field and
+  key in the order of the blind tasks (SPEC §4.20). An actor who got the ordinary audit task
+  thus never gets the label task of the same field and key after it, and the label stays
+  blind to the gate (#766).
 - The schema of the packet must be the schema of the profile. The page and the API check a
   correction to a label task with the person's candidate only, as `audit labels` does.
 
@@ -718,8 +723,11 @@ the contract: the operations, the errors and the claim check. This section gives
   number. The service finds the decision, so the record in the store does not change.
 - **A choice names the source of its evidence.** The evidence of a choice can be a span of a
   reference, and the offsets alone do not tell. Each choice has the `source` and the `ref` of
-  its decision. Version 1 gives the document text only, so a client shows a passage only for
-  the source `document`. The text of a reference is not in version 1 (#702).
+  its decision. The document response also gives `references`: the text of each reference
+  that a choice of the task cites, in code point order of the id (#702). A client reads the
+  span of a choice in the text of its source. A blind task gives an empty list, because it
+  has no choice to tell. The list is a new response member, so it is a compatible change in
+  version 1.
 - **A calibrate label task is not in version 1.** It shows its value on purpose, and
   `calibrate label` serves it. An audit task for a closed set is a blind task: its `correct`
   names one option as its `value`, so `answer@1` holds it with no new member (#696). The task

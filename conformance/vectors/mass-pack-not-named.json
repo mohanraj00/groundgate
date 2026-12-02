@@ -1,0 +1,36 @@
+{
+ "name": "mass-pack-not-named",
+ "description": "Without the mass pack, tonnes does not count as a suffix. The first unit suffix after 5 is kg.",
+ "document": "The list gives 5 tonnes, 10 kg.",
+ "schema": {
+  "fields": {
+   "weight": {
+    "type": "number",
+    "unit": "kg"
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "weight",
+   "field": "weight",
+   "value": "5",
+   "unit": "kg",
+   "evidence": {
+    "start": 15,
+    "end": 23,
+    "text": "5 tonnes"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

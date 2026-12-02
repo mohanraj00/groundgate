@@ -36,6 +36,7 @@ from .layout import Box, Page, Word, _same_line
 from .nodes import PageNodes, Raw
 from .ocr import OcrLine, Scan
 from .pdf_outline import Bookmark, bookmarks, match
+from .pdf_tags import TagKey, cell_header, cell_kinds, device_class, word_kind
 
 LIGATURES = str.maketrans(
     {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
@@ -147,20 +148,21 @@ def _script(ch: Any, base: Any) -> str:
     return ""
 
 
-def _words(line: Any) -> Iterator[tuple[str, Rect]]:
-    """(text, bbox) for each run of non-space glyphs in a text line."""
+def _words(line: Any) -> Iterator[tuple[str, Rect, list[Any]]]:
+    """(text, bbox, glyphs) for each run of non-space glyphs in a text line."""
     from pdfminer.layout import LTChar
 
     text: list[str] = []
     boxes: list[Rect] = []
+    glyphs: list[Any] = []
     base = None  # the last full-size glyph in this word
     in_script = ""
     for obj in line:
         t = obj.get_text()
         if not (isinstance(obj, LTChar) and t.strip()):
             if text:
-                yield "".join(text), _union(boxes)
-            text, boxes, base, in_script = [], [], None, ""
+                yield "".join(text), _union(boxes), glyphs
+            text, boxes, glyphs, base, in_script = [], [], [], None, ""
             continue
         mark = _script(obj, base)
         if mark and mark != in_script:
@@ -172,8 +174,15 @@ def _words(line: Any) -> Iterator[tuple[str, Rect]]:
         in_script = mark
         text.append(t)
         boxes.append(obj.bbox)
+        glyphs.append(obj)
     if text:
-        yield "".join(text), _union(boxes)
+        yield "".join(text), _union(boxes), glyphs
+
+
+def _kind(kind_of: dict[int, tuple[Box, str | None]], box: Box) -> str | None:
+    """The tag kind of the word with ``box``; None for a box that the page read did not make."""
+    entry = kind_of.get(id(box))
+    return entry[1] if entry is not None and entry[0] is box else None
 
 
 def _union(boxes: list[Rect]) -> Rect:
@@ -347,7 +356,10 @@ def _read_pages(
     from pdfminer.pdfpage import PDFPage
 
     manager = PDFResourceManager(caching=True)
-    device = PDFPageAggregator(manager, laparams=LAParams(all_texts=True))
+    # with nodes, each glyph gets the key of its marked content, for the header mark (#827)
+    tags: dict[TagKey, str] = {} if nodes is None else cell_kinds(fp)
+    aggregator = device_class() if tags else PDFPageAggregator
+    device = aggregator(manager, laparams=LAParams(all_texts=True))
     interpreter = PDFPageInterpreter(manager, device)
     index = None if wanted is None else [p - 1 for p in wanted]
     out = _Builder()
@@ -368,16 +380,20 @@ def _read_pages(
         start = out.size
         hidden = 0
         blocks = []
+        # the id of the Box of a word -> the Box, so that the id stays its own, and TH, TD or None
+        kind_of: dict[int, tuple[Box, str | None]] = {}
         for text_box in _text_boxes(device.get_result()):
             lines = []
             for line in text_box:
                 line_words = []
-                for t, (x0, y0, x1, y1) in _words(line):
+                for t, (x0, y0, x1, y1), glyphs in _words(line):
                     if x1 <= vx0 or x0 >= vx1 or y1 <= vy0 or y0 >= vy1:
                         hidden += 1
                         continue
                     box = Box(number, round(x0 - vx0, 2), round(vy1 - y1, 2),
                               round(x1 - vx0, 2), round(vy1 - y0, 2))  # fmt: skip
+                    if tags:
+                        kind_of[id(box)] = box, word_kind(glyphs, tags)
                     line_words.append((unicodedata.normalize("NFC", t.translate(LIGATURES)), box))
                 if line_words:
                     lines.append(line_words)
@@ -419,7 +435,8 @@ def _read_pages(
                     if ci:
                         out.add(CELL_BREAK)
                     if marks:
-                        marks.start_cell(out.size)
+                        header = cell_header(_kind(kind_of, b) for _, b in cell) if tags else None
+                        marks.start_cell(out.size, header)
                     for wi, (t, box) in enumerate(cell):
                         if wi:
                             out.add(" ")

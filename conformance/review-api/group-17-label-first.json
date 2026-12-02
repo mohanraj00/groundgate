@@ -1,0 +1,28 @@
+{
+ "name": "group-17-label-first",
+ "kind": "group",
+ "description": "The label task comes before the ordinary audit task of the same field and key, also when its task ID sorts after the other ID.",
+ "tasks": [
+  {
+   "task": "i1",
+   "field": "items",
+   "key": null,
+   "blind": true
+  },
+  {
+   "task": "i2",
+   "field": "items",
+   "key": null,
+   "blind": true,
+   "label": true
+  }
+ ],
+ "logs": {},
+ "actor": "ana",
+ "agree": 1,
+ "expected": {
+  "group": [
+   "i2"
+  ]
+ }
+}

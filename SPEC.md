@@ -1,7 +1,7 @@
 # groundgate specification v1.0
 
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
-`groundgate/1.0`.
+`groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -1435,6 +1435,7 @@ built-in packs of this spec version. Each file is `src/groundgate/packs/<id>/<ve
 |---|---|---|---|---|
 | `finance` | `1.0.0` | vocabulary | | `sha256:822c91124cbd23f29e683873975d4f3f85f2207dbbb02ca3664f0ef74848162b` |
 | `electronics` | `1.0.0` | vocabulary | | `sha256:af8570f97b8e06fcceae56949a6e3b5ffab4992413cf8b6f474b6239989dbc5b` |
+| `mass` | `1.0.0` | vocabulary | | `sha256:14aca11f5bf44dc174e2c4ceda23d8e2c39f282e9a4891224632fc59933dd1dd` |
 | `us-10k` | `1.0.0` | kind | `finance` | `sha256:ea4115fd9215c89b78369cd1291cf8482cb185602e037c076a8c17c8edbab102` |
 | `us-government-reports` | `1.0.0` | kind | `finance` | `sha256:604297bba0b9543fae9d3099eaa6a810f2bdb0fcd0cf5f527d6903b374e44974` |
 | `annual-reports` | `1.0.0` | kind | `finance` | `sha256:ca2433ec6dd249581310c977b29a54b4c70aa65acd3561701285a2f4ccf150e7` |
@@ -1454,6 +1455,9 @@ Retired built-in versions of this spec version: none.
 No built-in pack has a status row, so each route that it gives is `draft`. `electronics` gives
 the unit forms of `C`, `V` and `mA` (§4.3). The kind packs give field templates (§4.9) and no
 words.
+
+groundgate 1.1.0 adds `mass`, which gives the unit `t` with the suffixes `t`, `metric ton`,
+`metric tons`, `tonne` and `tonnes`.
 
 `finance` gives the loss words of §4.6. A loss word only helps to admit a value: without `finance`, a sign item that holds
 only a loss word fails, and the decision goes to review. The currency names of a currency
@@ -1890,6 +1894,16 @@ The packet is invalid when its pin fails one of these checks:
 
 groundgate checks only the form of the pin. It does not read the source bytes, so it does not
 check `source_sha256` against them. A store that holds the bytes can do that check.
+
+Starting with release 1.1.0, `groundgate store check` compares a non-null `edition` marker
+with the `text@1` of each reading of the packet. It puts the marker and the reading text in
+NFC (§5.2). For both texts, it replaces each whitespace run with one space, removes
+spaces at the two ends, and uses the case fold of §4. If the result for the marker does not
+occur in the result for the reading text, the check reports `edition_marker_missing`. The
+edition check skips a packet with no reading or a null `edition`. It skips a reading if
+`forget` removed its text. This check is a store check, not a rule of a decision. It changes
+no receipt and no conformance vector, and the spec version stays 1.0. An implementation
+that keeps no store does not give it.
 
 The digest of a pin is
 
@@ -2402,7 +2416,11 @@ The **group of an actor** for a packet comes from the answer logs of the packet 
 3. If no blind task agrees with step 2, the group is the review group.
 
 The order of the blind tasks of a packet is the code point order of the field, then of the key
-with null first, then of the task ID.
+with null first, then a label task before another blind task, then of the task ID. A packet can
+have a label task and an ordinary audit task for the same field and key. The ordinary audit task
+exists only for an admitted value, so an actor who got it and then got the label task would know
+that before the label. With the label task first, an actor gets the ordinary audit task only
+after the label task has `agree` actors, and never gets the label task after it (#766).
 
 The actor gets only the tasks of its group. The list gives no other task of the packet. A
 request for another task of the API, for its document or for an answer to it, gives
@@ -2577,9 +2595,10 @@ evidence and its places. For a blind task, `body` is null.
 Each choice of a `body` also has `source` and `ref`, from its decision in the receipt (§5).
 `source` is `document` when the `evidence` of the choice is a span of the document. It is
 `reference` when the evidence is a span of a reference of the packet, and `ref` is then the id
-of that reference. If not, `ref` is null. Version 1 gives the text of the document only. So a
-client reads the `evidence` span against the document text only when `source` is `document`:
-the same offsets of the document are other text for a `reference` choice.
+of that reference. If not, `ref` is null. A client reads the `evidence` span against the
+document text only when `source` is `document`: the same offsets of the document are other text
+for a `reference` choice. The document response gives the text of each reference that a choice
+cites (see below).
 
 `statements` is null, except for a model text task (docs/design/review.md §7). Such a task holds
 no model text, so the response gives each statement of its `model-text@1` input, in order:
@@ -2592,11 +2611,20 @@ no model text, so the response gives each statement of its `model-text@1` input,
 cites, and it can be empty.
 
 **GET /v1/tasks/{task}/document** gives the text of the document of the task. Each span of the
-task, and each span of an answer, is in UTF-8 bytes of this text (§2.2).
+task with the source `document`, and each span of an answer, is in UTF-8 bytes of this text
+(§2.2).
 
 ```json
-{"api": "groundgate-review/1", "task": "task:...", "document": "inv-0007", "text": "..."}
+{"api": "groundgate-review/1", "task": "task:...", "document": "inv-0007", "text": "...",
+ "references": [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."}]}
 ```
+
+`references` (#702) has one `{"ref", "text"}` for each reference of the packet that a choice of
+the `body` of the task cites with the source `reference`, in the code point order of `ref`.
+`ref` is the id of the reference, and `text` is its text. The `evidence` span of such a choice
+is in UTF-8 bytes of that text. A reference that no choice cites is not in the list. The list is
+empty for a blind task, because its `body` is null, and for a task with no choice, for example
+a model text task. A client of an earlier release of version 1 ignores the member.
 
 **POST /v1/answers** writes one answer of the actor. The body has `task`, a task ID, and
 `verdict`, and it can have these members:
@@ -2654,7 +2682,8 @@ a hash over one. The record has `choice`, the number of the choice or null, in p
 hold the unit of the proposed value. The store has the full record.
 
 The vectors in `conformance/review-api/` give claims and static tokens with the actor or the
-error, the response members of a task, a task ID, the statements of a model text, pages of
+error, the response members of a task, a task ID, the statements of a model text, the
+references of a document response, pages of
 the list, answer bodies, the group of an actor, the checks of `agree` at start, the candidates
 that the check of a correction leaves out, requests that the service refuses, and the status
 of each error code.

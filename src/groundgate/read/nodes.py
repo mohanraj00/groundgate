@@ -242,9 +242,10 @@ class PageNodes:
             self.row, self.column = len(self.sink), 0
             self.sink.append(Raw("row", self.kind, at, self.table))
 
-    def start_cell(self, at: int) -> None:
+    def start_cell(self, at: int, header: bool | None = None) -> None:
         if self.kind is not None:
-            members = {"row": self.rows, "column": self.column, "rows": 1, "columns": 1}
+            members = {"row": self.rows, "column": self.column, "rows": 1, "columns": 1,
+                       "header": header}  # fmt: skip
             self.sink.append(Raw("cell", self.kind, at, self.row, members=members))
             self.column += 1
 

@@ -1,0 +1,244 @@
+{
+ "name": "mass-pack-units",
+ "description": "With the mass pack, the metric ton has five suffixes. The unit can come from a heading, a column header or the text. The base scale word thousand gives a factor of 1,000. The short ton, the long ton and uppercase T give no unit t.",
+ "document": "Harvest (in thousand metric tons)\n\nGrain\t12\n\n\nRegion\t2025 metric tons\t2024\nNorth\t23\t17\n\n\nThe loads were 34 t, 45 metric ton, 56 metric tons, 67 tonne and 78 tonnes.\nThe yield was 89 thousand metric tons.\nThe weights were 91 short tons. The weights were 92 long tons. The weights were 93 T.",
+ "schema": {
+  "packs": [
+   {
+    "id": "mass",
+    "version": "1.0.0"
+   }
+  ],
+  "fields": {
+   "mass": {
+    "type": "number",
+    "unit": "t",
+    "multiple": true,
+    "aliases": [
+     "Grain",
+     "North"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "heading",
+   "field": "mass",
+   "value": "12000",
+   "unit": "t",
+   "evidence": [
+    {
+     "start": 41,
+     "end": 43,
+     "text": "12"
+    },
+    {
+     "role": "field",
+     "text": "Grain"
+    },
+    {
+     "role": "scale",
+     "start": 9,
+     "end": 20,
+     "text": "in thousand"
+    },
+    {
+     "role": "unit",
+     "start": 21,
+     "end": 32,
+     "text": "metric tons"
+    }
+   ]
+  },
+  {
+   "id": "column",
+   "field": "mass",
+   "value": "23",
+   "unit": "t",
+   "evidence": [
+    {
+     "start": 81,
+     "end": 83,
+     "text": "23"
+    },
+    {
+     "role": "field",
+     "text": "North"
+    },
+    {
+     "role": "unit",
+     "start": 53,
+     "end": 69,
+     "text": "2025 metric tons"
+    }
+   ]
+  },
+  {
+   "id": "symbol",
+   "field": "mass",
+   "value": "34",
+   "unit": "t",
+   "evidence": {
+    "start": 104,
+    "end": 108,
+    "text": "34 t"
+   }
+  },
+  {
+   "id": "metric_ton",
+   "field": "mass",
+   "value": "45",
+   "unit": "t",
+   "evidence": {
+    "start": 110,
+    "end": 123,
+    "text": "45 metric ton"
+   }
+  },
+  {
+   "id": "metric_tons",
+   "field": "mass",
+   "value": "56",
+   "unit": "t",
+   "evidence": {
+    "start": 125,
+    "end": 139,
+    "text": "56 metric tons"
+   }
+  },
+  {
+   "id": "tonne",
+   "field": "mass",
+   "value": "67",
+   "unit": "t",
+   "evidence": {
+    "start": 141,
+    "end": 149,
+    "text": "67 tonne"
+   }
+  },
+  {
+   "id": "tonnes",
+   "field": "mass",
+   "value": "78",
+   "unit": "t",
+   "evidence": {
+    "start": 154,
+    "end": 163,
+    "text": "78 tonnes"
+   }
+  },
+  {
+   "id": "scaled",
+   "field": "mass",
+   "value": "89000",
+   "unit": "t",
+   "evidence": {
+    "start": 179,
+    "end": 202,
+    "text": "89 thousand metric tons"
+   }
+  },
+  {
+   "id": "short",
+   "field": "mass",
+   "value": "91",
+   "unit": "t",
+   "evidence": {
+    "start": 221,
+    "end": 234,
+    "text": "91 short tons"
+   }
+  },
+  {
+   "id": "long",
+   "field": "mass",
+   "value": "92",
+   "unit": "t",
+   "evidence": {
+    "start": 253,
+    "end": 265,
+    "text": "92 long tons"
+   }
+  },
+  {
+   "id": "uppercase",
+   "field": "mass",
+   "value": "93",
+   "unit": "t",
+   "evidence": {
+    "start": 284,
+    "end": 288,
+    "text": "93 T"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": [
+     "VALUE_DERIVED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "unit"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "unit"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "unit"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

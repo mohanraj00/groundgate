@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,7 @@ from groundgate.review.blind import blind_tasks, is_label_task, write_blind_task
 from groundgate.review.resolve import write_resolution
 from groundgate.review.serve import Review
 from groundgate.review.tasks import write_tasks
+from groundgate.review.views import queue_view
 from groundgate.store import FolderStore, reviewer_key
 from groundgate.store.packets import admit_packet
 
@@ -369,7 +371,8 @@ def test_audit_labels_writes_no_file_through_a_link(tmp_path: Path) -> None:
 @pytest.mark.parametrize("policy", ["review", "audit"])
 def test_the_page_gives_no_label_task_next_to_another_task(tmp_path: Path, policy: str) -> None:
     """A review task shows the choices 7 and 8, and an audit task of the review policy shows
-    the choice 7 on the page. The review API keeps the label task: its groups keep it apart."""
+    the choice 7 on the page. The review API keeps the label task: its groups keep it apart.
+    The label task comes first in the order of the blind tasks (#766), so ana gets it."""
     text = "Items: 7. Items: 8.\n"
     two = [*CANDIDATES, {"id": "c2", "field": "items", "value": 8, "evidence": {"text": "8"}}]
     root = tmp_path / "store"
@@ -389,11 +392,71 @@ def test_the_page_gives_no_label_task_next_to_another_task(tmp_path: Path, polic
     service = Service(root, ISSUERS, clock=lambda: CLOCK, id_key=KEY)
     with serving(api.server(service), {"Authorization": claim()}) as call:
         listed = json.loads(call("GET", "/v1/tasks")[2])
-        # With two blind tasks, the group of ana is the first one in the order of the task IDs,
-        # and an ID is an HMAC of a task key. So the label task is open or not_assigned, and
-        # never not_found: it is a task of the API.
         seen = call("GET", f"/v1/tasks/{id_of(tk)}")
-    listed_ids = [t["task"] for t in listed["tasks"]]
-    if policy == "review":
-        assert id_of(tk) in listed_ids
-    assert seen[0] == 200 or error(seen) == (403, "not_assigned")
+    # With the review policy, the label task is the one blind task. With the audit policy, the
+    # label task comes before the ordinary audit task, whatever the order of their task IDs.
+    assert [t["task"] for t in listed["tasks"]] == [id_of(tk)]
+    assert seen[0] == 200 and json.loads(seen[2])["body"] is None
+
+
+def test_an_actor_who_got_the_audit_task_never_gets_the_label_task(tmp_path: Path) -> None:
+    """#766: the ordinary audit task of items exists only because the gate admitted 7. An actor
+    who got it, and then got the label task of items, would know that before the label. The
+    label task comes first, so an actor gets the audit task only after the label task has its
+    actors, and never gets the label task after it. Each key of the task IDs gives the same
+    groups, for each order of the two IDs."""
+    root = tmp_path / "store"
+    with FolderStore(root) as s:
+        k, _ = admit_packet(s, "Items: 7. Items: 8.\n", SCHEMA, CANDIDATES, None, "d1")
+        ((label, _),) = write_blind_tasks(s, k)
+        ((audit, task),) = write_tasks(s, k, EVERY).tasks
+    assert task["mode"] == "audit" and not is_label_task(task)
+    orders = set()
+    for n in range(8):
+        key = bytes([n + 1]) * 32
+        ids = {"label": api.task_id(key, label), "audit": api.task_id(key, audit)}
+        orders.add(ids["audit"] < ids["label"])
+        copy = tmp_path / f"run-{n}"
+        shutil.copytree(root, copy)
+        service = Service(copy, ISSUERS, clock=lambda: CLOCK, id_key=key)
+        with serving(api.server(service), {}) as call:
+
+            def ask(name: str, method: str, path: str, body: Any = None) -> Any:
+                return call(method, path, body, {"Authorization": claim(sub=name)})
+
+            def listed(name: str) -> list[str]:
+                return [t["task"] for t in json.loads(ask(name, "GET", "/v1/tasks")[2])["tasks"]]
+
+            assert listed("ana") == [ids["label"]]
+            answer = {"task": ids["label"], "verdict": "not_in_document"}
+            assert ask("ben", "POST", "/v1/answers", answer)[0] == 201
+            # the label task has its actor, so ana gets the audit task now
+            assert listed("ana") == [ids["audit"]]
+            assert error(ask("ana", "GET", f"/v1/tasks/{ids['label']}")) == (403, "not_assigned")
+            answer = {"task": ids["audit"], "verdict": "not_in_document"}
+            assert ask("cy", "POST", "/v1/answers", answer)[0] == 201
+            # each blind task has its actor and the packet has no review task: no group
+            assert listed("ana") == []
+            for name in ("label", "audit"):
+                assert error(ask("ana", "GET", f"/v1/tasks/{ids[name]}")) == (
+                    403, "not_assigned",
+                )  # fmt: skip
+    assert orders == {True, False}  # the keys give each order of the two IDs
+
+
+def test_the_rebuilt_queue_lists_the_tasks_of_the_page(tmp_path: Path) -> None:
+    """#766: the page holds a label task when its packet has another task, and the rebuilt
+    queue holds it too. A packet with only its label task gives it in the two."""
+    with FolderStore(tmp_path / "store") as s:
+        k, _ = admit_packet(s, "Items: 7. Items: 8.\n", SCHEMA, CANDIDATES, None, "d1")
+        ((held, _),) = write_blind_tasks(s, k)
+        ((audit, _),) = write_tasks(s, k, EVERY).tasks
+        k2, _ = admit_packet(s, "Items: 7. Items: 8.\n", SCHEMA, CANDIDATES, None, "d2")
+        ((alone, _),) = write_blind_tasks(s, k2)
+        page = Review(s, "ana", clock=lambda: CLOCK)
+        queue = json.loads(queue_view(s))
+    shown = {(pk, tk) for pk, doc in page.docs.items() for tk in doc.tasks}
+    assert shown == {(k, audit), (k2, alone)}
+    for q in queue["queues"]:
+        assert {(t["packet"], t["task"]) for t in q["tasks"]} == shown
+    assert held not in json.dumps(queue)

@@ -1,0 +1,28 @@
+{
+ "name": "group-19-label-field-order",
+ "kind": "group",
+ "description": "The label rank comes after the field: the audit task of part comes before the label task of rate.",
+ "tasks": [
+  {
+   "task": "j1",
+   "field": "rate",
+   "key": null,
+   "blind": true,
+   "label": true
+  },
+  {
+   "task": "j2",
+   "field": "part",
+   "key": null,
+   "blind": true
+  }
+ ],
+ "logs": {},
+ "actor": "ana",
+ "agree": 1,
+ "expected": {
+  "group": [
+   "j2"
+  ]
+ }
+}

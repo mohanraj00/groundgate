@@ -5,7 +5,8 @@ operations of version 1, and ``server`` puts it behind an HTTP server on 127.0.0
 
 - ``GET /v1/tasks``: the open tasks of the actor, with a page cursor.
 - ``GET /v1/tasks/{task}``: one task, with the statements of a model text.
-- ``GET /v1/tasks/{task}/document``: the text of its document.
+- ``GET /v1/tasks/{task}/document``: the text of its document, and of each reference that a
+  choice cites.
 - ``POST /v1/answers``: one answer.
 
 Each request carries a claim. ``check_claim`` verifies a signed claim against the issuers of
@@ -61,6 +62,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from .blind import is_label_task
 from .labels import QUESTIONS
 from .resolve import CORRECTIONS, VERDICTS
 from .serve import (
@@ -402,9 +404,35 @@ def _source(
     }
 
 
-def _blind_order(task: Mapping[str, Any]) -> tuple[str, bool, str, str]:
-    """The order of the blind tasks of a packet: the field, the key with null first, the ID."""
-    return task["field"], task["key"] is not None, task["key"] or "", task["task"]
+def reference_texts(
+    body: Mapping[str, Any] | None, references: Sequence[Any] | None
+) -> list[dict[str, str]]:
+    """The ``references`` of a document response (#702): ``{"ref", "text"}`` for each reference
+    of the packet that a choice of ``body`` cites, in code point order of the id. The evidence
+    span of such a choice is in UTF-8 bytes of that text. A blind task has no body, and a
+    model text task has no choice, so each gives an empty list."""
+    cited = {
+        c["ref"]
+        for c in (body or {}).get("choices", ())
+        if c.get("source") == "reference" and isinstance(c.get("ref"), str)
+    }
+    texts = {
+        r["id"]: r["text"]
+        for r in references or ()
+        if isinstance(r, Mapping)
+        and isinstance(r.get("id"), str)
+        and isinstance(r.get("text"), str)
+    }
+    return [{"ref": ref, "text": texts[ref]} for ref in sorted(cited) if ref in texts]
+
+
+def _blind_order(task: Mapping[str, Any]) -> tuple[str, bool, str, bool, str]:
+    """The order of the blind tasks of a packet: the field, the key with null first, a label
+    task before another blind task, and then the ID. An ordinary audit task exists only for an
+    admitted value. So an actor who got it never gets the label task of the same field and key
+    after it, and the label stays blind to the gate (#766)."""
+    label = task.get("label") is True
+    return task["field"], task["key"] is not None, task["key"] or "", not label, task["task"]
 
 
 def group(
@@ -415,13 +443,16 @@ def group(
 ) -> list[str]:
     """The group of ``actor`` for one packet (SPEC §4.20), as the names of its tasks in the
     order of ``tasks``. ``tasks`` holds each task of the API of the packet as ``task``, its ID,
-    ``field``, ``key`` and ``blind``. ``logs`` holds the records of each actor with the ID of
-    their task in ``task``, and ``agree`` is the member of the review policy.
+    ``field``, ``key`` and ``blind``, and ``label`` true for a label task of the blind audit
+    (SPEC §4.18). A task with no ``label`` is not a label task. ``logs`` holds the records of
+    each actor with the ID of their task in ``task``, and ``agree`` is the member of the review
+    policy.
 
     1. The first record of the actor for a task of ``tasks`` fixes the group: the task, if it
        is blind, and the review group if not.
     2. With no such record, the group is the first blind task that has fewer than ``agree``
-       other actors with a record for it whose verdict is not ``unsure``.
+       other actors with a record for it whose verdict is not ``unsure``. The order of the
+       blind tasks is the field, the key with null first, a label task first, and the ID.
     3. If not, the group is the review group: each task that is not blind.
 
     The count reads each record, not the latest answer, so it never goes down. Thus an actor
@@ -706,7 +737,7 @@ class Service:
         ids = {key: self._id(key) for key, _ in views}
         tasks = [
             {"task": ids[key], "field": view["field"], "key": view["key"],
-             "blind": view["mode"] == "audit"}
+             "blind": view["mode"] == "audit", "label": is_label_task(doc.by_key[key][1])}
             for key, view in views
         ]  # fmt: skip
         from ..store import StoreError
@@ -779,12 +810,19 @@ class Service:
             }
 
     def document(self, actor: str, name: str) -> dict[str, Any]:
-        """GET /v1/tasks/{task}/document: the text of the document of a task."""
+        """GET /v1/tasks/{task}/document: the text of the document of a task, and the text of
+        each reference that a choice of the task cites."""
         from ..store import FolderStore
 
         with FolderStore(self.root) as store:
-            _, _, doc, _, _ = self._one(store, actor, name)
-            return {"api": API, "task": name, "document": doc.document, "text": doc.units.text}
+            _, _, doc, _, view = self._one(store, actor, name)
+            return {
+                "api": API,
+                "task": name,
+                "document": doc.document,
+                "text": doc.units.text,
+                "references": reference_texts(view["body"], doc.packet.references),
+            }
 
     def answer(self, actor: str, body: object) -> dict[str, Any]:
         """POST /v1/answers: check one answer, and append it to the answer log of the actor.

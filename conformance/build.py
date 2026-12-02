@@ -5060,6 +5060,48 @@ bad_pack("pack-l6-finance-gain",
                  "fields": {"fee": {"type": "integer"}}})  # fmt: skip
 
 
+# ---------------------------------------------------------------- the mass pack (#806)
+vector(
+    "mass-pack-units",
+    "With the mass pack, the metric ton has five suffixes. The unit can come from a heading, "
+    "a column header or the text. The base scale word thousand gives a factor of 1,000. "
+    "The short ton, the long ton and uppercase T give no unit t.",
+    "Harvest (in thousand metric tons)\n\nGrain\t12\n\n\n"
+    "Region\t2025 metric tons\t2024\nNorth\t23\t17\n\n\n"
+    "The loads were 34 t, 45 metric ton, 56 metric tons, 67 tonne and 78 tonnes.\n"
+    "The yield was 89 thousand metric tons.\n"
+    "The weights were 91 short tons. The weights were 92 long tons. The weights were 93 T.",
+    {
+        "packs": [{"id": "mass", "version": "1.0.0"}],
+        "fields": {"mass": {"type": "number", "unit": "t", "multiple": True,
+                            "aliases": ["Grain", "North"]}},
+    },
+    [
+        c("heading", "mass", "12000", "t",
+          [q("12"), row("Grain"), q("in thousand", role="scale"), q("metric tons", role="unit")],
+          ("admitted", ["VALUE_DERIVED"])),
+        c("column", "mass", "23", "t",
+          [q("23"), row("North"), q("2025 metric tons", role="unit")]),
+        c("symbol", "mass", "34", "t", q("34 t")),
+        c("metric_ton", "mass", "45", "t", q("45 metric ton")),
+        c("metric_tons", "mass", "56", "t", q("56 metric tons")),
+        c("tonne", "mass", "67", "t", q("67 tonne")),
+        c("tonnes", "mass", "78", "t", q("78 tonnes")),
+        c("scaled", "mass", "89000", "t", q("89 thousand metric tons")),
+        c("short", "mass", "91", "t", q("91 short tons"), (REVIEW, ["PART_MISSING"], ["unit"])),
+        c("long", "mass", "92", "t", q("92 long tons"), (REVIEW, ["PART_MISSING"], ["unit"])),
+        c("uppercase", "mass", "93", "t", q("93 T"), (REVIEW, ["PART_MISSING"], ["unit"])),
+    ],
+)  # fmt: skip
+vector(
+    "mass-pack-not-named",
+    "Without the mass pack, tonnes does not count as a suffix. The first unit suffix after 5 is kg.",
+    "The list gives 5 tonnes, 10 kg.",
+    {"fields": {"weight": {"type": "number", "unit": "kg"}}},
+    [c("weight", "weight", "5", "kg", q("5 tonnes"))],
+)
+
+
 # ---------------------------------------------------------------- the fold of each letter (#356)
 # SPEC §4: two letters match when they have the same fold. The long s (U+017F) folds to s, the
 # dotless i (U+0131) and the dotted capital I (U+0130) to i, and the Kelvin sign (U+212A) to k.
@@ -9652,6 +9694,57 @@ REVIEW_API.append({
     ]},
 })  # fmt: skip
 
+# The texts of the references of a task (#702). The document response gives the text of each
+# reference that a choice of the body cites, so a client reads the evidence span of the choice
+# against that text. Each expected list is written by hand: one entry for each id, in code point
+# order of the id. The document text is "Unrelated main document.", and the reference
+# "price-list" is "Limit: $7,000 or $8,000.": $7,000 is at bytes 7 to 13, and $8,000 is at bytes
+# 17 to 23. The same offsets of the document give "ed mai" and "cument".
+PRICE_LIST = {"id": "price-list", "text": "Limit: $7,000 or $8,000.", "sha256": api_key("8")}
+RATES = {"id": "rates", "text": "Rate: 5 % (€ 12)."}
+UNUSED = {"id": "unused", "text": "No choice cites this text."}
+
+
+def in_ref(choice: dict[str, Any], ref: str, start: int, end: int) -> dict[str, Any]:
+    return {**choice, "evidence": {"start": start, "end": end}, "source": "reference", "ref": ref}
+
+
+def references_vector(name: str, description: str, body: dict[str, Any] | None,
+                      references: list[dict[str, Any]],
+                      expected: list[dict[str, str]]) -> None:  # fmt: skip
+    REVIEW_API.append({"name": f"references-{name}", "kind": "references",
+                       "description": description, "body": body, "references": references,
+                       "expected": {"references": expected}})  # fmt: skip
+
+
+references_vector("01-one-reference", "Two choices cite the same reference. The response gives "
+                  "its text one time, and each span of a choice is in UTF-8 bytes of that text.",
+                  {**REVIEW_BODY, "choices": [in_ref(REVIEW_BODY["choices"][0], "price-list", 7, 13),
+                                              in_ref(REVIEW_BODY["choices"][1], "price-list", 17, 23)],
+                   "places": []},
+                  [PRICE_LIST, UNUSED],
+                  [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."}])  # fmt: skip
+references_vector("02-two-references", "A choice of the document gives no text. Two choices "
+                  "cite two references, and the list is in code point order of the id, not in "
+                  "the order of the choices or of the packet. A reference that no choice cites "
+                  "is not in the list. The response gives only the id and the text.",
+                  {**REVIEW_BODY, "choices": [
+                      in_ref(REVIEW_BODY["choices"][0], "rates", 6, 9),
+                      REVIEW_BODY["choices"][1],
+                      in_ref({**REVIEW_BODY["choices"][1], "choice": 3}, "price-list", 7, 13)]},
+                  [UNUSED, RATES, PRICE_LIST],
+                  [{"ref": "price-list", "text": "Limit: $7,000 or $8,000."},
+                   {"ref": "rates", "text": "Rate: 5 % (€ 12)."}])  # fmt: skip
+references_vector("03-document-only", "Each choice cites the document, so the list is empty.",
+                  REVIEW_BODY, [PRICE_LIST], [])  # fmt: skip
+references_vector("04-blind", "A blind task has no body. The list is empty, also when the "
+                  "packet has references: the response tells nothing of the proposed evidence.",
+                  None, [PRICE_LIST, RATES], [])  # fmt: skip
+references_vector("05-model-text", "A model text task has no choice, so the list is empty.",
+                  {**REVIEW_BODY, "item": "model_text", "template": "model_text@1",
+                   "choices": [], "model_text": {"statements": 2}},
+                  [PRICE_LIST], [])  # fmt: skip
+
 # The group of an actor (SPEC §4.20, #703). Each blind task of a packet is a group, and the other
 # tasks of the API of the packet are the review group. The letters stand for the task IDs. The
 # expected group is written by hand from the three steps, in the order of ``tasks``.
@@ -9731,6 +9824,33 @@ group_vector("16-no-review", "A packet with no review task has no review group, 
              "gets no task after the blind tasks have agree actors.",
              {"ben": [rec("b", "correct")], "cy": [rec("c", "correct")]}, [],
              tasks=[GROUP_TASKS[1], GROUP_TASKS[2]])  # fmt: skip
+# A label task of the blind audit (SPEC §4.18) has "label": true. A packet can also have an
+# ordinary audit task for the same field and key, and that task exists only for an admitted
+# value. So the label task comes first, also when its task ID sorts after the other ID: an
+# actor who got the ordinary audit task never gets the label task after it (#766).
+LABELLED = [
+    {"task": "i1", "field": "items", "key": None, "blind": True},
+    {"task": "i2", "field": "items", "key": None, "blind": True, "label": True},
+]
+group_vector("17-label-first", "The label task comes before the ordinary audit task of the "
+             "same field and key, also when its task ID sorts after the other ID.", {},
+             ["i2"], tasks=LABELLED)  # fmt: skip
+group_vector("18-label-then-audit", "ben answered the label task, so the group is the ordinary "
+             "audit task. The actor got the label task first and has no record for it.",
+             {"ben": [rec("i2", "not_in_document")]}, ["i1"], tasks=LABELLED)  # fmt: skip
+group_vector("19-label-field-order", "The label rank comes after the field: the audit task of "
+             "part comes before the label task of rate.", {}, ["j2"],
+             tasks=[{"task": "j1", "field": "rate", "key": None, "blind": True, "label": True},
+                    {"task": "j2", "field": "part", "key": None, "blind": True}])  # fmt: skip
+group_vector("20-label-key-order", "The label rank comes after the key: the audit task with the "
+             "key null comes before the label task with the key express.", {}, ["k2"],
+             tasks=[{"task": "k1", "field": "rate", "key": "express", "blind": True,
+                     "label": True},
+                    {"task": "k2", "field": "rate", "key": None, "blind": True}])  # fmt: skip
+group_vector("21-label-false", "A task with \"label\": false is an ordinary audit task, as a "
+             "task with no label member.", {}, ["m1"],
+             tasks=[{"task": "m1", "field": "items", "key": None, "blind": True, "label": False},
+                    {"task": "m2", "field": "items", "key": None, "blind": True}])  # fmt: skip
 
 
 # The check of agree at each start of the review API (SPEC §4.20, #742).

@@ -1,0 +1,9 @@
+{
+ "groundgate_pack": 1,
+ "type": "vocabulary",
+ "id": "mass",
+ "version": "1.0.0",
+ "description": "Unit forms of the metric ton.",
+ "status": [],
+ "units": {"t": {"suffixes": ["t", "metric ton", "metric tons", "tonne", "tonnes"]}}
+}
