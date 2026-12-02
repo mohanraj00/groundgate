@@ -26,7 +26,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from ..canonical import digest, jcs
-from ..model import PacketError, Schema
+from ..model import Field, PacketError, Schema
 from ..read.layout import Layout
 from ..text import canonical, normalize_ws, quote_pattern, tokens
 
@@ -38,6 +38,7 @@ __all__ = [
     "check_policy",
     "checked_packet",
     "make_tasks",
+    "one_option",
     "slots",
     "write_tasks",
 ]
@@ -171,6 +172,12 @@ def slots(receipt: Mapping[str, Any], schema: Schema) -> list[Slot]:
     return sorted(out, key=Slot.order)
 
 
+def one_option(field: Field) -> bool:
+    """True for a closed set field with one option (SPEC §2.3). The gate can admit only that
+    option, so a task that is only for an admitted value tells the value with its options."""
+    return field.options is not None and len(field.options) == 1
+
+
 # The tasks (§5.2)
 
 
@@ -183,9 +190,15 @@ def make_tasks(
     *,
     references: Sequence[Any] | None = None,
     layout: Layout | None = None,
+    stored: bool = False,
 ) -> list[dict[str, Any]]:
     """The ``task@1`` objects of the packet, in slot order. ``receipt`` must match the other
-    inputs: ``write_tasks`` checks that with ``verify`` first."""
+    inputs: ``write_tasks`` checks that with ``verify`` first.
+
+    A closed set field with one option gets no audit task (#769): the gate can admit only that
+    option, and an audit task is only for an admitted value, so the option list of the task
+    would tell the value. A release before this rule made that task. So a reader that looks
+    for a task of the store sets ``stored``, and then the result has that task too."""
     policy = check_policy(policy)
     decisions = receipt["decisions"]
     texts = _texts(text, references)
@@ -200,6 +213,8 @@ def make_tasks(
             if not policy["rejected"]:
                 continue
         elif audit:  # rule 3
+            if one_option(schema.fields[slot.field]) and not stored:
+                continue
             multiple = schema.fields[slot.field].multiple
             h = audit_hash(
                 policy["audit"]["seed"],

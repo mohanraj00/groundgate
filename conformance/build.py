@@ -9645,6 +9645,39 @@ task_vector("09-blind-closed-set-label", "A label task of a closed set field has
              "places": []},
             {"mode": "audit", "field": "billing", "key": None,
              "options": ["monthly", "quarterly", "annual"], "body": None})  # fmt: skip
+# A closed set field with one option (#769). An audit task with a decision is only for an
+# admitted value, so that task and the one option together tell the value. `review tasks`
+# makes no such task. The label task and the review task of the field stay.
+ONE_OPTION_AUDIT_TASK = {
+    **CLOSED_AUDIT_TASK, "slot": {"field": "cycle", "key": None, "decisions": [2]},
+    "question": "Is annual the cycle, and does no other option fit?", "options": ["annual"],
+}  # fmt: skip
+ONE_OPTION_LABEL_TASK = {
+    **ONE_OPTION_AUDIT_TASK, "slot": {"field": "cycle", "key": None, "decisions": []},
+    "question": "Which option is the cycle?", "parts": ["field"], "choices": [], "places": [],
+}  # fmt: skip
+task_vector("11-blind-one-option-label", "A label task of a closed set field with one option "
+            "is a task of the API. It has no decision, so it is the same for a field with an "
+            "admitted value and a field with none, and its options tell nothing of a decision.",
+            ONE_OPTION_LABEL_TASK,
+            {"mode": "audit", "field": "cycle", "key": None, "options": ["annual"],
+             "body": None})  # fmt: skip
+task_vector("12-review-one-option", "A review task of a closed set field with one option is "
+            "not blind, so it is a task of the API as each other review task.",
+            {**ONE_OPTION_AUDIT_TASK, "mode": "review", "question": "Is annual the cycle?",
+             "codes": ["LOW_CONFIDENCE"]},
+            {"mode": "review", "field": "cycle", "key": None, "options": ["annual"],
+             "body": {"format": "task@1", "slot": {"field": "cycle", "key": None},
+                      "item": "closed_set", "mode": "review", "template": "closed_set@1",
+                      "question": "Is annual the cycle?", "parts": ["option", "field"],
+                      "codes": ["LOW_CONFIDENCE"],
+                      "choices": [
+                          {"choice": 1, "value": "annual", "unit": None, "shown": "annual",
+                           "evidence": {"start": 300, "end": 318}, "source": "document",
+                           "ref": None}],
+                      "places": [{"start": 300, "end": 318, "page": None, "box": None}],
+                      "options": ["annual"]}},
+            {"2": IN_DOCUMENT})  # fmt: skip
 task_vector("10-review-closed-set", "A review task for a closed set gives the options in the "
             "response and in its body. The body marks no option: its choices give the values.",
             {**CLOSED_AUDIT_TASK, "mode": "review",

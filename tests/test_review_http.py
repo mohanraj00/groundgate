@@ -25,12 +25,14 @@ from typing import Any
 
 import pytest
 
+from groundgate.canonical import jcs
 from groundgate.cli import main
 from groundgate.review import api, serve
 from groundgate.review.api import ApiError, Issuers, Service, Static
+from groundgate.review.blind import write_blind_tasks
 from groundgate.review.resolve import write_resolution
 from groundgate.review.serve import TOKEN_HEADER, Review
-from groundgate.review.tasks import write_tasks
+from groundgate.review.tasks import checked_packet, make_tasks, write_tasks
 from groundgate.store import FolderStore, Locked, StoreError, reviewer_key
 from groundgate.store import key as object_key
 from groundgate.store.packets import admit_packet
@@ -1786,3 +1788,40 @@ def test_review_api_serves_until_ctrl_c(
     assert TOKEN not in out
     ((status, body),) = seen
     assert status == 200 and len(json.loads(body)["tasks"]) == 1
+
+
+def test_an_audit_task_of_one_option_of_an_earlier_release_keeps_its_group(
+    tmp_path: Path,
+) -> None:
+    """#769: ``review tasks`` makes no audit task for a closed set field with one option,
+    because the options of the blind task would tell the admitted value. A store of an earlier
+    release can have that task and an answer to it. The API still gives it: the first record
+    of an actor fixes its group, so a task that left the API would give that actor a second
+    blind task of the packet."""
+    root = tmp_path / "store"
+    schema = {"fields": {"cycle": {"type": "string", "options": ["annual"]}}}
+    text = "The cycle is annual.\n"
+    candidates = [{"id": "a", "field": "cycle", "value": "annual",
+                   "evidence": [{"text": "cycle is annual"}]}]  # fmt: skip
+    with FolderStore(root) as store:
+        k, _ = admit_packet(store, text, schema, candidates, None, "doc-1")
+        assert write_tasks(store, k, EVERY).tasks == []
+        ((label, _),) = write_blind_tasks(store, k)
+        packet, checked, _, _ = checked_packet(store, k)
+        assert checked is not None
+        (old,) = make_tasks(k, packet.receipt, packet.text, checked, EVERY, stored=True)
+        assert (old["mode"], old["slot"]["decisions"], old["options"]) == ("audit", [0], ["annual"])
+        stored = store.put("task@1", jcs(old).encode("utf-8"))
+    fill(root, stored, "ana")  # ana answered the task of the earlier release
+    service = Service(root, ISSUERS, clock=lambda: CLOCK, id_key=KEY)
+    with serving(api.server(service, first_agree=1), {"Authorization": claim()}) as call:
+        # the group of ana is that task only: no other blind task of the packet
+        assert json.loads(call("GET", "/v1/tasks")[2])["tasks"] == []
+        assert call("GET", f"/v1/tasks/{id_of(stored)}")[0] == 200
+        assert error(call("GET", f"/v1/tasks/{id_of(label)}")) == (403, "not_assigned")
+        sent = {"task": id_of(label), "verdict": "not_in_document"}
+        assert error(call("POST", "/v1/answers", sent)) == (403, "not_assigned")
+        # an actor with no record gets one blind task of the packet
+        ben = {"Authorization": claim(sub="ben")}
+        (listed,) = json.loads(call("GET", "/v1/tasks", headers=ben)[2])["tasks"]
+        assert listed["task"] in (id_of(label), id_of(stored)) and listed["mode"] == "audit"

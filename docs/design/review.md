@@ -115,7 +115,8 @@ gets a new meaning (store.md §4). Each format gets a JSON Schema in the package
    passed, in decision order. A rejected decision of the slot shows as another reading, with no
    choice key.
 2. A coverage entry `REQUIRED_FIELD_MISSING`. The task has no choice.
-3. An audit pick: a slot with exactly one passed decision, and that decision is admitted.
+3. An audit pick: a slot with exactly one passed decision, and that decision is admitted. A
+   closed set field with one option gets no audit task (section 7, #769).
 4. With `rejected: true`, a slot whose decisions are all rejected.
 
 ```json
@@ -397,6 +398,26 @@ so each place of that document gets a crop. The crop comes from the source in th
   chooses the option of another candidate. The options are a closed list, so the task takes
   no typed value and no new span: the page and `resolve` refuse `correct`, `adjust_span` and
   `wrong`. `answer@1` does not change.
+- A **closed set field with one option** gets no audit task (#769). The gate can admit only
+  that option, and an audit task is only for an admitted slot. So the option list of the task
+  would tell the proposed value to an actor of the review API, although the `body` is null.
+  `make_tasks` leaves the slot out of the audit pick, so the audit of the review policy does
+  not sample such a slot. A review task of the field stays, because it is not blind. Three
+  points keep older stores and the blind audit correct:
+  - A release before this rule made the task. `Review` and `resolve` still know it
+    (`make_tasks` with `stored`), so an answer to it still resolves. The page and the review
+    API still give it. The API cannot leave it out: the first record of an actor fixes its
+    group (SPEC §4.20), so an actor who answered that task would get a second blind task of
+    the packet. A store with no such task has no blind task with one option and a decision.
+    Issue #858 is for the task of an older store: a later change keeps it in the group
+    history and does not give it, or gives it without its options.
+  - A label task of the blind audit (section 5.5) for such a field stays. It has no decision,
+    so it is the same with and without an admitted value, and its one option tells nothing of
+    a decision. The option comes from the schema, which the labeler can read. The rate rule
+    of SPEC §4.18 needs a label for each admitted value, so a field without a label task
+    would stop the rule for its route.
+  - The other fix, a task without its options and a typed value, keeps the audit sample. It
+    needs a new answer path for one rare field shape, so it is not in this change.
 - An **audit task of a closed set** also takes `correct` (#696). The review API does not give
   the actor the proposed option (SPEC §4.20), so the actor names one option: the value is the
   option, and the span is the text that gives it. This is a normal correction, and the gate

@@ -1,0 +1,38 @@
+{
+ "name": "task-11-blind-one-option-label",
+ "kind": "task",
+ "description": "A label task of a closed set field with one option is a task of the API. It has no decision, so it is the same for a field with an admitted value and a field with none, and its options tell nothing of a decision.",
+ "task": {
+  "format": "task@1",
+  "packet": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "slot": {
+   "field": "cycle",
+   "key": null,
+   "decisions": []
+  },
+  "item": "closed_set",
+  "mode": "audit",
+  "template": "closed_set@1",
+  "question": "Which option is the cycle?",
+  "parts": [
+   "field"
+  ],
+  "codes": [],
+  "choices": [],
+  "places": [],
+  "options": [
+   "annual"
+  ]
+ },
+ "sources": {},
+ "expected": {
+  "served": true,
+  "options": [
+   "annual"
+  ],
+  "mode": "audit",
+  "field": "cycle",
+  "key": null,
+  "body": null
+ }
+}

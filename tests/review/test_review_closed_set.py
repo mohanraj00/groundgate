@@ -8,12 +8,14 @@ from typing import Any
 
 import pytest
 
+from groundgate.canonical import jcs
 from groundgate.review import format_schema
+from groundgate.review.blind import is_label_task, write_blind_tasks
 from groundgate.review.measures import lines as measure_lines
 from groundgate.review.measures import measures
 from groundgate.review.resolve import AnswerError, write_resolution
 from groundgate.review.serve import Refused, Review
-from groundgate.review.tasks import DEFAULT_POLICY, write_tasks
+from groundgate.review.tasks import DEFAULT_POLICY, checked_packet, make_tasks, write_tasks
 from groundgate.store import FolderStore, reviewer_key
 from groundgate.store.packets import admit_packet
 
@@ -187,3 +189,77 @@ def test_the_same_option_from_another_candidate_is_not_another_option(tmp_path: 
         review = Review(store, "ana", clock=lambda: CLOCK)
         review.answer(body(tk, "choose", decision=task["choices"][1]["decision"]))
         assert measures(store).kinds["closed_set"]["other_option"] == [0, 1]
+
+
+# #769: a closed set field with one option
+
+ONE_TEXT = "The cycle is annual.\n"
+ONE = {"fields": {"cycle": {"type": "string", "options": ["annual"]}}}
+TWO = {"fields": {"cycle": {"type": "string", "options": ["annual", "monthly"]}}}
+ONE_CANDS = [{"id": "a", "field": "cycle", "value": "annual",
+              "evidence": [{"text": "cycle is annual"}]}]  # fmt: skip
+AUDIT_EACH = {**DEFAULT_POLICY, "audit": {"rate": "1", "seed": "s"}}
+
+
+def test_a_closed_set_field_with_one_option_gets_no_audit_task(tmp_path: Path) -> None:
+    """The gate can admit only the one option, and an audit task is only for an admitted
+    value. So the options of that task would tell the value to a person who must not get it.
+    ``review tasks`` makes no audit task for such a field. A field with two options keeps its
+    audit task."""
+    with FolderStore(tmp_path / "s") as store:
+        k, receipt = admit_packet(store, ONE_TEXT, ONE, ONE_CANDS)
+        assert [d["outcome"] for d in receipt.to_dict()["decisions"]] == ["admitted"]
+        assert write_tasks(store, k, AUDIT_EACH).tasks == []
+        k2, receipt = admit_packet(store, ONE_TEXT, TWO, ONE_CANDS)
+        assert [d["outcome"] for d in receipt.to_dict()["decisions"]] == ["admitted"]
+        ((_, task),) = write_tasks(store, k2, AUDIT_EACH).tasks
+        assert (task["mode"], task["options"]) == ("audit", ["annual", "monthly"])
+
+
+def test_a_review_task_of_a_field_with_one_option_stays(tmp_path: Path) -> None:
+    """A review task is not blind: the person gets the proposed option as a choice."""
+    with FolderStore(tmp_path / "s") as store:
+        doubt = [{"start": 13, "end": 19, "confidence": 0.1}]
+        k, receipt = admit_packet(store, ONE_TEXT, ONE, ONE_CANDS, {"min_read_confidence": 0.5},
+                                  doubt=doubt)  # fmt: skip
+        assert receipt.to_dict()["decisions"][0]["outcome"] == "needs_verification"
+        ((_, task),) = write_tasks(store, k, AUDIT_EACH).tasks
+        assert (task["mode"], task["options"]) == ("review", ["annual"])
+        assert [c["value"] for c in task["choices"]] == ["annual"]
+
+
+def test_an_audit_task_of_an_earlier_release_still_resolves(tmp_path: Path) -> None:
+    """A release before #769 made the audit task of a field with one option. A store can have
+    that task and an answer to it. The page still gives it, with its value as each audit task
+    of the page, and the resolution still reads the answer."""
+    with FolderStore(tmp_path / "s") as store:
+        k, _ = admit_packet(store, ONE_TEXT, ONE, ONE_CANDS)
+        packet, schema, _, problems = checked_packet(store, k)
+        assert schema is not None and not problems
+        inputs = (k, packet.receipt, packet.text, schema, AUDIT_EACH)
+        assert make_tasks(*inputs) == []
+        (old,) = make_tasks(*inputs, stored=True)
+        assert (old["mode"], old["options"]) == ("audit", ["annual"])
+        tk = store.put("task@1", jcs(old).encode("utf-8"))
+        (slot,) = write_resolution(store, k, AUDIT_EACH, []).resolution["slots"]
+        assert (slot["status"], slot["task"]) == ("admitted", None)  # the policy asks no task
+        review = Review(store, "ana", AUDIT_EACH, clock=lambda: CLOCK)
+        assert [t["task"] for t in review.queue()["tasks"]] == [tk]
+        assert [c["shown"] for c in review.view(tk)["choices"]] == ['"annual"']
+        review.answer(body(tk, "confirm"))
+        (slot,) = write_resolution(store, k, AUDIT_EACH, ["ana"]).resolution["slots"]
+        assert (slot["status"], slot["task"], slot["value"]) == ("admitted", tk, "annual")
+
+
+def test_a_label_task_of_a_field_with_one_option_stays(tmp_path: Path) -> None:
+    """A label task of the blind audit (SPEC §4.18) has no decision. It is the same for a
+    packet with an admitted value and a packet with no candidate, so its one option tells
+    nothing of a decision. The rate rule needs a label for each admitted value, so the label
+    task stays."""
+    with FolderStore(tmp_path / "s") as store:
+        k, _ = admit_packet(store, ONE_TEXT, ONE, ONE_CANDS)
+        empty, _ = admit_packet(store, ONE_TEXT, ONE, [])
+        ((_, task),) = write_blind_tasks(store, k)
+        ((_, other),) = write_blind_tasks(store, empty)
+        assert is_label_task(task) and task["options"] == ["annual"]
+        assert {**task, "packet": empty} == other

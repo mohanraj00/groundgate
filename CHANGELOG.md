@@ -62,6 +62,12 @@ spec version, and receipts name the spec version they were decided under.
   order reads the IDs, a store key in a request gives status 400, and the message of a refused
   answer log has no path. The answer log does not change. `server()` has the new argument
   `id_key` (#768).
+- `groundgate review tasks` makes no audit task for a closed set field with one option. The
+  gate can admit only that option, and an audit task is only for an admitted value, so the
+  option list of the blind task told the value to an actor of the review API. A store that
+  has such a task from an earlier release keeps it: `review serve`, `review resolve` and the
+  review API still read the task and its answers. A review task and a label task of the blind
+  audit for such a field do not change. `make_tasks` has the new argument `stored` (#769).
 
 ## 1.0.0 (2026-11-30)
 
