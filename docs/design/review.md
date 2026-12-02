@@ -242,7 +242,12 @@ store as **label tasks**:
 - The page leaves out the label tasks of a packet that has another task, and its start lines
   say so. The page has no blind group, and another task can show a value, such as the choices
   of a review task or an audit task. The review API keeps the label tasks, because its groups
-  keep the blind tasks apart (§4.20).
+  keep the blind tasks apart (§4.20). The rebuilt queue `views/review-queue.json` lists the
+  tasks of the page, so it leaves out the same label tasks (#766).
+- In the review API, a label task comes before the ordinary audit task of the same field and
+  key in the order of the blind tasks (SPEC §4.20). An actor who got the ordinary audit task
+  thus never gets the label task of the same field and key after it, and the label stays
+  blind to the gate (#766).
 - The schema of the packet must be the schema of the profile. The page and the API check a
   correction to a label task with the person's candidate only, as `audit labels` does.
 

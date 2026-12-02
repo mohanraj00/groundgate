@@ -1,0 +1,28 @@
+{
+ "name": "group-20-label-key-order",
+ "kind": "group",
+ "description": "The label rank comes after the key: the audit task with the key null comes before the label task with the key express.",
+ "tasks": [
+  {
+   "task": "k1",
+   "field": "rate",
+   "key": "express",
+   "blind": true,
+   "label": true
+  },
+  {
+   "task": "k2",
+   "field": "rate",
+   "key": null,
+   "blind": true
+  }
+ ],
+ "logs": {},
+ "actor": "ana",
+ "agree": 1,
+ "expected": {
+  "group": [
+   "k2"
+  ]
+ }
+}
