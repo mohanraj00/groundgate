@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The koodam Agent example and its seam test pin koodam `v0.7.2` (commit 4dcefe0) in place of
+  `v0.7.0`, with the chart and controller image digests of that release. The API stays
+  `core.koodam.dev/v1beta1`. No code in `src/` changes.
+
 ## 1.1.0 (2026-12-02)
 
 Spec 1.0 stays. Release 1.1.0 only adds optional inputs and outputs that 1.0.0 refuses or does not

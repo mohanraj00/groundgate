@@ -32,15 +32,15 @@ ROOT = HERE.parent.parent
 JOB = HERE.parent / "job-runner"
 
 # The koodam release of this example: the tag, and the commit of the tag.
-KOODAM = "v0.7.0"
-COMMIT = "bd258d0eb004c90ec263eef3fe9b620c8dab1f0e"
+KOODAM = "v0.7.2"
+COMMIT = "4dcefe0154c1e24d547ef7055f1d258509720ac2"
 # The Helm chart of the release, with its digest.
 CHART = (
-    "oci://ghcr.io/mohanraj00/charts/koodam:0.7.0"
-    "@sha256:7e864d1b787a7138d4be5360f52459b364a156f9e4c11c0fb8cb2039b81fbc22"
+    "oci://ghcr.io/mohanraj00/charts/koodam:0.7.2"
+    "@sha256:d547b655b8b7c063beef7e0a1dbbf6b0f1a506222bb765e65554159e6185e956"
 )
 # The controller image of the release. The chart adds this value after the image name.
-CONTROLLER_TAG = "0.7.0@sha256:cf39736e6dd87f5f9e973534d5f7251ef9ff6b8f350a7546dcfd5e62f769fac2"
+CONTROLLER_TAG = "0.7.2@sha256:a2881b2901ad42465fbcdd10f48c474445a4a28d9947b09d50f8bc0fe2153a77"
 # The base image of the job image.
 PYTHON = "python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1"
 
