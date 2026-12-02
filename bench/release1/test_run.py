@@ -182,3 +182,103 @@ def test_the_set_on_main_passes_the_checks_of_the_runner(tmp_path: Path) -> None
     assert {d["split"] for d in bench.members.values()} == {"calibration", "heldout"}
     with pytest.raises(ValueError, match="missing"):
         bench.prepare("calibration")
+
+
+def test_the_score_gives_a_cluster_bound_for_the_miss_rate_and_the_review_share() -> None:
+    slots = [slot(f"a{i}", "decision_date", doc=f"d{i // 2}") for i in range(6)]
+    labels = {s["slot"]: label(s["slot"], "2025-01-02") for s in slots}
+    answers = {
+        "a0": Answer("admitted", "2025-01-02"),
+        "a1": Answer("admitted", "2025-01-03"),
+        "a2": Answer("admitted", "2025-01-02"),
+        "a3": Answer("needs_verification", "2025-01-02"),
+        "a4": Answer("needs_verification", "2025-01-09"),
+        "a5": Answer(),
+    }
+    result = score.score(slots, labels, answers, targets=False)
+    assert "targets" not in result
+    miss = result["total"]["miss_bounds"]
+    # Each document has 2 labels with a value. d0 and d1 have 1 miss each, d2 has 2.
+    assert (miss["design_effect"], miss["effective_trials"], miss["effective_errors"]) == (2, 3, 2)
+    assert miss["value_upper95"] == upper95(2, 3)
+    assert (miss["document_trials"], miss["document_errors"]) == (3, 3)
+    assert miss["combined_upper95"] == 1.0
+    review = result["total"]["review_bounds"]
+    assert (review["effective_trials"], review["effective_errors"]) == (3, 1)
+    assert (review["document_trials"], review["document_errors"]) == (3, 1)
+    assert review["combined_upper95"] == upper95(1, 3)
+    # The bound of the admitted error rate does not change.
+    assert result["total"]["bounds"] == score.score(slots, labels, answers)["total"]["bounds"]
+
+
+def test_the_measure_report_puts_the_runs_side_by_side(tmp_path: Path) -> None:
+    slots = [slot("a0", "decision_date"), slot("a1", "decision_date")]
+    labels = {s["slot"]: label(s["slot"], "2025-01-02") for s in slots}
+    old = score.score(slots, labels, {"a0": Answer(), "a1": Answer()})
+    new = score.score(
+        slots, labels, {"a0": Answer("admitted", "2025-01-02"), "a1": Answer()}, targets=False
+    )
+    results = {
+        "format": "release1-measure/1",
+        "run": {"documents": [{"id": "d1"}], "rc_commit": "abc", "run_commit": "def"},
+        "baseline": {"results_sha256": "x", "rates": score.rates(old)},
+        "replay": {"not_replayed": [{"id": "d1", "reason": "prompt_changed"}]} | old,
+        "live": new,
+    }
+    (tmp_path / "results.json").write_text(json.dumps(results))
+    run.render(tmp_path)
+    run.render(tmp_path, check=True)
+    report = (tmp_path / "RESULTS.md").read_text()
+    assert "Members that the replay cannot use: d1 (prompt_changed)." in report
+    assert "| Total | 100.00% | 100.00% | 100.00% | 50.00% | 100.00% |" in report
+    assert "Target" not in report
+
+
+def test_the_replay_admits_the_cached_replies_of_the_same_prompts(tmp_path: Path) -> None:
+    from bench.requested.run_set import digest, encoded
+
+    bench = run.Benchmark(run.HERE, tmp_path / "sources", tmp_path / "cache")
+    slots = [{**s, "id": "d1"} for s in SLOTS]
+    prompt = extract.prompt({"id": "d1"}, slots, SCHEMA, TEXT)
+    parts = [
+        run.Part("d1", TEXT, slots, prompt),
+        run.Part("d2", TEXT, [{**s, "id": "d2"} for s in SLOTS], "another prompt"),
+    ]
+    record = {
+        "format": "release1-run/1",
+        "split": "heldout",
+        "profile_sha256": run.profile_digest(PROFILE),
+        "documents": [
+            {"id": "d1", "prompt_sha256": digest(prompt.encode())},
+            {"id": "d2", "prompt_sha256": digest(b"the prompt of the baseline run")},
+        ],
+    }
+    (tmp_path / "heldout-run.json").write_bytes(encoded(record))
+    root = tmp_path / "cache" / "heldout"
+    (root / "d1").mkdir(parents=True)
+    (root / "run.json").write_bytes(encoded(record))
+    request = {
+        "binding_sha256": digest(encoded(record)),
+        "sequence": 1,
+        "prompt": prompt,
+        "prompt_sha256": digest(prompt.encode()),
+    }
+    reply = json.dumps({"slots": list(REPLY.values())})
+    entry = request | {
+        "reply_sha256": digest(reply.encode()),
+        "reply_bytes": len(reply.encode()),
+        "status": "ok",
+        "reply": reply,
+    }
+    entry["entry_sha256"] = digest(encoded(entry))
+    (root / "d1" / "0001.pending.json").write_bytes(encoded(request))
+    (root / "d1" / "0001.json").write_bytes(encoded(entry))
+    answers, skipped = bench.replay(parts, PROFILE, tmp_path, tmp_path / "cache")
+    assert skipped == [{"id": "d2", "reason": "prompt_changed"}]
+    assert answers["s1"] == Answer("admitted", "2025-10-17")
+    assert set(answers) == {s["slot"] for s in SLOTS}
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "heldout-run.json").write_bytes(encoded(record | {"profile_sha256": "sha256:0"}))
+    with pytest.raises(ValueError, match="another profile"):
+        bench.replay(parts, PROFILE, other, tmp_path / "cache")

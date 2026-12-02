@@ -4,6 +4,10 @@ The steps are ``calibrate`` (the 15 calibration members), ``freeze`` (the operat
 the calibration labels, offline), ``heldout`` (the 75 held-out members, one run) and
 ``report`` (RESULTS.md again from results.json, offline). Each reply goes to the cache, so each
 step after the calls runs again offline.
+
+``measure`` measures the frozen set again on a later release candidate, into its own folder and
+cache. It also replays the cached replies of the held-out run on the new code, with no call.
+``replay`` prints that replay only.
 """
 
 from __future__ import annotations
@@ -29,7 +33,9 @@ from groundgate.profile import profile_digest
 from ..judges.codex import judge
 from ..regulatory.extract import unit_code
 from ..regulatory.run import SHA, Codex, atomic_text, parse_reply
+from ..regulatory.score import Answer
 from ..requested.run_set import (
+    CachedTransportError,
     _Calls,
     _external,
     _json,
@@ -53,6 +59,8 @@ SPLITS = {"calibration": 15, "heldout": 75}
 KINDS = ("minerals", "opinions", "reports")
 # The run may write only these files of the set.
 OUTPUTS = {"manifest.json", "heldout-run.json", "results.json", "RESULTS.md"}
+# A measure writes only these files of its folder.
+MEASURE_OUTPUTS = ("heldout-run.json", "results.json", "RESULTS.md")
 
 
 def code_digest() -> str:
@@ -76,11 +84,16 @@ def git(*args: str) -> str:
     ).stdout
 
 
-def commit_record(rc_commit: str) -> Json:
-    """The commit of the run, the release candidate and the src/ change between them."""
-    changed = sorted(line[3:] for line in git("status", "--porcelain").splitlines())
-    prefix = "bench/release1/"
-    if any(not p.startswith(prefix) or p[len(prefix) :] not in OUTPUTS for p in changed):
+def commit_record(rc_commit: str, outputs: set[str] | None = None) -> Json:
+    """The commit of the run, the release candidate and the src/ change between them.
+
+    The checkout can change only the output files of the run, as paths from the repository.
+    """
+    if outputs is None:
+        outputs = {f"bench/release1/{name}" for name in OUTPUTS}
+    status = git("status", "--porcelain", "--untracked-files=all")
+    changed = sorted(line[3:] for line in status.splitlines())
+    if any(p not in outputs for p in changed):
         raise ValueError("the checkout has local changes")
     rc = git("rev-parse", "--verify", f"{rc_commit}^{{commit}}").strip()
     head = git("rev-parse", "HEAD").strip()
@@ -247,11 +260,13 @@ class Benchmark:
     def admit(self, parts: list[Part], replies: dict[str, Json], profile: Json) -> list[Json]:
         return [extract.admit(p.text, p.id, p.slots, replies[p.id], profile) for p in parts]
 
-    def frozen(self) -> Json:
+    def frozen(self, same_code: bool = True) -> Json:
+        """The freeze of the set. A later measure runs other code, so it does not compare the
+        code digest. The profile and the set must stay."""
         freeze = self.manifest.get("freeze")
         if not isinstance(freeze, dict) or freeze.get("format") != "release1-freeze/1":
             raise ValueError("the held-out freeze is missing")
-        if freeze.get("code_sha256") != self.code:
+        if same_code and freeze.get("code_sha256") != self.code:
             raise ValueError("the code digest differs from the freeze")
         profile = freeze.get("profile")
         if not isinstance(profile, dict) or profile_digest(profile) != freeze.get("profile_sha256"):
@@ -338,6 +353,94 @@ class Benchmark:
         _publish(self.directory / "results.json", results)
         render(self.directory)
 
+    def replay(
+        self, parts: list[Part], profile: Json, baseline: Path, cache: Path
+    ) -> tuple[dict[str, Answer], list[Json]]:
+        """Admit the cached held-out replies of the baseline run with this code, with no call.
+
+        A member replays only if its prompt is the prompt of the baseline run. The second
+        value lists the members that do not replay.
+        """
+        record = _json(_read(baseline / "heldout-run.json"))
+        if record.get("format") != "release1-run/1" or record.get("split") != "heldout":
+            raise ValueError("the baseline run record is not a held-out run")
+        if record.get("profile_sha256") != profile_digest(profile):
+            raise ValueError("the baseline run used another profile")
+        root = _external(cache, ROOT) / "heldout"
+        _same_or_publish(root / "run.json", record, replay_only=True)
+        binding = digest(encoded(record))
+        prompts = {d["id"]: d["prompt_sha256"] for d in record["documents"]}
+        answers: dict[str, Answer] = {}
+        skipped = []
+        for p in parts:
+            if prompts.get(p.id) != digest(p.prompt.encode()):
+                skipped.append({"id": p.id, "reason": "prompt_changed"})
+                continue
+            calls = _Calls(self, root / p.id, binding, None)  # type: ignore[arg-type]
+            try:
+                reply = calls(p.prompt)
+            except CachedTransportError:
+                skipped.append({"id": p.id, "reason": "transport_error"})
+                continue
+            calls.finish()
+            outcome = extract.admit(p.text, p.id, p.slots, parse_reply(reply, p.slots), profile)
+            answers |= outcome["answers"]
+        self.check_inputs()
+        return answers, skipped
+
+    def replay_score(self, parts: list[Part], profile: Json, baseline: Path, cache: Path) -> Json:
+        answers, skipped = self.replay(parts, profile, baseline, cache)
+        gone = {m["id"] for m in skipped}
+        slots = [s for p in parts if p.id not in gone for s in p.slots]
+        result = score.score(slots, self.labels(slots), answers, targets=False)
+        return {"not_replayed": skipped} | result
+
+    def check_measure(self, out: Path) -> None:
+        self.frozen(same_code=False)
+        path = out / "results.json"
+        if path.exists() or path.is_symlink():
+            raise ValueError("the measure result already exists")
+
+    def measure_again(
+        self, out: Path, transport: Json, client: Client, commits: Json, cache: Path
+    ) -> None:
+        """Measure the frozen set again with this code: the replay of the baseline replies
+        and one new call for each held-out member. The baseline record does not change."""
+        self.check_measure(out)
+        freeze = self.frozen(same_code=False)
+        if any(transport[k] != freeze["transport"][k] for k in ("id", "model", "effort")):
+            raise ValueError("the transport differs from the freeze")
+        profile = freeze["profile"]
+        parts = self.prepare("heldout")
+        replayed = self.replay_score(parts, profile, self.directory, cache)
+        baseline_raw = _read(self.directory / "results.json", MAX_INPUT)
+        baseline = _json(baseline_raw)
+        record = self.record("heldout", parts, transport, profile) | commits | {
+            "freeze_code_sha256": freeze["code_sha256"],
+            "baseline_run_sha256": digest(_read(self.directory / "heldout-run.json")),
+        }  # fmt: skip
+        self.check_inputs()
+        identity = self.cache / "heldout" / "identity.json"
+        with suppress(FileExistsError):
+            _publish(identity, {"id": uuid.uuid4().hex})
+        run = record | {"cache_id": _json(_read(identity))["id"]}
+        out.mkdir(exist_ok=True)
+        _same_or_publish(out / "heldout-run.json", run)
+        replies = self.collect("heldout", parts, run, client)
+        admitted = self.admit(parts, replies, profile)
+        answers = {k: v for a in admitted for k, v in a["answers"].items()}
+        slots = [s for p in parts for s in p.slots]
+        results = {
+            "format": "release1-measure/1",
+            "run": run,
+            "baseline": {"results_sha256": digest(baseline_raw), "rates": score.rates(baseline)},
+            "replay": replayed,
+            "live": score.score(slots, self.labels(slots), answers, targets=False),
+        }
+        self.check_inputs()
+        _publish(out / "results.json", results)
+        render(out)
+
 
 def calibration_gold(parts: list[Part], admitted: list[Json], labels: dict[str, Json]) -> Gold:
     """The package measure takes the number and date labels. The scorer handles the rest."""
@@ -373,7 +476,11 @@ def calibration_gold(parts: list[Part], admitted: list[Json], labels: dict[str, 
 def render(directory: Path, *, check: bool = False) -> None:
     """Write RESULTS.md from results.json, or refuse a RESULTS.md that differs from it."""
     path = directory / "RESULTS.md"
-    body = score.markdown(_json(_read(directory / "results.json")))
+    results = _json(_read(directory / "results.json"))
+    if results.get("format") == "release1-measure/1":
+        body = score.measure_markdown(results)
+    else:
+        body = score.markdown(results)
     if path.exists():
         if _read(path) != body.encode():
             raise ValueError("the existing report differs from results.json")
@@ -386,9 +493,16 @@ def render(directory: Path, *, check: bool = False) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="step", required=True)
-    for name in ("calibrate", "freeze", "heldout", "report"):
+    for name in ("calibrate", "freeze", "heldout", "report", "measure", "replay"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--set", type=Path, default=HERE, help="the set folder")
+        if name in ("measure", "replay"):
+            cmd.add_argument(
+                "--baseline-cache", type=Path, required=True,
+                help="the cache of the held-out run of the set",
+            )  # fmt: skip
+        if name == "measure":
+            cmd.add_argument("--out", type=Path, required=True, help="the measure folder")
         if name == "report":
             cmd.add_argument(
                 "--check",
@@ -397,13 +511,15 @@ def main() -> None:
             )
             continue
         cmd.add_argument("--sources", type=Path, required=True)
+        if name == "replay":
+            continue
         cmd.add_argument("--cache", type=Path, required=True)
         if name == "freeze":
             cmd.add_argument("--date", type=normal_date, default=datetime.date.today().isoformat())
         else:
             cmd.add_argument("--model", required=True)
             cmd.add_argument("--effort", required=True, choices=judge.EFFORTS)
-        if name == "heldout":
+        if name in ("heldout", "measure"):
             cmd.add_argument("--rc-commit", required=True, help="the release candidate commit")
     args = parser.parse_args()
     try:
@@ -412,6 +528,15 @@ def main() -> None:
                 print("No results.json yet: nothing to check.")
                 return
             render(args.set, check=args.check)
+            return
+        if args.step == "replay":
+            bench = Benchmark(args.set, args.sources, args.baseline_cache)
+            profile = bench.frozen(same_code=False)["profile"]
+            parts = bench.prepare("heldout")
+            result = bench.replay_score(parts, profile, args.set, args.baseline_cache)
+            print(json.dumps({"not_replayed": result["not_replayed"]} | {
+                key: result["total"][key] for _, key, _ in score.MEASURES
+            }, indent=1))  # fmt: skip
             return
         bench = Benchmark(args.set, args.sources, args.cache)
         if args.step == "freeze":
@@ -424,6 +549,12 @@ def main() -> None:
         if args.step == "heldout":
             bench.check_heldout()
             commits = commit_record(args.rc_commit)
+        elif args.step == "measure":
+            bench.check_measure(args.out)
+            folder = args.out.resolve().relative_to(ROOT).as_posix()
+            commits = commit_record(
+                args.rc_commit, {f"{folder}/{name}" for name in MEASURE_OUTPUTS}
+            )
         bench.cache.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="cli-", dir=bench.cache) as directory:
             client = Codex(args.model, args.effort, workdir=directory)
@@ -436,6 +567,9 @@ def main() -> None:
             if args.step == "calibrate":
                 bench.calibrate(transport, client.call)
                 print("Cached the calibration replies.")
+            elif args.step == "measure":
+                bench.measure_again(args.out, transport, client.call, commits, args.baseline_cache)
+                print("Wrote the measure results.json and RESULTS.md.")
             else:
                 bench.heldout(transport, client.call, commits)
                 print("Wrote results.json and RESULTS.md.")

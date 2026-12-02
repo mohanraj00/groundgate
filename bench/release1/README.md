@@ -345,6 +345,36 @@ Two limits of the gate apply to this set, and the run measures them as they are:
   `UNIT_INVALID`. This applies to `us_production` and `world_reserves` when their unit is not
   a unit code of the gate.
 
+## Measure on a later release
+
+`measure` measures the frozen set again on a later release candidate (#843). The 1.0.0 record
+(`heldout-run.json`, `results.json`, `RESULTS.md`) does not change. The new record goes to its
+own folder, and the new calls go to a new cache.
+
+```bash
+uv run python -m bench.release1.run replay --sources "$SRC" --baseline-cache "$CACHE"
+uv run python -m bench.release1.run measure --sources "$SRC" --cache "$WORK/release1-measure-1.1.0/calls" \
+  --baseline-cache "$CACHE" --out bench/release1/measure-1.1.0 --model MODEL --effort medium --rc-commit SHA
+uv run python -m bench.release1.run report --check --set bench/release1/measure-1.1.0
+```
+
+1. `replay` gives the cached replies of the held-out run to the current code, with no call,
+   and prints the three rates of the total. A member replays only if its prompt is the prompt
+   of the held-out run.
+2. `measure` does the replay, then sends the 75 held-out members again, 75 calls, with the
+   frozen profile and the model and effort of the freeze. It refuses a set that already has
+   the measure result. The run record names the release candidate commit, the commit of the
+   run, the `src/` change between them, the code digest of the freeze and the digest of the
+   held-out run record.
+3. The report gives three columns for each group: the held-out run, the replay and the new
+   run. Each rate of the replay and the new run has the one-sided 95% upper bound by document
+   cluster: the miss rate and the review share by the labels with a value of each document,
+   and the admitted error rate as above. The report has no target column.
+
+The set is not held out after the 1.0.0 run, because that run published its numbers. A
+measure is thus a measure of a known set, not a held-out claim. No rule, pack or profile is
+tuned on the set, and `calibrate` and `freeze` do not run again.
+
 ## Decisions
 
 1. The fields of kind 1 and the member lists of the three kinds: the owner approved them on
