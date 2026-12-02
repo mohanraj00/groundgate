@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 This page says what a 1.x release keeps, what it can add, and what waits for 2.0.0. It covers
 the public API, the record formats, the reason codes and the receipts. [SPEC §8](../SPEC.md#8-versions)
@@ -8,7 +8,7 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0 release implements spec 1.0. Each release 1.y.z implements spec 1.0, and it verifies
+The 1.0.0 and 1.1.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and it verifies
 each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec 0.13, which was
 on main only and has no release, with one change (#820, #822, #824).
 
@@ -173,6 +173,42 @@ To verify a receipt of spec 0.12:
 
 To get a receipt of spec 1.0 for the same packet, run `admit` of 1.0.0 again with the same
 inputs. Keep the receipt of spec 0.12 if you must prove the earlier decision.
+
+## Upgrade from 1.0.0
+
+The 1.1.0 release keeps spec 1.0. It adds optional inputs and outputs that 1.0.0 refuses or does
+not give. So the receipt of each packet that 1.0.0 accepts does not change (SPEC §5 and §8.1).
+A 1.0.0 user does not need to do anything. Each receipt of 1.0.0 verifies with 1.1.0.
+
+These parts are new, and each is optional:
+
+- **The `mass` pack (#806).** The built-in pack `mass` 1.0.0 gives the unit `t` for the metric
+  ton. A schema that does not name the pack does not change. Run `groundgate pack list` to see
+  the new pack.
+- **The PDF outline (#805).** `read_document` gives a `heading` node for a PDF page line that
+  equals the title of a bookmark. The text of the reading does not change. The `document@1`
+  object of a PDF with bookmarks changes, and so does its digest. A passage field can now
+  admit a value at such a heading. If your code compares `document@1` digests of a PDF with
+  bookmarks, read the document again.
+- **The PDF table marks (#827).** `read_document` marks a table cell of a tagged PDF as a
+  header or a data cell from the `TH` and `TD` tags. A PDF with no tags, a malformed tag tree
+  and a cell with doubt keep a null mark. The text does not change, and the `document@1` object
+  of a tagged PDF with a table changes.
+- **`store check` (#716).** A store check now reports `edition_marker_missing` when a non-null
+  `edition` marker of a pin is not in the text of its reading. A script that treats each finding
+  as a failure can now fail on a store that 1.0.0 accepts. Fix the pin or the edition marker.
+  This check changes no receipt.
+- **The review API and the review paths.** The review API keeps a cache, so a request reads
+  only the new objects of the store (#697). The document response of a task has the new member
+  `references` (#702). The page of `review serve` and of `calibrate label --store` names a task by a task ID,
+  not by a store key, and a store key in a request gives status 400 (#768). `review tasks` makes no
+  audit task for a closed set field with one option (#769), and the blind audit keeps the order
+  of the label tasks from its packet (#766). A review path that lists the store raises
+  `StoreError` for a store that lacks the three calls of the new `Listing` protocol (#837).
+  A script that sends a store key to the page of `review serve` must send the task ID instead.
+
+The result of the measure of the release candidate is in
+`bench/release1/measure-1.1.0/RESULTS.md` (#843).
 
 ## See also
 

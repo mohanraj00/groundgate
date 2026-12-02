@@ -1,6 +1,6 @@
 # groundgate calibrate
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 Measure a judge's thresholds for groundgate on your own documents. This command is experimental.
 

@@ -5,6 +5,15 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+## 1.1.0 (2026-12-02)
+
+Spec 1.0 stays. Release 1.1.0 only adds optional inputs and outputs that 1.0.0 refuses or does not
+give, so the receipt of each packet that 1.0.0 accepts does not change (SPEC §5 and §8.1). It adds
+the built-in pack `mass`, the headings and the table marks of a tagged PDF, the check
+`edition_marker_missing` of `store check`, and changes of the review API and of the review
+paths of a store. `docs/stability.md` says what a 1.0.0 user does: nothing. The measure of the
+release candidate is in `bench/release1/measure-1.1.0/RESULTS.md` (#843).
+
 - `bench/release1` gets the steps `measure` and `replay`. They measure the frozen set again on a
   later release candidate into their own folder, with the replay of the cached replies of the
   held-out run and no change to the 1.0.0 record. The score gives a bound by document cluster

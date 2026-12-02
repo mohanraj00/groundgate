@@ -7,7 +7,7 @@
 
 **LLMs propose facts. groundgate decides which ones you can trust.**
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 An LLM extracts most values from a document correctly, but not all. A wrong value often cites a
 real place in the document, so a check of the quote does not find it. groundgate checks the
@@ -184,7 +184,7 @@ tells which wrong values got through, and why:
 
 ## Status
 
-groundgate 1.0.0 implements spec 1.0, the first stable spec version. Each 1.y.z release keeps
+groundgate 1.1.0 implements spec 1.0, the first stable spec version. Each 1.y.z release keeps
 the decisions of spec 1.0 and the public API ([docs/stability.md](docs/stability.md)). groundgate
 0.17.0 is the last release of spec 0.12. A receipt names the spec version that decided it, and
 only a release with that spec version verifies it. [CHANGELOG.md](CHANGELOG.md) lists what each
