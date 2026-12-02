@@ -22,8 +22,11 @@ from collections.abc import Iterator, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Any
+from unicodedata import normalize
 
 from ..canonical import SPEC_VERSION, digest, jcs
+from ..fold import fold_text
+from ..text import normalize_ws
 from . import (
     _REVIEW_API_STATE,
     KEY,
@@ -356,11 +359,15 @@ def _named(packet: Mapping[str, Any]) -> list[tuple[str, str]]:
     return named
 
 
+def _edition_form(text: str) -> str:
+    """The form of SPEC §4.14 that the edition check compares: NFC, whitespace, case fold."""
+    return fold_text(normalize_ws(normalize("NFC", text)))
+
+
 def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:
     """The problems of the source pin of a packet (#616): a ``pin@1`` object that is not a
-    pin of SPEC §4.14, or a pin whose digest is not the digest of the bytes of the source
-    of the reading of the packet. With no reading, or with a source that ``forget`` removed,
-    there are no bytes to compare."""
+    pin of SPEC §4.14, a source digest that differs, or an edition marker that is missing
+    from a reading. Compare only the source and text that the store still has."""
     from ..model import PacketError
     from ..pin import check_pin, source_digest
 
@@ -373,20 +380,36 @@ def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:
         except (StoreError, PacketError, RecursionError) as exc:
             out.append(f"the pin {k} is not a pin: {printable(str(exc))}")
             continue
+        edition = pin["edition"]
+        marker = None if edition is None else _edition_form(edition)
         for r in _keys(packet["reading"]):
             if objects.kinds.get(r) not in READINGS:
                 continue
             try:
-                sources = _keys(_reading(objects, r)["source"])
-                found = [source_digest(objects.store.get("source@1", s)) for s in sources
-                         if objects.kinds.get(s) == "source@1"]  # fmt: skip
+                reading = _reading(objects, r)
             except StoreError:
                 continue  # the check of the reading reports it
-            if any(d != pin["source_sha256"] for d in found):
-                out.append(
-                    f"the pin {k} names the source bytes {pin['source_sha256']}, but the "
-                    f"source of the reading {r} has other bytes"
-                )
+            with suppress(StoreError):  # the check of the reading reports it
+                sources = _keys(reading["source"])
+                found = [source_digest(objects.store.get("source@1", s)) for s in sources
+                         if objects.kinds.get(s) == "source@1"]  # fmt: skip
+                if any(d != pin["source_sha256"] for d in found):
+                    out.append(
+                        f"the pin {k} names the source bytes {pin['source_sha256']}, but the "
+                        f"source of the reading {r} has other bytes"
+                    )
+            if marker is None:
+                continue
+            with suppress(StoreError, UnicodeDecodeError):  # the object checks report it
+                for t in _keys(reading["text"]):
+                    if objects.kinds.get(t) != "text@1":
+                        continue
+                    text = objects.store.get("text@1", t).decode("utf-8")
+                    if marker not in _edition_form(text):
+                        out.append(
+                            f"edition_marker_missing: the text {t} of the reading {r} "
+                            f"does not contain the edition marker of the pin {k}"
+                        )
     return out
 
 

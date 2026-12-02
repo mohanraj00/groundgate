@@ -1,0 +1,28 @@
+{
+ "name": "group-21-label-false",
+ "kind": "group",
+ "description": "A task with \"label\": false is an ordinary audit task, as a task with no label member.",
+ "tasks": [
+  {
+   "task": "m1",
+   "field": "items",
+   "key": null,
+   "blind": true,
+   "label": false
+  },
+  {
+   "task": "m2",
+   "field": "items",
+   "key": null,
+   "blind": true
+  }
+ ],
+ "logs": {},
+ "actor": "ana",
+ "agree": 1,
+ "expected": {
+  "group": [
+   "m1"
+  ]
+ }
+}

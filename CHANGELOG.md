@@ -5,6 +5,8 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The built-in pack `mass` 1.0.0 gives the metric ton (`t`) when the schema names it (#806).
+- `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The passage instruction of `bench/regulatory` asks again for the quote to include the
   heading. #745 dropped these words, and the held-out replies of `bench/regulatory2` and
   `bench/regulatory3` then quoted the section body without its heading line, so the gate
@@ -12,6 +14,11 @@ spec version, and receipts name the spec version they were decided under.
 - `read_document` gives the headings of a PDF from its bookmarks. A bookmark gives a `heading`
   node only when lines of its page are equal to its title, so a passage at a bookmarked heading
   can be admitted. The text of each reading does not change (#805).
+- `read_document` marks a PDF table cell as a header or a data cell from the `TH` and `TD` tags
+  of the PDF, so the structure reader can read a tagged PDF table. A cell with doubt and a PDF
+  with no tags or a malformed tree keep a null mark. The text does not change. The `document@1`
+  object of a tagged PDF with a table changes, and so does its digest. The bookmark and tag
+  reads follow at most 32 indirect references for one object, so a reference cycle ends (#827).
 - The koodam Agent example and its seam test pin koodam `v0.7.0` (commit bd258d0) in place of
   `v0.4.0`: the Helm chart and the controller image of the release, each with its digest. The
   Agent manifest and the stand-in use the API `core.koodam.dev/v1beta1`. No code in `src/`
@@ -29,6 +36,28 @@ spec version, and receipts name the spec version they were decided under.
   If an object that a packet needs leaves the store, the next request decides the packet
   again. On a store with 100 packets, a task request after the first request reads no object
   (#697).
+- The `entelos` CI job and its two seam tests pin entelos `v1.1.0` (commit 742bd14) in place
+  of `v1.0.0`. The decision events and the profile promotion pass with no change in `src/`.
+  The texts that groundgate writes use the entelos formats of `v1.0.0`, and `v1.1.0` accepts
+  them.
+- The document response of the review API (`GET /v1/tasks/{task}/document`) has the new member
+  `references`: the id and the text of each reference that a choice of the task cites, in code
+  point order of the id. A client reads the evidence span of a `reference` choice in that text.
+  A blind task gives an empty list. The change is compatible in `groundgate-review/1`, and the
+  example review page now shows the passage of such a choice (#702).
+- A label task of the blind audit stays blind to the order of the audit tasks of its packet. In
+  the review API, the label task comes before the ordinary audit task of the same field and
+  key, so an actor who got the ordinary audit task never gets the label task after it. The
+  rebuilt `views/review-queue.json` lists the tasks of the page, so it leaves out a label task
+  that the page holds. No decision and no receipt changes (#766).
+- The page of `groundgate review serve` and of `groundgate calibrate label --store` gets no
+  key of the store. `/api/queue` and `/api/task` name each task by a task ID, `task:` and an
+  HMAC of the task key with a random key of the server start, and each request names a task
+  by that ID. A store key is a hash over the packet, so a labeler could compare the key of a
+  label task of the blind audit with the key for each guess of the proposed value. The queue
+  order reads the IDs, a store key in a request gives status 400, and the message of a refused
+  answer log has no path. The answer log does not change. `server()` has the new argument
+  `id_key` (#768).
 - `groundgate review tasks` makes no audit task for a closed set field with one option. The
   gate can admit only that option, and an audit task is only for an admitted value, so the
   option list of the blind task told the value to an actor of the review API. A store that

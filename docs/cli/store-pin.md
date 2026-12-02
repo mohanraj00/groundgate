@@ -53,6 +53,14 @@ is `null`. The command checks the pin before it writes, so a bad pin writes noth
 `store check` later compares the bytes of the reading source of each pinned packet with
 `source_sha256`.
 
+Starting with release 1.1.0, `store check` also looks for a non-null `edition` marker in the
+stored text of each reading. It uses NFC for the marker and text. For both texts, it replaces
+each whitespace run with one space, removes spaces at the two ends, and uses the case fold
+of SPEC §4.
+If the marker is absent after these steps, `store check` reports `edition_marker_missing`.
+The edition check skips a packet with no reading or a null `edition`. It skips text that
+`store forget` removed. This check changes no receipt.
+
 Exit codes: 0 success, 2 invalid input.
 
 ## Errors

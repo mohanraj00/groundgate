@@ -49,12 +49,13 @@ def queue_view(store: Any) -> bytes:
     task is a task whose slot no answer settles under the policy. ``answered`` names each
     reviewer that gave an answer to the task, so the queue of one reviewer is the tasks that do
     not name it. A packet that ``review serve`` leaves out, and a log that it cannot read, are
-    left out here too."""
+    left out here too. The queue lists the tasks of the page: a label task of the blind audit
+    is in it only when its packet has no other task (SPEC §4.18, #766)."""
     from ..store import LISTING, need_calls
     from .serve import Review, _named
 
     need_calls(store, "queue_view", *LISTING)
-    review = Review(store, "store rebuild", DEFAULT_POLICY, page=False)
+    review = Review(store, "store rebuild", DEFAULT_POLICY)
     logs = {pk: review._logs(pk) for pk in review.docs}
     queues = []
     for pkey, policy in policies(store):

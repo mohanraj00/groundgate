@@ -13,8 +13,8 @@ checks each answer against its task, and appends the answer to the answer log of
 5. The page puts document text into the page only with ``textContent``.
 6. An HTML source goes into a frame with ``sandbox=""`` and its own CSP. The frame URL holds a
    ticket for one use, not the token.
-7. A path names an object only by a store key. No path or URL comes from a document or a
-   request.
+7. The server reads an object only by a store key. No path or URL comes from a document or a
+   request. A request names a task only by its task ID, and no response gives a store key.
 8. Each answer is checked against its task before the write.
 9. A document that a reading read with OCR shows a crop of the scan at each place (§7). The crop
    URL holds a ticket for one use and one place. A child process renders the crop with the
@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import bisect
 import contextlib
+import hashlib
 import hmac
 import importlib.util
 import json
@@ -101,7 +102,18 @@ from .tasks import (
     slots,
 )
 
-__all__ = ["CSP", "MAX_BODY", "TOKEN_HEADER", "Refused", "Review", "frame_csp", "server"]
+__all__ = [
+    "CSP",
+    "ID_KEY_BYTES",
+    "MAX_BODY",
+    "TASK_LABEL",
+    "TOKEN_HEADER",
+    "Refused",
+    "Review",
+    "frame_csp",
+    "server",
+    "task_id",
+]
 
 MAX_BODY = 64 * 1024
 TOKEN_HEADER = "X-Groundgate-Token"
@@ -117,6 +129,10 @@ STATIC = {
     "/review.css": ("review.css", "text/css"),
 }
 _KEY = re.compile(r"sha256:[0-9a-f]{64}")
+_ID = re.compile(r"task:[0-9a-f]{64}")  # a task ID
+TASK_LABEL = b"groundgate-review-task/1:"
+ID_KEY_BYTES = 32
+LOG_REFUSED = "the answer log cannot take the answer now"
 _API = re.compile(r"/api/(task|reason)/(.*)")
 _TICKET = re.compile(r"/frame/([A-Za-z0-9_-]{22})")
 _CROP = re.compile(r"/crop/([A-Za-z0-9_-]{22})")
@@ -289,6 +305,13 @@ class _Gets:
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._store, name)
+
+
+def task_id(key: bytes, task_key: str) -> str:
+    """The ID of a task: ``task:`` and HMAC-SHA-256 of the task key with the key of the
+    service. Without the key of the service, the ID tells nothing of the task."""
+    data = TASK_LABEL + task_key.encode("ascii")
+    return "task:" + hmac.new(key, data, hashlib.sha256).hexdigest()
 
 
 def _task_key(task: Mapping[str, Any]) -> str:
@@ -588,14 +611,18 @@ class Review:
 
     # The API
 
-    def queue(self) -> dict[str, Any]:
-        """The open tasks, grouped by document and in page order."""
-        items = [self.place(pk, tk) for pk, doc in self.docs.items() for tk in doc.open]
+    def queue(self, name: Callable[[str], str] | None = None) -> dict[str, Any]:
+        """The open tasks, grouped by document and in page order. With ``name``, a task has
+        the name ``name(key)`` in place of its key, and the order reads the names of the
+        packet and of the task: an order by a key would tell a part of that key."""
+        places = (self.place(pk, tk) for pk, doc in self.docs.items() for tk in doc.open)
+        if name is None:
+            items = sorted(places)
+        else:
+            items = sorted((d, name(pk), at, name(tk), page) for d, pk, at, tk, page in places)
         return {
             "reviewer": self.reviewer,
-            "tasks": [
-                {"task": tk, "document": d, "page": page} for d, _, _, tk, page in sorted(items)
-            ],
+            "tasks": [{"task": tk, "document": d, "page": page} for d, _, _, tk, page in items],
         }
 
     def place(self, pk: str, tk: str) -> tuple[str, str, int, str, int | None]:
@@ -1232,12 +1259,44 @@ def _marked(source: str, value: str | None) -> tuple[str, bool, int]:
     return source[: m.start()] + _MARK + m.group() + "</mark>" + source[m.end() :], True, 1
 
 
-def server(review: Review, port: int = 0) -> tuple[ThreadingHTTPServer, str]:
-    """The review server on 127.0.0.1 and its start URL, which holds the token after #."""
+def server(
+    review: Review, port: int = 0, *, id_key: bytes | None = None
+) -> tuple[ThreadingHTTPServer, str]:
+    """The review server on 127.0.0.1 and its start URL, which holds the token after #.
+
+    The page gets no key of the store. A store key is a hash of its object, and the object of
+    a task holds the packet key, which comes from the proposed value. With a key, a person can
+    make an object for each guess of the value and compare the hashes (#768). So each task has
+    a task ID, ``task_id`` with ``id_key``, in each response and each request. ``id_key`` is
+    random for each start when the caller gives none."""
+    if id_key is not None and len(id_key) < ID_KEY_BYTES:
+        raise ValueError(f"the key of the task IDs must have {ID_KEY_BYTES} bytes or more")
+    secret = secrets.token_bytes(ID_KEY_BYTES) if id_key is None else id_key
     token = secrets.token_urlsafe(32)
     lock = threading.Lock()
     children = threading.BoundedSemaphore(CROP_CHILDREN)
     host = ""  # 127.0.0.1 and the bound port, set once the server binds
+
+    def ident(key: str) -> str:
+        return task_id(secret, key)
+
+    def named(name: object) -> str:
+        """The task key of the task ID of a request. The server makes the ID of each task
+        and compares. It never looks for a name of a request in the store, so a store key in
+        a request gives the same refusal for a task and for no task."""
+        if not isinstance(name, str) or not _ID.fullmatch(name):
+            raise Refused(400, "the task is not a task ID")
+        found = [tk for tk in review.tasks if hmac.compare_digest(ident(tk), name)]
+        if not found:
+            raise Refused(404, "the task is not a task of this store")
+        return found[0]
+
+    def with_key(body: Mapping[str, Any]) -> dict[str, Any]:
+        return {**body, "task": named(body.get("task"))}
+
+    def answer(body: Mapping[str, Any]) -> dict[str, Any]:
+        review.answer(with_key(body))  # its result has the task keys
+        return review.queue(ident)
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 30  # a client that sends less than its Content-Length holds a thread no longer
@@ -1280,8 +1339,8 @@ def server(review: Review, port: int = 0) -> tuple[ThreadingHTTPServer, str]:
             try:
                 with lock:
                     result = call()
-            except Refused as exc:
-                self.refuse(exc.code, exc.message)
+            except Refused as exc:  # the store message of a log names the packet key
+                self.refuse(exc.code, LOG_REFUSED if exc.kind == "log_refused" else exc.message)
                 return
             except Exception:  # never send a trace with store data to the page
                 self.refuse(500, "the server failed on this request")
@@ -1314,17 +1373,15 @@ def server(review: Review, port: int = 0) -> tuple[ThreadingHTTPServer, str]:
             if not self.allowed(api=True):
                 return
             if path == "/api/queue":
-                self.run(review.queue)
+                self.run(lambda: review.queue(ident))
                 return
             found = _API.fullmatch(path)
             if found is None:
                 self.refuse(404, "no such path")
-            elif not _KEY.fullmatch(found.group(2)):
-                self.refuse(400, "the path does not end in a store key")
             elif found.group(1) == "task":
-                self.run(lambda: review.view(found.group(2)))
+                self.run(lambda: {**review.view(named(found.group(2))), "task": found.group(2)})
             else:
-                self.run(lambda: review.reason(found.group(2)))
+                self.run(lambda: review.reason(named(found.group(2))))
 
         def crop(self, ticket: str) -> None:
             from ..read import crop
@@ -1371,9 +1428,9 @@ def server(review: Review, port: int = 0) -> tuple[ThreadingHTTPServer, str]:
             if not isinstance(body, dict):
                 self.refuse(400, "the body must be a JSON object")
             elif self.path == "/api/check":
-                self.run(lambda: review.check(body))
+                self.run(lambda: review.check(with_key(body)))
             elif self.path == "/api/answer":
-                self.run(lambda: review.answer(body))
+                self.run(lambda: answer(body))
             else:
                 self.refuse(404, "no such path")
 

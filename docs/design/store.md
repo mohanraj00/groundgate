@@ -333,7 +333,9 @@ settles under the policy, the same rule as the queue of `review serve`. `answere
 order, each reviewer that gave an answer to the task. The queue of one reviewer is the tasks
 that do not name that reviewer, which is the queue that `review serve` gives. The tasks are in
 the order of `review serve`: document, packet, first offset, task. A packet that `review serve`
-leaves out gives no task, and a log that it cannot read gives no answer.
+leaves out gives no task, and a log that it cannot read gives no answer. A label task of the
+blind audit that the page leaves out, because its packet has another task, is not in the queue
+(review.md §5.5, #766).
 
 `store rebuild` builds the latest resolution of each packet as
 `views/latest-resolutions.json` (`latest-resolutions@1`, #514):

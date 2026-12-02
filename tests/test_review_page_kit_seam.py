@@ -384,13 +384,13 @@ REFERENCE_STEPS = """
 """
 
 
-def test_the_page_shows_no_passage_for_evidence_in_a_reference(
+def test_the_page_shows_the_passage_of_evidence_in_a_reference(
     tmp_path: Path, browser: Browser
 ) -> None:
-    """The span of a value that cites a reference is in the text of the reference. The API gives
-    the text of the document only, so the same offsets there are other text. The page must not
-    show that text as the evidence. One reference value has the offsets of the document value,
-    so only the source of each choice tells them apart."""
+    """The span of a value that cites a reference is in the text of the reference (#702). The
+    same offsets of the document are other text, so the page must read the span in the text of
+    the reference. One reference value has the offsets of the document value, so only the source
+    of each choice tells them apart."""
     from groundgate.review.tasks import write_tasks
     from groundgate.store.packets import admit_packet
 
@@ -439,15 +439,17 @@ def test_the_page_shows_no_passage_for_evidence_in_a_reference(
     assert out["state"] == "ready" and out["document"] == text
     shown = {
         value: next(c for c in out["choices"] if words in c["text"])
-        for value, words in (("7000", "7,000"), ("8000", "8,000"), ("9000", "9,000 USD"))
+        # each passage of the reference holds the two values, so the label tells them apart
+        for value, words in (("7000", "7,000 USD"), ("8000", "8,000 USD"), ("9000", "9,000 USD"))
     }
     assert len({id(c) for c in shown.values()}) == 3
     # the document value has its passage
     assert shown["9000"]["marks"] == ["$9,000"]
     assert "cannot show the passage" not in shown["9000"]["text"]
-    for value in ("7000", "8000"):
+    for value, words in (("7000", "$7,000"), ("8000", "$8,000")):
         choice = shown[value]
-        assert choice["marks"] == [] and "cannot show the passage" in choice["text"]
+        assert choice["marks"] == [words] and "cannot show the passage" not in choice["text"]
+        assert "In the reference text r:" in choice["text"] and reference in choice["text"]
         # a passage has the text around the span too: no part of the document text is there
         assert "unrelated" not in choice["text"] and "$9,000" not in choice["text"]
 
@@ -487,9 +489,8 @@ def test_the_page_shows_a_long_value_in_full(
     tmp_path: Path, pinned_kit: Path, browser: Browser
 ) -> None:
     """The text element of the kit takes 10,000 characters. Two values of 12,001 characters
-    differ only in their last character, and their evidence is in a reference, so the page
-    shows no passage. The page must show each value in full: a clipped label gives the same
-    text for the two choices."""
+    differ only in their last character, and their evidence is in a reference. The page must
+    show each value in full: a clipped label gives the same text for the two choices."""
     from groundgate.review.tasks import write_tasks
     from groundgate.store.packets import admit_packet
 

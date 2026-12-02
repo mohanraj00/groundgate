@@ -1,0 +1,105 @@
+{
+ "name": "references-02-two-references",
+ "kind": "references",
+ "description": "A choice of the document gives no text. Two choices cite two references, and the list is in code point order of the id, not in the order of the choices or of the packet. A reference that no choice cites is not in the list. The response gives only the id and the text.",
+ "body": {
+  "format": "task@1",
+  "slot": {
+   "field": "total_revenue",
+   "key": "2025"
+  },
+  "item": "number",
+  "mode": "review",
+  "template": "number@1",
+  "question": "Which amount is total revenue for 2025?",
+  "parts": [
+   "amount",
+   "scale",
+   "sign",
+   "unit",
+   "field",
+   "key"
+  ],
+  "codes": [
+   "CONFLICTING_CANDIDATES"
+  ],
+  "choices": [
+   {
+    "choice": 1,
+    "value": "4200000",
+    "unit": "USD",
+    "shown": "$4,200,000 (written 4,200, in thousands)",
+    "evidence": {
+     "start": 6,
+     "end": 9
+    },
+    "source": "reference",
+    "ref": "rates"
+   },
+   {
+    "choice": 2,
+    "value": "4200",
+    "unit": "USD",
+    "shown": "$4,200",
+    "evidence": {
+     "start": 18120,
+     "end": 18125
+    },
+    "source": "document",
+    "ref": null
+   },
+   {
+    "choice": 3,
+    "value": "4200",
+    "unit": "USD",
+    "shown": "$4,200",
+    "evidence": {
+     "start": 7,
+     "end": 13
+    },
+    "source": "reference",
+    "ref": "price-list"
+   }
+  ],
+  "places": [
+   {
+    "start": 18120,
+    "end": 18125,
+    "page": 41,
+    "box": [
+     72.0,
+     310.5,
+     101.2,
+     321.0
+    ]
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "unused",
+   "text": "No choice cites this text."
+  },
+  {
+   "id": "rates",
+   "text": "Rate: 5 % (€ 12)."
+  },
+  {
+   "id": "price-list",
+   "text": "Limit: $7,000 or $8,000.",
+   "sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+  }
+ ],
+ "expected": {
+  "references": [
+   {
+    "ref": "price-list",
+    "text": "Limit: $7,000 or $8,000."
+   },
+   {
+    "ref": "rates",
+    "text": "Rate: 5 % (€ 12)."
+   }
+  ]
+ }
+}

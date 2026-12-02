@@ -651,6 +651,18 @@ receipt = gg.admit(text, schema, candidates)
 Without it, a sign item that holds only "loss" or "deficit" fails, and the decision goes to
 review. Brackets around the number need no pack.
 
+The built-in pack `mass` 1.0.0 gives the unit `t` for the metric ton. It reads the suffixes `t`,
+`metric ton`, `metric tons`, `tonne` and `tonnes` exactly as listed. The base scale word
+`thousand` gives a factor of 1,000, so `5 thousand metric tons` gives `5000` in `t`.
+The schema below names the pack and sets `t` as the field's unit.
+
+```python
+schema = {
+    "packs": [{"id": "mass", "version": "1.0.0"}],
+    "fields": {"mass": {"type": "number", "unit": "t"}},
+}
+```
+
 A kind pack (SPEC §4.9) holds field templates for one kind of document, and names the vocabulary
 packs that the kind needs. A field takes a template with `"template": "<pack id>/<field>"`:
 

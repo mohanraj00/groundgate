@@ -256,6 +256,8 @@ def test_vector(path: Path, request: pytest.FixtureRequest) -> None:
             got = {"served": view is not None, **(view or {})}
         elif kind == "statements":
             got = {"statements": api.statement_list(v["model_text"])}
+        elif kind == "references":
+            got = {"references": api.reference_texts(v["body"], v["references"])}
         elif kind == "page":
             page, cursor = api.list_page(v["entries"], v["query"])
             got = {"tasks": [e["task"] for e in page], "next": cursor}
@@ -291,7 +293,7 @@ def test_the_vectors_cover_each_kind_and_each_error_of_the_claim_check() -> None
     vectors = [json.loads(p.read_text("utf-8")) for p in VECTORS]
     assert {v["kind"] for v in vectors} == {
         "claim", "token", "task", "task-id", "statements", "page", "answer", "group", "start",
-        "left-out", "request", "errors",
+        "left-out", "request", "errors", "references",
     }  # fmt: skip
     claims = {v["expected"].get("error") for v in vectors if v["kind"] == "claim"}
     assert claims == {None, "no_claim", "bad_claim", "unknown_issuer", "expired_claim"}
@@ -445,6 +447,7 @@ def test_the_list_and_a_review_task_and_its_document(reviewing: Served) -> None:
     document = json.loads(body)
     assert status == 200 and document == {
         "api": "groundgate-review/1", "task": revenue, "document": "doc-1", "text": TEXT,
+        "references": [],
     }  # fmt: skip
     span = stored["choices"][0]["evidence"]
     data = document["text"].encode("utf-8")
@@ -537,9 +540,10 @@ def test_the_issuers_file_and_the_token_file_are_checked() -> None:
 
 
 def page_server(root: Path) -> tuple[ThreadingHTTPServer, FolderStore, dict[str, str]]:
-    """The page server of ``groundgate review serve`` for ana, and its token header."""
+    """The page server of ``groundgate review serve`` for ana, and its token header. Its task
+    IDs have the key of the service of the tests, so ``id_of`` gives them too."""
     store = FolderStore(root)
-    httpd, url = serve.server(Review(store, "ana", clock=lambda: CLOCK), 0)
+    httpd, url = serve.server(Review(store, "ana", clock=lambda: CLOCK), 0, id_key=KEY)
     return httpd, store, {TOKEN_HEADER: url.split("#", 1)[1]}
 
 
@@ -547,8 +551,9 @@ def test_an_answer_through_the_api_and_through_review_serve_give_identical_recor
     tmp_path: Path,
 ) -> None:
     """The same four answers go to two copies of one store: through the page server of
-    ``groundgate review serve`` with the task key and spans in UTF-16 units, and through the API
-    with the task ID and spans in UTF-8 bytes. The answer logs have the same bytes."""
+    ``groundgate review serve`` with spans in UTF-16 units and the index of a decision, and
+    through the API with spans in UTF-8 bytes and the number of a choice. The answer logs have
+    the same bytes."""
     by_cli, by_api = tmp_path / "cli", tmp_path / "api"
     k, tasks = make_store(by_cli, NO_AUDIT)
     assert make_store(by_api, NO_AUDIT) == (k, tasks)
@@ -557,14 +562,14 @@ def test_an_answer_through_the_api_and_through_review_serve_give_identical_recor
     number = "4,200"  # without its scale word: the gate flags it, and the person keeps the code
     answers: list[tuple[dict[str, Any], dict[str, Any]]] = [
         # the verdict wrong gives an answer@2 record
-        ({"task": tasks["revenue"], "verdict": "wrong"}, {"task": revenue, "verdict": "wrong"}),
-        ({"task": tasks["revenue"], "verdict": "choose", "decision": 0},
+        ({"task": revenue, "verdict": "wrong"}, {"task": revenue, "verdict": "wrong"}),
+        ({"task": revenue, "verdict": "choose", "decision": 0},
          {"task": revenue, "verdict": "choose", "choice": 1}),
-        ({"task": tasks["revenue"], "verdict": "correct", **u16(number),
+        ({"task": revenue, "verdict": "correct", **u16(number),
           "codes_kept": ["SCALE_WORD"]},
          {"task": revenue, "verdict": "correct", "span": at(number),
           "codes_kept": ["SCALE_WORD"]}),
-        ({"task": tasks["revenue"], "verdict": "correct", **u16("4,200 thousand"),
+        ({"task": revenue, "verdict": "correct", **u16("4,200 thousand"),
           "parts": [{"role": "field", **u16("revenue")}], "value": "4,200,000"},
          {"task": revenue, "verdict": "correct", "span": at("4,200 thousand"),
           "parts": [{"role": "field", **at("revenue")}], "value": "4,200,000"}),
@@ -685,6 +690,7 @@ def test_a_blind_audit_task_never_shows_the_proposed_value(served: Served) -> No
     document = call("GET", f"/v1/tasks/{blind}/document")
     assert json.loads(document[2]) == {
         "api": "groundgate-review/1", "task": blind, "document": "doc-1", "text": TEXT,
+        "references": [],
     }  # fmt: skip
     seen += [call("GET", "/v1/tasks"), call("GET", f"/v1/tasks/{blind}")]
     assert json.loads(seen[-1][2])["answered"] == "correct"
@@ -708,7 +714,8 @@ def test_a_blind_audit_task_never_shows_the_proposed_value(served: Served) -> No
 
 def test_a_choice_names_the_source_of_its_evidence(tmp_path: Path) -> None:
     """#702: two choices have the same offsets, one in the document and one in a reference.
-    Only the source tells which text the span is in."""
+    Only the source tells which text the span is in. The document response gives the text of
+    the reference, so a client reads the passage of each choice in its own text."""
     text, reference = "Limit: $7,000 for this year.\n", "Limit: $8,000 for each year.\n"
     span = {"start": 7, "end": 13}
     candidates = [
@@ -728,7 +735,8 @@ def test_a_choice_names_the_source_of_its_evidence(tmp_path: Path) -> None:
     service = Service(root, ISSUERS, clock=lambda: CLOCK, id_key=KEY)
     with serving(api.server(service), {"Authorization": claim()}) as call:
         task = json.loads(call("GET", f"/v1/tasks/{id_of(key)}")[2])
-        document = json.loads(call("GET", f"/v1/tasks/{id_of(key)}/document")[2])["text"]
+        response = json.loads(call("GET", f"/v1/tasks/{id_of(key)}/document")[2])
+    document = response["text"]
     choices = {c["value"]: c for c in task["body"]["choices"]}
     assert {value: (c["evidence"], c["source"], c["ref"]) for value, c in choices.items()} == {
         "7000": (span, "document", None),
@@ -736,6 +744,17 @@ def test_a_choice_names_the_source_of_its_evidence(tmp_path: Path) -> None:
     }
     assert sorted(c["choice"] for c in choices.values()) == [1, 2]
     assert document == text and reference not in json.dumps(task)
+    assert response["references"] == [{"ref": "r", "text": reference}]
+    # the client reads each span in the text of its source
+    texts = {None: document, **{r["ref"]: r["text"] for r in response["references"]}}
+
+    def passage(c: dict[str, Any]) -> str:
+        data = texts[c["ref"]].encode("utf-8")
+        return data[c["evidence"]["start"] : c["evidence"]["end"]].decode("utf-8")
+
+    assert {value: passage(c) for value, c in choices.items()} == {
+        "7000": "$7,000", "8000": "$8,000",
+    }  # fmt: skip
 
 
 def test_no_response_gives_an_index_of_the_receipt(tmp_path: Path) -> None:
@@ -945,7 +964,7 @@ def test_no_response_gives_a_key_of_the_store_or_a_hash_over_it(tmp_path: Path) 
         # a refused log: another writer holds it
         httpd, held, token = page_server(root)
         with held, serving(httpd, token) as page:
-            body = {"task": tasks["revenue"], "verdict": "unsure", "decision": None,
+            body = {"task": id_of(tasks["revenue"]), "verdict": "unsure", "decision": None,
                     "codes_kept": [], "reason_seen": False, "keys": 1, "ms": 1}  # fmt: skip
             assert page("POST", "/api/answer", body)[0] == 200
             assert ask("POST", "/v1/answers", {"task": blind, "verdict": "unsure"}) == 409
@@ -1513,7 +1532,7 @@ def test_the_service_keeps_no_state_outside_the_store(tmp_path: Path) -> None:
         # another writer appends to the same log: the page server, as ana
         httpd, store, token = page_server(root)
         with store, serving(httpd, token) as page:
-            sent = {"task": tasks["revenue"], "verdict": "choose", "decision": 1,
+            sent = {"task": revenue, "verdict": "choose", "decision": 1,
                     "codes_kept": [], "reason_seen": False, "keys": 1, "ms": 1}  # fmt: skip
             assert page("POST", "/api/answer", sent)[0] == 200
             # while that writer holds the log, the API cannot append

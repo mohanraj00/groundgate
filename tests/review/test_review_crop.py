@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_review_serve import CLOCK, EVERY, answer, running
+from test_review_serve import CLOCK, EVERY, answer, pid, running
 
 from groundgate.read import crop
 from groundgate.review import measures, serve
@@ -159,7 +159,7 @@ def test_the_page_shows_a_crop_of_each_place_with_a_one_time_ticket(
 ) -> None:
     store, tk, _ = ocr_store
     with store, running(Review(store, "ana")) as (call, _, port):
-        view = json.loads(call("GET", f"/api/task/{tk}")[2])["view"]
+        view = json.loads(call("GET", f"/api/task/{pid(tk)}")[2])["view"]
         assert view["kind"] == "pdf" and "note" not in view
         (page,) = view["pages"]
         (url,) = page["crops"]
@@ -172,7 +172,7 @@ def test_the_page_shows_a_crop_of_each_place_with_a_one_time_ticket(
         assert headers["Content-Security-Policy"] == "default-src 'none'"
         # the ticket works one time, and a crop request still needs the right Host
         assert call("GET", url, token=None)[0] == 404
-        again = json.loads(call("GET", f"/api/task/{tk}")[2])["view"]["pages"][0]["crops"][0]
+        again = json.loads(call("GET", f"/api/task/{pid(tk)}")[2])["view"]["pages"][0]["crops"][0]
         assert call("GET", again, host="evil.example")[0] == 421
         assert call("GET", "/crop/" + "A" * 22, token=None)[0] == 404
 
@@ -197,7 +197,7 @@ def test_a_time_out_gives_an_error_and_the_page_shows_the_text_only(
     monkeypatch.setattr(crop, "_argv", lambda: [sys.executable, "-I", "-c",
                                                 "import time; time.sleep(30)"])  # fmt: skip
     with store, running(Review(store, "ana")) as (call, _, _):
-        url = json.loads(call("GET", f"/api/task/{tk}")[2])["view"]["pages"][0]["crops"][0]
+        url = json.loads(call("GET", f"/api/task/{pid(tk)}")[2])["view"]["pages"][0]["crops"][0]
         status, headers, body = call("GET", url, token=None)
         assert status == 502 and json.loads(body) == {"error": "the scan cannot be shown"}
         assert headers["Content-Type"].startswith("application/json")

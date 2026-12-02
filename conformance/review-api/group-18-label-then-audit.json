@@ -1,0 +1,35 @@
+{
+ "name": "group-18-label-then-audit",
+ "kind": "group",
+ "description": "ben answered the label task, so the group is the ordinary audit task. The actor got the label task first and has no record for it.",
+ "tasks": [
+  {
+   "task": "i1",
+   "field": "items",
+   "key": null,
+   "blind": true
+  },
+  {
+   "task": "i2",
+   "field": "items",
+   "key": null,
+   "blind": true,
+   "label": true
+  }
+ ],
+ "logs": {
+  "ben": [
+   {
+    "task": "i2",
+    "verdict": "not_in_document"
+   }
+  ]
+ },
+ "actor": "ana",
+ "agree": 1,
+ "expected": {
+  "group": [
+   "i1"
+  ]
+ }
+}
