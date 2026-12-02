@@ -50,6 +50,14 @@ spec version, and receipts name the spec version they were decided under.
   key, so an actor who got the ordinary audit task never gets the label task after it. The
   rebuilt `views/review-queue.json` lists the tasks of the page, so it leaves out a label task
   that the page holds. No decision and no receipt changes (#766).
+- The page of `groundgate review serve` and of `groundgate calibrate label --store` gets no
+  key of the store. `/api/queue` and `/api/task` name each task by a task ID, `task:` and an
+  HMAC of the task key with a random key of the server start, and each request names a task
+  by that ID. A store key is a hash over the packet, so a labeler could compare the key of a
+  label task of the blind audit with the key for each guess of the proposed value. The queue
+  order reads the IDs, a store key in a request gives status 400, and the message of a refused
+  answer log has no path. The answer log does not change. `server()` has the new argument
+  `id_key` (#768).
 
 ## 1.0.0 (2026-11-30)
 

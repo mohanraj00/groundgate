@@ -65,7 +65,18 @@ from typing import Any
 from .blind import is_label_task
 from .labels import QUESTIONS
 from .resolve import CORRECTIONS, VERDICTS
-from .serve import MAX_BODY, MAX_PARTS, ROLES, Refused, Review, ReviewCache, _printable
+from .serve import (
+    ID_KEY_BYTES,
+    MAX_BODY,
+    MAX_PARTS,
+    ROLES,
+    TASK_LABEL,
+    Refused,
+    Review,
+    ReviewCache,
+    _printable,
+    task_id,
+)
 from .tasks import DEFAULT_POLICY, check_policy
 
 __all__ = [
@@ -105,8 +116,6 @@ MAX_LIMIT = 200
 MAX_CODES = 64
 CSP = "default-src 'none'; frame-ancestors 'none'"
 BLIND_VERDICTS = frozenset({"correct", "not_in_document", "unsure"})
-TASK_LABEL = b"groundgate-review-task/1:"
-ID_KEY_BYTES = 32
 STATUS = {
     "wrong_host": 421,
     "no_claim": 401,
@@ -479,13 +488,6 @@ def left_out(tasks: Sequence[Mapping[str, Any]], task: str, count: int) -> list[
         return []
     own = set(mine[0]["decisions"])
     return [d for d in range(count) if d not in own]
-
-
-def task_id(key: bytes, task_key: str) -> str:
-    """The ID of a task: ``task:`` and HMAC-SHA-256 of the task key with the key of the
-    service. Without the key of the service, the ID tells nothing of the task."""
-    data = TASK_LABEL + task_key.encode("ascii")
-    return "task:" + hmac.new(key, data, hashlib.sha256).hexdigest()
 
 
 def statement_list(model_text: Mapping[str, Any]) -> list[dict[str, Any]]:

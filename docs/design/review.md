@@ -532,6 +532,24 @@ The review page needs a script, so it is a separate local server. Its rules:
    cannot go to another host. Only the review page can hold the frame.
 7. Read objects only by a store key that matches `sha256:[0-9a-f]{64}`. Take no path or URL from
    a document, a reply, a task or a request.
+   Give the page no store key (#768). A store key is a hash of its object. The key of a task
+   is a hash over the packet key, and the packet key comes from the proposed value. With a
+   key, a person can make an object for each guess of the value and compare the hashes. A
+   label task of the blind audit (section 5.5) shows no value, so that comparison would tell
+   the value before the label. Thus a request and a response name a task by its task ID:
+   `task:` and the HMAC-SHA-256 of the task key, as in the review API (section 14). The key of
+   the HMAC is random for each start of the server. This applies to each task, because each
+   task key of a packet is a hash over the same packet key. The rule has three more parts:
+   - The queue puts two packets of one document name in the order of the IDs of the packets,
+     and two tasks at one offset in the order of their task IDs. An order by a key would tell
+     a part of it.
+   - A store key in a request gives status 400, for a task of the store and for no task. The
+     server makes the ID of each task and compares. It never looks for a name of a request
+     in the store.
+   - The message of a refused answer log has no path, because the path of a log has the
+     packet key.
+
+   The answer log and the views of the store still name a task by its key.
 8. Check each answer against its task before the write: a verdict that the kind permits, a
    decision in the choices, and a span inside the text.
 9. A crop is an image response for a one-time ticket, as the frame of rule 6, because an

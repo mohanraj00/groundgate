@@ -10,6 +10,7 @@ from __future__ import annotations
 import http.client
 import importlib.util
 import json
+import re
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -22,7 +23,16 @@ import pytest
 from groundgate.cli import main
 from groundgate.review import serve
 from groundgate.review.resolve import write_resolution
-from groundgate.review.serve import CSP, MAX_BODY, TOKEN_HEADER, Refused, Review, _Units, frame_csp
+from groundgate.review.serve import (
+    CSP,
+    MAX_BODY,
+    TOKEN_HEADER,
+    Refused,
+    Review,
+    _Units,
+    frame_csp,
+    task_id,
+)
 from groundgate.review.tasks import write_tasks
 from groundgate.store import FolderStore, reviewer_key
 from groundgate.store.packets import admit_packet, put_reading
@@ -54,12 +64,24 @@ def store_with_tasks(root: Path) -> tuple[FolderStore, str, dict[str, str]]:
     return store, k, tasks
 
 
+KEY = bytes(range(32))  # the key of the task IDs of each test server
+
+
+def pid(key: str) -> str:
+    """The task ID that the test server gives the task ``key``."""
+    return task_id(KEY, key)
+
+
+def pids(tasks: dict[str, str]) -> dict[str, str]:
+    return {name: pid(key) for name, key in tasks.items()}
+
+
 @contextmanager
 def running(review: Review) -> Iterator[tuple[Call, list[Response], int]]:
     """The review server on a free port, its port and the list of its responses.
     call(method, path, body, headers, host, token) sends one request with the right Host and
     token unless the arguments give others."""
-    httpd, url = serve.server(review, 0)
+    httpd, url = serve.server(review, 0, id_key=KEY)
     port, token = httpd.server_port, url.split("#", 1)[1]
     assert url == f"http://127.0.0.1:{port}/#{token}" and len(token) >= 32
     assert httpd.server_address[0] == "127.0.0.1"
@@ -132,7 +154,8 @@ Served = tuple[FolderStore, str, dict[str, str], Call, list[Response]]
 
 def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
     store, k, tasks, call, seen = served
-    good = answer(tasks["revenue"], "choose", decision=1)
+    ids = pids(tasks)
+    good = answer(ids["revenue"], "choose", decision=1)
     refused = [
         # rule 1: a bad Host, and no Host
         (call("GET", "/", host="localhost:80"), 421),
@@ -141,7 +164,7 @@ def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
         (call("GET", "/api/queue", host=None), 421),
         # rule 2: no token, and a wrong token
         (call("GET", "/api/queue", token=None), 403),
-        (call("GET", f"/api/task/{tasks['revenue']}", token="x" * 43), 403),
+        (call("GET", f"/api/task/{ids['revenue']}", token="x" * 43), 403),
         (call("POST", "/api/answer", good, token=None), 403),
         # rule 3: a bad content type, no length, and a body over 64 KiB
         (
@@ -172,35 +195,40 @@ def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
         # rule 7: a path that is not a store key
         (call("GET", "/api/task/../../objects"), 400),
         (call("GET", "/api/task/sha256:" + "A" * 64), 400),
-        (call("GET", "/api/reason/" + tasks["revenue"] + "?x=1"), 400),
-        (call("GET", "/api/task/sha256:" + "0" * 64), 404),
+        (call("GET", "/api/reason/" + ids["revenue"] + "?x=1"), 400),
+        (call("GET", "/api/task/task:" + "0" * 64), 404),
+        # a store key names no task for the page, with or without a task of that key (#768)
+        (call("GET", f"/api/task/{tasks['revenue']}"), 400),
+        (call("GET", f"/api/reason/{tasks['revenue']}"), 400),
+        (call("POST", "/api/answer", {**good, "task": tasks["revenue"]}), 400),
+        (call("POST", "/api/check", {**good, "task": tasks["revenue"], "verdict": "correct"}), 400),
         (call("GET", "/objects/" + k[7:9]), 404),
         (call("POST", "/api/answer", {**good, "task": "../../logs"}), 400),
         # rule 8: an answer that its task does not permit
-        (call("POST", "/api/answer", answer(tasks["revenue"], "confirm")), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision=0)), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision="0")), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "accept")), 400),
-        (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", decision=1)), 400),
-        (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", keys=-1)), 400),
-        (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", reason_seen=1)), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "confirm")), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "choose", decision=0)), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "choose", decision="0")), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "accept")), 400),
+        (call("POST", "/api/answer", answer(ids["net_income"], "unsure", decision=1)), 400),
+        (call("POST", "/api/answer", answer(ids["net_income"], "unsure", keys=-1)), 400),
+        (call("POST", "/api/answer", answer(ids["net_income"], "unsure", reason_seen=1)), 400),
         (
             call(
                 "POST",
                 "/api/answer",
-                answer(tasks["net_income"], "unsure", codes_kept=["SCALE_WORD"]),
+                answer(ids["net_income"], "unsure", codes_kept=["SCALE_WORD"]),
             ),
             400,
         ),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "correct", start=12, end=999)), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "correct", start=20, end=12)), 400),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "correct", start=0, end=7)), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "correct", start=12, end=999)), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "correct", start=20, end=12)), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "correct", start=0, end=7)), 400),
         (
             call(
                 "POST",
                 "/api/answer",
                 answer(
-                    tasks["revenue"],
+                    ids["revenue"],
                     "correct",
                     start=12,
                     end=26,
@@ -209,15 +237,15 @@ def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
             ),
             400,
         ),
-        (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", ms=2**60)), 400),
-        (call("POST", "/api/answer", answer(tasks["net_income"], "unsure", keys=2**31)), 400),
+        (call("POST", "/api/answer", answer(ids["net_income"], "unsure", ms=2**60)), 400),
+        (call("POST", "/api/answer", answer(ids["net_income"], "unsure", keys=2**31)), 400),
         # a kept code that the correction does not have, and a check with a verdict of no type
         (
             call(
                 "POST",
                 "/api/answer",
                 answer(
-                    tasks["revenue"],
+                    ids["revenue"],
                     "correct",
                     start=12,
                     end=17,
@@ -226,19 +254,19 @@ def test_the_server_refuses_each_request_of_section_9(served: Served) -> None:
             ),
             400,
         ),
-        (call("POST", "/api/check", {"task": tasks["revenue"], "verdict": ["correct"]}), 400),
-        (call("POST", "/api/check", {"task": [tasks["revenue"]], "verdict": "correct"}), 400),
+        (call("POST", "/api/check", {"task": ids["revenue"], "verdict": ["correct"]}), 400),
+        (call("POST", "/api/check", {"task": [ids["revenue"]], "verdict": "correct"}), 400),
         # a correction that the gate rejects, and one whose codes the person did not keep
         (
             call(
                 "POST",
                 "/api/answer",
-                answer(tasks["revenue"], "correct", start=12, end=26, value="5"),
+                answer(ids["revenue"], "correct", start=12, end=26, value="5"),
             ),
             409,
         ),
-        (call("POST", "/api/answer", answer(tasks["revenue"], "correct", start=12, end=17)), 409),
-        (call("POST", "/api/check", {"task": tasks["revenue"], "verdict": "choose"}), 400),
+        (call("POST", "/api/answer", answer(ids["revenue"], "correct", start=12, end=17)), 409),
+        (call("POST", "/api/check", {"task": ids["revenue"], "verdict": "choose"}), 400),
         (call("DELETE", "/api/queue"), 501),
     ]
     for (status, _, body), want in refused:
@@ -285,6 +313,7 @@ def test_the_page_and_its_files_need_no_token_and_hold_no_data(served: Served) -
 
 def test_an_answer_from_the_page_goes_into_the_answer_log(served: Served) -> None:
     store, k, tasks, call, _ = served
+    ids = pids(tasks)
     status, _, body = call("GET", "/api/queue")
     assert status == 200
     queue = json.loads(body)
@@ -292,13 +321,13 @@ def test_an_answer_from_the_page_goes_into_the_answer_log(served: Served) -> Non
     assert queue == {
         "reviewer": "ana",
         "tasks": [
-            {"task": tasks["revenue"], "document": "", "page": None},
-            {"task": tasks["net_income"], "document": "", "page": None},
+            {"task": ids["revenue"], "document": "", "page": None},
+            {"task": ids["net_income"], "document": "", "page": None},
         ],
     }
-    status, _, body = call("POST", "/api/answer", answer(tasks["revenue"], "choose", decision=1))
+    status, _, body = call("POST", "/api/answer", answer(ids["revenue"], "choose", decision=1))
     assert status == 200, body
-    assert [t["task"] for t in json.loads(body)["tasks"]] == [tasks["net_income"]]
+    assert [t["task"] for t in json.loads(body)["tasks"]] == [ids["net_income"]]
     (record,) = log(store, k)
     assert record == {
         "format": "answer@1", "task": tasks["revenue"], "reviewer": "ana", "verdict": "choose",
@@ -307,7 +336,7 @@ def test_an_answer_from_the_page_goes_into_the_answer_log(served: Served) -> Non
         "sequence": 1, "previous": None, "entry_sha256": record["entry_sha256"],
     }  # fmt: skip
     # the task view says that this reviewer answered it, and a new answer replaces it
-    view = json.loads(call("GET", f"/api/task/{tasks['revenue']}")[2])
+    view = json.loads(call("GET", f"/api/task/{ids['revenue']}")[2])
     assert view["answered"] == "choose"
     resolved = write_resolution(store, k, None, ["ana"])
     assert resolved.resolution is not None
@@ -317,7 +346,8 @@ def test_an_answer_from_the_page_goes_into_the_answer_log(served: Served) -> Non
 
 def test_a_correction_runs_admit_and_shows_the_outcome_at_once(served: Served) -> None:
     store, k, tasks, call, _ = served
-    revenue = tasks["revenue"]
+    ids = pids(tasks)
+    revenue = ids["revenue"]
     # the selection "4,200 thousand" holds its scale word: the page reads the value in full
     selection = {"task": revenue, "verdict": "correct", "start": 12, "end": 26}
     status, _, body = call("POST", "/api/check", selection)
@@ -365,14 +395,15 @@ def test_a_correction_runs_admit_and_shows_the_outcome_at_once(served: Served) -
 
 def test_the_reason_is_closed_until_the_person_asks(served: Served) -> None:
     _, _, tasks, call, _ = served
-    view = json.loads(call("GET", f"/api/task/{tasks['revenue']}")[2])
+    ids = pids(tasks)
+    view = json.loads(call("GET", f"/api/task/{ids['revenue']}")[2])
     text = json.dumps(view)
     for hidden in ("CONFLICTING_CANDIDATES", "SCALE_WORD", "needs_verification", "admitted"):
         assert hidden not in text
     assert view["question"] == "Which amount is revenue?"
     assert [c["quote"] for c in view["choices"]] == ["4,200 thousand", "4,200 thousand"]
     assert view["view"]["blocks"][0]["marks"] == [[12, 26, "value", [1, 2]]]
-    reason = json.loads(call("GET", f"/api/reason/{tasks['revenue']}")[2])
+    reason = json.loads(call("GET", f"/api/reason/{ids['revenue']}")[2])
     assert [c["code"] for c in reason["codes"]] == ["SCALE_WORD", "CONFLICTING_CANDIDATES"]
     assert [c["outcome"] for c in reason["choices"]] == ["needs_verification"] * 2
 
@@ -438,7 +469,7 @@ def test_an_html_source_goes_into_a_sandboxed_frame(tmp_path: Path) -> None:
         k, _ = admit_packet(store, doc.text, schema, cand, None, "lease", reading=reading)
         (tk,) = [t for t, _ in write_tasks(store, k, EVERY).tasks]
         with running(Review(store, "ana")) as (call, _, port):
-            view = json.loads(call("GET", f"/api/task/{tk}")[2])["view"]
+            view = json.loads(call("GET", f"/api/task/{pid(tk)}")[2])["view"]
             assert view["kind"] == "html" and view["frame"].startswith("/frame/")
             assert view["note"] == "The box in the original page marks the value."
             # the frame needs no token, because a frame cannot send the header
@@ -452,7 +483,7 @@ def test_an_html_source_goes_into_a_sandboxed_frame(tmp_path: Path) -> None:
             assert "data-href" in html and "href" not in html.lower().replace("data-href", "")
             # the ticket works one time, and a frame request still needs the right Host
             assert call("GET", view["frame"], token=None)[0] == 404
-            again = json.loads(call("GET", f"/api/task/{tk}")[2])["view"]["frame"]
+            again = json.loads(call("GET", f"/api/task/{pid(tk)}")[2])["view"]["frame"]
             assert call("GET", again, host="evil.example")[0] == 421
 
 
@@ -769,8 +800,118 @@ def test_a_cited_loss_word_is_a_sign(tmp_path: Path) -> None:
 
 def test_a_field_with_no_definition_gives_none(served: Served) -> None:
     _, _, tasks, call, _ = served
-    view = json.loads(call("GET", f"/api/task/{tasks['revenue']}")[2])
+    ids = pids(tasks)
+    view = json.loads(call("GET", f"/api/task/{ids['revenue']}")[2])
     assert view["definition"] is None
+
+
+# #768: the page gets no key of the store
+
+
+def test_no_response_of_the_page_gives_a_key_of_the_store(served: Served) -> None:
+    """A store key is a hash of its object. The object of a task holds the packet key, and
+    the packet key comes from the proposed value. With one of these keys, a person could test a
+    guess of the value with no request. So the page names each task by its task ID, also the
+    audit task, and the only hash in a response is a task ID."""
+    store, k, tasks, call, seen = served
+    ids = pids(tasks)
+    assert set(ids.values()).isdisjoint(tasks.values())
+    queue = json.loads(call("GET", "/api/queue")[2])
+    assert [t["task"] for t in queue["tasks"]] == [ids["revenue"], ids["net_income"]]
+    for name in ids.values():
+        view = json.loads(call("GET", f"/api/task/{name}")[2])
+        assert view["task"] == name
+        assert call("GET", f"/api/reason/{name}")[0] == 200
+    assert json.loads(call("GET", f"/api/task/{ids['net_income']}")[2])["mode"] == "audit"
+    selection = {"task": ids["revenue"], "verdict": "correct", "start": 12, "end": 26}
+    assert call("POST", "/api/check", selection)[0] == 200
+    assert call("POST", "/api/answer", answer(ids["revenue"], "confirm"))[0] == 400
+    status, _, body = call("POST", "/api/answer", answer(ids["net_income"], "confirm"))
+    assert status == 200 and [t["task"] for t in json.loads(body)["tasks"]] == [ids["revenue"]]
+    (record,) = log(store, k)
+    assert record["task"] == tasks["net_income"]  # the log has the task key, as before
+    keys, _ = store.object_keys()
+    hashes = {key.partition(":")[2] for key in (*keys, k, record["entry_sha256"])}
+    names = {name.partition(":")[2] for name in ids.values()}
+    assert len(seen) == 9
+    for _, _, text in seen:
+        assert "sha256" not in text
+        assert not [h for h in hashes if h in text]
+        assert set(re.findall(r"[0-9a-f]{64}", text)) <= names
+
+
+def test_a_refused_log_gives_the_page_no_path_of_the_log(tmp_path: Path) -> None:
+    """The store message of a refused log names the log by its path, and the path has the
+    packet key. The page gets a message without it."""
+    store, k, tasks = store_with_tasks(tmp_path / "store")
+    with store:
+        Review(store, "ana", clock=lambda: CLOCK).answer(answer(tasks["revenue"], "unsure"))
+        other = FolderStore(tmp_path / "store")  # the first writer holds the log of ana
+        with other, running(Review(other, "ana", clock=lambda: CLOCK)) as (call, _, _):
+            sent = answer(pid(tasks["net_income"]), "confirm")
+            status, _, body = call("POST", "/api/answer", sent)
+    assert status == 409
+    assert json.loads(body) == {"error": "the answer log cannot take the answer now"}
+    assert len(log(FolderStore(tmp_path / "store"), k)) == 1
+
+
+def test_the_order_of_the_page_queue_reads_no_key(tmp_path: Path) -> None:
+    """Two packets of one document name: the queue of ``Review`` puts them in the order of the
+    packet keys. An order by a key would tell a part of it, so the queue of the page reads the
+    names of the packets and of the tasks."""
+    store = FolderStore(tmp_path / "store")
+    packets = []
+    for text in (PACKET["text"], PACKET["text"] + " "):
+        k, _ = admit_packet(
+            store, text, PACKET["schema"], PACKET["candidates"], PACKET["policy"],
+            None, PACKET["judgments"],
+        )  # fmt: skip
+        by_field = {t["slot"]["field"]: tk for tk, t in write_tasks(store, k, EVERY).tasks}
+        packets.append((k, [by_field["revenue"], by_field["net_income"]]))  # in page order
+    with store:
+        review = Review(store, "ana")
+        by_key = [tk for _, listed in sorted(packets) for tk in listed]
+        assert [t["task"] for t in review.queue()["tasks"]] == by_key
+        orders = set()
+        for n in range(8):
+            key = bytes([n + 1]) * 32
+
+            def name(store_key: str, key: bytes = key) -> str:
+                return task_id(key, store_key)
+
+            by_name = sorted(packets, key=lambda packet: name(packet[0]))
+            assert [t["task"] for t in review.queue(name)["tasks"]] == [
+                name(tk) for _, listed in by_name for tk in listed
+            ]
+            orders.add(by_name == sorted(packets))
+        assert orders == {True, False}
+        with running(review) as (call, _, _):
+            assert json.loads(call("GET", "/api/queue")[2]) == review.queue(pid)
+
+
+def test_the_key_of_the_task_ids_is_random_for_each_start(tmp_path: Path) -> None:
+    store, _, tasks = store_with_tasks(tmp_path / "store")
+    with store:
+        review = Review(store, "ana")
+        with pytest.raises(ValueError, match="32 bytes or more"):
+            serve.server(review, 0, id_key=bytes(31))
+        seen = []
+        for _ in range(2):
+            httpd, url = serve.server(review, 0)
+            thread = Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.01})
+            thread.start()
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=10)
+                conn.request("GET", "/api/queue", headers={TOKEN_HEADER: url.split("#", 1)[1]})
+                listed = json.loads(conn.getresponse().read())["tasks"]
+                conn.close()
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                thread.join()
+            seen.append({t["task"] for t in listed})
+    assert len(seen[0]) == 2 and seen[0].isdisjoint(seen[1])
+    assert seen[0].isdisjoint(tasks.values()) and seen[1].isdisjoint(tasks.values())
 
 
 def test_a_number_past_the_digit_limit_keeps_the_sign_question(tmp_path: Path) -> None:
