@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `bench/release1` gets the steps `measure` and `replay`. They measure the frozen set again on a
+  later release candidate into their own folder, with the replay of the cached replies of the
+  held-out run and no change to the 1.0.0 record. The score gives a bound by document cluster
+  for the miss rate and the review share too (#843).
 - The built-in pack `mass` 1.0.0 gives the metric ton (`t`) when the schema names it (#806).
 - `store check` reports `edition_marker_missing` when the edition marker of a pin is absent from the reading text (#716).
 - The passage instruction of `bench/regulatory` asks again for the quote to include the
