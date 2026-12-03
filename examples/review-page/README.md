@@ -71,8 +71,8 @@ says which mode it is in.
 The kit is not a part of groundgate, and the core does not import it. [kit.json](kit.json) pins
 it by a released tag and by the commit of that tag:
 
-- tag `v1.0.0`
-- commit `3d4f18f2ea0612deeb93479b6d3fbfe3871fbd38`
+- tag `v1.1.0`
+- commit `b9a28931e47b7ec420e7a79315f3dd4faa58b1e5`
 
 `run.py` gets the kit with `git fetch` by the commit, not by the tag. Git names a commit by a
 hash of its content, so a moved tag cannot change the files. To use a later release, change the

@@ -8,6 +8,9 @@ spec version, and receipts name the spec version they were decided under.
 - The koodam Agent example and its seam test pin koodam `v0.7.2` (commit 4dcefe0) in place of
   `v0.7.0`, with the chart and controller image digests of that release. The API stays
   `core.koodam.dev/v1beta1`. No code in `src/` changes.
+- The review page example pins the UI kit mugham `v1.1.0` (commit b9a2893) in place of
+  `v1.0.0` in `examples/review-page/kit.json`. The kit release removes no stable item, and the
+  page does not change. No code in `src/` changes.
 
 ## 1.1.0 (2026-12-02)
 
