@@ -35,9 +35,9 @@ JOB = ROOT / "examples" / "job-runner"
 if not EXAMPLE.is_dir():  # the sdist holds the tests, and not the examples
     pytest.skip("the examples are not here", allow_module_level=True)
 # The koodam version of the seam. It is a release version, not a branch and not a pre-release.
-KOODAM = "v0.7.2"
+KOODAM = "v0.7.3"
 # The commit of the release tag.
-COMMIT = "4dcefe0154c1e24d547ef7055f1d258509720ac2"
+COMMIT = "9eb81c87d9073e96c71d587edc05485d516cf86a"
 
 
 def _load(name: str) -> Any:
