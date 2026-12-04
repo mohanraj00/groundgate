@@ -35,7 +35,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-CONTRACT = "v0.7.2"
+CONTRACT = "v0.7.3"
 API_VERSION = "core.koodam.dev/v1beta1"
 DEADLINE_SECONDS = 900  # the default of spec.deadlineSeconds
 MAX_REQUEST_BYTES = 1 << 20
