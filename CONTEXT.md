@@ -18,6 +18,36 @@ An optional model or person whose answers the app records and gives to groundgat
 judgments. groundgate never calls a judge.
 _Avoid_: verifier, checker
 
+**Pack**:
+One JSON object that gives knowledge to the gate. A vocabulary pack only adds words to the base
+pack. A kind pack gives field templates for one kind of document, and names the vocabulary packs
+that the kind needs.
+_Avoid_: plugin, dictionary
+
+**Profile**:
+One JSON object with the terms, the policy and the route status of one document family. It is the
+unit of calibration: a measure qualifies one version of one profile. It changes no decision.
+_Avoid_: template (a kind pack gives field templates), configuration
+
+**Store**:
+What keeps the objects and the logs of groundgate: documents, packets, receipts and review answers.
+The core does not read it: `admit` and `verify` take and give plain values.
+_Avoid_: database, cache
+
+## Source
+
+**Source pin**:
+The record of where the bytes of the document came from: their digest, the URL, the day, the
+edition marker, the origin and the label of a copy that is not official. The receipt holds it, and
+it changes no decision.
+_Avoid_: document source (that is only the URL), version
+
+**Completeness**:
+The statement of a reader about its reading: the text is all of the source (`complete`), parts of
+the source gave no text (`partial`), or the document is empty (`no_text`). The gate does not make
+this statement.
+_Avoid_: coverage (a coverage finding is about a required field)
+
 ## Evidence
 
 **Evidence**:
@@ -84,6 +114,11 @@ _Avoid_: unsupported, hallucinated
 The result of one decision: `admitted`, `needs_verification` or `rejected`.
 _Avoid_: verdict, status
 
+**Receipt**:
+The record of one run: the digest of each input, one decision for each candidate with its codes, the
+coverage findings, and a digest of the whole. The same inputs give the same receipt, byte for byte.
+_Avoid_: log, report (the report is the HTML page of a receipt)
+
 **Feedback**:
 What groundgate returns for each candidate (the outcome, the codes, the parts and the missing
 parts) and for each required field with no admitted or flagged candidate (a coverage finding). The
@@ -100,3 +135,16 @@ _Avoid_: retry prompt, critique
 The app builds feedback messages, sends them to the extractor, and gives the new candidates to
 groundgate. groundgate never calls the extractor, so the app runs the loop.
 _Avoid_: retry loop, self-correction
+
+## Review
+
+**Review task**:
+One question to a person about one slot of a packet: a field and a key, or one decision of a
+`multiple` field. Its answer changes no decision and no receipt.
+_Avoid_: ticket, audit task (an audit task gives no proposed value)
+
+**Blind audit**:
+The labels of a random sample of the documents that the gate decided with a profile. The labeler
+gets the document and the field, and never the proposed value. Only these labels and the labels of
+a gold set count for the bound of a route.
+_Avoid_: review (a review answer is not a label)

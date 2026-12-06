@@ -6,6 +6,11 @@ groundgate checks the values that an extractor takes from a document, and return
 for each value with the reason. Start with the [quickstart](../README.md#quickstart). Then pick
 the page for your task, or the page of a command or a function.
 
+## Concepts
+
+[concepts.md](concepts.md) explains the flow from a document to a value that you can store, with
+one document through each step.
+
 ## Use cases
 
 [use-cases.md](use-cases.md) starts from nine tasks, from one document to a blind audit,
