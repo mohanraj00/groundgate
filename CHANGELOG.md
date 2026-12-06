@@ -18,6 +18,9 @@ spec version, and receipts name the spec version they were decided under.
 - 46 pages in `docs/` gave the release line of 1.0.0. They now give `Release: 1.1.0 (spec 1.0).`,
   and `tests/test_docs.py` fails when a `Release:` line of the README or of a page in `docs/`
   does not give the package version and the spec version (#868).
+- `docs/concepts.md` explains the flow from a document to a value that an app can store, with one
+  made-up document through each step. `CONTEXT.md` has eight new terms, and `tests/test_docs.py`
+  runs the code of the page with no API key and no network (#872). No code in `src/` changes.
 
 ## 1.1.0 (2026-12-02)
 

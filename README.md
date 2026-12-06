@@ -92,6 +92,9 @@ package. The core has no dependencies. The extras `groundgate[pdf]`, `groundgate
 **Pick your use case.** [docs/use-cases.md](docs/use-cases.md) starts from nine tasks, from one
 document to a blind audit, and gives an example for each one that runs with no API key.
 
+**Learn the concepts.** [docs/concepts.md](docs/concepts.md) takes one document through each step,
+from the text to a value that you can store, and explains each term.
+
 ## Next
 
 - [docs/README.md](docs/README.md): a how-to page for each task, and one page for each command

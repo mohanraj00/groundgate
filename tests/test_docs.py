@@ -1,5 +1,5 @@
-"""The examples in docs/schema.md and docs/howto/ run, and print what the page shows. Each
-example of docs/use-cases.md runs from a clean checkout."""
+"""The examples in docs/concepts.md, docs/schema.md and docs/howto/ run, and print what the page
+shows. Each example of docs/use-cases.md runs from a clean checkout."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from pathlib import Path
 import pytest
 
 DOCS = Path(__file__).parent.parent / "docs"
-PAGES = [DOCS / "schema.md", *sorted((DOCS / "howto").glob("*.md"))]
+CONCEPTS = DOCS / "concepts.md"
+PAGES = [CONCEPTS, DOCS / "schema.md", *sorted((DOCS / "howto").glob("*.md"))]
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```$", re.M | re.S)
 
 
@@ -78,8 +79,8 @@ socket.getaddrinfo = getaddrinfo
 """
 
 
-def _sections() -> list[tuple[int, str, str]]:
-    text = USE_CASES.read_text(encoding="utf-8")
+def _sections(page: Path = USE_CASES) -> list[tuple[int, str, str]]:
+    text = page.read_text(encoding="utf-8")
     heads = list(SECTION.finditer(text))
     ends = [m.start() for m in heads[1:]] + [len(text)]
     return [(int(m[1]), m[2], text[m.end() : end]) for m, end in zip(heads, ends, strict=True)]
@@ -178,6 +179,62 @@ def test_the_readmes_link_the_use_case_page() -> None:
     assert "](docs/use-cases.md)" in quickstart
     index = (DOCS / "README.md").read_text(encoding="utf-8")
     assert index.index("](use-cases.md)") < index.index("## How-to guides")
+
+
+def _anchors(page: Path) -> set[str]:
+    """The anchors that GitHub gives to the headings of a page."""
+    prose = FENCE.sub("", page.read_text(encoding="utf-8"))
+    heads = re.findall(r"^#+ (.+)$", prose, re.M)
+    return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
+
+
+def test_concepts_page_has_the_diagram_and_seven_sections() -> None:
+    """Each section links a how-to page, a use case and a reference (#872). Each link of the
+    page goes to a file and a heading that exist."""
+    sections = _sections(CONCEPTS)
+    assert [n for n, _, _ in sections] == list(range(1, 8))
+    (diagram,) = [b for lang, b in FENCE.findall(sections[0][2]) if lang == "mermaid"]
+    for step in ("Read", "Propose", "Admit", "Review", "Export", "Verify"):
+        assert f"{step}<br/>" in diagram
+    for n, _, body in sections:
+        for part in ("- How-to: ", "- Use case: [", "- Reference: ["):
+            assert body.count(f"\n{part}") == 1, f"section {n} has no line {part!r}"
+        assert "](use-cases.md#" in body
+    prose = FENCE.sub("", CONCEPTS.read_text(encoding="utf-8"))
+    for link, anchor in re.findall(r"\]\(([^)#]+)(?:#([^)]*))?\)", prose):
+        target = DOCS / link
+        assert target.is_file(), f"{link} is not there"
+        assert not anchor or anchor in _anchors(target), f"{link} has no heading #{anchor}"
+
+
+def test_concepts_page_runs_with_no_network_and_no_key(tmp_path: Path) -> None:
+    blocks = FENCE.findall(CONCEPTS.read_text(encoding="utf-8"))
+    code = "\n".join(body for lang, body in blocks if lang == "python")
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        env=_guarded(tmp_path),
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+
+
+def test_the_entry_pages_link_the_concepts_page() -> None:
+    for page, link in (
+        (ROOT / "README.md", "](docs/concepts.md)"),
+        (DOCS / "README.md", "](concepts.md)"),
+        (USE_CASES, "](concepts.md)"),
+    ):
+        assert link in page.read_text(encoding="utf-8"), f"{page.name} has no link"
+
+
+def test_context_has_each_term_of_the_concepts_page() -> None:
+    context = (ROOT / "CONTEXT.md").read_text(encoding="utf-8")
+    for term in ("Receipt", "Profile", "Pack", "Store", "Source pin", "Completeness",
+                 "Review task", "Blind audit"):  # fmt: skip
+        assert context.count(f"\n**{term}**:\n") == 1, f"CONTEXT.md has no entry {term!r}"
 
 
 def test_each_release_line_gives_the_package_version() -> None:

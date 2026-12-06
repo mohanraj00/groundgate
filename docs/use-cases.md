@@ -5,7 +5,8 @@ Release: 1.1.0 (spec 1.0).
 Each section starts from a task, and ends with an example that you can run. Each example runs
 from a clean checkout after `uv sync`, with no API key and no network. Where a step needs a
 model or OCR, the example uses the recorded output of that step. `tests/test_docs.py` runs
-each example of this page.
+each example of this page. [Concepts](concepts.md) explains the terms, such as receipt, pin and
+profile.
 
 | Use case | Example |
 |---|---|
