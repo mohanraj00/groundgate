@@ -11,6 +11,10 @@ spec version, and receipts name the spec version they were decided under.
 - The review page example pins the UI kit mugham `v1.1.0` (commit b9a2893) in place of
   `v1.0.0` in `examples/review-page/kit.json`. The kit release removes no stable item, and the
   page does not change. No code in `src/` changes.
+- `docs/use-cases.md` starts from nine tasks and links an example for each one. Six new
+  examples (`table-units`, `mixed-formats`, `review-export`, `source-pin`, `measure-family`
+  and `audit-receipt`) run with no API key and no network, and `tests/test_docs.py` runs the
+  example of each section from a copy of `examples/` (#869). No code in `src/` changes.
 
 ## 1.1.0 (2026-12-02)
 
