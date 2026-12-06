@@ -1,6 +1,6 @@
 # gg.jcs()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `jcs` writes an object as canonical JSON (RFC 8785). Each digest of groundgate reads these
 bytes, so two equal objects give one digest.

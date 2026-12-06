@@ -15,6 +15,9 @@ spec version, and receipts name the spec version they were decided under.
   examples (`table-units`, `mixed-formats`, `review-export`, `source-pin`, `measure-family`
   and `audit-receipt`) run with no API key and no network, and `tests/test_docs.py` runs the
   example of each section from a copy of `examples/` (#869). No code in `src/` changes.
+- 46 pages in `docs/` gave the release line of 1.0.0. They now give `Release: 1.1.0 (spec 1.0).`,
+  and `tests/test_docs.py` fails when a `Release:` line of the README or of a page in `docs/`
+  does not give the package version and the spec version (#868).
 
 ## 1.1.0 (2026-12-02)
 

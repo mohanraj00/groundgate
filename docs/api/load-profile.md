@@ -1,6 +1,6 @@
 # groundgate.profile.load_profile()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `load_profile` reads a document-family profile from a file, and runs the checks P1 to P8 of
 SPEC §4.10 on it. Give the result to `admit` and `verify` in `profile`.

@@ -178,3 +178,20 @@ def test_the_readmes_link_the_use_case_page() -> None:
     assert "](docs/use-cases.md)" in quickstart
     index = (DOCS / "README.md").read_text(encoding="utf-8")
     assert index.index("](use-cases.md)") < index.index("## How-to guides")
+
+
+def test_each_release_line_gives_the_package_version() -> None:
+    """Each "Release:" line of the README and of each page in docs/ names the installed package
+    version and the spec version of the code (#868)."""
+    from importlib.metadata import version
+
+    from groundgate.canonical import SPEC_VERSION
+
+    want = f"Release: {version('groundgate')} (spec {SPEC_VERSION})."
+    pages = [ROOT / "README.md", *sorted(DOCS.rglob("*.md"))]
+    lines = [
+        (p, line) for p in pages for line in re.findall(r"^Release:.*$", p.read_text("utf-8"), re.M)
+    ]
+    assert len(lines) > 50
+    stale = [f"{p.relative_to(ROOT)}: {line}" for p, line in lines if line != want]
+    assert stale == [], f"the release line must be {want!r}"

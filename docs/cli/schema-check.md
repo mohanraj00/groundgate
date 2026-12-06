@@ -1,6 +1,6 @@
 # groundgate schema check
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate schema check` finds the settings of a valid schema that make a check fail every
 time, or pass for the wrong key or field. Run it in CI before you give the schema to `admit`.

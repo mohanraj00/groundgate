@@ -1,6 +1,6 @@
 # Keep pack files with receipts
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 A receipt names each pack that decided it, by id, version and digest. It does not hold the pack.
 To verify the receipt later, `verify` needs each pack again with the same digest. groundgate

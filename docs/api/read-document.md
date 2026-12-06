@@ -1,6 +1,6 @@
 # groundgate.read.document.read_document()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `read_document` reads a file as [read()](read.md) does, and also gives its `document@1` model:
 the same text plus a flat list of nodes, such as headings, tables and cells.

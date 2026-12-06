@@ -1,6 +1,6 @@
 # groundgate docs
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 groundgate checks the values that an extractor takes from a document, and returns one decision
 for each value with the reason. Start with the [quickstart](../README.md#quickstart). Then pick

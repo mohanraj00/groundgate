@@ -1,6 +1,6 @@
 # Read tasks and send answers over HTTP
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate review serve` gives a person a page for the review tasks of a store
 ([review.md](review.md), part 9). The review API gives the same tasks to a program. A script, a

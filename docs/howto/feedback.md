@@ -1,6 +1,6 @@
 # Run extraction and evidence repairs
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate.extract` owns the extraction loop. Your app gives it text, a schema and one function
 that takes a prompt and returns a raw JSON reply. The runner makes bounded calls, admits the

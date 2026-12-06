@@ -1,6 +1,6 @@
 # Review flagged facts and keep receipts
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 groundgate admits what it can check and sends the rest to a person. This page shows how to give
 that person a review page, how to keep the receipts, and how to verify a receipt later. The lease

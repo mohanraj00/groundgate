@@ -1,6 +1,6 @@
 # gg.verify()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `verify` decides the candidates again from the same inputs, and compares the result with a
 stored receipt byte for byte. Use it to show that a receipt matches its inputs.

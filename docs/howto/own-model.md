@@ -1,6 +1,6 @@
 # Check your own model's extractions
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 Your model reads a document and proposes facts. groundgate stands between the model and your
 store. It gives each fact one of three outcomes and writes a receipt that records each decision.

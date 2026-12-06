@@ -1,6 +1,6 @@
 # gg.extractor_schema()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `extractor_schema` returns a JSON Schema for the structured output of a model: an object with a
 `candidates` list for one groundgate schema. Give it to the model as its output format.
