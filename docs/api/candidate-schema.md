@@ -1,6 +1,6 @@
 # gg.candidate_schema()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `candidate_schema` returns the JSON Schema of one candidate (SPEC §2.5). It is the file
 `candidate.schema.json` in the package. Use it to check candidates in your own code.

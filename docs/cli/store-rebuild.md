@@ -1,6 +1,6 @@
 # groundgate store rebuild
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate store rebuild` builds the views of a store folder again from its objects and logs.
 A view is a JSON file under `views/`. The objects and the logs stay the same.

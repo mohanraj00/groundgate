@@ -1,6 +1,6 @@
 # groundgate export
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate export` writes the facts of one stored packet as JSON, for an app that does not read
 the store. It decides the packet again first, and it writes nothing if the receipt does not match.

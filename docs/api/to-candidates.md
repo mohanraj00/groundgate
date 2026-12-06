@@ -1,6 +1,6 @@
 # groundgate.adapters.langextract.to_candidates()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `to_candidates` turns each extraction of a LangExtract result into one groundgate candidate. It
 does not admit them, so you can merge the output of several models into one `admit` call.

@@ -1,6 +1,6 @@
 # groundgate.profile.check_profile()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `check_profile` runs the checks P1 to P8 of SPEC §4.10 on a profile object, and returns the
 checked profile with its digest. `admit` and `verify` run the same checks on their `profile`.

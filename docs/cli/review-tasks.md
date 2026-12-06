@@ -1,6 +1,6 @@
 # groundgate review tasks
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate review tasks` decides a stored packet again and writes a review task for each slot
 that needs a person. A person then answers the tasks with `review serve` or `review api`.

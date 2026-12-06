@@ -1,6 +1,6 @@
 # groundgate.extract.extract()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `extract` runs the extraction loop around your model client. It makes a bounded number of calls
 and admits the candidates. It repairs only the evidence that each code permits. It records each

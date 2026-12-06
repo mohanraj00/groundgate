@@ -1,6 +1,6 @@
 # groundgate.store.packets.admit_packet()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `admit_packet` runs `admit` and writes each input and the receipt to a store. It returns the key
 of a `packet@1` object that names them, so that `verify` can decide again from that key alone.

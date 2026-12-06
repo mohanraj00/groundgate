@@ -1,6 +1,6 @@
 # How to write a schema
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 The schema tells groundgate what each field means: its type, its unit, its bounds, and how the
 text may state it. groundgate checks every candidate value against its field. A good schema

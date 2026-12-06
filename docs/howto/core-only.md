@@ -1,6 +1,6 @@
 # Use only the core: admit, verify and the receipt
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 groundgate is one package, but you do not need all of it. If your app already has a reader, a
 model loop and a review queue, you need three things: `admit`, `verify` and the receipt. They are

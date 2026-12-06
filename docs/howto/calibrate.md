@@ -1,6 +1,6 @@
 # Measure a judge's thresholds
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 A judge is a model that answers one question about a value. groundgate never runs a judge. It
 reads the judge's answers as recorded judgments, and the policy sets the threshold at which an

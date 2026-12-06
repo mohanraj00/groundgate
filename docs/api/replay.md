@@ -1,6 +1,6 @@
 # groundgate.extract.replay()
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `replay` rebuilds a saved run of [extract()](extract.md) from its recorded replies, and compares
 every line of the record. It makes no model call.

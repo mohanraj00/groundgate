@@ -1,6 +1,6 @@
 # groundgate read
 
-Release: 1.0.0 (spec 1.0).
+Release: 1.1.0 (spec 1.0).
 
 `groundgate read` turns a PDF, HTML, XML, DOCX, XLSX or text file into NFC text. The extractor
 and `admit` both read this text, so the evidence spans of a receipt point into it.
