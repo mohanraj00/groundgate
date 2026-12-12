@@ -1,0 +1,435 @@
+"""The recheck of admitted facts on a new capture (docs/design/recheck.md, #874).
+
+I wrote the outcome of each case by hand, before the code.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Iterator, Mapping
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from groundgate import PacketError, verify
+from groundgate.canonical import digest, jcs
+from groundgate.cli import main
+from groundgate.store import FolderStore, StoreError
+from groundgate.store.packets import admit_packet, load_packet, load_reading, put_reading
+from groundgate.store.recheck import recheck
+
+from pdfgen import make_pdf
+
+SCHEMA = {
+    "fields": {
+        "late_fee": {"type": "number", "unit": "USD", "aliases": ["Late fee"]},
+        "lost_card": {"type": "number", "unit": "USD", "aliases": ["Lost card"]},
+        "max_loans": {"type": "integer"},
+        "name": {"type": "string"},
+    }
+}
+OLD = """Rules of the town library.
+
+Late fee: $2.00 for each week.
+
+Lost card: $5.00 for each card.
+
+A reader can have 12 loans.
+"""
+Json = dict[str, Any]
+
+
+@pytest.fixture
+def store(tmp_path: Path) -> Iterator[FolderStore]:
+    with FolderStore(tmp_path / "store") as found:
+        yield found
+
+
+def capture(store: FolderStore, tmp_path: Path, source: str | bytes, name: str) -> tuple[str, Json]:
+    """The reading and the pin of a file with ``source``."""
+    data = source if isinstance(source, bytes) else source.encode("utf-8")
+    path = tmp_path / name
+    path.write_bytes(data)
+    reading, _ = put_reading(store, path, document=True)
+    pin = {"groundgate_pin": 1, "source_sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
+           "retrieved": "2026-12-01", "origin": "supplied"}  # fmt: skip
+    return reading, pin
+
+
+def item(text: str, quote: str, nth: int = 0, **more: Any) -> Json:
+    """An evidence item with the offsets of match ``nth`` of ``quote``."""
+    at = -1
+    for _ in range(nth + 1):
+        at = text.index(quote, at + 1)
+    start = len(text[:at].encode("utf-8"))
+    return {"start": start, "end": start + len(quote.encode("utf-8")), "text": quote, **more}
+
+
+def fee(text: str, label: str = "Late fee", quote: str = "$2.00", **more: Any) -> Json:
+    field = label.lower().replace(" ", "_")
+    return {"id": field, "field": field, "value": quote.strip("$"), "unit": "USD",
+            "evidence": [item(text, quote), item(text, label, role="field")], **more}  # fmt: skip
+
+
+def loans(text: str, value: str = "12", nth: int = 0, **more: Any) -> Json:
+    return {"id": "loans", "field": "max_loans", "value": value,
+            "evidence": item(text, value, nth), **more}  # fmt: skip
+
+
+def run(
+    store: FolderStore, tmp_path: Path, old: str | bytes, new: str | bytes, candidates: Any,
+    *, suffix: str = ".txt", schema: Mapping[str, Any] = SCHEMA, policy: Any = None,
+    judgments: Any = (), **extra: Any,
+) -> Json:  # fmt: skip
+    """The report of ``candidates(old text)`` on ``new``."""
+    reading, pin = capture(store, tmp_path, old, "old" + suffix)
+    text = store.get("text@1", load_reading(store, reading)["text"]).decode("utf-8")
+    key, receipt = admit_packet(
+        store, text, schema, candidates(text), policy, reading=reading, pin=pin,
+        completeness=load_reading(store, reading)["completeness"], **extra,
+    )  # fmt: skip
+    assert receipt.to_dict()["summary"]["admitted"], receipt.to_dict()["decisions"]
+    reading, pin = capture(store, tmp_path, new, "new" + suffix)
+    found = recheck(store, key, reading, pin, judgments)
+    assert found == recheck(store, key, reading, pin, judgments)  # the same bytes
+    assert sum(found["counts"].values()) == len(found["facts"])
+    return found
+
+
+def outcomes(report: Json) -> dict[str, str]:
+    return {f["field"]: f["outcome"] for f in report["facts"]}
+
+
+def all_three(text: str) -> list[Json]:
+    return [fee(text), fee(text, "Lost card", "$5.00"), loans(text)]
+
+
+def check_new_packet(store: FolderStore, report: Json) -> None:
+    """Each ``same`` and ``moved`` row has an admitted decision in a receipt that verifies."""
+    packet = load_packet(store, report["new"]["packet"])
+    assert verify(packet.receipt, packet.text, packet.schema, packet.candidates,
+                  **packet.inputs()).ok  # fmt: skip
+    assert packet.receipt["receipt_sha256"] == report["new"]["receipt_sha256"]
+    admitted = [d["candidate_sha256"] for d in packet.receipt["decisions"]
+                if d["outcome"] == "admitted"]  # fmt: skip
+    for fact in report["facts"]:
+        if fact["outcome"] in ("same", "moved"):
+            assert fact["new"]["candidate_sha256"] in admitted
+
+
+# ------------------------------------------------------------------ the outcomes
+
+
+def test_same_text_around_a_removed_paragraph(store: FolderStore, tmp_path: Path) -> None:
+    new = OLD.replace("Late fee: $2.00 for each week.\n\n", "")
+    report = run(store, tmp_path, OLD, new, all_three)
+    assert outcomes(report) == {"late_fee": "lost", "lost_card": "same", "max_loans": "same"}
+    assert report["counts"] == {"not_checked": 0, "lost": 1, "ambiguous": 0,
+                                "changed_decision": 0, "moved": 0, "same": 2}  # fmt: skip
+    (lost,) = (f for f in report["facts"] if f["outcome"] == "lost")
+    assert lost["quote"] == "$2.00" and lost["new"]["codes"] == ["QUOTE_NOT_FOUND"]
+    assert lost["new"]["span"] is None and lost["new"]["place"] is None
+    assert report["covers"] == "old_facts"
+    check_new_packet(store, report)
+
+
+def test_a_changed_number_is_lost(store: FolderStore, tmp_path: Path) -> None:
+    report = run(store, tmp_path, OLD, OLD.replace("$2.00", "$2.50"), all_three)
+    assert outcomes(report) == {"late_fee": "lost", "lost_card": "same", "max_loans": "same"}
+
+
+def test_a_new_line_break_is_the_same_place(store: FolderStore, tmp_path: Path) -> None:
+    new = OLD.replace("A reader can have 12 loans.", "A reader\ncan have\n12 loans.")
+    report = run(store, tmp_path, OLD, new, lambda t: [loans(t)])
+    assert outcomes(report) == {"max_loans": "same"}
+
+
+def test_another_sentence_is_another_place(store: FolderStore, tmp_path: Path) -> None:
+    new = OLD.replace("A reader can have 12 loans.", "Each card gives 12 loans.")
+    report = run(store, tmp_path, OLD, new, lambda t: [loans(t)])
+    assert outcomes(report) == {"max_loans": "moved"}
+    (fact,) = report["facts"]
+    assert fact["old"]["place"]["sentence"] == "A reader can have"
+    assert fact["new"]["place"]["sentence"] == "Each card gives"
+    check_new_packet(store, report)
+
+
+def test_a_value_under_another_label_is_a_changed_decision(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    new = OLD.replace("Late fee: $2.00", "Copy fee: $2.00")
+    report = run(store, tmp_path, OLD, new, lambda t: [fee(t)])
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "changed_decision"
+    assert fact["new"]["outcome"] == "needs_verification"
+    assert fact["new"]["codes"] == ["FIELD_CITATION_INVALID"]
+
+
+def test_two_passing_matches_with_no_window_are_ambiguous(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    new = "A child can have 12 loans.\n\nAn adult can have 12 loans.\n"
+    report = run(store, tmp_path, OLD, new, lambda t: [loans(t)])
+    assert outcomes(report) == {"max_loans": "ambiguous"}
+
+
+def test_the_line_of_the_quote_selects_one_match(store: FolderStore, tmp_path: Path) -> None:
+    new = "The desk has 12 chairs.\n\nA reader can have 12 loans.\n"
+    report = run(store, tmp_path, OLD, new, lambda t: [loans(t)])
+    assert outcomes(report) == {"max_loans": "same"}
+    (fact,) = report["facts"]
+    assert fact["new"]["span"] == {"start": 43, "end": 45}
+
+
+def test_the_lines_before_select_one_of_two_equal_lines(store: FolderStore, tmp_path: Path) -> None:
+    old = "Children\nLoans: 12\nAdults\nLoans: 12\n"
+    new = "Rules\nChildren\nLoans: 12\nAdults\nLoans: 12\n"
+    report = run(store, tmp_path, old, new, lambda t: [loans(t, nth=1)])
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "same"
+    assert fact["new"]["span"] == {"start": 39, "end": 41}
+
+
+def test_the_gate_selects_the_one_match_that_passes(store: FolderStore, tmp_path: Path) -> None:
+    new = "Lost card: $2.00 for each card.\n\nLate fee: $2.00 for a week.\n"
+    report = run(store, tmp_path, OLD, new, lambda t: [fee(t)])
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "same"  # the text before the value in the sentence is the same
+    assert fact["new"]["span"] == {"start": 43, "end": 48}
+
+
+def test_a_row_of_a_table_and_its_headings_are_the_place(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    def page(*parts: tuple[str, list[tuple[str, str]]]) -> str:
+        rows = ("<h1>{}</h1><table><tr><th>Item</th><th>Count</th></tr>{}</table>".format(
+            head, "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in cells)
+        ) for head, cells in parts)  # fmt: skip
+        return "".join(rows)
+
+    old = page(("Loans", [("Maps", "14"), ("Books", "31")]), ("Cards", [("New", "77")]))
+    new = page(("Loans", [("Films", "9"), ("Books", "31")]),
+               ("Visits", [("Maps", "14")]), ("Cards", [("New", "77")]))  # fmt: skip
+
+    def rows(text: str) -> list[Json]:
+        return [{"id": v, "field": "n", "value": v, "evidence": item(text, v)}
+                for v in ("14", "31", "77")]  # fmt: skip
+
+    schema = {"fields": {"n": {"type": "integer", "multiple": True}}}
+    report = run(store, tmp_path, old, new, rows, suffix=".html", schema=schema)
+    found = {f["candidate_id"]: f for f in report["facts"]}
+    assert {k: f["outcome"] for k, f in found.items()} == {
+        "14": "moved",
+        "31": "same",
+        "77": "same",
+    }
+    assert found["14"]["old"]["place"] == {
+        "page": None, "headings": ["Loans"], "row": "Maps", "column": 1, "line": "",
+        "sentence": None,
+    }  # fmt: skip
+    assert found["14"]["new"]["place"]["headings"] == ["Visits"]
+
+
+def test_a_new_first_page_moves_each_fact(store: FolderStore, tmp_path: Path) -> None:
+    lines = [[(72, 720, "Late fee: $2.00 for each week")]]
+    old, new = make_pdf(lines), make_pdf([[(72, 720, "A new cover")], *lines])
+    report = run(store, tmp_path, old, new, lambda t: [fee(t)], suffix=".pdf")
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "moved"
+    assert fact["old"]["locator"] is None and fact["new"]["locator"]["page"] == 2
+    assert (fact["old"]["place"]["page"], fact["new"]["place"]["page"]) == (1, 2)
+
+
+# ------------------------------------------------------------------ offsets and regions
+
+
+def test_an_old_offset_is_never_in_the_new_packet(store: FolderStore, tmp_path: Path) -> None:
+    # at the old offsets, the new text has another 12
+    old = "A reader can have 12 loans.\n"
+    new = "A child can have: 12 books.\nA reader can have 12 loans.\n"
+    report = run(store, tmp_path, old, new, lambda t: [loans(t)])
+    (fact,) = report["facts"]
+    assert fact["old"]["span"] == {"start": 18, "end": 20}
+    assert fact["new"]["span"] == {"start": 46, "end": 48}
+    packet = load_packet(store, report["new"]["packet"])
+    assert packet.candidates[0]["evidence"] == {"start": 46, "end": 48, "text": "12"}
+
+
+def test_a_search_region_moves_with_its_lines(store: FolderStore, tmp_path: Path) -> None:
+    old = "Children\nLoans: 12\nEnd of part 1\nAdults\nLoans: 12\nEnd of part 2\n"
+    new = "Rules\n" + old
+
+    def second(text: str) -> list[Json]:
+        region = {"start": text.index("Adults"), "end": len(text)}
+        return [loans(text, nth=1, search_region=region)]
+
+    report = run(store, tmp_path, old, new, second)
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "same" and fact["new"]["span"] == {"start": 53, "end": 55}
+    packet = load_packet(store, report["new"]["packet"])
+    assert packet.candidates[0]["search_region"] == {"start": 39, "end": 69}
+
+
+def test_a_region_whose_first_line_changed_has_no_place(store: FolderStore, tmp_path: Path) -> None:
+    old = "Adults\nLoans: 12\nEnd\n\nAppendix\n"
+
+    def part(text: str) -> list[Json]:
+        return [loans(text, search_region={"start": 0, "end": text.index("End") + 3})]
+
+    report = run(store, tmp_path, old, old.replace("Adults", "Grown people"), part)
+    (fact,) = report["facts"]
+    assert (fact["outcome"], fact["reason"]) == ("not_checked", "search_region")
+    packet = load_packet(store, report["new"]["packet"])
+    assert "search_region" not in packet.candidates[0]
+
+
+def test_a_quote_outside_its_region_is_lost(store: FolderStore, tmp_path: Path) -> None:
+    old = "Adults\nLoans: 12\nEnd\nChildren\nNo loans\n"
+    new = "Adults\nLoans: none\nEnd\nChildren\nLoans: 12\n"
+
+    def part(text: str) -> list[Json]:
+        return [loans(text, search_region={"start": 0, "end": text.index("End") + 3})]
+
+    assert outcomes(run(store, tmp_path, old, new, part)) == {"max_loans": "lost"}
+
+
+def test_a_reference_fact_stays(store: FolderStore, tmp_path: Path) -> None:
+    notes = "The notes give 12 loans."
+    row = {"id": "r", "field": "max_loans", "value": "12",
+           "evidence": item(notes, "12", source="reference", ref="notes")}  # fmt: skip
+    report = run(store, tmp_path, OLD, "Another text.\n", lambda t: [row],
+                 references=[{"id": "notes", "text": notes}])  # fmt: skip
+    (fact,) = report["facts"]
+    assert fact["outcome"] == "same" and fact["old"]["place"] is None and fact["quote"] is None
+
+
+# ------------------------------------------------------------------ judgments
+
+
+KEYED = {"fields": {"fee": {"type": "number", "unit": "USD", "keys": ["adult", "child"]}}}
+JUDGE = {"id": "j", "digest": "j-1"}
+POLICY = {"judge": {**JUDGE, "clear": {"KEY_NOT_AT_VALUE": 0.9}, "doubt": {}}}
+
+
+def test_an_old_judgment_is_not_used_and_a_new_one_must_name_its_text(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    answer = {"candidate_id": "c", "question": "key", "judge": JUDGE, "answer": "adult", "p": 0.95}
+
+    def row(text: str) -> list[Json]:
+        return [{"id": "c", "field": "fee", "key": "adult", "value": "2.00", "unit": "USD",
+                 "evidence": item(text, "$2.00")}]  # fmt: skip
+
+    old = "The fee is $2.00 for each week.\n"
+    new = "Rules.\n\n" + old
+    reading, pin = capture(store, tmp_path, old, "old.txt")
+    text = store.get("text@1", load_reading(store, reading)["text"]).decode("utf-8")
+    key, _ = admit_packet(store, text, KEYED, row(text), POLICY, None, [answer], reading=reading)
+    reading, pin = capture(store, tmp_path, new, "new.txt")
+
+    report = recheck(store, key, reading, pin)
+    (fact,) = report["facts"]
+    assert (fact["outcome"], fact["reason"]) == ("not_checked", "judgment")
+    assert load_packet(store, report["new"]["packet"]).judgments is None
+
+    given = {"document_sha256": report["new"]["document_sha256"],
+             "candidate_sha256": fact["new"]["candidate_sha256"], "judgment": answer}  # fmt: skip
+    other = recheck(store, key, reading, pin, [{**given, "document_sha256": digest(
+        "document", {"text": text})}])  # fmt: skip
+    assert other["facts"][0]["reason"] == "judgment"
+    assert other["judgments"] == {"used": 0, "unused": 1}
+
+    report = recheck(store, key, reading, pin, [given])
+    assert outcomes(report) == {"fee": "same"}
+    assert report["judgments"] == {"used": 1, "unused": 0}
+    check_new_packet(store, report)
+
+    for wrong in ({}, {**given, "x": 1}, {**given, "judgment": []}, "j"):
+        with pytest.raises(PacketError, match="judgment"):
+            recheck(store, key, reading, pin, [wrong])
+
+
+# ------------------------------------------------------------------ the reasons of the call
+
+
+def reason(store: FolderStore, packet: str, reading: str, pin: Json) -> str | None:
+    report = recheck(store, packet, reading, pin)
+    assert report["new"]["packet"] is None and report["new"]["receipt_sha256"] is None
+    (why,) = {f["reason"] for f in report["facts"]}
+    assert all(f["outcome"] == "not_checked" and f["new"] is None for f in report["facts"])
+    return why
+
+
+def test_the_reasons_of_the_call(store: FolderStore, tmp_path: Path) -> None:
+    reading, pin = capture(store, tmp_path, OLD, "a.txt")
+    packet, _ = admit_packet(store, OLD, SCHEMA, [loans(OLD)], reading=reading)
+    other = {**pin, "source_sha256": "sha256:" + "0" * 64}
+    assert reason(store, packet, reading, other) == "capture"
+
+    pytest.importorskip("pdfminer")
+    path = tmp_path / "two.pdf"
+    path.write_bytes(make_pdf([[(72, 720, "A reader can have 12 loans.")], [(72, 720, "B")]]))
+    part, _ = put_reading(store, path, [1], document=True)
+    cut = {**pin, "source_sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()}
+    assert reason(store, packet, part, cut) == "reading_not_complete"
+    path.write_bytes(make_pdf([[(72, 720, "A 12")], []], drawings=[b"", b"10 10 50 50 re f\n"]))
+    part, _ = put_reading(store, path, document=True)
+    cut = {**pin, "source_sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()}
+    assert reason(store, packet, part, cut) == "reading_not_complete"
+
+    outlined, _ = admit_packet(store, OLD, SCHEMA, [loans(OLD)], outline=[])
+    path = tmp_path / "plain.txt"
+    path.write_text(OLD, encoding="utf-8")
+    plain, _ = put_reading(store, path)
+    assert reason(store, outlined, plain, pin) == "no_document_model"
+
+    store.forget(json.loads(store.get("packet@1", packet))["schema"], "a test")
+    assert reason(store, packet, reading, pin) == "old_packet"
+
+
+def test_errors_of_the_call(store: FolderStore, tmp_path: Path) -> None:
+    reading, pin = capture(store, tmp_path, OLD, "a.txt")
+    packet, _ = admit_packet(store, OLD, SCHEMA, [loans(OLD)], reading=reading)
+    with pytest.raises(PacketError):
+        recheck(store, packet, reading, {**pin, "retrieved": "soon"})
+    with pytest.raises((StoreError, ValueError)):
+        recheck(store, packet, "sha256:" + "0" * 64, pin)
+    with pytest.raises((StoreError, ValueError)):
+        recheck(store, "sha256:" + "0" * 64, reading, pin)
+
+
+def test_the_old_packet_does_not_change(store: FolderStore, tmp_path: Path) -> None:
+    reading, _ = capture(store, tmp_path, OLD, "old.txt")
+    packet, receipt = admit_packet(store, OLD, SCHEMA, [loans(OLD)], reading=reading)
+    reading, pin = capture(store, tmp_path, "Rules.\n\n" + OLD, "new.txt")
+    recheck(store, packet, reading, pin)
+    assert load_packet(store, packet).receipt == receipt.to_dict()
+
+
+# ------------------------------------------------------------------ the command
+
+
+def test_the_command(
+    store: FolderStore, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    reading, _ = capture(store, tmp_path, OLD, "old.txt")
+    text = OLD
+    packet, _ = admit_packet(store, text, SCHEMA, all_three(text), reading=reading)
+    same, pin = capture(store, tmp_path, "Rules.\n\n" + OLD, "same.txt")
+    (tmp_path / "pin.json").write_text(json.dumps(pin), encoding="utf-8")
+    command = ["recheck", "--store", str(tmp_path / "store"), "--pin", str(tmp_path / "pin.json")]
+    store.close()
+    assert main([*command, packet, same]) == 0
+    out = capsys.readouterr()
+    assert json.loads(out.out)["counts"]["same"] == 3
+    assert "3 same" in out.err and "only the old facts" in out.err
+    with FolderStore(tmp_path / "store") as again:
+        lost, pin = capture(again, tmp_path, "Nothing.\n", "lost.txt")
+    (tmp_path / "pin.json").write_text(json.dumps(pin), encoding="utf-8")
+    report = tmp_path / "report.json"
+    assert main([*command, packet, lost, "-o", str(report)]) == 1
+    assert json.loads(report.read_text(encoding="utf-8"))["counts"]["lost"] == 3
+    assert main([*command, "sha256:nothing", lost]) == 2
+    assert jcs(json.loads(report.read_text(encoding="utf-8")))
