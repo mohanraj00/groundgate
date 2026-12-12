@@ -58,7 +58,7 @@ jobs:
           path: out
           if-no-files-found: ignore
           retention-days: 30
-  # Docling brings torch and two models of 0.7 GB, so it has its own job and its own environment. The
+  # Docling brings torch and models of 0.7 GB, so it has its own job and its own environment. The
   # version here is the version of results.json. A read names the digest of each weight file.
   docling:
     if: github.repository == 'mohanraj00/groundgate'
@@ -88,9 +88,16 @@ jobs:
             models
           key: readers-docling-2.158.0-${{ hashFiles('bench/readers/sets/*.json') }}
           restore-keys: readers-docling-2.158.0-
-      - name: Get the two models
+      # The commits that results.json was made with. docling-tools takes the layout model of main.
+      - name: Get the models
         run: |
-          [ -d models ] || uv run --no-sync docling-tools models download layout tableformer -o models
+          get() {
+            uv run --no-sync hf download "docling-project/$1" --revision "$2" \
+              --local-dir "models/docling-project--$1"
+          }
+          get docling-layout-heron 8f39ad3c0b4c58e9c2d2c84a38465abf757272d8
+          get docling-layout-heron-onnx 40bde044036bb181c130ddf6c51792187268748f
+          get docling-models fc0f2d45e2218ea24bce5045f58a389aed16dc23
       - name: Read the sets
         run: |
           uv run --no-sync python bench/readers/reader_bench.py run \

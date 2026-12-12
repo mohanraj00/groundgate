@@ -167,7 +167,8 @@ def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
         if old["gold_sha256"] != found["gold_sha256"]:
             out.append(f"{name}: the gold is not the same")
             continue
-        if old["files_sha256"] != found["files_sha256"]:
+        # A result from before #876 has no digest of the files.
+        if old.get("files_sha256", found["files_sha256"]) != found["files_sha256"]:
             out.append(f"{name}: the files are not the same")
         for reader in found["readers"].keys() & old["readers"].keys():
             before, after = (_flat(x["readers"][reader]["groups"]) for x in (old, found))
@@ -200,7 +201,7 @@ def _flat(groups: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def run(sets: list[str], readers: list[str], out: Path) -> dict[str, Any]:
+def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False) -> dict[str, Any]:
     git = ["git", "describe", "--always", "--abbrev=40", "--dirty", "--exclude=*"]
     commit = subprocess.run(git, capture_output=True, text=True, cwd=HERE)
     results: dict[str, Any] = {
@@ -240,6 +241,8 @@ def run(sets: list[str], readers: list[str], out: Path) -> dict[str, Any]:
         }
         for reader in readers:
             result, cached = score(gold, raws[reader])
+            if other_load:  # the report does not show the seconds of this run
+                result["other_load"] = True
             entry["readers"][reader] = {"versions": _versions(raws[reader]), **result}
             _dump(goldset.CACHE / "candidates" / name / f"{reader}.json", cached)
         print(f"{name}: each reader read {len(files)} documents", file=sys.stderr)
@@ -255,6 +258,11 @@ def main() -> None:
     p.add_argument("--sets", nargs="+", default=goldset.names(), choices=goldset.names())
     p.add_argument("--readers", nargs="+", default=list(OWN), choices=list(READERS))
     p.add_argument("--out", type=Path, default=HERE)
+    p.add_argument(
+        "--other-load",
+        action="store_true",
+        help="the host does other work, so the seconds are high",
+    )
     p = sub.add_parser("compare", help="list each count that is not the same in two results")
     p.add_argument("base", type=Path)
     p.add_argument("new", type=Path)
@@ -271,7 +279,7 @@ def main() -> None:
         found = compare(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.base, args.new)))
         print("\n".join(found) or "No count changed.")
         raise SystemExit(1 if found else 0)
-    run(args.sets, args.readers, args.out)
+    run(args.sets, args.readers, args.out, args.other_load)
 
 
 if __name__ == "__main__":
