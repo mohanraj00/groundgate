@@ -143,6 +143,13 @@ def test_a_doubt_span_on_two_values_is_right_if_one_of_them_is_wrong(wrong: Any)
     assert counts(raw(doubt=[{**whole[0], "end": len(TEXT)}]))["R3_doubt_precision"] == [0, 1]
 
 
+def test_a_lost_sign_is_a_wrong_value() -> None:
+    lost = TEXT.replace("(2,406)", "~2,406~")  # the same length, so each box stays
+    found = counts(raw(lost))
+    assert found["R1_reach"] == [1, 2]
+    assert found["R2_silent_error"] == [1, 2]
+
+
 def test_a_value_at_another_place_is_not_reached() -> None:
     moved = raw()
     for word in moved["words"]:

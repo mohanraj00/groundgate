@@ -140,7 +140,7 @@ class Reading:
 def value_of(reading: Reading, gold: Json) -> Json:
     """How the reading gives one gold value.
 
-    - ``right``: the exact text is at the gold place.
+    - ``right``: the exact text is at the gold place, and a number has the gold sign.
     - ``wrong``: the reading has another text at the gold place.
     - ``missing``: the reading has no text there.
 
@@ -151,7 +151,7 @@ def value_of(reading: Reading, gold: Json) -> Json:
         return {"state": "right" if found else "unplaced", "span": found[0] if found else None}
     for span in found:
         for box in boxes:
-            if reading.covers(*span, page, box) >= OVERLAP:
+            if reading.covers(*span, page, box) >= OVERLAP and _same_sign(reading, span, gold):
                 area = sum(_area(b) for b in reading.boxes(*span, page)) / _area(box)
                 return {"state": "right", "span": span, "box_area": round(area, 2)}
     spans = [s for s in (reading.at(page, box) for box in boxes) if s is not None]
@@ -165,6 +165,19 @@ def value_of(reading: Reading, gold: Json) -> Json:
         "elsewhere": bool(found),
         "silent": not reading.in_doubt(*span),
     }
+
+
+def _before(reading: Reading, start: int) -> str:
+    """The text before a number, which can hold its sign."""
+    return reading.data[max(0, start - 12) : start].decode("utf-8", "ignore")
+
+
+def _same_sign(reading: Reading, span: tuple[int, int], gold: Json) -> bool:
+    """The gold text of a number has no sign, so the sign is in the text before the span."""
+    if gold.get("number") is None:
+        return True
+    found = number(reading.slice(*span), _before(reading, span[0]))
+    return found is not None and Decimal(found) == Decimal(gold["number"])
 
 
 def _same_value(text: str, gold: Json) -> bool:
@@ -294,7 +307,7 @@ def _at_place(reading: Reading, gold: Json) -> Json | None:
         return None
     start = span[0] + len(text[: found.start()].encode("utf-8"))
     end = start + len(found.group().encode("utf-8"))
-    before = reading.data[max(0, start - 12) : start].decode("utf-8", "ignore")
+    before = _before(reading, start)
     value = number(found.group(), before)
     if value is None:
         return None
