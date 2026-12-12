@@ -58,3 +58,49 @@ jobs:
           path: out
           if-no-files-found: ignore
           retention-days: 30
+  # Docling brings torch and two models of 0.7 GB, so it has its own job and its own environment. The
+  # version here is the version of results.json. A read names the digest of each weight file.
+  docling:
+    if: github.repository == 'mohanraj00/groundgate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    env:
+      OUT: ${{ github.workspace }}/out
+      DOCLING_MODELS: ${{ github.workspace }}/models
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: sudo apt-get update -q && sudo apt-get install -qy tesseract-ocr
+      - name: Install docling with the torch build for a processor
+        run: |
+          uv venv --python 3.12
+          uv pip install --torch-backend cpu -e ".[docling]" docling-slim==2.158.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            bench/readers/.cache/pdf
+            models
+          key: readers-docling-2.158.0-${{ hashFiles('bench/readers/sets/*.json') }}
+          restore-keys: readers-docling-2.158.0-
+      - name: Get the two models
+        run: |
+          [ -d models ] || uv run --no-sync docling-tools models download layout tableformer -o models
+      - name: Read the sets
+        run: |
+          uv run --no-sync python bench/readers/reader_bench.py run \
+            --sets smoke faults reports statements fields --readers docling-ocr --out "$OUT"
+          uv run --no-sync python bench/report.py --readers "$OUT/results.json" \
+            >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reader-bench-docling
+          path: out
+          if-no-files-found: ignore
+          retention-days: 30
