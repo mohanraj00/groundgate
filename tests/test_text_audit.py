@@ -60,6 +60,9 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
         ([at("3,303.34", 0, 50), at("8,649.17", 0, 50)], [at("8,649.17", 0, 50)], [False, True]),
         # a small hidden digit in the box of a visible word
         ([at("1,180", 0, 40), at("7", 18, 19)], [at("1,180", 0, 40)], [True, False]),
+        # a leader dot or a bullet holds no value, and a sign does
+        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [True, True, True]),
+        ([at("-", 0, 2), at("$", 5, 9), at("(", 9, 12)], [], [False, False, False]),
         # a box with no width does not divide by zero
         ([at("x", 5, 5)], [at("x", 0, 10)], [True]),
     ],

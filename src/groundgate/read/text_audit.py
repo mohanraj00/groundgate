@@ -16,6 +16,9 @@ The words of the two readings are put together by their place, because one readi
 When a group does not agree, a word of it still agrees if one OCR word at its place has the same
 characters. A word with no OCR word at its place is not on the page image, so it is hidden text
 or the engine did not see it. The audit cannot tell the two apart, and each one goes to a person.
+
+A word of only dots, bullets or private-use characters always agrees: it is a leader or a list mark,
+it holds no value, and the engine gives a row of leader dots in another form.
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ _SAME = {
     **dict.fromkeys((0x201C, 0x201D, 0x201E, 0x201F, 0x2033, 0xAB, 0xBB), '"'),
     **dict.fromkeys((*range(0x2010, 0x2016), 0x2212, 0xAD), "-"),
 }
+_MARKS = set(".\u2026\u00b7\u2022\u25cf\u25aa\u25e6")  # leader dots and bullets
 Found = tuple[str, Box]
 
 
@@ -43,6 +47,10 @@ def _plain(text: str) -> str:
     if any(c.isdigit() for c in out):
         return out.rstrip(".,;:")
     return "".join(c for c in out if c.isalnum()) or out
+
+
+def _mark(text: str) -> bool:
+    return all(c in _MARKS or unicodedata.category(c) == "Co" for c in text)
 
 
 def _overlap(a0: float, a1: float, b0: float, b1: float) -> float:
@@ -105,9 +113,13 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
         )
         for i in mine:
             text, box = words[i]
-            out[i] = same or any(
-                _plain(seen[j][0]) == _plain(text) and _near(box, seen[j][1], SHARE)
-                for j in near[i]
+            out[i] = (
+                same
+                or _mark(text)
+                or any(
+                    _plain(seen[j][0]) == _plain(text) and _near(box, seen[j][1], SHARE)
+                    for j in near[i]
+                )
             )
     return out
 
