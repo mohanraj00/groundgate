@@ -25,13 +25,17 @@ jobs:
       - name: Install
         run: |
           uv venv --python 3.12
-          uv pip install --torch-backend cpu -e ".[ocr]" "transformers[torch,vision]==5.25.0"
+          uv pip install --torch-backend cpu -e ".[ocr]" "transformers[torch,vision]==5.25.0" \
+            opencv-python-headless scipy sentencepiece
       - name: Read the small set
         env:
           BENCH_REPEATS: "1"
           MODEL: ${{ matrix.model }}
         run: |
           nproc; free -g | head -2; df -h / | tail -1
+          (cd bench/readers && uv run --no-sync python -c \
+            "import smoke; open('../../one.pdf', 'wb').write(smoke.make('scan'))")
+          time uv run --no-sync python bench/readers/reading.py "$MODEL" one.pdf | cut -c1-4000
           uv run --no-sync python bench/readers/reader_bench.py run --sets smoke \
             --readers "$MODEL" --out out
           df -h / | tail -1
