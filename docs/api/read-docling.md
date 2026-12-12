@@ -89,8 +89,8 @@ of its item. A word that OCR read has the confidence of the engine. A word that 
 has the confidence 0, for example a word that Docling joined at the end of a line. So the trust in a
 word never comes from a model.
 
-**Completeness.** A page with an image or with words, and with no text in the result, is in
-`missing`. If Docling leaves out words of a page that has text, a warning gives their number.
+**Completeness.** A page that shows something, and has no text in the result, is in `missing` with
+its reason. If Docling leaves out words of a page that has text, a warning gives their number.
 
 **The reader record.** `reader` names the versions of groundgate, Docling and tesseract.
 `options.docling` has the pipeline, the OCR option, and the SHA-256 of each weight file in `artifacts`.

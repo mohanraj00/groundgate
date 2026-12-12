@@ -75,13 +75,15 @@ def convert(
     document: Mapping[str, Any],
     words: Mapping[int, Sequence[PageWord]],
     marked: Iterable[int] = (),
+    drawn: Iterable[int] = (),
     *,
     ocr: bool = False,
 ) -> tuple[Extracted, list[dict[str, Any]], list[dict[str, Any]]]:
     """The ``Extracted``, the nodes and the doubt of an exported ``DoclingDocument``. ``words`` has
-    the words of each page, and ``marked`` the pages that have an image. A page with no text in
-    the result is missing when it has a word or an image. ``ocr`` says if the read had OCR."""
-    marked = set(marked)
+    the words of each page, ``marked`` the pages that have an image, and ``drawn`` the pages that
+    draw something else, such as lines. A page with no text in the result is missing when it has
+    one of these. ``ocr`` says if the read had OCR."""
+    marked, drawn = set(marked), set(drawn)
     try:
         sizes = {
             int(p["page_no"]): (float(p["size"]["width"]), float(p["size"]["height"]))
@@ -110,10 +112,10 @@ def convert(
         pages.append(Page(number, width, height, start, out.size))
         left = found.left()
         if out.size == start:
-            if left:
-                missing[number] = "no_text_layer"
-            elif number in marked:
+            if number in marked and not left:
                 missing[number] = "ocr_no_text" if ocr else "ocr_off"
+            elif left or number in drawn:
+                missing[number] = "no_text_layer"
         elif left:
             warnings.append(f"page {number}: docling left out {left} of the words of the page")
     text = "".join(out.parts)
@@ -446,6 +448,20 @@ def page_words(page: Mapping[str, Any], height: float) -> list[PageWord]:
     return out
 
 
+def _drawn(data: bytes, pages: list[int]) -> list[int]:
+    """The pages of ``pages`` that draw something, such as lines. The words and the images of a
+    page come from docling, which does not give the shapes."""
+    if not pages:
+        return []
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(data)
+    try:
+        return [n for n in pages if next(pdf[n - 1].get_objects(max_depth=1), None) is not None]
+    finally:
+        pdf.close()
+
+
 def _read_docling_here(
     path: Path, pages: list[int] | None, *, ocr: bool, artifacts: Path, data: bytes
 ) -> tuple[Extracted, Any]:
@@ -502,9 +518,10 @@ def _read_docling_here(
         words[page.page_no] = page_words(cells, page.size.height)
         if page.parsed_page.bitmap_resources:
             marked.append(page.page_no)
+    drawn = _drawn(data, [n for n, found in words.items() if not found and n not in marked])
     if pages is not None:
         document = _only(document, set(pages))
-    extracted, nodes, doubt = convert(document, words, marked, ocr=ocr)
+    extracted, nodes, doubt = convert(document, words, marked, drawn, ocr=ocr)
     obj = {
         "format": FORMAT,
         "source": key("source@1", data),

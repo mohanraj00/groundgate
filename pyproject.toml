@@ -115,7 +115,7 @@ python_version = "3.10"
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = "docling.*"  # the dev group does not have it: it brings torch
+module = ["docling.*", "pypdfium2"]  # the dev group has no docling: it brings torch
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

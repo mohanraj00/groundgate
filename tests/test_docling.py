@@ -217,15 +217,16 @@ def test_an_item_on_two_pages_gives_a_block_on_each_page() -> None:
 
 
 def test_a_page_with_no_text_is_missing_with_its_reason() -> None:
-    words = {1: line("Page one", 50, 20), 2: [], 3: line("lost", 50, 20), 4: []}
-    document = made([text("text", "Page one", (50, 20, 200, 30))], pages=4)
+    words = {1: line("Page one", 50, 20), 2: [], 3: line("lost", 50, 20), 4: [], 5: []}
+    document = made([text("text", "Page one", (50, 20, 200, 30))], pages=5)
     for ocr, reason in ((False, "ocr_off"), (True, "ocr_no_text")):
-        extracted, _, _ = convert(document, words, [2], ocr=ocr)
+        extracted, _, _ = convert(document, words, [2], [2, 5], ocr=ocr)
         assert extracted.completeness == {
             "status": "partial",
             "missing": [
                 {"page": 2, "reason": reason},
                 {"page": 3, "reason": "no_text_layer"},
+                {"page": 5, "reason": "no_text_layer"},
             ],
         }
 
