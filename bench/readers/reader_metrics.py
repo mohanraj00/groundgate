@@ -215,7 +215,8 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
         pair[1] += 1
 
     states = {g["id"]: value_of(reading, g) for g in doc.get("values", [])}
-    checked: set[tuple[int, int]] = set()
+    # each doubt span on a value, and if one of its values is wrong: one span can have many values
+    doubted: dict[tuple[int, int], bool] = {}
     for gold in doc.get("values", []):
         state = states[gold["id"]]
         add("R1_reach", state["state"] == "right")
@@ -225,13 +226,14 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
         add("doubted", state["span"] is not None and reading.in_doubt(*state["span"]))
         if gold["boxes"] and state["span"] is not None:
             for a, b in reading.doubt:
-                if a < state["span"][1] and state["span"][0] < b and (a, b) not in checked:
-                    checked.add((a, b))
-                    add("R3_doubt_precision", state["state"] == "wrong")
+                if a < state["span"][1] and state["span"][0] < b:
+                    doubted[a, b] = doubted.get((a, b), False) or state["state"] == "wrong"
         if gold.get("column") is not None:
             cell, keys = cell_of(reading, gold, state)
             add("R4_cell", cell)
             add("R4_cell_and_keys", keys)
+    for wrong in doubted.values():
+        add("R3_doubt_precision", wrong)
     missing = (reading.raw.get("completeness") or {}).get("missing", [])
     told = {m["page"]: m.get("reason") for m in missing}
     with_text = {p for p, a, b in reading.raw.get("spans", []) if reading.slice(a, b).strip()}
@@ -339,11 +341,19 @@ def gate_metrics(doc: Json, reading: Reading, extractor: str) -> tuple[Json, lis
             decision = by_sha[gg.digest("candidate", row)]
             if decision.outcome == "admitted":
                 want = right.get((decision.field, decision.key))
-                good = want is not None and Decimal(str(decision.value)) == Decimal(str(want))
+                number = schema["fields"][decision.field]["type"] == "number"
+                good = want is not None and _equal(decision.value, want, number)
                 count["right" if good else "escapes"] += 1
             else:
                 count["review" if decision.outcome == "needs_verification" else "rejected"] += 1
     return dict(count), rows
+
+
+def _equal(value: Any, want: Any, number: bool) -> bool:
+    """If an admitted value is the gold value. Only a number field compares decimals."""
+    if number:
+        return Decimal(str(value)) == Decimal(str(want))
+    return " ".join(str(value).split()) == " ".join(str(want).split())
 
 
 def candidates_of_refusal(doc: Json, extractor: str) -> tuple[Json, list[Json], Json]:

@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from groundgate.store import key
+
 BENCH = Path(__file__).parent.parent / "bench"
 READERS = BENCH / "readers"
 sys.path[:0] = [str(BENCH), str(READERS)]  # not a package
@@ -133,6 +135,14 @@ def test_a_wrong_digit_is_a_silent_error_only_outside_doubt() -> None:
     assert found["doubted"] == [2, 2]
 
 
+@pytest.mark.parametrize("wrong", [("1,180", "1,130"), ("2,406", "2,4060")])
+def test_a_doubt_span_on_two_values_is_right_if_one_of_them_is_wrong(wrong: Any) -> None:
+    text = TEXT.replace(*wrong)
+    whole = [{"start": 0, "end": len(text), "confidence": 0.5}]
+    assert counts(raw(text, doubt=whole))["R3_doubt_precision"] == [1, 1]
+    assert counts(raw(doubt=[{**whole[0], "end": len(TEXT)}]))["R3_doubt_precision"] == [0, 1]
+
+
 def test_a_value_at_another_place_is_not_reached() -> None:
     moved = raw()
     for word in moved["words"]:
@@ -230,6 +240,21 @@ def test_the_report_is_the_render_of_the_results() -> None:
     for name, found in results["sets"].items():
         assert found["gold_sha256"] == goldset.digest(goldset.load(name))
         assert found["not_available"] == []
+
+
+def test_a_set_with_no_available_document_has_a_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gone(doc: Any) -> Path:
+        raise goldset.SourceError(f"{doc['id']} is gone")
+
+    monkeypatch.setattr(goldset, "source", gone)
+    monkeypatch.setattr(goldset, "CACHE", tmp_path / "cache")
+    results = bench.run(["smoke"], ["pdf", "ocr"], tmp_path)
+    assert len(results["sets"]["smoke"]["not_available"]) == 5
+    text = report.render_readers(results)
+    assert "No document was available, so this set has no counts." in text
+    assert bench.compare(results, results) == []
 
 
 def test_compare_lists_each_changed_count() -> None:
@@ -334,3 +359,24 @@ def test_a_person_cannot_see_the_hidden_text(variant: str) -> None:
     page, _ = faults._list(random.Random(f"faults/{name}"), 1)
     [shown], [want] = draw.render(faults.make(name), 72), draw.render(draw.pdf([page]), 72)
     assert shown.pixels == want.pixels
+
+
+@pytest.mark.parametrize(("gold", "result"), [("UN1075", "right"), ("UN1076", "escapes")])
+def test_the_gate_metrics_count_an_admitted_text_value(gold: str, result: str) -> None:
+    text = "UN number: UN1075"
+    doc = {
+        "schema": {"fields": {"un": {"type": "string", "aliases": ["UN number"]}}},
+        "facts": [{"field": "un", "value": gold}],
+    }
+    nodes = [
+        {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None, "start": 0, "end": 17}
+    ]
+    document = {
+        "format": "document@1", "source": key("source@1", b""),
+        "text": key("text@1", text.encode()),
+        "reader": {"name": "r", "version": "1"}, "options": {"pages": None}, "nodes": nodes,
+        "doubt": [],
+    }  # fmt: skip
+    raw = {"text": text, "doubt": [], "completeness": None, "document": document}
+    counts, _ = metrics.gate_metrics(doc, metrics.Reading(raw), "structure")
+    assert counts == {"facts": 1, "proposed": 1, result: 1}
