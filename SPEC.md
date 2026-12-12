@@ -3320,6 +3320,7 @@ Views and reports:
 |---|---|---|
 | `review-queue@1`, `latest-resolutions@1`, `review-measures@1`, `calibrate-labels@1` | 1 | store.md §7.4 |
 | `reading-cache@1` | 1 | Internal. 1.0 does not freeze this format, and a release can change it with no new spec version. `store rebuild` makes the view `views/readings.json` again, and `read --store` reads a cache in another format, or a row that does not agree, as a miss. store.md §7.4 describes the view. |
+| `recheck@1` | 1 | [docs/design/recheck.md](docs/design/recheck.md) §7 |
 | `groundgate-store-vectors@1`, `store-report@1` | 1 | [conformance/store/README.md](conformance/store/README.md) |
 
 ### 8.6 A receipt of another spec version

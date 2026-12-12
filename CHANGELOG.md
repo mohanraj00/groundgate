@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `groundgate recheck` and `groundgate.store.recheck.recheck()` admit the candidates of an old packet
+  again on a new capture of the source. The `recheck@1` report gives each old admitted fact one
+  outcome: `same`, `moved`, `changed_decision`, `ambiguous`, `lost` or `not_checked`. No receipt and
+  no decision changes. `examples/recheck` has two editions of a fee schedule (#874).
 - The koodam Agent example and its seam test pin koodam `v0.7.3` (commit 9eb81c8) in place of
   `v0.7.0`, with the chart and controller image digests of that release. The API stays
   `core.koodam.dev/v1beta1`. No code in `src/` changes.
