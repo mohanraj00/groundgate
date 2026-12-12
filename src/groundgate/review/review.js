@@ -5,7 +5,7 @@
 const TOKEN = location.hash.slice(1);
 const $ = (id) => document.getElementById(id);
 const PX = 1.4; // screen pixels for one PDF point
-const KEYS = /^([1-9yxunsrkw]|Enter|Escape|ArrowLeft|ArrowRight)$/;
+const KEYS = /^([1-9yxunsrkwf]|Enter|Escape|ArrowLeft|ArrowRight)$/;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -33,12 +33,31 @@ const history = [];
 let at = -1;
 let task = null;
 let st = null; // the state of the open task
+// The cause of a wrong value (#881), as FAILURES of resolve.py
+const FAILURES = [
+  ["character", "the reading has a wrong character"],
+  ["table_structure", "the reading puts a cell in the wrong row, column or heading"],
+  ["reading_order", "the reading has the text in the wrong order"],
+  ["missing_region", "the reading does not have a part of the page"],
+  ["hidden_text", "the reading has text that a person cannot see"],
+  ["place", "the value is right, and its place is wrong"],
+  ["extractor", "the reading is right, and the extractor gave a wrong value"],
+];
 let busy = false; // a task loads or an answer goes to the server: keys wait
 
 function fresh() {
   return { keys: 0, start: performance.now(), reasonSeen: false, mode: null, sel: null,
     parts: [], need: null, check: null, typed: null, again: false, picked: [],
-    verdicts: [], at: 0 };
+    verdicts: [], at: 0, failure: 0 };
+}
+
+// f gives the next cause, and no cause after the last one
+function nextFailure() {
+  if (task.mode === "audit" && !task.choices.length) return; // a label has no cause
+  st.failure = (st.failure + 1) % (FAILURES.length + 1);
+  const f = FAILURES[st.failure - 1];
+  $("failure").textContent = f ? "Cause: " + f[0] + ". " + f[1][0].toUpperCase() +
+    f[1].slice(1) + "." : "";
 }
 
 function status(text) { $("status").textContent = text || ""; }
@@ -112,6 +131,7 @@ async function open(k) {
   $("correct").hidden = true;
   $("reason").hidden = true;
   $("reason").replaceChildren();
+  $("failure").textContent = "";
   $("typed").value = "";
   $("selected").textContent = "";
   $("outcome").replaceChildren();
@@ -494,6 +514,10 @@ async function save(verdict, more) {
   const body = Object.assign({ task: task.task, verdict: verdict, decision: null,
     reason_seen: st.reasonSeen, keys: st.keys, ms: Math.round(performance.now() - st.start),
     codes_kept: [] }, more);
+  // y and u say that the value has no fault, so they take no cause
+  if (st.failure && verdict !== "confirm" && verdict !== "unsure") {
+    body.failure = FAILURES[st.failure - 1][0];
+  }
   if (verdict === "correct" || verdict === "adjust_span") {
     if (!st.check || st.typed !== ($("typed").value || null)) return check();
     if (st.check.ask.length && !st.again) {
@@ -575,6 +599,7 @@ document.addEventListener("keydown", (ev) => {
   } else if (k === "n") startCorrection("correct");
   else if (k === "s" && n > 0) startCorrection("adjust_span");
   else if (k === "r") showReason();
+  else if (k === "f") nextFailure();
   else if (k === "k" && st.check && st.check.outcome === "needs_verification") {
     save(st.mode, { codes_kept: st.check.keep });
   } else if (k === "Enter" && st.mode) onEnter();

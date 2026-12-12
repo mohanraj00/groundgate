@@ -855,10 +855,16 @@ def _admit_store(
 
 
 def _from_store(args: argparse.Namespace) -> int:
+    from .review.measures import failures
     from .store.packets import load_packet, printable
 
     with _store(args.store, make=False) as store:
         packet = load_packet(store, args.receipt, layout=args.command == "report")
+        causes = None
+        if args.command == "report":
+            causes, skipped = failures(store, args.receipt)
+            for line in skipped:
+                print(f"groundgate: {line}", file=sys.stderr)
     extra = {**packet.inputs(), "pack_dir": args.pack_dir}
     result = verify(packet.receipt, packet.text, packet.schema, packet.candidates, **extra)
     for problem in result.problems:  # a problem can quote store data: escape each control
@@ -872,7 +878,9 @@ def _from_store(args: argparse.Namespace) -> int:
         return 1
     layout = _json(args.layout) if args.layout else packet.layout
     extra["schema"] = packet.schema
-    return _report(args, packet.receipt, packet.text, packet.candidates, extra, layout, None)
+    return _report(
+        args, packet.receipt, packet.text, packet.candidates, extra, layout, None, causes
+    )
 
 
 def _export(args: argparse.Namespace) -> int:
@@ -1401,6 +1409,7 @@ def _report(
     extra: dict[str, Any],
     layout_dict: Any,
     file_title: str | None,
+    failures: dict[str, int] | None = None,
 ) -> int:
     from .canonical import digest
     from .read import Layout
@@ -1413,7 +1422,7 @@ def _report(
             raise PacketError("the layout was extracted from a different document")
     doc_id = receipt.get("document", {}).get("id") if isinstance(receipt, dict) else None
     title = args.title or doc_id or file_title
-    page = render(receipt, text, candidates, layout=layout, title=title, **extra)
+    page = render(receipt, text, candidates, layout=layout, title=title, failures=failures, **extra)
     _write(page, args.output)
     return 0
 

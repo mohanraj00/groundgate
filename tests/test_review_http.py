@@ -570,9 +570,11 @@ def test_an_answer_through_the_api_and_through_review_serve_give_identical_recor
          {"task": revenue, "verdict": "correct", "span": at(number),
           "codes_kept": ["SCALE_WORD"]}),
         ({"task": revenue, "verdict": "correct", **u16("4,200 thousand"),
-          "parts": [{"role": "field", **u16("revenue")}], "value": "4,200,000"},
+          "parts": [{"role": "field", **u16("revenue")}], "value": "4,200,000",
+          "failure": "extractor"},
          {"task": revenue, "verdict": "correct", "span": at("4,200 thousand"),
-          "parts": [{"role": "field", **at("revenue")}], "value": "4,200,000"}),
+          "parts": [{"role": "field", **at("revenue")}], "value": "4,200,000",
+          "failure": "extractor"}),
     ]  # fmt: skip
     assert u16(number) != at(number)
     httpd, store, token = page_server(by_cli)
@@ -593,6 +595,7 @@ def test_an_answer_through_the_api_and_through_review_serve_give_identical_recor
     stored = records(by_api, k)
     assert [r["format"] for r in stored] == ["answer@2", "answer@1", "answer@1", "answer@1"]
     assert [r["verdict"] for r in stored] == ["wrong", "choose", "correct", "correct"]
+    assert [r.get("failure") for r in stored] == [None, None, None, "extractor"]
     assert stored[2]["candidate"] == {
         "field": "revenue", "value": "4200", "id": "review-1", "proposer": "person:ana",
         "evidence": [at(number)],

@@ -1,0 +1,14 @@
+{
+ "name": "answer-bad-failure",
+ "kind": "answer",
+ "description": "A cause that is not in the list.",
+ "blind": false,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "not_in_document",
+  "failure": "typo"
+ },
+ "expected": {
+  "error": "bad_request"
+ }
+}

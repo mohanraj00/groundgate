@@ -36,10 +36,10 @@ from typing import Any
 from ..escape import escape
 from ..model import PacketError
 from .model_text import all_model_texts
-from .resolve import Seen, resolve
+from .resolve import FAILURES, Seen, resolve
 from .tasks import DEFAULT_POLICY, check_policy, checked_packet
 
-__all__ = ["Measured", "lines", "measures"]
+__all__ = ["Measured", "failures", "lines", "measures"]
 
 _SPANS = frozenset({"text", "span"})
 _SETTLES = frozenset({"admitted", "confirmed", "chosen", "corrected", "not_in_document"})
@@ -150,16 +150,19 @@ def _ocr(store: Any, packet: Any) -> bool:
     return isinstance(reader, Mapping) and reader.get("name") == f"{READER}+tesseract"
 
 
-def _logs(store: Any) -> tuple[dict[str, dict[str, list[dict[str, Any]]]], list[str]]:
-    """The answer logs of the store by packet and reviewer name, and a line for each log that
-    is left out. The name in the first record must give the digest of the log name."""
+def _logs(
+    store: Any, packet: str | None = None
+) -> tuple[dict[str, dict[str, list[dict[str, Any]]]], list[str]]:
+    """The answer logs of the store, or of one packet, by packet and reviewer name, and a line
+    for each log that is left out. The name in the first record must give the digest of the log
+    name."""
     from ..store import StoreError, reviewer_key
 
     names, _ = store.log_names()
     out: dict[str, dict[str, list[dict[str, Any]]]] = {}
     skipped: list[str] = []
     for log in names:
-        if log[0] != "answers":
+        if log[0] != "answers" or (packet is not None and log[1] != packet):
             continue
         try:
             records = store.read(log)
@@ -178,6 +181,23 @@ def _logs(store: Any) -> tuple[dict[str, dict[str, list[dict[str, Any]]]], list[
             continue
         out.setdefault(log[1], {})[name] = records
     return out, skipped
+
+
+def failures(store: Any, packet: str) -> tuple[dict[str, int], list[str]]:
+    """The number of answers with each cause of a wrong value (§5.3), in the answer logs of
+    ``packet``. Only the last answer of a reviewer to a task counts. The second part has a line
+    for each log of the packet that is left out."""
+    from ..store import need_calls
+
+    need_calls(store, "failures", "log_names")
+    logs, skipped = _logs(store, packet)
+    found: dict[str, int] = dict.fromkeys(FAILURES, 0)
+    for records in logs.get(packet, {}).values():
+        for record in {r["task"]: r for r in records if isinstance(r.get("task"), str)}.values():
+            name = record.get("failure")
+            if isinstance(name, str) and name in found:
+                found[name] += 1
+    return {name: n for name, n in found.items() if n}, skipped
 
 
 def measures(

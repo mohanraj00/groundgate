@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from groundgate.cli import main
-from groundgate.review.measures import lines, measures
+from groundgate.review.measures import failures, lines, measures
 from groundgate.review.tasks import write_tasks
 from groundgate.store import FolderStore, key, reviewer_key, set_key
 from groundgate.store.packets import admit_packet
@@ -40,13 +40,14 @@ def _packet(store: FolderStore, case: str) -> tuple[str, dict[str, str]]:
 def _answer(
     store: FolderStore, pk: str, name: str, task: str, verdict: str, ms: int, keys: int,
     *, seen: bool = False, decision: int | None = None, candidate: Any = None,
+    failure: str | None = None,
 ) -> None:  # fmt: skip
     store.append(
         ("answers", pk, reviewer_key(name)),
         {"format": "answer@1", "task": task, "reviewer": name, "verdict": verdict,
          "decision": decision, "candidate": candidate, "codes_kept": [], "statements": None,
          "nodes": None, "reason_seen": seen, "keys": keys, "ms": ms,
-         "time": "2026-10-21T10:00:00Z"},
+         "time": "2026-10-21T10:00:00Z", **({"failure": failure} if failure else {})},
     )  # fmt: skip
 
 
@@ -109,6 +110,36 @@ def test_the_numbers_of_a_store_made_by_hand(tmp_path: Path) -> None:
         **_m(1, 8000, [0, 1], [0, 0], [0, 0]), "span_moved": [1, 1], "span_move_median": 8,
     }  # fmt: skip
     assert set(got.kinds) == {"number", "text"}
+
+
+def test_the_report_counts_the_causes_of_the_last_answers(tmp_path: Path, capsys: Any) -> None:
+    s, packets = store(tmp_path / "store")
+    pk, tasks = _packet(s, "conflict")
+    assert pk == packets["conflict"]
+    assert failures(s, pk) == ({}, [])
+    page = tmp_path / "report.html"
+    command = ["report", "--store", str(tmp_path / "store"), pk, "-o", str(page)]
+    with s:
+        pass
+    assert main(command) == 0
+    assert "causes of wrong values" not in page.read_text("utf-8")
+    with FolderStore(tmp_path / "store") as s:
+        # ben first names extractor, and then character: only the last answer counts
+        _answer(s, pk, "ben", tasks["revenue"], "choose", 1, 1, decision=1, failure="extractor")
+        _answer(s, pk, "ben", tasks["revenue"], "choose", 1, 1, decision=1, failure="character")
+        _answer(s, pk, "ana", tasks["revenue"], "not_in_document", 1, 1, failure="hidden_text")
+        _answer(s, pk, "ana", tasks["net_income"], "not_in_document", 1, 1, failure="character")
+        # an answer to another packet does not count
+        at = _packet(s, "audit")[1]
+        _answer(s, packets["audit"], "ana", at["revenue"], "not_in_document", 1, 1, failure="place")
+        assert failures(s, pk) == ({"character": 2, "hidden_text": 1}, [])
+        # a log with the name of another reviewer is left out
+        s.append(("answers", pk, reviewer_key("cara")), {"reviewer": "dan", "task": "x"})
+    capsys.readouterr()
+    assert main(command) == 0
+    assert "causes of wrong values in the review: character 2, hidden_text 1<" in page.read_text(
+        "utf-8"
+    )
 
 
 def test_a_lead_settles_the_audit_slot_and_finds_an_escape(tmp_path: Path) -> None:

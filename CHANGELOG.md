@@ -21,6 +21,12 @@ spec version, and receipts name the spec version they were decided under.
 - `docs/concepts.md` explains the flow from a document to a value that an app can store, with one
   made-up document through each step. `CONTEXT.md` has eight new terms, and `tests/test_docs.py`
   runs the code of the page with no API key and no network (#872). No code in `src/` changes.
+- A review answer can name the cause of a wrong value in the optional member `failure`:
+  `character`, `table_structure`, `reading_order`, `missing_region`, `hidden_text`, `place` or
+  `extractor`. The key `f` gives it on the page of `review serve`, and the review API takes it in
+  `POST /v1/answers`. `groundgate report --store` counts the causes of a packet. `answer@1` and
+  `answer@2` stay valid without the member, and no decision and no resolution reads it.
+  `docs/howto/review.md` says how to make a synthetic twin of a failure (#881).
 
 ## 1.1.0 (2026-12-02)
 
