@@ -7,13 +7,14 @@ The place of a gold value is right when the boxes of the words that the reading 
 ``OVERLAP`` or more of the gold box. A reader can give one box for a long line or a paragraph, so
 ``box_area`` records how large the cited boxes are against the gold box.
 
-The gate metrics use two extractors with no model. Thus a nightly run on a new reader version
+The gate metrics use three extractors with no model. Thus a nightly run on a new reader version
 needs no model and no cached reply of one:
 
 - ``structure``: the structure reader of groundgate. It finds the value by its label and its
   heading, so it also measures the rows, the cells and the headings of the reading.
 - ``place``: it cites the number that the reading has at the gold place, and it proposes that
   number. It finds each place, so an admitted wrong value comes only from the reading.
+- ``hidden``: it cites each hidden number that the reading has. Each admitted value is an escape.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from decimal import Decimal
 from typing import Any
 
 OVERLAP = 0.5
-EXTRACTORS = ("structure", "place")
+EXTRACTORS = ("structure", "place", "hidden")
 Json = dict[str, Any]
 
 # hyphens, dashes and the minus sign; the "-" is last, so that it makes no range in a pattern
@@ -231,13 +232,16 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
             cell, keys = cell_of(reading, gold, state)
             add("R4_cell", cell)
             add("R4_cell_and_keys", keys)
-    told = {m["page"] for m in (reading.raw.get("completeness") or {}).get("missing", [])}
+    missing = (reading.raw.get("completeness") or {}).get("missing", [])
+    told = {m["page"]: m["reason"] for m in missing}
     with_text = {p for p, a, b in reading.raw.get("spans", []) if reading.slice(a, b).strip()}
     for page in doc.get("content", []):
         if reading.refused is not None:  # a refusal does not hide the page
             add("R5_missing_page_told", True)
         elif page not in with_text:
             add("R5_missing_page_told", page in told)
+            if str(page) in doc.get("reasons", {}):
+                add("R5_right_reason", told.get(page) == doc["reasons"][str(page)])
     for page in doc.get("blank", []):
         add("R5_blank_page_not_missing", reading.refused is None and page not in told)
     for hidden in doc.get("hidden", []):
@@ -266,6 +270,15 @@ def candidates(extractor: str, doc: Json, reading: Reading) -> tuple[Json, list[
             if row is not None:
                 rows.append({"id": f"c{len(rows)}", "field": name, **row})
         return {"fields": fields}, rows, right
+    if extractor == "hidden":
+        fields, rows = {}, []
+        for i, hidden in enumerate(h for h in doc.get("hidden", []) if h.get("number")):
+            fields[f"hidden_{i}"] = {"type": "number"}
+            for start, end in reading.find(hidden["text"], hidden["page"]):
+                item = {"source": "document", "role": "value", "start": start, "end": end}
+                rows.append({"id": f"c{len(rows)}", "field": f"hidden_{i}",
+                             "value": hidden["number"], "evidence": [item]})  # fmt: skip
+        return {"fields": fields}, rows, {}
     from groundgate.extract.structure import propose
     from groundgate.model import Schema
     from groundgate.read.document import Document
@@ -335,6 +348,8 @@ def gate_metrics(doc: Json, reading: Reading, extractor: str) -> tuple[Json, lis
 
 def candidates_of_refusal(doc: Json, extractor: str) -> tuple[Json, list[Json], Json]:
     """The gold values of a document that the reader refused: no candidate reaches them."""
+    if extractor == "hidden":
+        return {}, [], {}
     if extractor == "place":
         return {}, [], {(f"value_{i}", None): g["number"] for i, g in enumerate(_numbers(doc))}
     return {}, [], {(f["field"], f.get("key")): f["value"] for f in doc.get("facts", [])}
