@@ -13,8 +13,8 @@ pip install groundgate
 ```
 
 This installs groundgate and nothing else. Each part that needs another package is behind an
-extra (`[pdf]`, `[ocr]`, `[langextract]`) and imports it only when you call it. The package
-metadata shows that the core requires no package:
+extra (`[pdf]`, `[ocr]`, `[langextract]`, `[docling]`) and imports it only when you call it. The
+package metadata shows that the core requires no package:
 
 ```python
 from importlib.metadata import requires

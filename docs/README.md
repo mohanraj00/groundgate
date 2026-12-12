@@ -74,6 +74,7 @@ and gives an example for each one that runs with no API key.
 | [check_profile()](api/check-profile.md) | Check a document-family profile. |
 | [read()](api/read.md) | Read a file into text and a layout. |
 | [read_document()](api/read-document.md) | Read a file into a document with its nodes. |
+| [read_docling()](api/read-docling.md) | Read a PDF with Docling into the same document (experimental). |
 | [extract()](api/extract.md) | Run an extractor, admit, and repair with feedback. |
 | [replay()](api/replay.md) | Run a saved extraction again with no model call. |
 | [to_candidates()](api/to-candidates.md) | Turn LangExtract output into candidates. |

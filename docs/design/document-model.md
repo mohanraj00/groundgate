@@ -90,7 +90,8 @@ in an evidence item and a chunk plan entry (runner.md §8).
 - `reader` and `options` are the members of the reading. The object holds them too, so a
   `document@1` file is complete without a store.
 - `options` has `pages`. A read with the audit of the text layer also has `"audit": true` and
-  `ocr`, the OCR option of the read (#879).
+  `ocr`, the OCR option of the read (#879). A reading of the Docling adapter has `docling`, an
+  object with `pipeline`, `ocr` and `models`, the name and the SHA-256 of each weight file (#878).
 - `doubt` is a list of spans that OCR read with low confidence (section 5.2). The audit of the
   text layer gives each word that does not agree with the page image, with the confidence 0.
   Without the audit, the list is empty for a file with a text layer.
