@@ -90,6 +90,10 @@ The first run measures the two readers of groundgate, before an outside reader j
   with the pinned packages, and with the main branch of pdfminer.six. `reader_bench.py compare`
   lists each count that is not the same. The job blocks nothing. It fails when a count changes, so
   I see a regression of a package before I upgrade it.
+- **Each month** [reader-releases.yml](../../.github/workflows/reader-releases.yml) compares the
+  pins in [tracked.json](tracked.json) with the newest releases (`watch.py`). If a reader has a
+  newer release, the workflow opens one issue for the month, or updates it. The issue gives the
+  two versions, the release date and the licence, and it says if the licence text changed.
 
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.

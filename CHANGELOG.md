@@ -5,6 +5,8 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- A monthly workflow compares the pins of the bench readers (`bench/readers/tracked.json`) with the
+  newest releases, and keeps one issue for each month with a new release (#887).
 - The koodam Agent example and its seam test pin koodam `v0.7.3` (commit 9eb81c8) in place of
   `v0.7.0`, with the chart and controller image digests of that release. The API stays
   `core.koodam.dev/v1beta1`. No code in `src/` changes.
