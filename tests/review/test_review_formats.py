@@ -12,6 +12,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,7 @@ from groundgate import admit
 from groundgate.canonical import jcs
 from groundgate.codes import INFO
 from groundgate.review import FORMATS, format_schema
+from groundgate.review.resolve import FAILURES
 
 HERE = Path(__file__).parent
 CASE_FILES = sorted((HERE / "cases").glob("*.json"))
@@ -229,6 +232,7 @@ BAD = [
     ("answer@1", _answer, ("candidate", "proposer"), "model:x"),
     ("answer@1", _answer, ("statements",), _DROP),
     ("answer@1", _answer, ("time",), "2026-10-20 10:31:07"),
+    ("answer@1", _answer, ("failure",), "typo"),
     ("resolution@1", _resolution, ("slots", 0, "status"), "pending"),
     ("resolution@1", _resolution, ("slots", 0, "task"), None),
     ("resolution@1", _resolution, ("slots", 0, "nodes"), _DROP),
@@ -252,6 +256,21 @@ def test_the_verdict_sets_the_other_members() -> None:
     assert not check.is_valid({**_answer("confirm"), "decision": 3})
     assert not check.is_valid({**_answer("unsure"), "codes_kept": ["SCALE_WORD"]})
     assert check.is_valid({**_answer("correct"), "codes_kept": ["SCALE_WORD"]})
+
+
+def test_only_an_answer_that_changes_the_value_has_a_cause() -> None:
+    """#881: the schema, the checks and the page have the same causes."""
+    check = _validator("answer@1")
+    for form in ("answer@1", "answer@2"):
+        assert format_schema(form)["properties"]["failure"]["enum"] == [None, *FAILURES]
+    for verdict in ("choose", "correct", "adjust_span", "not_in_document"):
+        assert check.is_valid({**_answer(verdict), "failure": "character"})
+    for verdict in ("confirm", "unsure"):
+        assert check.is_valid({**_answer(verdict), "failure": None})
+        assert not check.is_valid({**_answer(verdict), "failure": "character"})
+    page = (files("groundgate") / "review" / "review.js").read_text("utf-8")
+    listed = page.split("const FAILURES = [")[1].split("];")[0]
+    assert re.findall(r'\["(.*)", "(.*)"\]', listed) == list(FAILURES.items())
 
 
 def test_a_slot_with_no_value_has_no_value() -> None:

@@ -1,0 +1,14 @@
+{
+ "name": "answer-11-failure-null",
+ "kind": "answer",
+ "description": "A cause that is null is the same as no cause.",
+ "blind": false,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "confirm",
+  "failure": null
+ },
+ "expected": {
+  "valid": true
+ }
+}

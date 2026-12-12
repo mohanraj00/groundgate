@@ -1164,6 +1164,8 @@ class Review:
         if tk in doc.labels or verdict == "wrong":  # §5.3: answer@2
             record["format"] = "answer@2"
             record["field_keys"] = body.get("field_keys")
+        if body.get("failure") is not None:  # an answer with no cause keeps its bytes (#881)
+            record["failure"] = body["failure"]
         decisions = doc.packet.receipt["decisions"]
         if is_label_task(task):  # the person's candidate only, as ``audit labels`` reads it
             hide = range(len(decisions))

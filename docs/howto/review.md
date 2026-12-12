@@ -373,6 +373,7 @@ field, the page shows it below the question. One key gives each answer:
 | `u` | I cannot tell (`unsure`). Another reviewer gets the task. |
 | `r` | Show the codes and the outcome of each value. |
 | `k` | Keep the codes of a flagged correction, and save it. |
+| `f` | Give the cause of a wrong value, before the answer. Press it again for the next cause. |
 | `Esc`, the arrow keys | Stop a selection, and go back and forward. |
 
 The page does not show a code or an outcome until you press `r`. A correction goes through the
@@ -476,3 +477,30 @@ A program reads the same tasks and sends answers over HTTP with `groundgate revi
 
 The frame shows the original page with one change. Each `http-equiv` and `href` name becomes
 `data-equiv` and `data-href`, also in the text, so that the page cannot go to another host.
+
+## 10. Make a synthetic twin of a failure
+
+When a value is wrong, press `f` before you answer, until the page shows the cause. In a script,
+send the member `failure` with the answer. The [review note](../design/review.md) §5.3 lists the
+causes. Then `groundgate report --store work/store PACKET` counts them for the packet:
+
+```text
+causes of wrong values in the review: table_structure 1
+```
+
+The count tells you where to look. The document stays with you: do not put a document of a user
+in a test set or in a repository. Make a synthetic twin in its place:
+
+1. Find the layout feature that made the failure. Examples are a heading that covers two columns,
+   a row label on two lines, or white text below a number.
+2. Draw a new document with the same feature and with made-up names, labels and values. Copy no
+   text and no number from the document of the user.
+3. Write the expected values by hand, or take them from the code that draws the document. Never
+   take them from a run of a reader.
+4. Read the twin, and check that it fails with the same cause. If it does not fail, it does not
+   have the feature yet.
+5. Add the twin to your test set before you change a rule. A rule that comes from this twin needs
+   other documents for its measure.
+
+The reader bench of this repository uses such documents (#875, #877). A cause of `extractor` is
+not a reading failure, so its twin belongs in a test of your extractor.

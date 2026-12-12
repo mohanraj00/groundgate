@@ -105,6 +105,7 @@ def render(
     places: Sequence[object] | None = None,
     completeness: Mapping[str, Any] | None = None,
     outline: Sequence[object] | None = None,
+    failures: Mapping[str, int] | None = None,
 ) -> str:
     """Render ``receipt`` over ``text``. ``candidates`` supply the quotes shown on each card.
 
@@ -113,7 +114,8 @@ def render(
     receipt is re-derived first and the page says whether it matched. Without them the page
     says it is unverified. ``pack_dir`` is a folder of pack files, and ``verify`` reads it
     with the same rules (docs/design/packs.md §11). The page shows the cited text of a
-    reference decision only when ``references`` holds that reference.
+    reference decision only when ``references`` holds that reference. ``failures`` is the number
+    of review answers with each cause of a wrong value (``groundgate.review.measures.failures``).
     """
     verified = (
         None
@@ -199,6 +201,9 @@ def render(
     reading = _reading_line(receipt.get("completeness"))
     if reading is not None:
         parts.append(f'<p class="meta">{reading}</p>')
+    if failures:
+        causes = ", ".join(f"{_e(name)} {int(n)}" for name, n in failures.items())
+        parts.append(f'<p class="meta">causes of wrong values in the review: {causes}</p>')
     coverage = receipt.get("coverage", [])
     if coverage:
         parts.append('<ul class="coverage">')

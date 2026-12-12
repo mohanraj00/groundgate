@@ -344,6 +344,27 @@ def test_an_answer_from_the_page_goes_into_the_answer_log(served: Served) -> Non
     assert statuses == {"net_income": "admitted", "revenue": "chosen"}
 
 
+def test_an_answer_keeps_the_cause_of_a_wrong_value(served: Served) -> None:
+    store, k, tasks, call, _ = served
+    revenue = pids(tasks)["revenue"]
+    for verdict, cause in (("unsure", "character"), ("choose", "typo"), ("choose", ["place"])):
+        more = {"decision": 1} if verdict == "choose" else {}
+        status, _, body = call(
+            "POST", "/api/answer", answer(revenue, verdict, failure=cause, **more)
+        )
+        assert status == 400, body
+    assert log(store, k) == []
+    for cause in (None, "character"):
+        status, _, body = call("POST", "/api/answer",
+                               answer(revenue, "choose", decision=1, failure=cause))  # fmt: skip
+        assert status == 200, body
+    without, with_cause = log(store, k)
+    assert "failure" not in without  # an answer with no cause has the same members as before
+    assert with_cause["failure"] == "character"
+    resolved = write_resolution(store, k, None, ["ana"])
+    assert resolved.resolution is not None  # the resolution reads the log and not the cause
+
+
 def test_a_correction_runs_admit_and_shows_the_outcome_at_once(served: Served) -> None:
     store, k, tasks, call, _ = served
     ids = pids(tasks)

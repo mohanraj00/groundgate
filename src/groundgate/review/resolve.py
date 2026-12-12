@@ -78,6 +78,18 @@ _ANSWER_1 = frozenset(
     }
 )  # fmt: skip
 ANSWER_MEMBERS = {"answer@1": _ANSWER_1, "answer@2": _ANSWER_1 | {"field_keys"}}
+# The optional member ``failure`` of each format (§5.3, #881): the cause of a wrong value
+FAILURES = {
+    "character": "the reading has a wrong character",
+    "table_structure": "the reading puts a cell in the wrong row, column or heading",
+    "reading_order": "the reading has the text in the wrong order",
+    "missing_region": "the reading does not have a part of the page",
+    "hidden_text": "the reading has text that a person cannot see",
+    "place": "the value is right, and its place is wrong",
+    "extractor": "the reading is right, and the extractor gave a wrong value",
+}
+# The verdicts that change or remove the shown value, so that the value can have a cause
+FAILURE_VERDICTS = CORRECTIONS | {"choose", "not_in_document", "wrong"}
 _REASONS = {
     "not_in_document": "a reviewer says that the document does not give it",
     "rejected": "the gate rejected each candidate, and the review policy makes no task",
@@ -420,7 +432,7 @@ def _check(
     if not isinstance(form, str) or form not in ANSWER_MEMBERS:
         raise fail("the record format is not answer@1 or answer@2")
     members = ANSWER_MEMBERS[form] | (CHAIN if chained else frozenset())
-    if not isinstance(record, Mapping) or set(record) != members:
+    if not isinstance(record, Mapping) or set(record) - {"failure"} != members:
         raise fail(f"the record does not have the members of {form}")
     if record["reviewer"] != name:
         raise fail("the record names another reviewer than its log")
@@ -442,6 +454,14 @@ def _check(
         raise fail("codes_kept names a code two times")
     if kept and verdict not in CORRECTIONS:
         raise fail("only a correction keeps codes")
+    failure = record.get("failure")
+    if failure is not None:
+        if not isinstance(failure, str) or failure not in FAILURES:
+            raise fail(f"the failure is not one of {', '.join(FAILURES)}")
+        if verdict not in FAILURE_VERDICTS:
+            raise fail(f"a {verdict} answer has no failure")
+        if label or is_label_task(task):
+            raise fail("a label has no failure")
     for name_ in ("keys", "ms"):
         if type(record[name_]) is not int or record[name_] < 0:
             raise fail(f"{name_} is not an integer of 0 or more")

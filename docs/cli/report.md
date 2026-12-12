@@ -35,6 +35,19 @@ uv run groundgate report receipt.json docs/quickstart/doc.txt docs/quickstart/sc
 The command prints nothing. `report.html` is one HTML file of about 9.5 KB with no scripts. Its
 title is `doc.txt`.
 
+## The causes of wrong values
+
+With `--store`, the page also counts the causes that the reviewers gave (`failure`,
+[review note](../design/review.md) §5.3):
+
+```text
+causes of wrong values in the review: character 2, hidden_text 1
+```
+
+Only the last answer of a reviewer to a task counts. The line is not on the page when no answer
+has a cause. If the command cannot read an answer log of the packet, it leaves the log out and
+names it on stderr. The result code does not change.
+
 ## Result
 
 | Exit code | Meaning |

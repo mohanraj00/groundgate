@@ -46,6 +46,7 @@ and gives an example for each one that runs with no API key.
 | [groundgate verify](cli/verify.md) | Decide again from the inputs and compare with the receipt. |
 | [groundgate report](cli/report.md) | Verify a receipt, then write an HTML review page. |
 | [groundgate export](cli/export.md) | Verify a stored receipt and export its facts. |
+| [groundgate recheck](cli/recheck.md) | Check the admitted facts of a packet again on a new capture of the source. |
 | [groundgate pack list](cli/pack-list.md) | List the built-in packs and their status. |
 | [groundgate review tasks](cli/review-tasks.md) | Write the review tasks of a packet to the store. |
 | [groundgate review serve](cli/review-serve.md) | Answer the review tasks in the browser. |
@@ -82,6 +83,7 @@ and gives an example for each one that runs with no API key.
 | [FolderStore](api/folder-store.md) | A store in a folder for packets, receipts and answers. |
 | [admit_packet()](api/admit-packet.md) | Admit and write the packet to a store. |
 | [load_packet()](api/load-packet.md) | Read a packet and its inputs from a store. |
+| [recheck()](api/recheck.md) | Check the admitted facts of a packet again on a new capture of the source. |
 
 ## Reference
 
@@ -100,6 +102,8 @@ and gives an example for each one that runs with no API key.
   groundgate, decides whether to trust evidence from outside the document.
 - [design/hybrid-decisions.md](design/hybrid-decisions.md): recorded judgments from a model or a
   person. Partly built.
+- [design/recheck.md](design/recheck.md): the report on the admitted facts of an old packet on a new
+  capture, with the order of its rules.
 - [design/locale-packs.md](design/locale-packs.md): number formats outside English. A design.
 
 ## The benchmark

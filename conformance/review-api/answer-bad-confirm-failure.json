@@ -1,0 +1,14 @@
+{
+ "name": "answer-bad-confirm-failure",
+ "kind": "answer",
+ "description": "A cause with confirm, which does not change the value.",
+ "blind": false,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "confirm",
+  "failure": "extractor"
+ },
+ "expected": {
+  "error": "bad_answer"
+ }
+}
