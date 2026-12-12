@@ -273,8 +273,12 @@ class _Moved:
 
 
 def _judgments(given: Iterable[object], text: str, candidates: Sequence[object]) -> list[Json]:
-    """The judgments that name the new text and a new candidate (section 4)."""
-    names = {digest("candidate", c) for c in candidates}
+    """The judgments that name the new text and a new candidate (section 4). The admission finds
+    the candidate by its id, so the id and the digest must be of the same candidate."""
+    names = [
+        (c.get("id") if isinstance(c, Mapping) else None, digest("candidate", c))
+        for c in candidates
+    ]
     here = digest("document", {"text": text})
     out = []
     for row in given:
@@ -287,7 +291,11 @@ def _judgments(given: Iterable[object], text: str, candidates: Sequence[object])
                 "a judgment of a recheck must be an object with document_sha256, "
                 "candidate_sha256 and judgment"
             )
-        if row["document_sha256"] == here and row["candidate_sha256"] in names:
+        cid = row["judgment"].get("candidate_id")
+        named = any(
+            type(i) is type(cid) and i == cid and d == row["candidate_sha256"] for i, d in names
+        )
+        if row["document_sha256"] == here and named:
             out.append(dict(row["judgment"]))
     return out
 

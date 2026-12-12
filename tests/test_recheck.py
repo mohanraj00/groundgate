@@ -351,6 +351,35 @@ def test_an_old_judgment_is_not_used_and_a_new_one_must_name_its_text(
             recheck(store, key, reading, pin, [wrong])
 
 
+def test_a_judgment_with_the_digest_of_another_candidate_is_not_used(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    def rows(text: str) -> list[Json]:
+        return [{"id": quote, "field": "fee", "key": key, "value": quote, "unit": "USD",
+                 "evidence": item(text, "$" + quote)}
+                for quote, key in (("2.00", "adult"), ("1.00", "child"))]  # fmt: skip
+
+    def answer(cid: str, key: str) -> Json:
+        return {"candidate_id": cid, "question": "key", "judge": JUDGE, "answer": key, "p": 0.95}
+
+    old = "The fee is $2.00 for each week.\n\nThe other fee is $1.00 for each week.\n"
+    reading, pin = capture(store, tmp_path, old, "old.txt")
+    text = store.get("text@1", load_reading(store, reading)["text"]).decode("utf-8")
+    both = [answer("2.00", "adult"), answer("1.00", "child")]
+    key, _ = admit_packet(store, text, KEYED, rows(text), POLICY, None, both, reading=reading)
+    reading, pin = capture(store, tmp_path, "Rules.\n\n" + old, "new.txt")
+    report = recheck(store, key, reading, pin)
+    child, adult = report["facts"]  # in the order of the ids
+    given = {"document_sha256": report["new"]["document_sha256"],
+             "candidate_sha256": adult["new"]["candidate_sha256"], "judgment": both[1]}  # fmt: skip
+    crossed = recheck(store, key, reading, pin, [given])
+    assert [f["reason"] for f in crossed["facts"]] == ["judgment", "judgment"]
+    assert crossed["judgments"] == {"used": 0, "unused": 1}
+    given["candidate_sha256"] = child["new"]["candidate_sha256"]
+    right = recheck(store, key, reading, pin, [given])
+    assert [f["outcome"] for f in right["facts"]] == ["same", "not_checked"]
+
+
 # ------------------------------------------------------------------ the reasons of the call
 
 

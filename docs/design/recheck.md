@@ -94,8 +94,9 @@ the judgments of the old packet. A new judgment has the form
 
 `document_sha256` is the digest of the new text, and `candidate_sha256` is the digest of the new
 candidate. The report gives both, so the first call says which judgments are missing, and a second
-call gives them. A judgment with another digest does not go into the new packet. The report counts
-it in `judgments.unused`.
+call gives them. `candidate_id` and `candidate_sha256` must name the same candidate. A judgment with
+another digest, or with the digest of another candidate, does not go into the new packet. The
+report counts it in `judgments.unused`.
 
 A fact **needs** a judgment when the policy has a judge, the new decision is not rejected, and one
 of these is true:
