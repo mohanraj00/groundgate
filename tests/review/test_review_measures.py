@@ -112,6 +112,17 @@ def test_the_numbers_of_a_store_made_by_hand(tmp_path: Path) -> None:
     assert set(got.kinds) == {"number", "text"}
 
 
+@pytest.mark.parametrize("task", ["not-a-task", "sha256:" + "0" * 64, None])
+def test_a_cause_in_an_answer_that_is_not_valid_does_not_count(tmp_path: Path, task: Any) -> None:
+    s, packets = store(tmp_path / "store")
+    pk = packets["conflict"]
+    with s:
+        record = {"reviewer": "ana", "task": task, "verdict": "confirm", "failure": "hidden_text"}
+        s.append(("answers", pk, reviewer_key("ana")), record)
+        found, (line,) = failures(s, pk)
+        assert found == {} and line.startswith(f"answer log {pk} of ana: ")
+
+
 def test_the_report_counts_the_causes_of_the_last_answers(tmp_path: Path, capsys: Any) -> None:
     s, packets = store(tmp_path / "store")
     pk, tasks = _packet(s, "conflict")
@@ -133,7 +144,7 @@ def test_the_report_counts_the_causes_of_the_last_answers(tmp_path: Path, capsys
         at = _packet(s, "audit")[1]
         _answer(s, packets["audit"], "ana", at["revenue"], "not_in_document", 1, 1, failure="place")
         assert failures(s, pk) == ({"character": 2, "hidden_text": 1}, [])
-        # a log with the name of another reviewer is left out
+        # a log with a record of another reviewer is left out
         s.append(("answers", pk, reviewer_key("cara")), {"reviewer": "dan", "task": "x"})
     capsys.readouterr()
     assert main(command) == 0

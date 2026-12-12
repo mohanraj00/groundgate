@@ -185,18 +185,35 @@ def _logs(
 
 def failures(store: Any, packet: str) -> tuple[dict[str, int], list[str]]:
     """The number of answers with each cause of a wrong value (§5.3), in the answer logs of
-    ``packet``. Only the last answer of a reviewer to a task counts. The second part has a line
-    for each log of the packet that is left out."""
-    from ..store import need_calls
+    ``packet``. Only the last answer of a reviewer to a task counts. Each log gets the checks of
+    ``resolve``, so a record that names no task of the packet gives no count. The second part
+    has a line for each log of the packet that is left out."""
+    from ..store import StoreError, need_calls
 
     need_calls(store, "failures", "log_names")
     logs, skipped = _logs(store, packet)
     found: dict[str, int] = dict.fromkeys(FAILURES, 0)
-    for records in logs.get(packet, {}).values():
-        for record in {r["task"]: r for r in records if isinstance(r.get("task"), str)}.values():
-            name = record.get("failure")
-            if isinstance(name, str) and name in found:
-                found[name] += 1
+    named = {n: log for n, log in logs.get(packet, {}).items() if any("failure" in r for r in log)}
+    if not named:  # no cause to count, so no check of the answers
+        return {}, skipped
+    try:
+        loaded, schema, layout, problems = checked_packet(store, packet)
+        texts = all_model_texts(store).get(packet, ())
+    except (PacketError, StoreError, ValueError) as exc:  # untrusted input: name it
+        return {}, [*skipped, f"packet {packet}: {_printable(str(exc))}"]
+    if problems or schema is None:
+        return {}, [*skipped, f"packet {packet}: the receipt does not match its inputs"]
+    for name, log in sorted(named.items()):
+        seen: list[Seen] = []
+        try:
+            resolve(packet, loaded, schema, check_policy(DEFAULT_POLICY), {name: log},
+                    layout=layout, seen=seen, model_texts=texts)  # fmt: skip
+        except (PacketError, StoreError, ValueError) as exc:
+            skipped.append(f"answer log {packet} of {_printable(name)}: {_printable(str(exc))}")
+            continue
+        for cause in {s.task_key: s.record.get("failure") for s in seen}.values():
+            if cause is not None:
+                found[cause] += 1
     return {name: n for name, n in found.items() if n}, skipped
 
 
