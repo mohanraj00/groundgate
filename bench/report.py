@@ -1251,6 +1251,9 @@ def render_readers(results: dict[str, Any]) -> str:
             f"`{found['gold_sha256']}`."
             + (f" {missing} documents were not available and are in no count." if missing else "")
         )
+        if not all(r["groups"] for r in readers.values()):  # no source of the set was available
+            lines += ["", "No document was available, so this set has no counts."]
+            continue
         # a group of a group, such as one layout, is in the last table of the set
         parts = [g for g in next(iter(readers.values()))["groups"] if ": " not in g]
         rows: list[tuple[str, dict[str, Any]]] = [
