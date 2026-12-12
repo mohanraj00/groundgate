@@ -30,7 +30,7 @@ SCHEMA = {
         "name": {"type": "string"},
     }
 }
-OLD = """Rules of the town library.
+OLD = """Rules of the caf\u00e9 library.
 
 Late fee: $2.00 for each week.
 
@@ -398,6 +398,25 @@ def test_errors_of_the_call(store: FolderStore, tmp_path: Path) -> None:
         recheck(store, packet, "sha256:" + "0" * 64, pin)
     with pytest.raises((StoreError, ValueError)):
         recheck(store, "sha256:" + "0" * 64, reading, pin)
+
+
+def test_a_receipt_that_does_not_verify_gives_no_outcome(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    reading, pin = capture(store, tmp_path, OLD, "a.txt")
+    packet, receipt = admit_packet(store, OLD, SCHEMA, [loans(OLD)], reading=reading)
+    changed = receipt.to_dict()
+    changed["decisions"][0]["value"] = "13"
+    named = json.loads(store.get("packet@1", packet))
+    for wrong, why in ((changed, "old_packet"), ({**changed, "groundgate": "0.9"}, "spec_version")):
+        k = store.put("receipt@1", jcs(wrong).encode("utf-8"))
+        other = {**named, "receipt": k, "spec": wrong["groundgate"]}
+        assert reason(store, store.put("packet@1", jcs(other).encode("utf-8")), reading, pin) == why
+    for empty in ({}, {"document": {"sha256": "x"}, "decisions": [{}]}):
+        k = store.put("receipt@1", jcs(empty).encode("utf-8"))
+        bad = store.put("packet@1", jcs({**named, "receipt": k}).encode("utf-8"))
+        with pytest.raises(StoreError, match="is not a receipt"):
+            recheck(store, bad, reading, pin)
 
 
 def test_the_old_packet_does_not_change(store: FolderStore, tmp_path: Path) -> None:
