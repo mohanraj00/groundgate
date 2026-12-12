@@ -1,0 +1,14 @@
+{
+ "name": "answer-bad-blind-failure",
+ "kind": "answer",
+ "description": "A blind task takes no cause: the actor did not get a value.",
+ "blind": true,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "not_in_document",
+  "failure": "hidden_text"
+ },
+ "expected": {
+  "error": "bad_answer"
+ }
+}

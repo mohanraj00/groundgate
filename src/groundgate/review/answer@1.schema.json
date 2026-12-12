@@ -76,6 +76,19 @@
         }
       ]
     },
+    "failure": {
+      "description": "The cause of a wrong value, for the counts of groundgate report (#881). A writer can leave it out. Only choose, correct, adjust_span, not_in_document and wrong take a cause. The resolution never reads it.",
+      "enum": [
+        null,
+        "character",
+        "table_structure",
+        "reading_order",
+        "missing_region",
+        "hidden_text",
+        "place",
+        "extractor"
+      ]
+    },
     "reason_seen": {
       "description": "true when the person opened the reason before the answer. For the measures only.",
       "type": "boolean"
@@ -103,6 +116,10 @@
     "entry_sha256": { "description": "Set by the store.", "$ref": "#/$defs/key" }
   },
   "allOf": [
+    {
+      "if": { "properties": { "verdict": { "enum": ["confirm", "unsure"] } } },
+      "then": { "properties": { "failure": { "type": "null" } } }
+    },
     {
       "if": { "properties": { "verdict": { "const": "choose" } } },
       "then": { "properties": { "decision": { "type": "integer" } } },

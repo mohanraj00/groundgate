@@ -10076,6 +10076,25 @@ answer_vector("09-blind-option", "A blind task of a closed set names one option 
               "the value is the option, and the span is the text that gives it (#696).",
               {"task": API_T, "verdict": "correct", "span": {"start": 280, "end": 298},
                "value": "quarterly"}, blind=True)  # fmt: skip
+answer_vector("10-failure", "A correction with its cause (#881).",
+              {"task": API_T, "verdict": "correct", "span": {"start": 18120, "end": 18125},
+               "failure": "character"})  # fmt: skip
+answer_vector("11-failure-null", "A cause that is null is the same as no cause.",
+              {"task": API_T, "verdict": "confirm", "failure": None})  # fmt: skip
+answer_vector("bad-failure", "A cause that is not in the list.",
+              {"task": API_T, "verdict": "not_in_document", "failure": "typo"},
+              "bad_request")  # fmt: skip
+answer_vector("bad-failure-list", "A cause that is a list.",
+              {"task": API_T, "verdict": "not_in_document", "failure": ["character"]},
+              "bad_request")  # fmt: skip
+for _verdict in ("confirm", "unsure"):
+    answer_vector(f"bad-{_verdict}-failure",
+                  f"A cause with {_verdict}, which does not change the value.",
+                  {"task": API_T, "verdict": _verdict, "failure": "extractor"},
+                  "bad_answer")  # fmt: skip
+answer_vector("bad-blind-failure", "A blind task takes no cause: the actor did not get a value.",
+              {"task": API_T, "verdict": "not_in_document", "failure": "hidden_text"},
+              "bad_answer", blind=True)  # fmt: skip
 answer_vector("bad-task-key", "A task key is not a task ID.",
               {"task": api_key("b"), "verdict": "unsure"}, "bad_request")  # fmt: skip
 answer_vector("bad-task-short", "A task ID with 63 hex digits.",

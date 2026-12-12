@@ -2647,11 +2647,14 @@ a model text task. A client of an earlier release of version 1 ignores the membe
 | `statements` | A list, or null | A model text task: one `{"statement", "verdict"}` for each statement, in order. `statement` is its index from 0, and `verdict` is `supported`, `unsupported` or `unsure`. |
 | `reason_seen` | A boolean | The measures: true when the actor saw the `codes` of the task before the answer. Without it, false. |
 | `keys`, `ms` | Integers from 0 to 2^31 - 1 | The measures. Without them, 0. |
+| `failure` | A string, or null | The cause of a wrong value: `character`, `table_structure`, `reading_order`, `missing_region`, `hidden_text`, `place` or `extractor` (docs/design/review.md §5.3). The record has the member only when the body gives a cause. |
 
 A body with another member, or with a member of another form, gives `bad_request`. A correction with
 no `span` gives `bad_answer`. So does an answer that is not a correction and has a `span`, a
 `value`, a part or a kept code, an answer with `statements` to a task that is not a model text task,
-and an answer with a `choice` that is not the number of a choice of the task. The service makes the
+and an answer with a `choice` that is not the number of a choice of the task. An answer with a
+`failure` gives `bad_answer` when its verdict is `confirm` or `unsure`, or when the task is blind,
+because such an answer does not say that a shown value is wrong. The service makes the
 record from the body as `groundgate review serve` does, with the actor as the `reviewer`, with
 `person:` and the actor as the proposer of a correction, and with the time of the service. It reads
 the value of a correction from the span when `value` is null or absent. It checks the answer against
