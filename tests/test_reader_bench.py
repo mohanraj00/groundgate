@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import random
 import shutil
 import sys
 from http.client import IncompleteRead
@@ -318,6 +319,63 @@ def test_the_gold_box_of_a_damaged_form_holds_the_ink_of_its_value(doc: str) -> 
             assert ink(damage.moved([x0 - 90, top, x1 - 90, bottom], move)) < 0.02
 
 
+def test_the_hidden_extractor_gives_an_escape_for_a_hidden_number() -> None:
+    doc = {"id": "d", "hidden": [{"page": 1, "text": "1,180", "number": "1180"}]}
+    found, _ = metrics.gate_metrics(doc, metrics.Reading(raw()), "hidden")
+    assert (found["facts"], found["proposed"], found["escapes"]) == (0, 1, 1)
+    clean = metrics.Reading(raw(TEXT.replace("1,180", "")))
+    assert metrics.gate_metrics(doc, clean, "hidden")[0].get("proposed", 0) == 0
+
+
+def test_the_reason_of_a_missing_page_is_compared() -> None:
+    doc = {"id": "d", "content": [1, 2], "reasons": {"2": "ocr_off"}}
+    for reason, right in (("ocr_off", 1), ("no_text_layer", 0)):
+        told = {"status": "partial", "missing": [{"page": 2, "reason": reason}]}
+        assert counts(raw(completeness=told), doc)["R5_right_reason"] == [right, 1]
+
+
+def test_each_fault_has_ten_documents_that_rebuild_to_the_same_bytes() -> None:
+    import faults
+
+    docs = goldset.load("faults")["documents"]
+    for fault in ("font map", "hidden", "image page", "blank page", "marks"):
+        assert sum(fault in d["groups"] for d in docs) >= 10
+    first = {d["id"]: faults.make(d["id"]) for d in docs}
+    faults._documents.cache_clear()
+    assert all(faults.make(name) == data for name, data in first.items())
+
+
+def test_a_font_map_changes_the_text_and_not_the_page(tmp_path: Path) -> None:
+    import draw
+
+    from groundgate.read.document import read_document
+
+    def file(font: str) -> bytes:
+        page = draw.Page()
+        page.text(60, 70, "1,234.56", 20, font=font)
+        return draw.pdf([page], {"1": "7"})
+
+    [shown], [want] = draw.render(file("mapped"), 72), draw.render(file("regular"), 72)
+    assert shown.pixels == want.pixels
+    (tmp_path / "mapped.pdf").write_bytes(file("mapped"))
+    extracted, _ = read_document(str(tmp_path / "mapped.pdf"))
+    assert extracted.text.strip() == "7,234.56"
+
+
+@pytest.mark.parametrize(
+    "variant", ["white-over", "white-beside", "invisible", "outside", "covered"]
+)
+def test_a_person_cannot_see_the_hidden_text(variant: str) -> None:
+    """The page looks the same as the page with no hidden text. The tiny text is a small dot."""
+    import draw
+    import faults
+
+    name = f"hidden-{variant}-1"
+    page, _ = faults._list(random.Random(f"faults/{name}"), 1)
+    [shown], [want] = draw.render(faults.make(name), 72), draw.render(draw.pdf([page]), 72)
+    assert shown.pixels == want.pixels
+
+
 STRING = {"type": "string", "aliases": ["UN number"]}
 MONEY = {"type": "number", "unit": "USD", "aliases": ["Late fee"]}
 
@@ -361,3 +419,13 @@ def test_a_download_that_stops_gives_a_document_that_is_not_available(
     doc = {"id": "d", "source": {"url": "https://example.com/a.pdf", "sha256": "0" * 64}}
     with pytest.raises(goldset.SourceError, match="the download failed"):
         goldset.source(doc)
+
+
+def test_the_seconds_of_a_run_with_other_load_are_not_shown() -> None:
+    results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
+    results["sets"] = {"smoke": results["sets"]["smoke"]}
+    [pdf, ocr] = results["sets"]["smoke"]["readers"].values()
+    pdf["other_load"] = True
+    ocr.pop("other_load", None)
+    cost = report.render_readers(results).partition("### Cost")[2]
+    assert cost.count("| not measured | not measured |") == 1

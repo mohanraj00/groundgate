@@ -17,7 +17,8 @@ of the document has. Nothing in it comes from a run of a reader that the bench m
                "boxes": [[x0, top, x1, bottom]], "row": "...", "column": "..."}],
    "schema": {"fields": {}}, "facts": [{"field": "...", "key": null, "value": "...", "unit": null}],
    "content": [1, 4], "blank": [5],
-   "hidden": [{"page": 1, "text": "..."}]}]}
+   "reasons": {"4": "ocr_off"},
+   "hidden": [{"page": 1, "text": "...", "number": "..."}]}]}
 ```
 
 - ``source`` has ``url`` and ``sha256``, or ``made`` with the name of a generator of ``MADE`` and
@@ -34,7 +35,8 @@ of the document has. Nothing in it comes from a run of a reader that the bench m
 - ``content`` are the pages that print something, and ``blank`` the pages that print nothing. A
   reader that gets no text from a page with content must give that page as missing (SPEC §4.16),
   and it must not give a blank page as missing.
-- ``hidden``: text in the file that a person cannot see.
+- ``reasons``: the reason (SPEC §4.16) of a page that gives no text, by page number.
+- ``hidden``: text in the file that a person cannot see. ``number`` is its value, when it has one.
 - ``groups`` divide a set in the report, for example one group for each level of damage.
 """
 
@@ -54,7 +56,7 @@ CACHE = HERE / ".cache"
 FORMAT = "reader-set@1"
 
 # The modules of this folder that make documents: ``make(document ID)`` gives the bytes of a PDF.
-MADE = ("smoke", "reports", "forms")
+MADE = ("smoke", "reports", "forms", "faults")
 
 
 class SourceError(ValueError):

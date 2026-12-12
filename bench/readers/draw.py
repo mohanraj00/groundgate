@@ -22,13 +22,14 @@ FONTS = {
     "serif-bold": ("Times-Bold", 0.683, 0.217),
     "mono": ("Courier", 0.627, 0.194),
 }
+MAPPED = "mapped"  # Helvetica with the font map that ``pdf`` gets
 Box = list[float]
 
 
 def width(text: str, size: float, font: str = "regular") -> float:
     from pdfminer.fontmetrics import FONT_METRICS
 
-    _, widths = FONT_METRICS[FONTS[font][0]]
+    _, widths = FONT_METRICS[FONTS["regular" if font == MAPPED else font][0]]
     return float(sum(widths[c] for c in text)) * size / 1000
 
 
@@ -73,8 +74,8 @@ class Page:
         Give its box."""
         wide = width(text, size, font)
         left = x - wide if right else x
-        name = b"/F%d" % (list(FONTS).index(font) + 1)
-        _, ascent, descent = FONTS[font]
+        name = b"/F%d" % ([*FONTS, MAPPED].index(font) + 1)
+        _, ascent, descent = FONTS["regular" if font == MAPPED else font]
         self.stream.append(
             b"BT %s %g Tf %.2f %.2f Td " % (name, size, left, self.height - y)
             + _string(text)
@@ -104,8 +105,21 @@ class Page:
         self.stream.append(operators)
 
 
-def pdf(pages: list[Page]) -> bytes:
-    """The pages as a PDF file."""
+def _font_map(swaps: dict[str, str]) -> bytes:
+    """A ``ToUnicode`` map: the text layer gives ``swaps[c]`` where the page shows ``c``."""
+    pairs = b"".join(
+        b"<%02X> <%04X>\n" % (c, ord(swaps.get(chr(c), chr(c)))) for c in range(32, 127)
+    )
+    return (
+        b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap\n"
+        b"/CMapName /Mapped def /CMapType 2 def\n"
+        b"1 begincodespacerange <00> <FF> endcodespacerange\n"
+        b"95 beginbfchar\n" + pairs + b"endbfchar endcmap end end\n"
+    )
+
+
+def pdf(pages: list[Page], swaps: dict[str, str] | None = None) -> bytes:
+    """The pages as a PDF file. ``swaps`` is the font map of the font ``MAPPED``."""
     objects: list[bytes] = [b"<< /Type /Catalog /Pages 2 0 R >>", b""]
     for base, _, _ in FONTS.values():
         objects.append(
@@ -113,6 +127,14 @@ def pdf(pages: list[Page]) -> bytes:
             % base.encode()
         )
     fonts = b" ".join(b"/F%d %d 0 R" % (i + 1, i + 3) for i in range(len(FONTS)))
+    if swaps is not None:
+        stream = _font_map(swaps)
+        objects.append(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"endstream")
+        objects.append(
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding "
+            b"/ToUnicode %d 0 R >>" % len(objects)
+        )
+        fonts += b" /F%d %d 0 R" % (len(FONTS) + 1, len(objects))
     kids = []
     for page in pages:
         stream, images = b"".join(page.stream), b""

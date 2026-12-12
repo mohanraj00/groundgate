@@ -31,6 +31,7 @@ of `groundgate.read.document`, so an adapter of an outside reader needs no chang
 | `forms` | 324 | **The second held-out set.** [forms.py](forms.py) draws 54 forms of a made-up agency with planted values, each at 6 levels: digital (D0), a clean scan (D1), fax quality (D2), a phone photo (D3), a turned page (D4) and a mark over a value (D5). [damage.py](damage.py) has the transforms. I froze the digest of the gold and of the files before a reader read a page. |
 | `fields` | 30 | The checked labels of the development split of `bench/requested4`: requested fields of public datasheets, benefit summaries, annual reports and safety data sheets |
 | `statements` | 9 | The values that a person found right in `bench/acfr` and `bench/acfr2`: totals in the statement tables of state annual reports |
+| `faults` | 52 | [faults.py](faults.py) plants a defect in a price list: a wrong font map, hidden text, an image page, a blank page, or a page with only lines and shapes. I wrote the expected result of each document by hand (#877). |
 | `smoke` | 5 | [smoke.py](smoke.py) draws one price list in five forms. CI runs this set on each change. |
 
 No gold value comes from a run of a reader of this bench. A drawn page gives the box of each
@@ -51,10 +52,10 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 | R2 | Silent errors: the share of gold values with another text at the gold place, where no word of it is in doubt |
 | R3 | Doubt precision: the share of the doubt spans at gold values that hold a wrong value |
 | R4 | Table cells: the share of values in a cell that holds only the value, and the share that also has its row label in the same row and its headings above it in the same column |
-| R5 | Completeness: a page with content and no text is in the `missing` list, and a blank page is not |
+| R5 | Completeness: a page with content and no text is in the `missing` list with the right reason, and a blank page is not |
 | R6 | Hidden text: text that a person cannot see is in doubt, or the reading does not have it |
 | R7 | Stability: 3 reads of the same bytes give the same text digest |
-| R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped |
+| R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped. A run with `--other-load` has no seconds in the report, because the host did other work. |
 
 The gold of a number has its digits and its sign. The bench does not compare a currency sign or a
 percent sign next to the number.
@@ -62,21 +63,29 @@ percent sign next to the number.
 Read R2 together with the share of values in doubt. A reader that doubts each word has no silent
 errors, and it sends each value to a person.
 
-The gate metrics come from two extractors with no model, so a new reader version needs no model
+The gate metrics come from three extractors with no model, so a new reader version needs no model
 call. `structure` is the structure reader of groundgate. It finds a value by its labels and its
 headings, and it reads a table only when the reader marks the heading cells. `place` cites the
 number at the gold place. It knows the place, so a wrong value that the gate admits comes from
-the reading. It measures the gate on a reading, and it does not measure extraction. The
-candidates of each reading stay in `.cache/candidates`, with the digest of the text.
+the reading. It measures the gate on a reading, and it does not measure extraction. `hidden`
+cites each number that a person cannot see, so each value that the gate admits from it is an
+escape. The candidates of each reading stay in `.cache/candidates`, with the digest of the text.
 
 ## What the runs show
 
 The runs measure the two readers of groundgate, before an outside reader joins the bench.
 [RESULTS.md](RESULTS.md) has each number.
 
-- **No silent error and no escape.** Both readers give the exact text at the place of each value
+- **No silent error and no escape on a page with no planted fault.** Both readers give the exact text at the place of each value
   of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
   renders with no noise or skew, so `forms` gives the damaged ones.
+- **A wrong font map gives silent errors.** On `faults`, 47 of the 60 values of a page with a wrong
+  font map are wrong with no doubt, and the gate admits 23 of them. The text layer has other
+  characters than the page shows. Both readers trust a text layer, and neither one looks at the page.
+- **The gate admits hidden text.** 10 of the 12 hidden numbers are in the text with no doubt, and the
+  gate admits each one. Only the text outside the page is not in the text.
+- **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
+  and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a
   clean scan (D1), 91.8% at fax quality (D2), 61.2% of a phone photo (D3) and 53.6% of a turned page
   (D4). It reads no value of a page on its head. Each wrong value has a word in doubt, so

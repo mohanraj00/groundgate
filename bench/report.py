@@ -1214,6 +1214,7 @@ READING = (
     ("R4_cell", "R4 cells"),
     ("R4_cell_and_keys", "R4 cells and keys"),
     ("R5_missing_page_told", "R5 missing page told"),
+    ("R5_right_reason", "R5 right reason"),
     ("R5_blank_page_not_missing", "R5 blank page not missing"),
     ("R6_hidden_flagged", "R6 hidden text flagged"),
     ("R7_stable", "R7 stable"),
@@ -1222,6 +1223,7 @@ PART = ("R1_reach", "R2_silent_error", "R4_cell", "R4_cell_and_keys")  # for a p
 EXTRACTORS = {
     "structure": "the structure reader of groundgate, which looks for the labels and the headings",
     "place": "the number that the reading has at the gold place",
+    "hidden": "each number that a person cannot see. Each admitted value is an escape",
 }
 
 
@@ -1270,7 +1272,7 @@ def render_readers(results: dict[str, Any]) -> str:
         lines += ["### Gate", ""]
         for extractor, about in EXTRACTORS.items():
             gates = [(n, row["gate"][extractor]) for n, row in rows]
-            if not any(g["facts"] for _, g in gates):
+            if not any(g["facts"] or g["proposed"] for _, g in gates):
                 continue
             lines += [f"Extractor `{extractor}`: {about}.", ""]
             lines += table(
@@ -1286,7 +1288,8 @@ def render_readers(results: dict[str, Any]) -> str:
             ["Reader", "Versions", "Seconds for each page, p50", "p95", "Peak memory, MB",
              "Stopped by a limit", "Refused"],
             [[f"`{reader}`", ", ".join(f"{v['name']} {v['version']}" for v in r["versions"]),
-              cost["seconds_per_page_p50"], cost["seconds_per_page_p95"], cost["peak_mb"],
+              *("not measured" if r.get("other_load") else cost[f"seconds_per_page_{p}"]
+                for p in ("p50", "p95")), cost["peak_mb"],
               cost["stopped_by_limit"], cost["refused"]]
              for reader, r in readers.items() for cost in [r["groups"]["all"]["cost"]]],
             2,
