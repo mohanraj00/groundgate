@@ -319,14 +319,16 @@ def _at_place(reading: Reading, gold: Json) -> Json | None:
 def gate_metrics(doc: Json, reading: Reading, extractor: str) -> tuple[Json, list[Json]]:
     """The decisions on the candidates of one extractor, as counts, and the candidates.
 
-    ``right`` and ``escapes`` are admitted values, ``review`` and ``rejected`` are the other two
-    outcomes, and ``facts`` is the number of gold values that the extractor could propose."""
+    ``right`` and ``escapes`` are admitted values. The right number with another unit than the gold
+    unit is an escape. ``review`` and ``rejected`` are the other two outcomes, and ``facts`` is the
+    number of gold values that the extractor could propose."""
     import groundgate as gg
 
     if reading.refused is not None:
         _, _, right = candidates_of_refusal(doc, extractor)
         return {"facts": len(right)}, []
     schema, rows, right = candidates(extractor, doc, reading)
+    units = {(f["field"], f.get("key")): f.get("unit") for f in doc.get("facts", [])}
     count: Counter[str] = Counter({"facts": len(right), "proposed": len(rows)})
     if rows:
         receipt = gg.admit(
@@ -343,6 +345,8 @@ def gate_metrics(doc: Json, reading: Reading, extractor: str) -> tuple[Json, lis
                 want = right.get((decision.field, decision.key))
                 number = schema["fields"][decision.field]["type"] == "number"
                 good = want is not None and _equal(decision.value, want, number)
+                unit = units.get((decision.field, decision.key))
+                good = good and (unit is None or decision.unit == unit)
                 count["right" if good else "escapes"] += 1
             else:
                 count["review" if decision.outcome == "needs_verification" else "rejected"] += 1
