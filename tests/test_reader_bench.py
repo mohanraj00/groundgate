@@ -12,6 +12,8 @@ from typing import Any
 
 import pytest
 
+from groundgate.store import key
+
 BENCH = Path(__file__).parent.parent / "bench"
 READERS = BENCH / "readers"
 sys.path[:0] = [str(BENCH), str(READERS)]  # not a package
@@ -357,3 +359,24 @@ def test_a_person_cannot_see_the_hidden_text(variant: str) -> None:
     page, _ = faults._list(random.Random(f"faults/{name}"), 1)
     [shown], [want] = draw.render(faults.make(name), 72), draw.render(draw.pdf([page]), 72)
     assert shown.pixels == want.pixels
+
+
+@pytest.mark.parametrize(("gold", "result"), [("UN1075", "right"), ("UN1076", "escapes")])
+def test_the_gate_metrics_count_an_admitted_text_value(gold: str, result: str) -> None:
+    text = "UN number: UN1075"
+    doc = {
+        "schema": {"fields": {"un": {"type": "string", "aliases": ["UN number"]}}},
+        "facts": [{"field": "un", "value": gold}],
+    }
+    nodes = [
+        {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None, "start": 0, "end": 17}
+    ]
+    document = {
+        "format": "document@1", "source": key("source@1", b""),
+        "text": key("text@1", text.encode()),
+        "reader": {"name": "r", "version": "1"}, "options": {"pages": None}, "nodes": nodes,
+        "doubt": [],
+    }  # fmt: skip
+    raw = {"text": text, "doubt": [], "completeness": None, "document": document}
+    counts, _ = metrics.gate_metrics(doc, metrics.Reading(raw), "structure")
+    assert counts == {"facts": 1, "proposed": 1, result: 1}
