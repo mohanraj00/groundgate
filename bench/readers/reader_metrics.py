@@ -214,7 +214,8 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
         pair[1] += 1
 
     states = {g["id"]: value_of(reading, g) for g in doc.get("values", [])}
-    checked: set[tuple[int, int]] = set()
+    # each doubt span on a value, and if one of its values is wrong: one span can have many values
+    doubted: dict[tuple[int, int], bool] = {}
     for gold in doc.get("values", []):
         state = states[gold["id"]]
         add("R1_reach", state["state"] == "right")
@@ -224,13 +225,14 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
         add("doubted", state["span"] is not None and reading.in_doubt(*state["span"]))
         if gold["boxes"] and state["span"] is not None:
             for a, b in reading.doubt:
-                if a < state["span"][1] and state["span"][0] < b and (a, b) not in checked:
-                    checked.add((a, b))
-                    add("R3_doubt_precision", state["state"] == "wrong")
+                if a < state["span"][1] and state["span"][0] < b:
+                    doubted[a, b] = doubted.get((a, b), False) or state["state"] == "wrong"
         if gold.get("column") is not None:
             cell, keys = cell_of(reading, gold, state)
             add("R4_cell", cell)
             add("R4_cell_and_keys", keys)
+    for wrong in doubted.values():
+        add("R3_doubt_precision", wrong)
     told = {m["page"] for m in (reading.raw.get("completeness") or {}).get("missing", [])}
     with_text = {p for p, a, b in reading.raw.get("spans", []) if reading.slice(a, b).strip()}
     for page in doc.get("content", []):
