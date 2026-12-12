@@ -19,6 +19,7 @@ of a reader is a result: its values count as missing.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import platform
@@ -130,6 +131,13 @@ def _versions(raws: dict[str, dict[str, Any]]) -> list[dict[str, str]]:
     return [json.loads(v) for v in sorted(found)]
 
 
+def _files(sources: dict[str, bytes]) -> str:
+    """One digest of all the files that the readers get. The images of a generated set can change
+    with the renderer, and this digest shows it."""
+    lines = [f"{doc} {hashlib.sha256(data).hexdigest()}\n" for doc, data in sources.items()]
+    return "sha256:" + hashlib.sha256("".join(lines).encode()).hexdigest()
+
+
 def _packages() -> dict[str, str]:
     """The version of each package that a reader uses, with the commit of a git install."""
     out = {}
@@ -155,6 +163,8 @@ def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
         if old["gold_sha256"] != found["gold_sha256"]:
             out.append(f"{name}: the gold is not the same")
             continue
+        if old["files_sha256"] != found["files_sha256"]:
+            out.append(f"{name}: the files are not the same")
         for reader in found["readers"].keys() & old["readers"].keys():
             before, after = (_flat(x["readers"][reader]["groups"]) for x in (old, found))
             for key in sorted(before.keys() | after.keys()):
@@ -198,6 +208,7 @@ def run(sets: list[str], readers: list[str], out: Path) -> dict[str, Any]:
         entry: dict[str, Any] = {
             "about": gold["about"],
             "gold_sha256": goldset.digest(gold),
+            "files_sha256": _files(sources),
             "documents": len(gold["documents"]),
             "values": sum(len(d.get("values", [])) for d in gold["documents"]),
             "not_available": missing,

@@ -53,6 +53,7 @@ dev = [
   "pdfminer.six>=20231228",
   "jsonschema>=4.18",
   "pypdfium2>=4.30",
+  "numpy>=2.2",  # the image damage of bench/readers
 ]
 langextract = ["langextract>=1.0"]
 
