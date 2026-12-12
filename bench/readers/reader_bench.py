@@ -19,6 +19,7 @@ of a reader is a result: its values count as missing.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import platform
@@ -155,6 +156,9 @@ def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
         if old["gold_sha256"] != found["gold_sha256"]:
             out.append(f"{name}: the gold is not the same")
             continue
+        # A result from before #876 has no digest of the files.
+        if old.get("files_sha256", found["files_sha256"]) != found["files_sha256"]:
+            out.append(f"{name}: the files are not the same")
         for reader in found["readers"].keys() & old["readers"].keys():
             before, after = (_flat(x["readers"][reader]["groups"]) for x in (old, found))
             for key in sorted(before.keys() | after.keys()):
@@ -189,31 +193,33 @@ def run(sets: list[str], readers: list[str], out: Path) -> dict[str, Any]:
     }
     for name in sets:
         gold = goldset.load(name)
-        sources, missing = {}, []
-        for doc in gold["documents"]:
+        files, missing = [], []
+        raws: dict[str, dict[str, Any]] = {reader: {} for reader in readers}
+        for doc in gold["documents"]:  # one file in memory at a time
             try:
-                sources[doc["id"]] = goldset.source(doc)
+                data = goldset.source(doc)
             except goldset.SourceError as e:
                 missing.append(str(e))
+                continue
+            files.append(f"{doc['id']} {hashlib.sha256(data).hexdigest()}\n")
+            for reader in readers:
+                raw = raws[reader][doc["id"]] = read(reader, doc, data)
+                _dump(goldset.CACHE / "readings" / name / reader / f"{doc['id']}.json", raw)
         entry: dict[str, Any] = {
             "about": gold["about"],
             "gold_sha256": goldset.digest(gold),
+            # The images of a generated set can change with the renderer. This digest shows it.
+            "files_sha256": "sha256:" + hashlib.sha256("".join(files).encode()).hexdigest(),
             "documents": len(gold["documents"]),
             "values": sum(len(d.get("values", [])) for d in gold["documents"]),
             "not_available": missing,
             "readers": {},
         }
         for reader in readers:
-            raws = {}
-            for doc in gold["documents"]:
-                if doc["id"] in sources:
-                    raw = read(reader, doc, sources[doc["id"]])
-                    raws[doc["id"]] = raw
-                    _dump(goldset.CACHE / "readings" / name / reader / f"{doc['id']}.json", raw)
-            result, cached = score(gold, raws)
-            entry["readers"][reader] = {"versions": _versions(raws), **result}
+            result, cached = score(gold, raws[reader])
+            entry["readers"][reader] = {"versions": _versions(raws[reader]), **result}
             _dump(goldset.CACHE / "candidates" / name / f"{reader}.json", cached)
-            print(f"{name}: {reader} read {len(raws)} documents", file=sys.stderr)
+        print(f"{name}: each reader read {len(files)} documents", file=sys.stderr)
         results["sets"][name] = entry
     _dump(out / "results.json", results)
     return results

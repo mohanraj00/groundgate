@@ -1218,6 +1218,7 @@ READING = (
     ("R6_hidden_flagged", "R6 hidden text flagged"),
     ("R7_stable", "R7 stable"),
 )
+PART = ("R1_reach", "R2_silent_error", "R4_cell", "R4_cell_and_keys")  # for a part of a group
 EXTRACTORS = {
     "structure": "the structure reader of groundgate, which looks for the labels and the headings",
     "place": "the number that the reading has at the gold place",
@@ -1292,10 +1293,10 @@ def render_readers(results: dict[str, Any]) -> str:
         )  # fmt: skip
         layouts = [g for g in next(iter(readers.values()))["groups"] if ": " in g]
         if layouts:
-            keys = [(k, t) for k, t in READING if k in ("R1_reach", "R4_cell", "R4_cell_and_keys")]
-            lines += ["### Layouts", ""]
+            keys = [(k, t) for k, t in READING if k in PART]
+            lines += ["### Parts", ""]
             lines += table(
-                ["Layout", *(f"`{reader}` {t}" for reader in readers for _, t in keys)],
+                ["Part", *(f"`{reader}` {t}" for reader in readers for _, t in keys)],
                 [[g, *(ratio(*r["groups"][g]["reading"].get(k, (0, 0)))
                        for r in readers.values() for k, _ in keys)] for g in sorted(layouts)],
             )  # fmt: skip

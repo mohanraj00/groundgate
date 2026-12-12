@@ -54,7 +54,7 @@ CACHE = HERE / ".cache"
 FORMAT = "reader-set@1"
 
 # The modules of this folder that make documents: ``make(document ID)`` gives the bytes of a PDF.
-MADE = ("smoke", "reports")
+MADE = ("smoke", "reports", "forms")
 
 
 class SourceError(ValueError):

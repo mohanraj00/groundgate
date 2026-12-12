@@ -28,6 +28,7 @@ of `groundgate.read.document`, so an adapter of an outside reader needs no chang
 | Set | Documents | Where the gold comes from |
 |---|---:|---|
 | `reports` | 56 | **The held-out set.** [reports.py](reports.py) draws made-up library reports in 14 table layouts. Each one is a digital PDF, and also a scan at 200 dpi. I froze the digest of the gold before a reader read a page. |
+| `forms` | 324 | **The second held-out set.** [forms.py](forms.py) draws 54 forms of a made-up agency with planted values, each at 6 levels: digital (D0), a clean scan (D1), fax quality (D2), a phone photo (D3), a turned page (D4) and a mark over a value (D5). [damage.py](damage.py) has the transforms. I froze the digest of the gold and of the files before a reader read a page. |
 | `fields` | 30 | The checked labels of the development split of `bench/requested4`: requested fields of public datasheets, benefit summaries, annual reports and safety data sheets |
 | `statements` | 9 | The values that a person found right in `bench/acfr` and `bench/acfr2`: totals in the statement tables of state annual reports |
 | `smoke` | 5 | [smoke.py](smoke.py) draws one price list in five forms. CI runs this set on each change. |
@@ -68,14 +69,20 @@ number at the gold place. It knows the place, so a wrong value that the gate adm
 the reading. It measures the gate on a reading, and it does not measure extraction. The
 candidates of each reading stay in `.cache/candidates`, with the digest of the text.
 
-## What the first run shows
+## What the runs show
 
-The first run measures the two readers of groundgate, before an outside reader joins the bench.
+The runs measure the two readers of groundgate, before an outside reader joins the bench.
 [RESULTS.md](RESULTS.md) has each number.
 
 - **No silent error and no escape.** Both readers give the exact text at the place of each value
   of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
-  renders with no noise or skew, so this says little about a real scan.
+  renders with no noise or skew, so `forms` gives the damaged ones.
+- **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a
+  clean scan (D1), 91.8% at fax quality (D2), 61.2% of a phone photo (D3) and 53.6% of a turned page
+  (D4). It reads no value of a page on its head. Each wrong value has a word in doubt, so
+  there is still no silent error and no escape.
+- **The low doubt precision is the cost.** On `forms`, 30.6% of the doubt spans at a value hold a
+  wrong value. A person reads the others for nothing.
 - **The OCR reader sends each value to a person.** The engine gave each value a confidence below
   1, and the default policy counts each one as doubt. So the gate admits no value of a scan, and
   the doubt precision is 0.
@@ -90,9 +97,9 @@ The first run measures the two readers of groundgate, before an outside reader j
 
 - **CI** reads `smoke` with both readers on each change (`tests/test_reader_bench.py`).
 - **Each night** [readers.yml](../../.github/workflows/readers.yml) reads all sets two times:
-  with the pinned packages, and with the main branch of pdfminer.six. `reader_bench.py compare`
-  lists each count that is not the same. The job blocks nothing. It fails when a count changes, so
-  I see a regression of a package before I upgrade it.
+  with the pinned packages, and with the PDF reader on the main branch of pdfminer.six.
+  `reader_bench.py compare` lists each count that is not the same. The job blocks nothing. It fails
+  when a count changes, so I see a regression of a package before I upgrade it.
 
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.

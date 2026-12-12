@@ -272,9 +272,50 @@ def test_compare_lists_each_changed_count() -> None:
     assert bench.compare(base, base) == []
     new = copy.deepcopy(base)
     new["sets"]["smoke"]["readers"]["pdf"]["groups"]["all"]["reading"]["R1_reach"] = [31, 48]
-    assert bench.compare(base, new) == ["smoke: pdf: all: R1_reach: [32, 48] -> [31, 48]"]
+    changed = ["smoke: pdf: all: R1_reach: [32, 48] -> [31, 48]"]
+    assert bench.compare(base, new) == changed
+    old = copy.deepcopy(base)
+    del old["sets"]["smoke"]["files_sha256"]  # a result from before the digest of the files
+    assert bench.compare(old, new) == changed
     new["sets"]["smoke"]["gold_sha256"] = "sha256:0"
     assert bench.compare(base, new) == ["smoke: the gold is not the same"]
+
+
+def test_the_forms_exist_at_each_level_and_rebuild_to_the_same_bytes() -> None:
+    import forms
+
+    docs = {d["id"]: d for d in goldset.load("forms")["documents"]}
+    for level in forms.LEVELS:
+        assert sum(level in d["groups"] for d in docs.values()) == 54
+        doc = f"wage-2-{level}"
+        assert forms.make(doc) == forms.make(doc)
+    marked = [d for d in docs.values() if "D5" in d["groups"]]
+    assert all(len(d["values"]) == 2 for d in marked)
+
+
+@pytest.mark.parametrize("doc", ["account-1-D1", "account-1-D2", "account-1-D3", "account-1-D4",
+                                 "account-2-D4", "account-3-D4"])  # fmt: skip
+def test_the_gold_box_of_a_damaged_form_holds_the_ink_of_its_value(doc: str) -> None:
+    import damage
+    import draw
+    import forms
+    import numpy as np
+
+    found = next(d for d in goldset.load("forms")["documents"] if d["id"] == doc)
+    [image] = draw.render(forms.make(doc), 144)  # 2 pixels for each point
+    gray = np.frombuffer(image.pixels, dtype=np.uint8).reshape(image.height, image.width)
+
+    def ink(box: list[float]) -> float:
+        x0, top, x1, bottom = (round(2 * v) for v in box)
+        part = gray[top:bottom, x0:x1].astype(float)
+        return float((part < np.median(part) - 50).mean())
+
+    form, (move, _) = forms._damage(doc)
+    for before, after in zip(form.values, found["values"], strict=True):
+        assert ink(after["boxes"][0]) > 0.05
+        if after["column"] == "Amount":  # the place at its left is empty on the page
+            x0, top, x1, bottom = before["boxes"][0]
+            assert ink(damage.moved([x0 - 90, top, x1 - 90, bottom], move)) < 0.02
 
 
 STRING = {"type": "string", "aliases": ["UN number"]}
