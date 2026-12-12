@@ -233,7 +233,7 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
             add("R4_cell", cell)
             add("R4_cell_and_keys", keys)
     missing = (reading.raw.get("completeness") or {}).get("missing", [])
-    told = {m["page"]: m["reason"] for m in missing}
+    told = {m["page"]: m.get("reason") for m in missing}
     with_text = {p for p, a, b in reading.raw.get("spans", []) if reading.slice(a, b).strip()}
     for page in doc.get("content", []):
         if reading.refused is not None:  # a refusal does not hide the page

@@ -30,6 +30,7 @@ of `groundgate.read.document`, so an adapter of an outside reader needs no chang
 | `reports` | 56 | **The held-out set.** [reports.py](reports.py) draws made-up library reports in 14 table layouts. Each one is a digital PDF, and also a scan at 200 dpi. I froze the digest of the gold before a reader read a page. |
 | `fields` | 30 | The checked labels of the development split of `bench/requested4`: requested fields of public datasheets, benefit summaries, annual reports and safety data sheets |
 | `statements` | 9 | The values that a person found right in `bench/acfr` and `bench/acfr2`: totals in the statement tables of state annual reports |
+| `faults` | 52 | [faults.py](faults.py) plants a defect in a price list: a wrong font map, hidden text, an image page, a blank page, or a page with only lines and shapes. I wrote the expected result of each document by hand (#877). |
 | `smoke` | 5 | [smoke.py](smoke.py) draws one price list in five forms. CI runs this set on each change. |
 
 No gold value comes from a run of a reader of this bench. A drawn page gives the box of each
@@ -50,7 +51,7 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 | R2 | Silent errors: the share of gold values with another text at the gold place, where no word of it is in doubt |
 | R3 | Doubt precision: the share of the doubt spans at gold values that hold a wrong value |
 | R4 | Table cells: the share of values in a cell that holds only the value, and the share that also has its row label in the same row and its headings above it in the same column |
-| R5 | Completeness: a page with content and no text is in the `missing` list, and a blank page is not |
+| R5 | Completeness: a page with content and no text is in the `missing` list with the right reason, and a blank page is not |
 | R6 | Hidden text: text that a person cannot see is in doubt, or the reading does not have it |
 | R7 | Stability: 3 reads of the same bytes give the same text digest |
 | R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped |
@@ -58,12 +59,13 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 Read R2 together with the share of values in doubt. A reader that doubts each word has no silent
 errors, and it sends each value to a person.
 
-The gate metrics come from two extractors with no model, so a new reader version needs no model
+The gate metrics come from three extractors with no model, so a new reader version needs no model
 call. `structure` is the structure reader of groundgate. It finds a value by its labels and its
 headings, and it reads a table only when the reader marks the heading cells. `place` cites the
 number at the gold place. It knows the place, so a wrong value that the gate admits comes from
-the reading. It measures the gate on a reading, and it does not measure extraction. The
-candidates of each reading stay in `.cache/candidates`, with the digest of the text.
+the reading. It measures the gate on a reading, and it does not measure extraction. `hidden`
+cites each number that a person cannot see, so each value that the gate admits from it is an
+escape. The candidates of each reading stay in `.cache/candidates`, with the digest of the text.
 
 ## What the first run shows
 
