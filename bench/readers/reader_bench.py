@@ -156,7 +156,8 @@ def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
         if old["gold_sha256"] != found["gold_sha256"]:
             out.append(f"{name}: the gold is not the same")
             continue
-        if old["files_sha256"] != found["files_sha256"]:
+        # A result from before #876 has no digest of the files.
+        if old.get("files_sha256", found["files_sha256"]) != found["files_sha256"]:
             out.append(f"{name}: the files are not the same")
         for reader in found["readers"].keys() & old["readers"].keys():
             before, after = (_flat(x["readers"][reader]["groups"]) for x in (old, found))
