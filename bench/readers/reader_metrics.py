@@ -328,11 +328,19 @@ def gate_metrics(doc: Json, reading: Reading, extractor: str) -> tuple[Json, lis
             decision = by_sha[gg.digest("candidate", row)]
             if decision.outcome == "admitted":
                 want = right.get((decision.field, decision.key))
-                good = want is not None and Decimal(str(decision.value)) == Decimal(str(want))
+                number = schema["fields"][decision.field]["type"] == "number"
+                good = want is not None and _equal(decision.value, want, number)
                 count["right" if good else "escapes"] += 1
             else:
                 count["review" if decision.outcome == "needs_verification" else "rejected"] += 1
     return dict(count), rows
+
+
+def _equal(value: Any, want: Any, number: bool) -> bool:
+    """If an admitted value is the gold value. Only a number field compares decimals."""
+    if number:
+        return Decimal(str(value)) == Decimal(str(want))
+    return " ".join(str(value).split()) == " ".join(str(want).split())
 
 
 def candidates_of_refusal(doc: Json, extractor: str) -> tuple[Json, list[Json], Json]:
