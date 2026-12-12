@@ -8,7 +8,7 @@ the same text plus a flat list of nodes, such as headings, tables and cells.
 ## Call
 
 ```text
-read_document(path, pages=None, *, ocr=False, data=None) -> tuple[Extracted, Document]
+read_document(path, pages=None, *, ocr=False, audit=False, data=None) -> tuple[Extracted, Document]
 ```
 
 | Argument | Default | What it does |
@@ -16,6 +16,7 @@ read_document(path, pages=None, *, ocr=False, data=None) -> tuple[Extracted, Doc
 | `path` | | The file. Its suffix selects the format, as for `read`. |
 | `pages` | `None` | The PDF pages to read, from 1. The object records them in `options`. |
 | `ocr` | `False` | OCR for a scanned PDF page. Each OCR word with a confidence below 1 gets a `doubt` entry. |
+| `audit` | `False` | Compare the text layer of each PDF page with OCR of the page image. Each word that does not agree gets a `doubt` entry with the confidence 0. See [Read scanned PDFs](../howto/scanned-pdfs.md#6-audit-a-text-layer). |
 | `data` | `None` | The bytes of the file. Then `read_document` does not read `path`. |
 
 The extras are the extras of `read`: `groundgate[pdf]` for a PDF, `groundgate[ocr]` for OCR.

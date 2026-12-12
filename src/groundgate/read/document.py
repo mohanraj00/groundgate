@@ -273,7 +273,10 @@ class Document:
         if not all(isinstance(reader[k], str) and reader[k] for k in ("name", "version")):
             raise DocumentError("the reader name and version must be strings that are not empty")
         options = obj["options"]
-        _members(options, ("pages",), "options")
+        audited = isinstance(options, Mapping) and "audit" in options
+        _members(options, ("pages", "ocr", "audit") if audited else ("pages",), "options")
+        if audited and (options["audit"] is not True or type(options["ocr"]) is not bool):
+            raise DocumentError("the option audit must be true, and the option ocr a boolean")
         pages = options["pages"]
         if pages is not None and not (
             isinstance(pages, list) and all(_integer(p) and p >= 1 for p in pages)
@@ -297,17 +300,21 @@ class Document:
         if not isinstance(data, bytes) or self.source != key("source@1", data):
             return False
         read_by = self.reader
-        use_ocr = read_by["name"] == f"{READER}+tesseract"
-        if use_ocr and not ocr:
+        engine = read_by["name"] == f"{READER}+tesseract"
+        audit = "audit" in self.options  # the audit also starts the engine (#879)
+        if (engine or audit) and not ocr:
             return False
-        ocr_version = read_by["version"].partition("+tesseract.")[2] if use_ocr else ""
+        use_ocr = self.options["ocr"] if audit else engine
+        ocr_version = read_by["version"].partition("+tesseract.")[2] if engine else ""
         expected = reader(ocr_version or None)
         if read_by["name"] == _OPEN_TABLE_READER:
             expected["name"] = _OPEN_TABLE_READER
         if read_by != expected:
             return False
         try:
-            _, fresh = read_document(path, self.options["pages"], ocr=use_ocr, data=data)
+            _, fresh = read_document(
+                path, self.options["pages"], ocr=use_ocr, audit=audit, data=data
+            )
         except (ValueError, LookupError, ImportError, OSError, RecursionError):
             return False
         return fresh._reading_identity() == self._reading_identity()
@@ -439,6 +446,7 @@ def read_document(
     pages: Iterable[int] | None = None,
     *,
     ocr: bool = False,
+    audit: bool = False,
     data: bytes | None = None,
 ) -> tuple[Extracted, Document]:
     """Read ``path`` as ``read`` does, and also give its document model. The text and the
@@ -450,8 +458,12 @@ def read_document(
     gives a ``layout`` paragraph for each paragraph of the OCR engine, and a ``doubt`` entry for
     each OCR word with a confidence below 1. A read with OCR records the tesseract version in
     ``reader``. OCR is off by default: an OCR word can be wrong, and ``admit`` does not read
-    ``doubt``. If ``data`` is given, it is the bytes of the file, and ``read_document`` does not
-    read the file again.
+    ``doubt``. With ``audit=True``, each PDF page with a text layer gets OCR too, and each word of
+    the text layer that does not agree with the page image gives a ``doubt`` entry with the
+    confidence 0 (``read/text_audit.py``). The ``options`` then have ``audit`` and ``ocr``, and
+    the completeness lists the pages in ``audited``. ``read`` has no such option, because it gives
+    no ``doubt``. If ``data`` is given, it is the bytes of the file, and ``read_document`` does
+    not read the file again.
 
     A PDF, HTML, XML, DOCX or XLSX file is read in a child process with the limits of ``read``
     (``read/bound.py``). Above a limit, ``read_document`` raises ``ReadLimitError``.
@@ -461,14 +473,16 @@ def read_document(
     if suffix in TEXT_SUFFIXES or not (
         suffix in (".pdf", ".xml") or suffix in HTML_SUFFIXES or suffix in OFFICE_SUFFIXES
     ):
-        return _read_document_here(path, pages, ocr=ocr, data=data)
+        return _read_document_here(path, pages, ocr=ocr, audit=audit, data=data)
     from . import _source, source_format
     from .bound import run
 
     kind = source_format(path)
     source = _source(path, kind) if data is None else data
     choice = None if pages is None else list(pages)
-    extracted, document = run(path, kind, choice, source=source, ocr=ocr, document=True)
+    extracted, document = run(
+        path, kind, choice, source=source, ocr=ocr, audit=audit, document=True
+    )
     return extracted, document
 
 
@@ -477,12 +491,13 @@ def _read_document_here(
     pages: Iterable[int] | None,
     *,
     ocr: bool,
+    audit: bool = False,
     data: bytes | None,
 ) -> tuple[Extracted, Document]:
     """``read_document`` in this process, with no outer limit. The child of ``read/bound.py``
     calls it."""
     suffix = path.suffix.lower()
-    options = {"pages": None if pages is None else list(pages)}
+    options: dict[str, Any] = {"pages": None if pages is None else list(pages)}
     source = path.read_bytes() if data is None else data
     raws: list[Raw] = []
     open_table: Raw | None = None
@@ -492,14 +507,16 @@ def _read_document_here(
         from .ocr import Scan
         from .pdf import read_pdf
 
+        if audit:  # a read with no audit keeps the options of the earlier releases
+            options |= {"ocr": ocr, "audit": True}
         scan = Scan()
         text, page_list, words, warnings = read_pdf(
-            path, options["pages"], raws, data=source, scan=scan, ocr=ocr
+            path, options["pages"], raws, data=source, scan=scan, ocr=ocr, audit=audit
         )
         if not is_nfc(text):  # pragma: no cover - words are normalised one by one
             raise ReadError(f"{path}: extracted text is not NFC")
         layout = Layout(digest("document", {"text": text}), tuple(page_list), tuple(words))
-        complete = completeness_of(text, scan.missing.items())
+        complete = completeness_of(text, scan.missing.items(), scan.audited)
         extracted = Extracted(text, layout, tuple(warnings), scan.version, complete)
         doubt = scan.doubt
         data = text.encode("utf-8")

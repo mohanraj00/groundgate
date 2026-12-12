@@ -149,6 +149,13 @@ def _parser() -> argparse.ArgumentParser:
         help="OCR a PDF page with no text layer (needs groundgate[ocr] and tesseract)",
     )
     x.add_argument(
+        "--audit",
+        action="store_true",
+        help="compare the text layer of each PDF page with OCR of the page image, and put each "
+        "word that does not agree in the doubt of --document (needs --document, groundgate[ocr] "
+        "and tesseract)",
+    )
+    x.add_argument(
         "--document",
         metavar="FILE",
         help="also write document@1: the text key and the nodes (headings, tables...) as JSON",
@@ -826,7 +833,14 @@ def _admit_store(
             from .store.packets import load_reading
 
             # a partial reading must not look complete to the gate (#615)
-            extra = {**extra, "completeness": load_reading(store, args.reading).get("completeness")}
+            reading = load_reading(store, args.reading)
+            extra = {**extra, "completeness": reading.get("completeness")}
+            if "audited" in (extra["completeness"] or {}) and extra.get("doubt") is None:
+                # the receipt says that the audit ran, so the gate must have its result (#879)
+                if reading["document"] is None:
+                    raise PacketError("an audited reading needs its document model")
+                model = json.loads(store.get("document@1", reading["document"]))
+                extra["doubt"] = model["doubt"]
         if args.reading is not None and extra.get("outline") is None and _has_passage(schema):
             from .store.packets import load_reading
 
@@ -1354,6 +1368,9 @@ def _read(args: argparse.Namespace) -> int:
 def _read_file(args: argparse.Namespace) -> int:
     from .read import read
 
+    if args.audit and not args.document:
+        raise ValueError("--audit needs --document FILE: the doubt of the audit goes there")
+
     if args.store is not None:
         if args.layout and Path(args.file).suffix.lower() != ".pdf":  # before a store write
             print("groundgate: --layout needs a PDF", file=sys.stderr)
@@ -1362,14 +1379,16 @@ def _read_file(args: argparse.Namespace) -> int:
 
         with _store(args.store, make=True) as store:
             want = bool(args.document)
-            reading, doc = put_reading(store, args.file, args.pages, ocr=args.ocr, document=want)
+            reading, doc = put_reading(
+                store, args.file, args.pages, ocr=args.ocr, audit=args.audit, document=want
+            )
             if args.document:
                 model = store.get("document@1", load_reading(store, reading)["document"])
                 Path(args.document).write_bytes(model)
     elif args.document:
         from .read.document import read_document
 
-        doc, document = read_document(args.file, pages=args.pages, ocr=args.ocr)
+        doc, document = read_document(args.file, pages=args.pages, ocr=args.ocr, audit=args.audit)
         Path(args.document).write_bytes(document.to_json())
     else:
         doc = read(args.file, pages=args.pages, ocr=args.ocr)

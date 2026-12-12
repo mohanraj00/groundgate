@@ -19,6 +19,7 @@ The OCR reader needs the `tesseract` program.
 |---|---|
 | `pdf` | `read_document` of this checkout, with OCR off |
 | `ocr` | `read_document` with OCR on: a page with an image and no text layer goes to `tesseract` |
+| `audit` | `read_document` with the audit of the text layer, and OCR off: each word that does not agree with OCR of the page image is in doubt (#879) |
 
 A reader is one function in [reading.py](reading.py). It gives the `Extracted` and the `Document`
 of `groundgate.read.document`, so an adapter of an outside reader needs no change to a metric.

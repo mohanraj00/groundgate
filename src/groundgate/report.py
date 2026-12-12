@@ -481,6 +481,10 @@ def _reading_line(obj: object) -> str | None:
     if pages:
         more = f" and {len(pages) - 20} more" if len(pages) > 20 else ""
         line += f" · pages with no text: {', '.join(pages[:20])}{more}"
+    audited = obj.get("audited")
+    if isinstance(audited, list):
+        n = len(audited)
+        line += f" · text layer compared with OCR on {n} page{'' if n == 1 else 's'}"
     return line
 
 

@@ -1,0 +1,80 @@
+{
+ "name": "completeness-06-audited-none",
+ "description": "The audit was on, and no page had a text layer to compare: the list is empty. Page 2 is a scan, and OCR was off. The audit changes no decision (SPEC §4.16).",
+ "document": "Annual fee: $90\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "aliases": [
+     "Annual fee"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "completeness": {
+  "status": "partial",
+  "missing": [
+   {
+    "page": 2,
+    "reason": "ocr_off"
+   }
+  ],
+  "audited": []
+ },
+ "candidates": [
+  {
+   "id": "r1",
+   "field": "fee",
+   "value": 90,
+   "unit": "USD",
+   "evidence": [
+    {
+     "text": "$90"
+    },
+    {
+     "role": "field",
+     "text": "Annual fee"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "field": "fee",
+   "value": 95,
+   "unit": "USD",
+   "evidence": [
+    {
+     "text": "$95"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "SOURCE_NOT_READ"
+    ]
+   }
+  ],
+  "coverage": [],
+  "completeness": {
+   "status": "partial",
+   "missing": [
+    {
+     "page": 2,
+     "reason": "ocr_off"
+    }
+   ],
+   "audited": []
+  }
+ }
+}

@@ -37,9 +37,16 @@ def _ocr(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
     return read_document(path, pages, ocr=True)
 
 
+def _audit(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
+    from groundgate.read.document import read_document
+
+    return read_document(path, pages, audit=True)
+
+
 READERS: dict[str, Callable[[Path, list[int] | None], tuple[Any, Any]]] = {
     "pdf": _pdf,
     "ocr": _ocr,
+    "audit": _audit,
 }
 
 

@@ -235,6 +235,7 @@ def put_reading(
     pages: Sequence[int] | None = None,
     *,
     ocr: bool = False,
+    audit: bool = False,
     document: bool = False,
 ) -> tuple[str, Any]:
     """Read the file at ``path`` as ``groundgate read`` does, and write the source, the text,
@@ -257,10 +258,15 @@ def put_reading(
     With ``document=True``, ``put_reading`` also writes the ``document@1`` object of the file
     (docs/design/document-model.md) and the reading names it (#407). Then ``put_reading`` does
     not use the cache, as with OCR. The cache gives a hit only for one reading of a source, reader
-    and options, so after a reading with a document, a read with no document misses too."""
+    and options, so after a reading with a document, a read with no document misses too.
+
+    ``audit`` is the option of ``read_document``. It needs ``document=True``, because the audit
+    gives its result in the ``doubt`` of the document (#879)."""
     from ..read import ReadError, read, reader
     from ..read import source_format as read_format
 
+    if audit and not document:
+        raise ValueError("the audit gives its result in the document model: give document=True")
     path = Path(path)
     if not path.is_file():
         raise ReadError(f"{path} is not a regular file")
@@ -279,7 +285,7 @@ def put_reading(
     if document:
         from ..read.document import read_document
 
-        doc, model = read_document(path, pages, ocr=ocr, data=source)
+        doc, model = read_document(path, pages, ocr=ocr, audit=audit, data=source)
     else:
         doc = read(path, pages=pages, data=source, ocr=ocr)
     store.put("source@1", source)
@@ -290,6 +296,7 @@ def put_reading(
         "format": "reading@2",
         **want,
         "reader": reader(doc.ocr),
+        "options": want["options"] if model is None else model.options,
         "text": store.put("text@1", doc.text.encode("utf-8")),
         "layout": layout,
         "document": None if model is None else store.put("document@1", model.to_json()),

@@ -9,7 +9,7 @@ and `admit` both read this text, so the evidence spans of a receipt point into i
 
 ```text
 groundgate read FILE [-o FILE] [--pages RANGES] [--layout FILE] [--completeness FILE]
-                     [--document FILE] [--ocr] [--refusal FILE] [--store DIR]
+                     [--document FILE] [--ocr] [--audit] [--refusal FILE] [--store DIR]
 ```
 
 | Option | Default | Effect |
@@ -19,6 +19,7 @@ groundgate read FILE [-o FILE] [--pages RANGES] [--layout FILE] [--completeness 
 | `--layout FILE` | none | Also write the page and word boxes as JSON. PDF only. |
 | `--completeness FILE` | none | Also write the completeness of the reading as JSON (SPEC §4.16). |
 | `--document FILE` | none | Also write `document@1`: the text key and the nodes, such as headings and tables. |
+| `--audit` | off | Compare the text layer of each PDF page with OCR of the page image. The `doubt` of `--document` gets each word that does not agree. Needs `--document`, `groundgate[ocr]` and the `tesseract` program. |
 | `--ocr` | off | OCR a PDF page with no text layer. Needs `groundgate[ocr]` and the `tesseract` program. |
 | `--refusal FILE` | none | If the read goes above a time or memory limit, write its `read-refusal@1` receipt as JSON ([limits](../api/read.md#limits)). |
 | `--store DIR` | none | Write the source, the text, the layout and a reading to the store, and print the reading key. |

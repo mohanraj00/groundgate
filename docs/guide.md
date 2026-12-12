@@ -66,7 +66,12 @@ reading is `groundgate.read+tesseract`, and its version holds both versions, for
 layer and no image keeps the warning to OCR the PDF first. `read --store --ocr` does not use the
 reading cache.
 
-These limits apply to OCR. groundgate finds `tesseract` only in the absolute folders of `PATH`,
+A text layer can also be wrong, or can have hidden text. `read_document(..., audit=True)` and
+`groundgate read --audit --document FILE` compare it with OCR of the page image, and each word
+that does not agree goes into `doubt` (#879).
+[Read scanned PDFs](howto/scanned-pdfs.md#6-audit-a-text-layer) gives the rules and the limits.
+
+These limits apply to OCR and to the audit together. groundgate finds `tesseract` only in the absolute folders of `PATH`,
 never in the current folder. One read sends at most 200 pages to OCR. For a longer scan, read
 fewer pages with `pages` (`--pages`). If pdfminer and pypdfium2 count a different number of pages
 in the PDF, OCR cannot match a page to its number, and `read` stops with an error.
