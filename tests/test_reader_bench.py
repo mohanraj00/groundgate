@@ -6,6 +6,7 @@ import copy
 import json
 import shutil
 import sys
+from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any
 
@@ -266,22 +267,46 @@ def test_compare_lists_each_changed_count() -> None:
     assert bench.compare(base, new) == ["smoke: the gold is not the same"]
 
 
-@pytest.mark.parametrize(("gold", "result"), [("UN1075", "right"), ("UN1076", "escapes")])
-def test_the_gate_metrics_count_an_admitted_text_value(gold: str, result: str) -> None:
-    text = "UN number: UN1075"
-    doc = {
-        "schema": {"fields": {"un": {"type": "string", "aliases": ["UN number"]}}},
-        "facts": [{"field": "un", "value": gold}],
-    }
-    nodes = [
-        {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None, "start": 0, "end": 17}
-    ]
+STRING = {"type": "string", "aliases": ["UN number"]}
+MONEY = {"type": "number", "unit": "USD", "aliases": ["Late fee"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "value", "unit", "result"),
+    [
+        ("UN number: UN1075", STRING, "UN1075", None, "right"),
+        ("UN number: UN1075", STRING, "UN1076", None, "escapes"),
+        ("Late fee: $5.00", MONEY, "5", "USD", "right"),
+        ("Late fee: $5.00", MONEY, "5", "EUR", "escapes"),
+    ],
+)
+def test_an_admitted_value_is_right_with_the_gold_value_and_unit(
+    text: str, field: dict[str, Any], value: str, unit: str | None, result: str
+) -> None:
+    doc = {"schema": {"fields": {"f": field}}, "facts": [{"field": "f", "value": value,
+           "unit": unit}]}  # fmt: skip
+    node = {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None}
     document = {
         "format": "document@1", "source": key("source@1", b""),
         "text": key("text@1", text.encode()),
-        "reader": {"name": "r", "version": "1"}, "options": {"pages": None}, "nodes": nodes,
-        "doubt": [],
+        "reader": {"name": "r", "version": "1"}, "options": {"pages": None},
+        "nodes": [{**node, "start": 0, "end": len(text)}], "doubt": [],
     }  # fmt: skip
-    raw = {"text": text, "doubt": [], "completeness": None, "document": document}
-    counts, _ = metrics.gate_metrics(doc, metrics.Reading(raw), "structure")
+    reading = {"text": text, "doubt": [], "completeness": None, "document": document}
+    counts, _ = metrics.gate_metrics(doc, metrics.Reading(reading), "structure")
     assert counts == {"facts": 1, "proposed": 1, result: 1}
+
+
+def test_a_download_that_stops_gives_a_document_that_is_not_available(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import fetch
+
+    def stopped(url: str, path: Path) -> bytes:
+        raise IncompleteRead(b"")
+
+    monkeypatch.setattr(goldset, "CACHE", tmp_path)
+    monkeypatch.setattr(fetch, "download", stopped)
+    doc = {"id": "d", "source": {"url": "https://example.com/a.pdf", "sha256": "0" * 64}}
+    with pytest.raises(goldset.SourceError, match="the download failed"):
+        goldset.source(doc)

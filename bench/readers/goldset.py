@@ -44,6 +44,7 @@ import hashlib
 import importlib
 import json
 import sys
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any
 
@@ -120,7 +121,7 @@ def source(doc: dict[str, Any]) -> bytes:
 
         try:
             data = download(origin["url"], path)
-        except OSError as e:
+        except (OSError, HTTPException) as e:  # the second one: the connection stopped
             raise SourceError(f"{doc['id']}: the download failed ({type(e).__name__})") from e
     want = origin["sha256"]
     got = hashlib.sha256(data).hexdigest()
