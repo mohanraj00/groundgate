@@ -52,7 +52,9 @@ judgment is an error of the call, and there is no report.
 The **old place** of the value item is the evidence span of the old decision, so it is also known
 for a quote with no offsets and after a re-anchored span. The old place of a role item is its
 offsets. The **quote** is the `text` of the item, or the old text at its offsets. A match is a
-match of SPEC §4.6: each whitespace run matches any whitespace run.
+match of SPEC §4.6: each whitespace run matches any whitespace run. The `text` can join a word that
+the old text breaks at a line end. If such a quote has no match, the old text at its place is the
+quote.
 
 **The search region** goes first. The whole document stays the whole document. For another
 region, the start is at the first lines of the region, and the end is at the last lines. I take

@@ -14,7 +14,7 @@ from ..model import PacketError
 from ..passage import document_outline
 from ..pin import check_pin, pin_digest, source_digest
 from ..places import Places, layout_places
-from ..text import normalize_ws, quote_pattern, sentence
+from ..text import normalize_ws, quote_pattern, sentence, verbatim_equal
 from . import KEY, NotFound, Store, StoreError
 from .packets import Packet, admit_packet, load_packet, load_reading
 
@@ -249,10 +249,16 @@ class _Moved:
             if at is not None:
                 within = region if is_value else whole
                 found = new.matches(quote, within, MAX_PROBES + 1)
+                cited_text = old.text[slice(*at)]
+                if not found and verbatim_equal(cited_text, quote):
+                    quote = cited_text  # it breaks a word at a line end, and the quote joins it
+                    found = new.matches(quote, within, MAX_PROBES + 1)
                 place = _context(old, new, quote, at, found, within)
                 if place is not None:
                     item = {**new.span(place), **item}
-                elif is_value:
+                elif found:
+                    item["text"] = quote  # the gate finds this text with no offset
+                if place is None and is_value:
                     self.lost = not found
                     self.ambiguous = len(found) > MAX_PROBES
                     self.probes = [] if self.ambiguous else found

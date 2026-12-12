@@ -146,6 +146,21 @@ def test_a_new_line_break_is_the_same_place(store: FolderStore, tmp_path: Path) 
     assert outcomes(report) == {"max_loans": "same"}
 
 
+@pytest.mark.parametrize("new", ["", "A new first line.\n\n"])
+def test_a_quote_that_joins_a_broken_word_is_found(
+    store: FolderStore, tmp_path: Path, new: str
+) -> None:
+    old = "Rules.\n\nThe institu-\ntion has 12 loans.\n"
+    cited = "The institu-\ntion has 12 loans."
+    joined = "The institution has 12 loans."
+    report = run(
+        store, tmp_path, old, new + old,
+        lambda t: [{**loans(t), "evidence": {**item(t, cited), "text": joined}}],
+    )  # fmt: skip
+    assert outcomes(report) == {"max_loans": "same"}
+    check_new_packet(store, report)
+
+
 def test_another_sentence_is_another_place(store: FolderStore, tmp_path: Path) -> None:
     new = OLD.replace("A reader can have 12 loans.", "Each card gives 12 loans.")
     report = run(store, tmp_path, OLD, new, lambda t: [loans(t)])
