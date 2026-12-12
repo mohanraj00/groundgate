@@ -32,7 +32,12 @@ def read(reader: str, name: str, part: str) -> None:
         place = _place(name, reader, doc["id"])
         if place.exists():
             continue
-        data = goldset.source(doc)
+        try:
+            data = goldset.source(doc)
+        except goldset.SourceError as e:
+            bench._dump(place, {"not_available": str(e)})
+            print(e, flush=True)
+            continue
         start = time.monotonic()
         raw = bench.read(reader, doc, data)
         raw["file_sha256"] = hashlib.sha256(data).hexdigest()
@@ -59,8 +64,13 @@ def score(readers: list[str], commit: str, host: dict[str, Any]) -> dict[str, An
                 print(f"{name}: {r} has {len(raws[r])} of {len(docs)} readings, so it is left out")
         if not full:
             continue
+        missing = {d: raw["not_available"] for found in full.values() for d, raw in found.items()
+                   if "not_available" in raw}  # fmt: skip
+        full = {r: {d: raw for d, raw in found.items() if d not in missing}
+                for r, found in full.items()}  # fmt: skip
         files = {
-            "".join(f"{d} {found[d]['file_sha256']}\n" for d in docs) for found in full.values()
+            "".join(f"{d} {found[d]['file_sha256']}\n" for d in docs if d not in missing)
+            for found in full.values()
         }
         if len(files) != 1:
             raise SystemExit(f"{name}: the readers did not read the same files")
@@ -70,7 +80,7 @@ def score(readers: list[str], commit: str, host: dict[str, Any]) -> dict[str, An
             "files_sha256": "sha256:" + hashlib.sha256(files.pop().encode()).hexdigest(),
             "documents": len(docs),
             "values": sum(len(d.get("values", [])) for d in gold["documents"]),
-            "not_available": [],
+            "not_available": [missing[d] for d in docs if d in missing],
             "readers": {
                 r: {"versions": bench._versions(found), **bench.score(gold, found)[0]}
                 for r, found in full.items()
