@@ -6,10 +6,13 @@ import copy
 import json
 import shutil
 import sys
+from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any
 
 import pytest
+
+from groundgate.store import key
 
 BENCH = Path(__file__).parent.parent / "bench"
 READERS = BENCH / "readers"
@@ -303,3 +306,48 @@ def test_the_gold_box_of_a_damaged_form_holds_the_ink_of_its_value(doc: str) -> 
         if after["column"] == "Amount":  # the place at its left is empty on the page
             x0, top, x1, bottom = before["boxes"][0]
             assert ink(damage.moved([x0 - 90, top, x1 - 90, bottom], move)) < 0.02
+
+
+STRING = {"type": "string", "aliases": ["UN number"]}
+MONEY = {"type": "number", "unit": "USD", "aliases": ["Late fee"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "value", "unit", "result"),
+    [
+        ("UN number: UN1075", STRING, "UN1075", None, "right"),
+        ("UN number: UN1075", STRING, "UN1076", None, "escapes"),
+        ("Late fee: $5.00", MONEY, "5", "USD", "right"),
+        ("Late fee: $5.00", MONEY, "5", "EUR", "escapes"),
+    ],
+)
+def test_an_admitted_value_is_right_with_the_gold_value_and_unit(
+    text: str, field: dict[str, Any], value: str, unit: str | None, result: str
+) -> None:
+    doc = {"schema": {"fields": {"f": field}}, "facts": [{"field": "f", "value": value,
+           "unit": unit}]}  # fmt: skip
+    node = {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None}
+    document = {
+        "format": "document@1", "source": key("source@1", b""),
+        "text": key("text@1", text.encode()),
+        "reader": {"name": "r", "version": "1"}, "options": {"pages": None},
+        "nodes": [{**node, "start": 0, "end": len(text)}], "doubt": [],
+    }  # fmt: skip
+    reading = {"text": text, "doubt": [], "completeness": None, "document": document}
+    counts, _ = metrics.gate_metrics(doc, metrics.Reading(reading), "structure")
+    assert counts == {"facts": 1, "proposed": 1, result: 1}
+
+
+def test_a_download_that_stops_gives_a_document_that_is_not_available(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import fetch
+
+    def stopped(url: str, path: Path) -> bytes:
+        raise IncompleteRead(b"")
+
+    monkeypatch.setattr(goldset, "CACHE", tmp_path)
+    monkeypatch.setattr(fetch, "download", stopped)
+    doc = {"id": "d", "source": {"url": "https://example.com/a.pdf", "sha256": "0" * 64}}
+    with pytest.raises(goldset.SourceError, match="the download failed"):
+        goldset.source(doc)
