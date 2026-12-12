@@ -14,7 +14,7 @@ that has no tags, and the own PDF reader does not.
 ```text
 read_docling(path, pages=None, *, artifacts, ocr=False, data=None) -> tuple[Extracted, Document]
 put_docling_reading(store, path, pages=None, *, artifacts, ocr=False) -> tuple[str, Extracted]
-convert(document, words, marked=(), *, ocr=False) -> tuple[Extracted, list, list]
+convert(document, words, marked=(), drawn=(), *, ocr=False) -> tuple[Extracted, list, list]
 ```
 
 | Argument | Default | What it does |
@@ -90,7 +90,7 @@ has the confidence 0, for example a word that Docling joined at the end of a lin
 word never comes from a model.
 
 **Completeness.** A page that shows something, and has no text in the result, is in `missing` with
-its reason. If Docling leaves out words of a page that has text, a warning gives their number.
+its reason. `drawn` names the pages that show only lines and shapes. If Docling leaves out words of a page that has text, a warning gives their number.
 
 **The reader record.** `reader` names the versions of groundgate, Docling and tesseract.
 `options.docling` has the pipeline, the OCR option, and the SHA-256 of each weight file in `artifacts`.
@@ -106,6 +106,8 @@ its reason. If Docling leaves out words of a page that has text, a warning gives
 - Each read loads the models again, because it runs in its own process with the time and memory
   [limits of read()](read.md#limits). On Linux, the limit of the address space is 64 GiB, because
   `torch` maps more addresses than it uses.
+- With `ocr=True`, Docling itself starts `tesseract`, with a list of arguments and no shell. It has
+  no time limit of its own, so the outer limit of the read is the only one.
 - The results of the reader bench are in `bench/readers/RESULTS.md`.
 
 ## Errors
