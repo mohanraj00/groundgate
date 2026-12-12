@@ -55,12 +55,26 @@ def _docling_ocr(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
     return _docling(path, pages, ocr=True)
 
 
+def _glm(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
+    import challenger
+
+    return challenger.read("glm-ocr", path, pages)
+
+
+def _paddle(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
+    import challenger
+
+    return challenger.read("paddleocr-vl", path, pages)
+
+
 READERS: dict[str, Callable[[Path, list[int] | None], tuple[Any, Any]]] = {
     "pdf": _pdf,
     "ocr": _ocr,
     "audit": _audit,
     "docling": _docling,
     "docling-ocr": _docling_ocr,
+    "glm-ocr": _glm,
+    "paddleocr-vl": _paddle,
 }
 OWN = ("pdf", "ocr", "audit")  # the readers of groundgate, which need no model
 
@@ -100,7 +114,7 @@ def read(reader: str, path: Path, pages: list[int] | None) -> dict[str, Any]:
     from groundgate.read import ReadError
 
     digests, seconds, first = [], [], None
-    for _ in range(REPEATS):
+    for _ in range(int(os.environ.get("BENCH_REPEATS", REPEATS))):
         start = time.perf_counter()
         try:
             extracted, document = READERS[reader](path, pages)

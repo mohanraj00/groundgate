@@ -1,0 +1,40 @@
+# A spike (#888, #892): the time and the memory of each challenger on a GitHub runner.
+name: Challengers
+on:
+  push:
+    branches: [888-challengers]
+permissions: {}
+jobs:
+  measure:
+    if: github.repository == 'mohanraj00/groundgate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [glm-ocr, paddleocr-vl]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install
+        run: |
+          uv venv --python 3.12
+          uv pip install --torch-backend cpu -e ".[ocr]" "transformers[torch,vision]==5.25.0"
+      - name: Read the small set
+        env:
+          BENCH_REPEATS: "1"
+          MODEL: ${{ matrix.model }}
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1
+          uv run --no-sync python bench/readers/reader_bench.py run --sets smoke \
+            --readers "$MODEL" --out out
+          df -h / | tail -1
+          uv run --no-sync python bench/report.py --readers out/results.json >> "$GITHUB_STEP_SUMMARY"
+          uv run --no-sync python bench/report.py --readers out/results.json
+          cat bench/readers/.cache/readings/smoke/*/*.json | cut -c1-3000
