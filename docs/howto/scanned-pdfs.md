@@ -222,7 +222,8 @@ such a word goes to review at each `min_read_confidence` above 0.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
 - `groundgate admit --store DIR --reading KEY` takes the doubt of an audited reading from the
-  store. In Python, give the `doubt` of the `Document` to `admit`.
+  store, also when you give `--completeness`. Without a store, give `--doubt doc.json`. In Python,
+  give the `doubt` of the `Document` to `admit`.
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read. [The reader bench](../../bench/readers/RESULTS.md) gives the time for each page.
 - `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.

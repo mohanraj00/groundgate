@@ -211,6 +211,10 @@ def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
     assert (decision["outcome"], decision["codes"]) == ("needs_verification", ["READ_DOUBT"])
     assert receipt["completeness"] == {"status": "complete", "missing": [], "audited": [1]}
     assert receipt["document"]["doubt_sha256"] is not None
+    given = tmp_path / "completeness.json"
+    given.write_text(json.dumps(receipt["completeness"]), encoding="utf-8")
+    assert main([*command, "--completeness", str(given)]) == 0
+    assert capsys.readouterr().out.strip() == packet
     assert main(["verify", "--store", store, packet]) == 0
     assert main(["report", "--store", store, packet, "-o", str(tmp_path / "r.html")]) == 0
     page = (tmp_path / "r.html").read_text(encoding="utf-8")

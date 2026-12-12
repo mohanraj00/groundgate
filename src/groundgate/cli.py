@@ -829,18 +829,21 @@ def _admit_store(
             extra = {**extra, "places": layout_places(
                 Layout.from_dict(json.loads(store.get("layout@1", found)))
             )}  # fmt: skip
-        if args.reading is not None and extra.get("completeness") is None:
+        if args.reading is not None:
             from .store.packets import load_reading
 
-            # a partial reading must not look complete to the gate (#615)
             reading = load_reading(store, args.reading)
-            extra = {**extra, "completeness": reading.get("completeness")}
-            if "audited" in (extra["completeness"] or {}) and extra.get("doubt") is None:
-                # the receipt says that the audit ran, so the gate must have its result (#879)
+            found = reading.get("completeness")
+            if extra.get("completeness") is None:
+                # a partial reading must not look complete to the gate (#615)
+                extra = {**extra, "completeness": found}
+            if "audited" in (found or {}) and extra.get("doubt") is None:
+                # the audit of this reading ran, so the gate must have its result, also when
+                # --completeness is given (#879)
                 if reading["document"] is None:
                     raise PacketError("an audited reading needs its document model")
                 model = json.loads(store.get("document@1", reading["document"]))
-                extra["doubt"] = model["doubt"]
+                extra = {**extra, "doubt": model["doubt"]}
         if args.reading is not None and extra.get("outline") is None and _has_passage(schema):
             from .store.packets import load_reading
 
