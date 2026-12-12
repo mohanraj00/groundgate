@@ -112,3 +112,10 @@ The runs measure the two readers of groundgate, before an outside reader joins t
 
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.
+
+## Release watch
+
+Each month [reader-releases.yml](../../.github/workflows/reader-releases.yml) compares the pins in
+[tracked.json](tracked.json) with the newest releases (`watch.py`). If a reader has a newer
+release, the workflow opens one issue for the month, or updates it. The issue gives the two
+versions, the release date and the licence, and it says if the licence text changed.
