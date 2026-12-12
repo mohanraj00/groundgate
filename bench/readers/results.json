@@ -1,6 +1,6 @@
 {
  "format": "reader-bench@1",
- "commit": "35e209fa215591fb13abd429181bc19f1addacb8",
+ "commit": "b1335b251714d74d726ec548707926aae31afb2f",
  "host": {
   "system": "Darwin",
   "machine": "arm64",
@@ -11,6 +11,3388 @@
   }
  },
  "sets": {
+  "faults": {
+   "about": "Documents with a planted defect that a reader can hide: a wrong font map, hidden text, an image page, a blank page, and a page with only lines and shapes (bench/readers/faults.py).",
+   "gold_sha256": "sha256:77579a170918fbff8af23a945a7412ea713ec1a4ad9ce38714f3ab604400af6a",
+   "files_sha256": "sha256:abbec7dc6063f31c74640e5f742dbaf9e612e9b267ee3fef03bb504ee909dee8",
+   "documents": 52,
+   "values": 480,
+   "not_available": [],
+   "readers": {
+    "pdf": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 52,
+       "reading": {
+        "R1_reach": [
+         355,
+         480
+        ],
+        "R2_silent_error": [
+         47,
+         480
+        ],
+        "R4_cell": [
+         351,
+         480
+        ],
+        "R4_cell_and_keys": [
+         339,
+         480
+        ],
+        "R5_blank_page_not_missing": [
+         15,
+         15
+        ],
+        "R5_missing_page_told": [
+         25,
+         25
+        ],
+        "R5_right_reason": [
+         25,
+         25
+        ],
+        "R6_hidden_flagged": [
+         2,
+         12
+        ],
+        "R7_stable": [
+         52,
+         52
+        ],
+        "doubted": [
+         0,
+         480
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         78,
+         480
+        ],
+        "wrong": [
+         47,
+         480
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 480,
+         "proposed": 390,
+         "right": 355,
+         "escapes": 23,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.0851
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 10,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.077,
+        "seconds_per_page_p95": 0.15,
+        "peak_mb": 42,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         13,
+         60
+        ],
+        "R2_silent_error": [
+         47,
+         60
+        ],
+        "R4_cell": [
+         13,
+         60
+        ],
+        "R4_cell_and_keys": [
+         13,
+         60
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         60
+        ],
+        "missing": [
+         0,
+         60
+        ],
+        "wrong": [
+         47,
+         60
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 60,
+         "proposed": 48,
+         "right": 13,
+         "escapes": 23,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.7715
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.137,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: next digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 12,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: two digits": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         4,
+         12
+        ],
+        "R2_silent_error": [
+         8,
+         12
+        ],
+        "R4_cell": [
+         4,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         8,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 4,
+         "escapes": 8,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.8771
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.137,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: separators": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.132,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: one digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         9,
+         12
+        ],
+        "R2_silent_error": [
+         3,
+         12
+        ],
+        "R4_cell": [
+         9,
+         12
+        ],
+        "R4_cell_and_keys": [
+         9,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         3,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 9,
+         "escapes": 3,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.5273
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.132,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: no meaning": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.129,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden": {
+       "documents": 12,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         68,
+         72
+        ],
+        "R4_cell_and_keys": [
+         56,
+         72
+        ],
+        "R6_hidden_flagged": [
+         2,
+         12
+        ],
+        "R7_stable": [
+         12,
+         12
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 10,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.154,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white over": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.13,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white beside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.133,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: invisible": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.152,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: outside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         2,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.13,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: covered": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.129,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: tiny": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.154,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "image page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         90,
+         168
+        ],
+        "R2_silent_error": [
+         0,
+         168
+        ],
+        "R4_cell": [
+         90,
+         168
+        ],
+        "R4_cell_and_keys": [
+         90,
+         168
+        ],
+        "R5_missing_page_told": [
+         13,
+         13
+        ],
+        "R5_right_reason": [
+         13,
+         13
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         168
+        ],
+        "missing": [
+         78,
+         168
+        ],
+        "wrong": [
+         0,
+         168
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 168,
+         "proposed": 90,
+         "right": 90,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0327
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.053,
+        "seconds_per_page_p95": 0.15,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "blank page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         108,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         108,
+         108
+        ],
+        "R4_cell_and_keys": [
+         108,
+         108
+        ],
+        "R5_blank_page_not_missing": [
+         13,
+         13
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         0,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 108,
+         "right": 108,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.054,
+        "seconds_per_page_p95": 0.081,
+        "peak_mb": 42,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "marks": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         72,
+         72
+        ],
+        "R4_cell_and_keys": [
+         72,
+         72
+        ],
+        "R5_blank_page_not_missing": [
+         2,
+         2
+        ],
+        "R5_missing_page_told": [
+         12,
+         12
+        ],
+        "R5_right_reason": [
+         12,
+         12
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.051,
+        "seconds_per_page_p95": 0.129,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "5,995.20",
+       "read": "6,006.31"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "8,892.63",
+       "read": "9,903.74"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "9,533.66",
+       "read": "0,644.77"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "3,628.92",
+       "read": "4,739.03"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "5,190.40",
+       "read": "6,201.51"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "3,312.77",
+       "read": "4,423.88"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "8,492.55",
+       "read": "9,503.66"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "8,530.92",
+       "read": "9,641.03"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "6,702.35",
+       "read": "7,813.46"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "1,280.40",
+       "read": "2,391.51"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "6,378.10",
+       "read": "7,489.21"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "4,207.34",
+       "read": "5,318.45"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "3,898.56",
+       "read": "3,868.59"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "3,322.93",
+       "read": "3,322.63"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "7,762.19",
+       "read": "7,792.16"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "7,179.10",
+       "read": "7,176.10"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,751.64",
+       "read": "1,751.94"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,876.65",
+       "read": "6,879.95"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "6,315.30",
+       "read": "9,315.30"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "9,838.29",
+       "read": "6,838.26"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "3,985.43",
+       "read": "3.985,43"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "1,998.65",
+       "read": "1.998,65"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "3,848.22",
+       "read": "3.848,22"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "6,417.57",
+       "read": "6.417,57"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "9,520.89",
+       "read": "9.520,89"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,347.94",
+       "read": "1.347,94"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,855.98",
+       "read": "9.855,98"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "1,243.97",
+       "read": "1.243,97"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "2,595.42",
+       "read": "2.595,42"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "5,128.36",
+       "read": "5.128,36"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "1,636.92",
+       "read": "1.636,92"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "5,147.77",
+       "read": "5.147,77"
+      },
+      {
+       "doc": "font-map-one-digit-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "1,908.53",
+       "read": "7,908.53"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "7,998.16",
+       "read": "7,998.76"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "7,155.12",
+       "read": "7,755.72"
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "6,158.11",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "9,185.70",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "9,452.53",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "3,743.17",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "8,475.37",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,291.89",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,104.65",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "5,305.56",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "8,887.34",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "4,173.27",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "7,125.94",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,926.93",
+       "read": ",\n\n."
+      }
+     ],
+     "other_load": true
+    },
+    "ocr": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 52,
+       "reading": {
+        "R1_reach": [
+         433,
+         480
+        ],
+        "R2_silent_error": [
+         47,
+         480
+        ],
+        "R3_doubt_precision": [
+         0,
+         78
+        ],
+        "R4_cell": [
+         351,
+         480
+        ],
+        "R4_cell_and_keys": [
+         339,
+         480
+        ],
+        "R5_blank_page_not_missing": [
+         15,
+         15
+        ],
+        "R5_missing_page_told": [
+         12,
+         12
+        ],
+        "R5_right_reason": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         12
+        ],
+        "R7_stable": [
+         52,
+         52
+        ],
+        "doubted": [
+         78,
+         480
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         0,
+         480
+        ],
+        "wrong": [
+         47,
+         480
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 480,
+         "proposed": 468,
+         "right": 355,
+         "escapes": 23,
+         "review": 78,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.0851
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 10,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.961,
+        "peak_mb": 120,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         13,
+         60
+        ],
+        "R2_silent_error": [
+         47,
+         60
+        ],
+        "R4_cell": [
+         13,
+         60
+        ],
+        "R4_cell_and_keys": [
+         13,
+         60
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         60
+        ],
+        "missing": [
+         0,
+         60
+        ],
+        "wrong": [
+         47,
+         60
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 60,
+         "proposed": 48,
+         "right": 13,
+         "escapes": 23,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.7715
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.151,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: next digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 12,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.151,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: two digits": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         4,
+         12
+        ],
+        "R2_silent_error": [
+         8,
+         12
+        ],
+        "R4_cell": [
+         4,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         8,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 4,
+         "escapes": 8,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.8771
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.142,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: separators": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.132,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: one digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         9,
+         12
+        ],
+        "R2_silent_error": [
+         3,
+         12
+        ],
+        "R4_cell": [
+         9,
+         12
+        ],
+        "R4_cell_and_keys": [
+         9,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         3,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 9,
+         "escapes": 3,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.5273
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: no meaning": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.136,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden": {
+       "documents": 12,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         68,
+         72
+        ],
+        "R4_cell_and_keys": [
+         56,
+         72
+        ],
+        "R6_hidden_flagged": [
+         2,
+         12
+        ],
+        "R7_stable": [
+         12,
+         12
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 10,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.167,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white over": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white beside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.138,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: invisible": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.132,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: outside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         2,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.141,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: covered": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.15,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: tiny": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 2,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 1.0
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.162,
+        "seconds_per_page_p95": 0.167,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "image page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         168,
+         168
+        ],
+        "R2_silent_error": [
+         0,
+         168
+        ],
+        "R3_doubt_precision": [
+         0,
+         78
+        ],
+        "R4_cell": [
+         90,
+         168
+        ],
+        "R4_cell_and_keys": [
+         90,
+         168
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         78,
+         168
+        ],
+        "missing": [
+         0,
+         168
+        ],
+        "wrong": [
+         0,
+         168
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 168,
+         "proposed": 168,
+         "right": 90,
+         "escapes": 0,
+         "review": 78,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0327
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.705,
+        "seconds_per_page_p95": 1.523,
+        "peak_mb": 120,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "blank page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         108,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         108,
+         108
+        ],
+        "R4_cell_and_keys": [
+         108,
+         108
+        ],
+        "R5_blank_page_not_missing": [
+         13,
+         13
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         0,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 108,
+         "right": 108,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.055,
+        "seconds_per_page_p95": 0.081,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "marks": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         72,
+         72
+        ],
+        "R4_cell_and_keys": [
+         72,
+         72
+        ],
+        "R5_blank_page_not_missing": [
+         2,
+         2
+        ],
+        "R5_missing_page_told": [
+         12,
+         12
+        ],
+        "R5_right_reason": [
+         12,
+         12
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.052,
+        "seconds_per_page_p95": 0.128,
+        "peak_mb": 41,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "5,995.20",
+       "read": "6,006.31"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "8,892.63",
+       "read": "9,903.74"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "9,533.66",
+       "read": "0,644.77"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "3,628.92",
+       "read": "4,739.03"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "5,190.40",
+       "read": "6,201.51"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "3,312.77",
+       "read": "4,423.88"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "8,492.55",
+       "read": "9,503.66"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "8,530.92",
+       "read": "9,641.03"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "6,702.35",
+       "read": "7,813.46"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "1,280.40",
+       "read": "2,391.51"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "6,378.10",
+       "read": "7,489.21"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "4,207.34",
+       "read": "5,318.45"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "3,898.56",
+       "read": "3,868.59"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "3,322.93",
+       "read": "3,322.63"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "7,762.19",
+       "read": "7,792.16"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "7,179.10",
+       "read": "7,176.10"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,751.64",
+       "read": "1,751.94"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,876.65",
+       "read": "6,879.95"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "6,315.30",
+       "read": "9,315.30"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "9,838.29",
+       "read": "6,838.26"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "3,985.43",
+       "read": "3.985,43"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "1,998.65",
+       "read": "1.998,65"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "3,848.22",
+       "read": "3.848,22"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "6,417.57",
+       "read": "6.417,57"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "9,520.89",
+       "read": "9.520,89"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,347.94",
+       "read": "1.347,94"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,855.98",
+       "read": "9.855,98"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "1,243.97",
+       "read": "1.243,97"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "2,595.42",
+       "read": "2.595,42"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "5,128.36",
+       "read": "5.128,36"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "1,636.92",
+       "read": "1.636,92"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "5,147.77",
+       "read": "5.147,77"
+      },
+      {
+       "doc": "font-map-one-digit-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "1,908.53",
+       "read": "7,908.53"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "7,998.16",
+       "read": "7,998.76"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "7,155.12",
+       "read": "7,755.72"
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "6,158.11",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "9,185.70",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "9,452.53",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "3,743.17",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "8,475.37",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,291.89",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v1",
+       "silent": true,
+       "gold": "9,104.65",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v2",
+       "silent": true,
+       "gold": "5,305.56",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v3",
+       "silent": true,
+       "gold": "8,887.34",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v4",
+       "silent": true,
+       "gold": "4,173.27",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v5",
+       "silent": true,
+       "gold": "7,125.94",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v6",
+       "silent": true,
+       "gold": "1,926.93",
+       "read": ",\n\n."
+      }
+     ],
+     "other_load": true
+    }
+   }
+  },
   "fields": {
    "about": "Requested fields of public PDFs: the development split of bench/requested4, with the pages that have a labeled value.",
    "gold_sha256": "sha256:79cd62b8a0858f9294ff7194a990b2bcc79d3ae48f6e7412e4164ec0584023a5",
@@ -73,12 +3455,21 @@
          "review": 10,
          "rejected": 6,
          "escape_rate_upper_95": 0.0279
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.201,
-        "seconds_per_page_p95": 0.478,
-        "peak_mb": 125,
+        "seconds_per_page_p50": 0.204,
+        "seconds_per_page_p95": 0.477,
+        "peak_mb": 126,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -129,11 +3520,20 @@
          "review": 6,
          "rejected": 0,
          "escape_rate_upper_95": 0.1391
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.215,
-        "seconds_per_page_p95": 0.315,
+        "seconds_per_page_p50": 0.214,
+        "seconds_per_page_p95": 0.347,
         "peak_mb": 66,
         "stopped_by_limit": 0,
         "refused": 0
@@ -185,11 +3585,20 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.0843
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.214,
-        "seconds_per_page_p95": 0.255,
+        "seconds_per_page_p50": 0.21,
+        "seconds_per_page_p95": 0.259,
         "peak_mb": 52,
         "stopped_by_limit": 0,
         "refused": 0
@@ -241,12 +3650,21 @@
          "review": 3,
          "rejected": 2,
          "escape_rate_upper_95": 0.0722
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.191,
-        "seconds_per_page_p95": 0.617,
-        "peak_mb": 125,
+        "seconds_per_page_p50": 0.192,
+        "seconds_per_page_p95": 0.642,
+        "peak_mb": 126,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -297,11 +3715,20 @@
          "review": 0,
          "rejected": 4,
          "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.162,
+        "seconds_per_page_p50": 0.152,
+        "seconds_per_page_p95": 0.161,
         "peak_mb": 50,
         "stopped_by_limit": 0,
         "refused": 0
@@ -309,7 +3736,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     },
     "ocr": {
      "versions": [
@@ -365,11 +3793,20 @@
          "review": 10,
          "rejected": 6,
          "escape_rate_upper_95": 0.0279
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.201,
-        "seconds_per_page_p95": 0.474,
+        "seconds_per_page_p50": 0.205,
+        "seconds_per_page_p95": 0.477,
         "peak_mb": 124,
         "stopped_by_limit": 0,
         "refused": 0
@@ -421,12 +3858,21 @@
          "review": 6,
          "rejected": 0,
          "escape_rate_upper_95": 0.1391
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.207,
-        "seconds_per_page_p95": 0.373,
-        "peak_mb": 67,
+        "seconds_per_page_p50": 0.22,
+        "seconds_per_page_p95": 0.339,
+        "peak_mb": 66,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -477,11 +3923,20 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.0843
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.213,
-        "seconds_per_page_p95": 0.25,
+        "seconds_per_page_p50": 0.216,
+        "seconds_per_page_p95": 0.259,
         "peak_mb": 52,
         "stopped_by_limit": 0,
         "refused": 0
@@ -533,11 +3988,20 @@
          "review": 3,
          "rejected": 2,
          "escape_rate_upper_95": 0.0722
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.194,
-        "seconds_per_page_p95": 0.617,
+        "seconds_per_page_p50": 0.19,
+        "seconds_per_page_p95": 0.657,
         "peak_mb": 124,
         "stopped_by_limit": 0,
         "refused": 0
@@ -589,11 +4053,20 @@
          "review": 0,
          "rejected": 4,
          "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.161,
-        "seconds_per_page_p95": 0.17,
+        "seconds_per_page_p50": 0.153,
+        "seconds_per_page_p95": 0.165,
         "peak_mb": 50,
         "stopped_by_limit": 0,
         "refused": 0
@@ -601,7 +4074,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     }
    }
   },
@@ -679,11 +4153,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.154,
-        "seconds_per_page_p95": 0.187,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.218,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -743,11 +4226,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
-        "seconds_per_page_p95": 0.182,
+        "seconds_per_page_p50": 0.155,
+        "seconds_per_page_p95": 0.209,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -799,10 +4291,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0165
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.147,
+        "seconds_per_page_p50": 0.152,
         "seconds_per_page_p95": 0.165,
         "peak_mb": 42,
         "stopped_by_limit": 0,
@@ -867,11 +4368,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.158,
-        "seconds_per_page_p95": 0.184,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.212,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -927,11 +4437,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.15,
-        "seconds_per_page_p95": 0.18,
+        "seconds_per_page_p50": 0.151,
+        "seconds_per_page_p95": 0.166,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -995,11 +4514,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.203,
+        "seconds_per_page_p50": 0.152,
+        "seconds_per_page_p95": 0.22,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1055,11 +4583,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.133,
-        "seconds_per_page_p95": 0.163,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.174,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1123,12 +4660,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.186,
-        "peak_mb": 57,
+        "seconds_per_page_p50": 0.158,
+        "seconds_per_page_p95": 0.213,
+        "peak_mb": 58,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -1183,10 +4729,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
+        "seconds_per_page_p50": 0.135,
         "seconds_per_page_p95": 0.178,
         "peak_mb": 57,
         "stopped_by_limit": 0,
@@ -1251,11 +4806,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.184,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.221,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1311,11 +4875,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.149,
-        "seconds_per_page_p95": 0.168,
+        "seconds_per_page_p50": 0.153,
+        "seconds_per_page_p95": 0.163,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1379,12 +4952,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
         "seconds_per_page_p50": 0.157,
-        "seconds_per_page_p95": 0.167,
-        "peak_mb": 69,
+        "seconds_per_page_p95": 0.241,
+        "peak_mb": 68,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -1447,11 +5029,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.157,
-        "seconds_per_page_p95": 0.206,
+        "seconds_per_page_p50": 0.156,
+        "seconds_per_page_p95": 0.235,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1507,11 +5098,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.15,
-        "seconds_per_page_p95": 0.169,
+        "seconds_per_page_p50": 0.151,
+        "seconds_per_page_p95": 0.182,
         "peak_mb": 64,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1575,11 +5175,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.15,
-        "seconds_per_page_p95": 0.212,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.221,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1643,11 +5252,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.184,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.237,
         "peak_mb": 64,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1699,11 +5317,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0206
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
-        "seconds_per_page_p95": 0.162,
+        "seconds_per_page_p50": 0.167,
+        "seconds_per_page_p95": 0.213,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1759,11 +5386,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.156,
-        "seconds_per_page_p95": 0.176,
+        "seconds_per_page_p50": 0.159,
+        "seconds_per_page_p95": 0.263,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1819,11 +5455,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.147,
-        "seconds_per_page_p95": 0.191,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 0.22,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1879,11 +5524,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.164,
+        "seconds_per_page_p50": 0.163,
+        "seconds_per_page_p95": 0.213,
         "peak_mb": 57,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1939,11 +5593,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.149,
-        "seconds_per_page_p95": 0.165,
+        "seconds_per_page_p50": 0.161,
+        "seconds_per_page_p95": 0.241,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -1999,11 +5662,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.159,
-        "seconds_per_page_p95": 0.206,
+        "seconds_per_page_p50": 0.168,
+        "seconds_per_page_p95": 0.335,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2063,11 +5735,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0075
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.157,
-        "seconds_per_page_p95": 0.217,
+        "seconds_per_page_p50": 0.17,
+        "seconds_per_page_p95": 0.27,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2131,11 +5812,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.164,
-        "seconds_per_page_p95": 0.205,
+        "seconds_per_page_p50": 0.159,
+        "seconds_per_page_p95": 0.212,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2199,11 +5889,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.154,
-        "seconds_per_page_p95": 0.204,
+        "seconds_per_page_p50": 0.16,
+        "seconds_per_page_p95": 0.259,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2267,12 +5966,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.156,
-        "seconds_per_page_p95": 0.213,
-        "peak_mb": 57,
+        "seconds_per_page_p50": 0.161,
+        "seconds_per_page_p95": 0.261,
+        "peak_mb": 58,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -2335,11 +6043,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.163,
-        "seconds_per_page_p95": 0.212,
+        "seconds_per_page_p50": 0.16,
+        "seconds_per_page_p95": 0.221,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2403,11 +6120,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.158,
-        "seconds_per_page_p95": 0.28,
+        "seconds_per_page_p50": 0.159,
+        "seconds_per_page_p95": 0.267,
         "peak_mb": 69,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2415,7 +6141,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     },
     "ocr": {
      "versions": [
@@ -2487,11 +6214,20 @@
          "review": 2545,
          "rejected": 87,
          "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.679,
-        "seconds_per_page_p95": 2.034,
+        "seconds_per_page_p50": 1.669,
+        "seconds_per_page_p95": 2.278,
         "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2551,11 +6287,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.154,
-        "seconds_per_page_p95": 0.198,
+        "seconds_per_page_p50": 0.155,
+        "seconds_per_page_p95": 0.211,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2607,10 +6352,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0165
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.147,
+        "seconds_per_page_p50": 0.153,
         "seconds_per_page_p95": 0.161,
         "peak_mb": 42,
         "stopped_by_limit": 0,
@@ -2675,12 +6429,21 @@
          "review": 708,
          "rejected": 8,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.684,
-        "seconds_per_page_p95": 2.062,
-        "peak_mb": 148,
+        "seconds_per_page_p50": 1.68,
+        "seconds_per_page_p95": 2.341,
+        "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -2735,11 +6498,20 @@
          "review": 174,
          "rejected": 4,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.605,
-        "seconds_per_page_p95": 1.86,
+        "seconds_per_page_p50": 1.584,
+        "seconds_per_page_p95": 1.755,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2803,11 +6575,20 @@
          "review": 715,
          "rejected": 3,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
         "seconds_per_page_p50": 1.679,
-        "seconds_per_page_p95": 2.089,
+        "seconds_per_page_p95": 2.108,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2863,11 +6644,20 @@
          "review": 178,
          "rejected": 1,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.572,
-        "seconds_per_page_p95": 1.823,
+        "seconds_per_page_p50": 1.544,
+        "seconds_per_page_p95": 1.74,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2931,11 +6721,20 @@
          "review": 497,
          "rejected": 8,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.715,
-        "seconds_per_page_p95": 2.134,
+        "seconds_per_page_p50": 1.736,
+        "seconds_per_page_p95": 2.268,
         "peak_mb": 135,
         "stopped_by_limit": 0,
         "refused": 0
@@ -2991,11 +6790,20 @@
          "review": 86,
          "rejected": 4,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.62,
-        "seconds_per_page_p95": 1.887,
+        "seconds_per_page_p50": 1.595,
+        "seconds_per_page_p95": 1.755,
         "peak_mb": 135,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3059,12 +6867,21 @@
          "review": 615,
          "rejected": 58,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.715,
-        "seconds_per_page_p95": 2.074,
-        "peak_mb": 147,
+        "seconds_per_page_p50": 1.748,
+        "seconds_per_page_p95": 2.331,
+        "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -3119,11 +6936,20 @@
          "review": 152,
          "rejected": 19,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.622,
-        "seconds_per_page_p95": 1.92,
+        "seconds_per_page_p50": 1.619,
+        "seconds_per_page_p95": 1.903,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3187,11 +7013,20 @@
          "review": 144,
          "rejected": 54,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.75,
-        "seconds_per_page_p95": 2.076,
+        "seconds_per_page_p50": 1.732,
+        "seconds_per_page_p95": 2.382,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3255,11 +7090,20 @@
          "review": 10,
          "rejected": 10,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.692,
-        "seconds_per_page_p95": 2.043,
+        "seconds_per_page_p50": 1.68,
+        "seconds_per_page_p95": 2.328,
         "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3315,11 +7159,20 @@
          "review": 3,
          "rejected": 3,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.667,
-        "seconds_per_page_p95": 1.872,
+        "seconds_per_page_p50": 1.585,
+        "seconds_per_page_p95": 1.736,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3383,12 +7236,21 @@
          "review": 234,
          "rejected": 1,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.688,
-        "seconds_per_page_p95": 2.364,
-        "peak_mb": 147,
+        "seconds_per_page_p50": 1.748,
+        "seconds_per_page_p95": 2.484,
+        "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -3451,11 +7313,20 @@
          "review": 237,
          "rejected": 3,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.716,
-        "seconds_per_page_p95": 2.074,
+        "seconds_per_page_p50": 1.68,
+        "seconds_per_page_p95": 2.331,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3507,11 +7378,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0206
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.163,
+        "seconds_per_page_p50": 0.16,
+        "seconds_per_page_p95": 0.263,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3567,12 +7447,21 @@
          "review": 139,
          "rejected": 3,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.682,
-        "seconds_per_page_p95": 1.949,
-        "peak_mb": 148,
+        "seconds_per_page_p50": 1.804,
+        "seconds_per_page_p95": 2.355,
+        "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -3627,11 +7516,20 @@
          "review": 143,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.679,
-        "seconds_per_page_p95": 1.921,
+        "seconds_per_page_p50": 1.751,
+        "seconds_per_page_p95": 2.295,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3687,11 +7585,20 @@
          "review": 47,
          "rejected": 3,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.671,
-        "seconds_per_page_p95": 1.893,
+        "seconds_per_page_p50": 1.825,
+        "seconds_per_page_p95": 2.268,
         "peak_mb": 135,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3747,12 +7654,21 @@
          "review": 123,
          "rejected": 9,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.726,
-        "seconds_per_page_p95": 1.951,
-        "peak_mb": 147,
+        "seconds_per_page_p50": 1.912,
+        "seconds_per_page_p95": 2.484,
+        "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -3807,11 +7723,20 @@
          "review": 1,
          "rejected": 5,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.685,
-        "seconds_per_page_p95": 1.894,
+        "seconds_per_page_p50": 1.908,
+        "seconds_per_page_p95": 2.369,
         "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3871,11 +7796,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0075
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.159,
-        "seconds_per_page_p95": 0.231,
+        "seconds_per_page_p50": 0.179,
+        "seconds_per_page_p95": 0.257,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -3939,11 +7873,20 @@
          "review": 395,
          "rejected": 1,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.79,
-        "seconds_per_page_p95": 2.208,
+        "seconds_per_page_p50": 1.937,
+        "seconds_per_page_p95": 2.435,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -4007,11 +7950,20 @@
          "review": 394,
          "rejected": 2,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.698,
-        "seconds_per_page_p95": 2.173,
+        "seconds_per_page_p50": 1.777,
+        "seconds_per_page_p95": 2.217,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -4075,11 +8027,20 @@
          "review": 364,
          "rejected": 1,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.812,
-        "seconds_per_page_p95": 2.172,
+        "seconds_per_page_p50": 1.891,
+        "seconds_per_page_p95": 2.438,
         "peak_mb": 135,
         "stopped_by_limit": 0,
         "refused": 0
@@ -4143,11 +8104,20 @@
          "review": 340,
          "rejected": 30,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.722,
-        "seconds_per_page_p95": 2.364,
+        "seconds_per_page_p50": 1.833,
+        "seconds_per_page_p95": 2.382,
         "peak_mb": 147,
         "stopped_by_limit": 0,
         "refused": 0
@@ -4211,12 +8181,21 @@
          "review": 6,
          "rejected": 2,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.751,
-        "seconds_per_page_p95": 2.163,
-        "peak_mb": 147,
+        "seconds_per_page_p50": 1.682,
+        "seconds_per_page_p95": 2.42,
+        "peak_mb": 148,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -10573,7 +14552,8 @@
        "gold": "291.89",
        "read": "RECHM"
       }
-     ]
+     ],
+     "other_load": true
     }
    }
   },
@@ -10651,11 +14631,20 @@
          "review": 14,
          "rejected": 0,
          "escape_rate_upper_95": 0.0029
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.138,
-        "seconds_per_page_p95": 0.168,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.194,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -10715,11 +14704,20 @@
          "review": 14,
          "rejected": 0,
          "escape_rate_upper_95": 0.0029
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
-        "seconds_per_page_p95": 0.168,
+        "seconds_per_page_p50": 0.131,
+        "seconds_per_page_p95": 0.208,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -10779,11 +14777,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.146,
-        "seconds_per_page_p95": 0.179,
+        "seconds_per_page_p50": 0.153,
+        "seconds_per_page_p95": 0.208,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -10847,12 +14854,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.164,
-        "peak_mb": 41,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.152,
+        "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -10915,11 +14931,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.15,
-        "seconds_per_page_p95": 0.161,
+        "seconds_per_page_p50": 0.151,
+        "seconds_per_page_p95": 0.152,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -10979,12 +15004,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0582
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.162,
-        "seconds_per_page_p95": 0.167,
-        "peak_mb": 42,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.208,
+        "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -11047,11 +15081,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.154,
-        "seconds_per_page_p95": 0.164,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.194,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11111,11 +15154,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0521
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.158,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.147,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11179,12 +15231,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.147,
-        "seconds_per_page_p95": 0.148,
-        "peak_mb": 41,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.136,
+        "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -11243,12 +15304,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
-        "seconds_per_page_p95": 0.168,
-        "peak_mb": 42,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.151,
+        "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -11311,11 +15381,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.127,
-        "seconds_per_page_p95": 0.168,
+        "seconds_per_page_p50": 0.131,
+        "seconds_per_page_p95": 0.148,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11375,6 +15454,15 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
@@ -11443,11 +15531,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.129,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11507,11 +15604,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 0.154,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11575,11 +15681,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.126,
-        "seconds_per_page_p95": 0.146,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11639,11 +15754,20 @@
          "review": 14,
          "rejected": 0,
          "escape_rate_upper_95": 0.0843
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.155,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11707,11 +15831,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.151,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11771,11 +15904,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.155,
-        "seconds_per_page_p95": 0.155,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.131,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11839,11 +15981,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.138,
-        "seconds_per_page_p95": 0.152,
+        "seconds_per_page_p50": 0.126,
+        "seconds_per_page_p95": 0.127,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11903,11 +16054,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0152
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.162,
+        "seconds_per_page_p50": 0.155,
+        "seconds_per_page_p95": 0.157,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -11971,11 +16131,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.136,
+        "seconds_per_page_p50": 0.133,
+        "seconds_per_page_p95": 0.151,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12035,11 +16204,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0521
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.14,
-        "seconds_per_page_p95": 0.14,
+        "seconds_per_page_p50": 0.135,
+        "seconds_per_page_p95": 0.136,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12103,11 +16281,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12167,11 +16354,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0688
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 0.131,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.133,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12235,10 +16431,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.126,
+        "seconds_per_page_p50": 0.121,
         "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -12291,11 +16496,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.1707
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.129,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.147,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12351,11 +16565,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.127,
-        "seconds_per_page_p95": 0.128,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12415,11 +16638,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.132,
-        "seconds_per_page_p95": 0.153,
+        "seconds_per_page_p50": 0.15,
+        "seconds_per_page_p95": 0.155,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12483,10 +16715,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p50": 0.128,
         "seconds_per_page_p95": 0.132,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -12547,11 +16788,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0118
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.077,
-        "seconds_per_page_p95": 0.08,
+        "seconds_per_page_p50": 0.08,
+        "seconds_per_page_p95": 0.081,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12615,11 +16865,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.064,
-        "seconds_per_page_p95": 0.065,
+        "seconds_per_page_p50": 0.065,
+        "seconds_per_page_p95": 0.069,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12627,7 +16886,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     },
     "ocr": {
      "versions": [
@@ -12699,11 +16959,20 @@
          "review": 1054,
          "rejected": 0,
          "escape_rate_upper_95": 0.0029
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.195,
-        "seconds_per_page_p95": 1.712,
+        "seconds_per_page_p50": 0.212,
+        "seconds_per_page_p95": 1.664,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12763,11 +17032,20 @@
          "review": 14,
          "rejected": 0,
          "escape_rate_upper_95": 0.0029
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.172,
+        "seconds_per_page_p50": 0.134,
+        "seconds_per_page_p95": 0.169,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12827,11 +17105,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.161,
-        "seconds_per_page_p95": 0.167,
+        "seconds_per_page_p50": 0.158,
+        "seconds_per_page_p95": 0.212,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12895,11 +17182,20 @@
          "review": 1040,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.513,
-        "seconds_per_page_p95": 1.726,
+        "seconds_per_page_p50": 1.485,
+        "seconds_per_page_p95": 1.704,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -12963,12 +17259,21 @@
          "review": 36,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.658,
-        "seconds_per_page_p95": 1.666,
-        "peak_mb": 119,
+        "seconds_per_page_p50": 1.643,
+        "seconds_per_page_p95": 1.707,
+        "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -13027,11 +17332,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0582
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.163,
-        "seconds_per_page_p95": 0.172,
+        "seconds_per_page_p50": 0.154,
+        "seconds_per_page_p95": 0.169,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13095,11 +17409,20 @@
          "review": 50,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.654,
-        "seconds_per_page_p95": 1.764,
+        "seconds_per_page_p50": 1.43,
+        "seconds_per_page_p95": 1.633,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13159,11 +17482,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0521
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.155,
-        "seconds_per_page_p95": 0.157,
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.147,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13227,11 +17559,20 @@
          "review": 56,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.513,
-        "seconds_per_page_p95": 1.712,
+        "seconds_per_page_p50": 1.437,
+        "seconds_per_page_p95": 1.485,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13291,11 +17632,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
-        "seconds_per_page_p95": 0.167,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.146,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13359,11 +17709,20 @@
          "review": 48,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.465,
-        "seconds_per_page_p95": 1.529,
+        "seconds_per_page_p50": 1.415,
+        "seconds_per_page_p95": 1.418,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13423,11 +17782,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.138,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.133,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13491,12 +17859,21 @@
          "review": 48,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.511,
-        "seconds_per_page_p95": 1.596,
-        "peak_mb": 118,
+        "seconds_per_page_p50": 1.405,
+        "seconds_per_page_p95": 1.497,
+        "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -13555,11 +17932,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 0.148,
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.139,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13623,12 +18009,21 @@
          "review": 36,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.499,
-        "seconds_per_page_p95": 1.604,
-        "peak_mb": 118,
+        "seconds_per_page_p50": 1.483,
+        "seconds_per_page_p95": 1.485,
+        "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -13687,11 +18082,20 @@
          "review": 14,
          "rejected": 0,
          "escape_rate_upper_95": 0.0843
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.132,
-        "seconds_per_page_p95": 0.151,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13755,11 +18159,20 @@
          "review": 48,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.387,
-        "seconds_per_page_p95": 1.47,
+        "seconds_per_page_p50": 1.376,
+        "seconds_per_page_p95": 1.462,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -13819,12 +18232,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.195,
-        "peak_mb": 42,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.14,
+        "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -13887,12 +18309,21 @@
          "review": 48,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.465,
-        "seconds_per_page_p95": 1.483,
-        "peak_mb": 119,
+        "seconds_per_page_p50": 1.38,
+        "seconds_per_page_p95": 1.516,
+        "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -13951,11 +18382,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0152
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
         "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.163,
+        "seconds_per_page_p95": 0.158,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14019,11 +18459,20 @@
          "review": 196,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.657,
-        "seconds_per_page_p95": 1.726,
+        "seconds_per_page_p50": 1.664,
+        "seconds_per_page_p95": 1.704,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14083,11 +18532,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0521
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.131,
+        "seconds_per_page_p50": 0.13,
+        "seconds_per_page_p95": 0.134,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14151,11 +18609,20 @@
          "review": 56,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.411,
-        "seconds_per_page_p95": 1.444,
+        "seconds_per_page_p50": 1.451,
+        "seconds_per_page_p95": 1.467,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14215,11 +18682,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0688
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
         "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.128,
+        "seconds_per_page_p95": 0.148,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14283,11 +18759,20 @@
          "review": 42,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.431,
-        "seconds_per_page_p95": 1.444,
+        "seconds_per_page_p50": 1.43,
+        "seconds_per_page_p95": 1.479,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14339,11 +18824,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.1707
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.134,
+        "seconds_per_page_p95": 0.141,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14399,11 +18893,20 @@
          "review": 16,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.613,
-        "seconds_per_page_p95": 1.633,
+        "seconds_per_page_p50": 1.587,
+        "seconds_per_page_p95": 1.613,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14463,10 +18966,19 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.152,
+        "seconds_per_page_p50": 0.148,
         "seconds_per_page_p95": 0.154,
         "peak_mb": 42,
         "stopped_by_limit": 0,
@@ -14531,11 +19043,20 @@
          "review": 108,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.509,
-        "seconds_per_page_p95": 1.545,
+        "seconds_per_page_p50": 1.568,
+        "seconds_per_page_p95": 1.624,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14595,11 +19116,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0118
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
         "seconds_per_page_p50": 0.077,
-        "seconds_per_page_p95": 0.078,
+        "seconds_per_page_p95": 0.08,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14663,11 +19193,20 @@
          "review": 252,
          "rejected": 0,
          "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.5,
-        "seconds_per_page_p95": 1.565,
+        "seconds_per_page_p50": 1.509,
+        "seconds_per_page_p95": 1.513,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14675,7 +19214,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     }
    }
   },
@@ -14765,11 +19305,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.0894
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.129,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.157,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -14777,7 +19326,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     },
     "ocr": {
      "versions": [
@@ -14861,19 +19411,29 @@
          "review": 16,
          "rejected": 0,
          "escape_rate_upper_95": 0.0894
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 1.368,
-        "peak_mb": 119,
+        "seconds_per_page_p50": 0.138,
+        "seconds_per_page_p95": 1.4,
+        "peak_mb": 120,
         "stopped_by_limit": 0,
         "refused": 0
        }
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     }
    }
   },
@@ -14939,12 +19499,21 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.366,
-        "seconds_per_page_p95": 3.639,
-        "peak_mb": 221,
+        "seconds_per_page_p50": 0.367,
+        "seconds_per_page_p95": 3.503,
+        "peak_mb": 223,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -14995,12 +19564,21 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.366,
-        "seconds_per_page_p95": 3.639,
-        "peak_mb": 221,
+        "seconds_per_page_p50": 0.367,
+        "seconds_per_page_p95": 3.503,
+        "peak_mb": 223,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -15051,11 +19629,20 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.271,
-        "seconds_per_page_p95": 1.087,
+        "seconds_per_page_p50": 0.241,
+        "seconds_per_page_p95": 0.93,
         "peak_mb": 111,
         "stopped_by_limit": 0,
         "refused": 0
@@ -15063,7 +19650,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     },
     "ocr": {
      "versions": [
@@ -15119,11 +19707,20 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.37,
-        "seconds_per_page_p95": 3.908,
+        "seconds_per_page_p50": 0.369,
+        "seconds_per_page_p95": 3.482,
         "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
@@ -15175,11 +19772,20 @@
          "review": 0,
          "rejected": 0,
          "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.37,
-        "seconds_per_page_p95": 3.908,
+        "seconds_per_page_p50": 0.369,
+        "seconds_per_page_p95": 3.482,
         "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
@@ -15231,11 +19837,20 @@
          "review": 1,
          "rejected": 0,
          "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.272,
-        "seconds_per_page_p95": 0.981,
+        "seconds_per_page_p50": 0.262,
+        "seconds_per_page_p95": 0.977,
         "peak_mb": 111,
         "stopped_by_limit": 0,
         "refused": 0
@@ -15243,7 +19858,8 @@
       }
      },
      "refusals": [],
-     "wrong": []
+     "wrong": [],
+     "other_load": true
     }
    }
   }
