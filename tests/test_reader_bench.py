@@ -148,6 +148,9 @@ def test_a_lost_sign_is_a_wrong_value() -> None:
     found = counts(raw(lost))
     assert found["R1_reach"] == [1, 2]
     assert found["R2_silent_error"] == [1, 2]
+    no_box = {**DOC, "values": [{**v, "boxes": []} for v in DOC["values"]]}
+    assert counts(raw(), no_box)["R1_reach"] == [2, 2]
+    assert counts(raw(lost), no_box)["R1_reach"] == [1, 2]
 
 
 def test_a_value_at_another_place_is_not_reached() -> None:

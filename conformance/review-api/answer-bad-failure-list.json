@@ -1,0 +1,16 @@
+{
+ "name": "answer-bad-failure-list",
+ "kind": "answer",
+ "description": "A cause that is a list.",
+ "blind": false,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "not_in_document",
+  "failure": [
+   "character"
+  ]
+ },
+ "expected": {
+  "error": "bad_request"
+ }
+}

@@ -146,12 +146,12 @@ def value_of(reading: Reading, gold: Json) -> Json:
 
     ``silent`` is true when the text at the place is wrong and no word of it is in doubt."""
     page, boxes = gold["page"], gold["boxes"]
-    found = reading.find(gold["text"], page)
+    found = [s for s in reading.find(gold["text"], page) if _same_sign(reading, s, gold)]
     if not boxes:  # the label names only the page
         return {"state": "right" if found else "unplaced", "span": found[0] if found else None}
     for span in found:
         for box in boxes:
-            if reading.covers(*span, page, box) >= OVERLAP and _same_sign(reading, span, gold):
+            if reading.covers(*span, page, box) >= OVERLAP:
                 area = sum(_area(b) for b in reading.boxes(*span, page)) / _area(box)
                 return {"state": "right", "span": span, "box_area": round(area, 2)}
     spans = [s for s in (reading.at(page, box) for box in boxes) if s is not None]

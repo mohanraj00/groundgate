@@ -184,6 +184,22 @@ each packet.
   order of the statements. Such an answer has the verdict `confirm`. In each other answer,
   `statements` is null. `nodes` is for structure, and it is null.
 - `reason_seen`, `keys`, `ms` and `time` are for the measures. The resolution never reads them.
+- `failure` is the cause of a wrong value (#881). It is optional, and a writer can leave it out.
+  The resolution never reads it, and `groundgate report --store` counts it.
+
+| `failure` | The cause |
+|---|---|
+| `character` | The reading has a wrong character. |
+| `table_structure` | The reading puts a cell in the wrong row, column or heading. |
+| `reading_order` | The reading has the text in the wrong order. |
+| `missing_region` | The reading does not have a part of the page. |
+| `hidden_text` | The reading has text that a person cannot see. |
+| `place` | The value is right, and its place is wrong. |
+| `extractor` | The reading is right, and the extractor gave a wrong value. |
+
+Only `choose`, `correct`, `adjust_span`, `not_in_document` and `wrong` take a cause, because
+`confirm` and `unsure` change no value. A label takes none: its reviewer saw no value (§5.5), or
+the question is about the field only (section 11).
 
 `answer@2` is `answer@1` with the verdict `wrong` and the member `field_keys` (#406). A calibrate
 label uses it (section 11). `field_keys` is the list of the keys of the field that the value
@@ -508,7 +524,7 @@ These rules come from the bench label pages, where I measured what works.
 - **Conflicts side by side.** Each choice shows its value and its span. One key picks one.
 - **One key for each answer.** `y` confirm, `1` to `9` choose, `x` not in the document, `u`
   unsure. `n` opens the choices and the selection, and `s` starts a selection. `r` shows the
-  reason. The arrow keys go back and forward.
+  reason. `f` gives the next cause of a wrong value (§5.3). The arrow keys go back and forward.
 - **A correction is a selection.** The page reads the selected number with the core reader and
   shows the value in full. The person can type the value instead, and the gate then checks it
   against the span. Before the page saves, it compares the value with the scale words above the
