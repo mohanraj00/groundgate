@@ -5,6 +5,10 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `groundgate recheck` and `groundgate.store.recheck.recheck()` admit the candidates of an old packet
+  again on a new capture of the source. The `recheck@1` report gives each old admitted fact one
+  outcome: `same`, `moved`, `changed_decision`, `ambiguous`, `lost` or `not_checked`. No receipt and
+  no decision changes. `examples/recheck` has two editions of a fee schedule (#874).
 - The koodam Agent example and its seam test pin koodam `v0.7.3` (commit 9eb81c8) in place of
   `v0.7.0`, with the chart and controller image digests of that release. The API stays
   `core.koodam.dev/v1beta1`. No code in `src/` changes.
@@ -21,6 +25,12 @@ spec version, and receipts name the spec version they were decided under.
 - `docs/concepts.md` explains the flow from a document to a value that an app can store, with one
   made-up document through each step. `CONTEXT.md` has eight new terms, and `tests/test_docs.py`
   runs the code of the page with no API key and no network (#872). No code in `src/` changes.
+- A review answer can name the cause of a wrong value in the optional member `failure`:
+  `character`, `table_structure`, `reading_order`, `missing_region`, `hidden_text`, `place` or
+  `extractor`. The key `f` gives it on the page of `review serve`, and the review API takes it in
+  `POST /v1/answers`. `groundgate report --store` counts the causes of a packet. `answer@1` and
+  `answer@2` stay valid without the member, and no decision and no resolution reads it.
+  `docs/howto/review.md` says how to make a synthetic twin of a failure (#881).
 - `bench/readers` gives the same documents to each reader and scores each reading with the same
   metrics: reach, silent errors, doubt, table cells, completeness, hidden text, stability and
   cost, and the decisions of the gate on it. The first run has the PDF reader and the OCR reader
