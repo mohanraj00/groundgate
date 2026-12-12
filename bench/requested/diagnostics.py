@@ -13,6 +13,7 @@ import math
 import os
 import re
 import selectors
+import signal
 import subprocess
 import time
 import unicodedata
@@ -1194,6 +1195,24 @@ class DiagnosticSession:
         return output
 
 
+def _end_worker(proc: subprocess.Popen[bytes]) -> None:
+    """Kill the worker's process group, allowing for a worker that ended first.
+
+    The poll() above and the signal here are two calls, and the worker can end between them.
+    macOS then answers EPERM for a group whose only process has gone (#897). An error is still
+    raised while the worker runs, so a live worker is never left behind.
+    """
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        return
+    except PermissionError:
+        if proc.poll() is None:
+            raise
+        return
+    proc.wait()
+
+
 def run_worker(version: Json, packet: Json, *, temporary: Path) -> Json:
     """Launch only the fixed public-decision worker in a pinned interpreter, with bounded pipes."""
     python = Path(version["python"])
@@ -1242,10 +1261,7 @@ def run_worker(version: Json, packet: Json, *, temporary: Path) -> Json:
         finally:
             selector.close()
             if proc.poll() is None:
-                import signal
-
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
+                _end_worker(proc)
             proc.stdout.close()
             proc.stderr.close()
 
