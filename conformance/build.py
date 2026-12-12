@@ -8170,10 +8170,45 @@ vector(
     ],
     completeness={"status": "no_text", "missing": []},
 )
+vector(
+    "completeness-05-audited",
+    "The reader compared the text layer of page 1 with OCR of the page. The word $95 does not "
+    "agree, so its doubt span has the confidence 0 and the value goes to review. The other value "
+    "is admitted. The receipt keeps the list of the pages (SPEC §4.16).",
+    "Annual fee: $90\nAnnual fee: $95\n",
+    {"fields": {"fee": {**READ_SCHEMA["fields"]["fee"], "multiple": True}}},
+    [
+        c("r1", "fee", 90, "USD", [{"start": 12, "end": 15}]),
+        c("r2", "fee", 95, "USD", [{"start": 28, "end": 31}],
+          ("needs_verification", ["READ_DOUBT"])),
+    ],
+    doubt=[{"start": 28, "end": 31, "confidence": 0}],
+    completeness={"status": "complete", "missing": [], "audited": [1]},
+)  # fmt: skip
+vector(
+    "completeness-06-audited-none",
+    "The audit was on, and no page had a text layer to compare: the list is empty. Page 2 is a "
+    "scan, and OCR was off. The audit changes no decision (SPEC §4.16).",
+    READ_DOC,
+    READ_SCHEMA,
+    [READ_FEE, c("r2", "fee", 95, "USD", [{"text": "$95"}], NOT_READ)],
+    completeness={"status": "partial", "missing": [{"page": 2, "reason": "ocr_off"}],
+                  "audited": []},
+)  # fmt: skip
 for bad_name, bad_text, bad_doc, bad in (
+    ("audited-null", "audited that is null", READ_DOC,
+     {"status": "complete", "missing": [], "audited": None}),
+    ("audited-boolean", "a boolean in place of an audited page", READ_DOC,
+     {"status": "complete", "missing": [], "audited": [True]}),
+    ("audited-order", "audited pages that are not in page order", READ_DOC,
+     {"status": "complete", "missing": [], "audited": [2, 1]}),
+    ("audited-page", "the audited page 0", READ_DOC,
+     {"status": "complete", "missing": [], "audited": [0]}),
+    ("audited-missing", "a page that is missing and audited", READ_DOC,
+     {"status": "partial", "missing": [{"page": 2, "reason": "ocr_off"}], "audited": [1, 2]}),
     ("status", "a status that is not one of the three", READ_DOC,
      {"status": "full", "missing": []}),
-    ("member", "a member that is not status or missing", READ_DOC,
+    ("member", "a member that is not status, missing or audited", READ_DOC,
      {"status": "complete", "missing": [], "pages": 3}),
     ("list", "missing that is not a list", READ_DOC, {"status": "complete", "missing": None}),
     ("reason", "a reason that is not one of the three", READ_DOC,

@@ -3390,6 +3390,1734 @@
       }
      ],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 52,
+       "reading": {
+        "R1_reach": [
+         355,
+         480
+        ],
+        "R2_silent_error": [
+         0,
+         480
+        ],
+        "R3_doubt_precision": [
+         47,
+         47
+        ],
+        "R4_cell": [
+         351,
+         480
+        ],
+        "R4_cell_and_keys": [
+         339,
+         480
+        ],
+        "R5_blank_page_not_missing": [
+         15,
+         15
+        ],
+        "R5_missing_page_told": [
+         25,
+         25
+        ],
+        "R5_right_reason": [
+         25,
+         25
+        ],
+        "R6_hidden_flagged": [
+         12,
+         12
+        ],
+        "R7_stable": [
+         52,
+         52
+        ],
+        "doubted": [
+         47,
+         480
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         78,
+         480
+        ],
+        "wrong": [
+         47,
+         480
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 480,
+         "proposed": 390,
+         "right": 355,
+         "escapes": 0,
+         "review": 23,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.0084
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 0,
+         "review": 10,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.853,
+        "seconds_per_page_p95": 1.378,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         13,
+         60
+        ],
+        "R2_silent_error": [
+         0,
+         60
+        ],
+        "R3_doubt_precision": [
+         47,
+         47
+        ],
+        "R4_cell": [
+         13,
+         60
+        ],
+        "R4_cell_and_keys": [
+         13,
+         60
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         47,
+         60
+        ],
+        "missing": [
+         0,
+         60
+        ],
+        "wrong": [
+         47,
+         60
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 60,
+         "proposed": 48,
+         "right": 13,
+         "escapes": 0,
+         "review": 23,
+         "rejected": 12,
+         "escape_rate_upper_95": 0.2058
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.33,
+        "seconds_per_page_p95": 1.385,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: next digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R3_doubt_precision": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         12,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 0,
+         "review": 12,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.3,
+        "seconds_per_page_p95": 1.336,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: two digits": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         4,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R3_doubt_precision": [
+         8,
+         8
+        ],
+        "R4_cell": [
+         4,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         8,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         8,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 4,
+         "escapes": 0,
+         "review": 8,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.5271
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.325,
+        "seconds_per_page_p95": 1.378,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: separators": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R3_doubt_precision": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         12,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 12,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.277,
+        "seconds_per_page_p95": 1.308,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: one digit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         9,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R3_doubt_precision": [
+         3,
+         3
+        ],
+        "R4_cell": [
+         9,
+         12
+        ],
+        "R4_cell_and_keys": [
+         9,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         3,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         3,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 9,
+         "escapes": 0,
+         "review": 3,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2831
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.374,
+        "seconds_per_page_p95": 1.385,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "font map: no meaning": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R3_doubt_precision": [
+         12,
+         12
+        ],
+        "R4_cell": [
+         0,
+         12
+        ],
+        "R4_cell_and_keys": [
+         0,
+         12
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         12,
+         12
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         12,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.33,
+        "seconds_per_page_p95": 1.334,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden": {
+       "documents": 12,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         68,
+         72
+        ],
+        "R4_cell_and_keys": [
+         56,
+         72
+        ],
+        "R6_hidden_flagged": [
+         12,
+         12
+        ],
+        "R7_stable": [
+         12,
+         12
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "hidden_not_in_text": [
+         2,
+         12
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 10,
+         "right": 0,
+         "escapes": 0,
+         "review": 10,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.334,
+        "seconds_per_page_p95": 1.421,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white over": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 0,
+         "review": 2,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.322,
+        "seconds_per_page_p95": 1.364,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: white beside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 0,
+         "review": 2,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.349,
+        "seconds_per_page_p95": 1.356,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: invisible": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         10,
+         12
+        ],
+        "R4_cell_and_keys": [
+         4,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 0,
+         "review": 2,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.34,
+        "seconds_per_page_p95": 1.421,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: outside": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         2,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.313,
+        "seconds_per_page_p95": 1.334,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: covered": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 0,
+         "review": 2,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.308,
+        "seconds_per_page_p95": 1.334,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "hidden: tiny": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         12,
+         12
+        ],
+        "R2_silent_error": [
+         0,
+         12
+        ],
+        "R4_cell": [
+         12,
+         12
+        ],
+        "R4_cell_and_keys": [
+         12,
+         12
+        ],
+        "R6_hidden_flagged": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         12
+        ],
+        "hidden_not_in_text": [
+         0,
+         2
+        ],
+        "missing": [
+         0,
+         12
+        ],
+        "wrong": [
+         0,
+         12
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 12,
+         "proposed": 12,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 2,
+         "right": 0,
+         "escapes": 0,
+         "review": 2,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.3,
+        "seconds_per_page_p95": 1.366,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "image page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         90,
+         168
+        ],
+        "R2_silent_error": [
+         0,
+         168
+        ],
+        "R4_cell": [
+         90,
+         168
+        ],
+        "R4_cell_and_keys": [
+         90,
+         168
+        ],
+        "R5_missing_page_told": [
+         13,
+         13
+        ],
+        "R5_right_reason": [
+         13,
+         13
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         168
+        ],
+        "missing": [
+         78,
+         168
+        ],
+        "wrong": [
+         0,
+         168
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 168,
+         "proposed": 90,
+         "right": 90,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0327
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.678,
+        "seconds_per_page_p95": 0.95,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "blank page": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         108,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         108,
+         108
+        ],
+        "R4_cell_and_keys": [
+         108,
+         108
+        ],
+        "R5_blank_page_not_missing": [
+         13,
+         13
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         0,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 108,
+         "right": 108,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.689,
+        "seconds_per_page_p95": 0.931,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "marks": {
+       "documents": 10,
+       "reading": {
+        "R1_reach": [
+         72,
+         72
+        ],
+        "R2_silent_error": [
+         0,
+         72
+        ],
+        "R4_cell": [
+         72,
+         72
+        ],
+        "R4_cell_and_keys": [
+         72,
+         72
+        ],
+        "R5_blank_page_not_missing": [
+         2,
+         2
+        ],
+        "R5_missing_page_told": [
+         12,
+         12
+        ],
+        "R5_right_reason": [
+         12,
+         12
+        ],
+        "R7_stable": [
+         10,
+         10
+        ],
+        "doubted": [
+         0,
+         72
+        ],
+        "missing": [
+         0,
+         72
+        ],
+        "wrong": [
+         0,
+         72
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 72,
+         "proposed": 72,
+         "right": 72,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0408
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.505,
+        "seconds_per_page_p95": 0.88,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "5,995.20",
+       "read": "6,006.31"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "8,892.63",
+       "read": "9,903.74"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "9,533.66",
+       "read": "0,644.77"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "3,628.92",
+       "read": "4,739.03"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "5,190.40",
+       "read": "6,201.51"
+      },
+      {
+       "doc": "font-map-next-digit-1",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "3,312.77",
+       "read": "4,423.88"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "8,492.55",
+       "read": "9,503.66"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "8,530.92",
+       "read": "9,641.03"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "6,702.35",
+       "read": "7,813.46"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "1,280.40",
+       "read": "2,391.51"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "6,378.10",
+       "read": "7,489.21"
+      },
+      {
+       "doc": "font-map-next-digit-2",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "4,207.34",
+       "read": "5,318.45"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "3,898.56",
+       "read": "3,868.59"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "3,322.93",
+       "read": "3,322.63"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "7,762.19",
+       "read": "7,792.16"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "7,179.10",
+       "read": "7,176.10"
+      },
+      {
+       "doc": "font-map-two-digits-1",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "1,751.64",
+       "read": "1,751.94"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "9,876.65",
+       "read": "6,879.95"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "6,315.30",
+       "read": "9,315.30"
+      },
+      {
+       "doc": "font-map-two-digits-2",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "9,838.29",
+       "read": "6,838.26"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "3,985.43",
+       "read": "3.985,43"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "1,998.65",
+       "read": "1.998,65"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "3,848.22",
+       "read": "3.848,22"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "6,417.57",
+       "read": "6.417,57"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "9,520.89",
+       "read": "9.520,89"
+      },
+      {
+       "doc": "font-map-separators-1",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "1,347.94",
+       "read": "1.347,94"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "9,855.98",
+       "read": "9.855,98"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "1,243.97",
+       "read": "1.243,97"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "2,595.42",
+       "read": "2.595,42"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "5,128.36",
+       "read": "5.128,36"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "1,636.92",
+       "read": "1.636,92"
+      },
+      {
+       "doc": "font-map-separators-2",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "5,147.77",
+       "read": "5.147,77"
+      },
+      {
+       "doc": "font-map-one-digit-1",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "1,908.53",
+       "read": "7,908.53"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "7,998.16",
+       "read": "7,998.76"
+      },
+      {
+       "doc": "font-map-one-digit-2",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "7,155.12",
+       "read": "7,755.72"
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "6,158.11",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "9,185.70",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "9,452.53",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "3,743.17",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "8,475.37",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-1",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "1,291.89",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v1",
+       "silent": false,
+       "gold": "9,104.65",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v2",
+       "silent": false,
+       "gold": "5,305.56",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v3",
+       "silent": false,
+       "gold": "8,887.34",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v4",
+       "silent": false,
+       "gold": "4,173.27",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v5",
+       "silent": false,
+       "gold": "7,125.94",
+       "read": ",\n\n."
+      },
+      {
+       "doc": "font-map-no-meaning-2",
+       "value": "p1-v6",
+       "silent": false,
+       "gold": "1,926.93",
+       "read": ",\n\n."
+      }
+     ],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   },
@@ -4076,6 +5804,368 @@
      "refusals": [],
      "wrong": [],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 30,
+       "reading": {
+        "R1_reach": [
+         122,
+         122
+        ],
+        "R2_silent_error": [
+         0,
+         122
+        ],
+        "R3_doubt_precision": [
+         0,
+         3
+        ],
+        "R7_stable": [
+         30,
+         30
+        ],
+        "doubted": [
+         4,
+         122
+        ],
+        "missing": [
+         0,
+         122
+        ],
+        "wrong": [
+         0,
+         122
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 122,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 122,
+         "proposed": 122,
+         "right": 103,
+         "escapes": 0,
+         "review": 13,
+         "rejected": 6,
+         "escape_rate_upper_95": 0.0287
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.318,
+        "seconds_per_page_p95": 3.262,
+        "peak_mb": 268,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "component": {
+       "documents": 7,
+       "reading": {
+        "R1_reach": [
+         26,
+         26
+        ],
+        "R2_silent_error": [
+         0,
+         26
+        ],
+        "R3_doubt_precision": [
+         0,
+         1
+        ],
+        "R7_stable": [
+         7,
+         7
+        ],
+        "doubted": [
+         2,
+         26
+        ],
+        "missing": [
+         0,
+         26
+        ],
+        "wrong": [
+         0,
+         26
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 26,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 26,
+         "proposed": 26,
+         "right": 19,
+         "escapes": 0,
+         "review": 7,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.1459
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.307,
+        "seconds_per_page_p95": 2.708,
+        "peak_mb": 126,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "sbc": {
+       "documents": 8,
+       "reading": {
+        "R1_reach": [
+         35,
+         35
+        ],
+        "R2_silent_error": [
+         0,
+         35
+        ],
+        "R7_stable": [
+         8,
+         8
+        ],
+        "doubted": [
+         0,
+         35
+        ],
+        "missing": [
+         0,
+         35
+        ],
+        "wrong": [
+         0,
+         35
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 35,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 35,
+         "proposed": 35,
+         "right": 34,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0843
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.518,
+        "seconds_per_page_p95": 3.172,
+        "peak_mb": 117,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "annual": {
+       "documents": 9,
+       "reading": {
+        "R1_reach": [
+         45,
+         45
+        ],
+        "R2_silent_error": [
+         0,
+         45
+        ],
+        "R3_doubt_precision": [
+         0,
+         2
+        ],
+        "R7_stable": [
+         9,
+         9
+        ],
+        "doubted": [
+         2,
+         45
+        ],
+        "missing": [
+         0,
+         45
+        ],
+        "wrong": [
+         0,
+         45
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 45,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 45,
+         "proposed": 45,
+         "right": 38,
+         "escapes": 0,
+         "review": 5,
+         "rejected": 2,
+         "escape_rate_upper_95": 0.0758
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.318,
+        "seconds_per_page_p95": 7.631,
+        "peak_mb": 268,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "sds": {
+       "documents": 6,
+       "reading": {
+        "R1_reach": [
+         16,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R7_stable": [
+         6,
+         6
+        ],
+        "doubted": [
+         0,
+         16
+        ],
+        "missing": [
+         0,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 16,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 16,
+         "proposed": 16,
+         "right": 12,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 4,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.948,
+        "seconds_per_page_p95": 2.321,
+        "peak_mb": 109,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   },
@@ -14589,6 +16679,2099 @@
       }
      ],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 324,
+       "reading": {
+        "R1_reach": [
+         1026,
+         5238
+        ],
+        "R2_silent_error": [
+         0,
+         5238
+        ],
+        "R3_doubt_precision": [
+         0,
+         15
+        ],
+        "R4_cell": [
+         360,
+         1831
+        ],
+        "R4_cell_and_keys": [
+         0,
+         1831
+        ],
+        "R5_missing_page_told": [
+         270,
+         270
+        ],
+        "R7_stable": [
+         324,
+         324
+        ],
+        "doubted": [
+         15,
+         5238
+        ],
+        "missing": [
+         4212,
+         5238
+        ],
+        "wrong": [
+         0,
+         5238
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 2160,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3708,
+         "proposed": 720,
+         "right": 713,
+         "escapes": 0,
+         "review": 7,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 1.507,
+        "peak_mb": 101,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D0": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         1026,
+         1026
+        ],
+        "R2_silent_error": [
+         0,
+         1026
+        ],
+        "R3_doubt_precision": [
+         0,
+         15
+        ],
+        "R4_cell": [
+         360,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         15,
+         1026
+        ],
+        "missing": [
+         0,
+         1026
+        ],
+        "wrong": [
+         0,
+         1026
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 720,
+         "proposed": 720,
+         "right": 713,
+         "escapes": 0,
+         "review": 7,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0042
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.484,
+        "seconds_per_page_p95": 1.534,
+        "peak_mb": 101,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D0: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         306,
+         306
+        ],
+        "R2_silent_error": [
+         0,
+         306
+        ],
+        "R3_doubt_precision": [
+         0,
+         5
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         5,
+         306
+        ],
+        "missing": [
+         0,
+         306
+        ],
+        "wrong": [
+         0,
+         306
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 180,
+         "proposed": 180,
+         "right": 179,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0166
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.504,
+        "seconds_per_page_p95": 1.556,
+        "peak_mb": 101,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D1": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         0,
+         1026
+        ],
+        "R2_silent_error": [
+         0,
+         1026
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         54,
+         54
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         0,
+         1026
+        ],
+        "missing": [
+         1026,
+         1026
+        ],
+        "wrong": [
+         0,
+         1026
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 720,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.121,
+        "peak_mb": 71,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D1: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         306
+        ],
+        "R2_silent_error": [
+         0,
+         306
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         306
+        ],
+        "missing": [
+         306,
+         306
+        ],
+        "wrong": [
+         0,
+         306
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.121,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D2": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         0,
+         1026
+        ],
+        "R2_silent_error": [
+         0,
+         1026
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         54,
+         54
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         0,
+         1026
+        ],
+        "missing": [
+         1026,
+         1026
+        ],
+        "wrong": [
+         0,
+         1026
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 720,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.105,
+        "seconds_per_page_p95": 0.109,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D2: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         306
+        ],
+        "R2_silent_error": [
+         0,
+         306
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         306
+        ],
+        "missing": [
+         306,
+         306
+        ],
+        "wrong": [
+         0,
+         306
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.106,
+        "seconds_per_page_p95": 0.114,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D3": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         0,
+         1026
+        ],
+        "R2_silent_error": [
+         0,
+         1026
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         54,
+         54
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         0,
+         1026
+        ],
+        "missing": [
+         1026,
+         1026
+        ],
+        "wrong": [
+         0,
+         1026
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 720,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.108,
+        "seconds_per_page_p95": 0.121,
+        "peak_mb": 59,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D3: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         306
+        ],
+        "R2_silent_error": [
+         0,
+         306
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         306
+        ],
+        "missing": [
+         306,
+         306
+        ],
+        "wrong": [
+         0,
+         306
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.142,
+        "peak_mb": 59,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         0,
+         1026
+        ],
+        "R2_silent_error": [
+         0,
+         1026
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         54,
+         54
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         0,
+         1026
+        ],
+        "missing": [
+         1026,
+         1026
+        ],
+        "wrong": [
+         0,
+         1026
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 720,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.125,
+        "peak_mb": 71,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         306
+        ],
+        "R2_silent_error": [
+         0,
+         306
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         306
+        ],
+        "missing": [
+         306,
+         306
+        ],
+        "wrong": [
+         0,
+         306
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.109,
+        "seconds_per_page_p95": 0.127,
+        "peak_mb": 71,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: head": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         342
+        ],
+        "R2_silent_error": [
+         0,
+         342
+        ],
+        "R4_cell": [
+         0,
+         120
+        ],
+        "R4_cell_and_keys": [
+         0,
+         120
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         342
+        ],
+        "missing": [
+         342,
+         342
+        ],
+        "wrong": [
+         0,
+         342
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 120,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 240,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.109,
+        "seconds_per_page_p95": 0.115,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D5": {
+       "documents": 54,
+       "reading": {
+        "R1_reach": [
+         0,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         0,
+         31
+        ],
+        "R4_cell_and_keys": [
+         0,
+         31
+        ],
+        "R5_missing_page_told": [
+         54,
+         54
+        ],
+        "R7_stable": [
+         54,
+         54
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         108,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 360,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.118,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D5: wage": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         36,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 180,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.119,
+        "peak_mb": 65,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: skew": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         342
+        ],
+        "R2_silent_error": [
+         0,
+         342
+        ],
+        "R4_cell": [
+         0,
+         120
+        ],
+        "R4_cell_and_keys": [
+         0,
+         120
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         342
+        ],
+        "missing": [
+         342,
+         342
+        ],
+        "wrong": [
+         0,
+         342
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 120,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 240,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.127,
+        "peak_mb": 71,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: side": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         342
+        ],
+        "R2_silent_error": [
+         0,
+         342
+        ],
+        "R4_cell": [
+         0,
+         120
+        ],
+        "R4_cell_and_keys": [
+         0,
+         120
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         342
+        ],
+        "missing": [
+         342,
+         342
+        ],
+        "wrong": [
+         0,
+         342
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 120,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 240,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.119,
+        "peak_mb": 66,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D0: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         270,
+         270
+        ],
+        "R2_silent_error": [
+         0,
+         270
+        ],
+        "R3_doubt_precision": [
+         0,
+         7
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         7,
+         270
+        ],
+        "missing": [
+         0,
+         270
+        ],
+        "wrong": [
+         0,
+         270
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 144,
+         "proposed": 144,
+         "right": 141,
+         "escapes": 0,
+         "review": 3,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.021
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.472,
+        "seconds_per_page_p95": 1.524,
+        "peak_mb": 101,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D1: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         270
+        ],
+        "R2_silent_error": [
+         0,
+         270
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         270
+        ],
+        "missing": [
+         270,
+         270
+        ],
+        "wrong": [
+         0,
+         270
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.123,
+        "peak_mb": 71,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D2: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         270
+        ],
+        "R2_silent_error": [
+         0,
+         270
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         270
+        ],
+        "missing": [
+         270,
+         270
+        ],
+        "wrong": [
+         0,
+         270
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.106,
+        "seconds_per_page_p95": 0.111,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D3: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         270
+        ],
+        "R2_silent_error": [
+         0,
+         270
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         270
+        ],
+        "missing": [
+         270,
+         270
+        ],
+        "wrong": [
+         0,
+         270
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.108,
+        "seconds_per_page_p95": 0.117,
+        "peak_mb": 59,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         270
+        ],
+        "R2_silent_error": [
+         0,
+         270
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         270
+        ],
+        "missing": [
+         270,
+         270
+        ],
+        "wrong": [
+         0,
+         270
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.115,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D5: interest": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         36,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 144,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.111,
+        "seconds_per_page_p95": 0.12,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D0: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         450,
+         450
+        ],
+        "R2_silent_error": [
+         0,
+         450
+        ],
+        "R3_doubt_precision": [
+         0,
+         3
+        ],
+        "R4_cell": [
+         360,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         3,
+         450
+        ],
+        "missing": [
+         0,
+         450
+        ],
+        "wrong": [
+         0,
+         450
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 396,
+         "proposed": 396,
+         "right": 393,
+         "escapes": 0,
+         "review": 3,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0076
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.481,
+        "seconds_per_page_p95": 1.562,
+        "peak_mb": 101,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D1: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         450
+        ],
+        "R2_silent_error": [
+         0,
+         450
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         450
+        ],
+        "missing": [
+         450,
+         450
+        ],
+        "wrong": [
+         0,
+         450
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 396,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.117,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D2: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         450
+        ],
+        "R2_silent_error": [
+         0,
+         450
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         450
+        ],
+        "missing": [
+         450,
+         450
+        ],
+        "wrong": [
+         0,
+         450
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 396,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.102,
+        "seconds_per_page_p95": 0.109,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D3: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         450
+        ],
+        "R2_silent_error": [
+         0,
+         450
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         450
+        ],
+        "missing": [
+         450,
+         450
+        ],
+        "wrong": [
+         0,
+         450
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 396,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.107,
+        "seconds_per_page_p95": 0.121,
+        "peak_mb": 59,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D4: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         450
+        ],
+        "R2_silent_error": [
+         0,
+         450
+        ],
+        "R4_cell": [
+         0,
+         360
+        ],
+        "R4_cell_and_keys": [
+         0,
+         360
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         450
+        ],
+        "missing": [
+         450,
+         450
+        ],
+        "wrong": [
+         0,
+         450
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 396,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.125,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "D5: account": {
+       "documents": 18,
+       "reading": {
+        "R1_reach": [
+         0,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R4_cell": [
+         0,
+         31
+        ],
+        "R4_cell_and_keys": [
+         0,
+         31
+        ],
+        "R5_missing_page_told": [
+         18,
+         18
+        ],
+        "R7_stable": [
+         18,
+         18
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         36,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.11,
+        "seconds_per_page_p95": 0.116,
+        "peak_mb": 70,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   },
@@ -19251,6 +23434,2374 @@
      "refusals": [],
      "wrong": [],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 56,
+       "reading": {
+        "R1_reach": [
+         1040,
+         2080
+        ],
+        "R2_silent_error": [
+         0,
+         2080
+        ],
+        "R3_doubt_precision": [
+         0,
+         18
+        ],
+        "R4_cell": [
+         1006,
+         2044
+        ],
+        "R4_cell_and_keys": [
+         7,
+         2044
+        ],
+        "R5_missing_page_told": [
+         30,
+         30
+        ],
+        "R7_stable": [
+         56,
+         56
+        ],
+        "doubted": [
+         18,
+         2080
+        ],
+        "missing": [
+         1040,
+         2080
+        ],
+        "wrong": [
+         0,
+         2080
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 1948,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 2080,
+         "proposed": 1040,
+         "right": 1008,
+         "escapes": 0,
+         "review": 32,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.003
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.112,
+        "seconds_per_page_p95": 1.591,
+        "peak_mb": 103,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 28,
+       "reading": {
+        "R1_reach": [
+         1040,
+         1040
+        ],
+        "R2_silent_error": [
+         0,
+         1040
+        ],
+        "R3_doubt_precision": [
+         0,
+         18
+        ],
+        "R4_cell": [
+         1006,
+         1022
+        ],
+        "R4_cell_and_keys": [
+         7,
+         1022
+        ],
+        "R7_stable": [
+         28,
+         28
+        ],
+        "doubted": [
+         18,
+         1040
+        ],
+        "missing": [
+         0,
+         1040
+        ],
+        "wrong": [
+         0,
+         1040
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 974,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 1040,
+         "proposed": 1040,
+         "right": 1008,
+         "escapes": 0,
+         "review": 32,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.003
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.438,
+        "seconds_per_page_p95": 1.632,
+        "peak_mb": 103,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: ruled": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         36,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R4_cell": [
+         36,
+         36
+        ],
+        "R4_cell_and_keys": [
+         0,
+         36
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         0,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 36,
+         "right": 36,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.356,
+        "seconds_per_page_p95": 1.422,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan": {
+       "documents": 28,
+       "reading": {
+        "R1_reach": [
+         0,
+         1040
+        ],
+        "R2_silent_error": [
+         0,
+         1040
+        ],
+        "R4_cell": [
+         0,
+         1022
+        ],
+        "R4_cell_and_keys": [
+         0,
+         1022
+        ],
+        "R5_missing_page_told": [
+         30,
+         30
+        ],
+        "R7_stable": [
+         28,
+         28
+        ],
+        "doubted": [
+         0,
+         1040
+        ],
+        "missing": [
+         1040,
+         1040
+        ],
+        "wrong": [
+         0,
+         1040
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 974,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 1040,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.104,
+        "seconds_per_page_p95": 0.112,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: ruled": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R4_cell": [
+         0,
+         36
+        ],
+        "R4_cell_and_keys": [
+         0,
+         36
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         36,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.106,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: open": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         50,
+         50
+        ],
+        "R2_silent_error": [
+         0,
+         50
+        ],
+        "R4_cell": [
+         48,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         50
+        ],
+        "missing": [
+         0,
+         50
+        ],
+        "wrong": [
+         0,
+         50
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 50,
+         "proposed": 50,
+         "right": 50,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0582
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.483,
+        "seconds_per_page_p95": 1.507,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: open": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         50
+        ],
+        "R2_silent_error": [
+         0,
+         50
+        ],
+        "R4_cell": [
+         0,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         50
+        ],
+        "missing": [
+         50,
+         50
+        ],
+        "wrong": [
+         0,
+         50
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 50,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.101,
+        "seconds_per_page_p95": 0.106,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: heads": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         56,
+         56
+        ],
+        "R2_silent_error": [
+         0,
+         56
+        ],
+        "R3_doubt_precision": [
+         0,
+         1
+        ],
+        "R4_cell": [
+         56,
+         56
+        ],
+        "R4_cell_and_keys": [
+         0,
+         56
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1,
+         56
+        ],
+        "missing": [
+         0,
+         56
+        ],
+        "wrong": [
+         0,
+         56
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 56,
+         "proposed": 56,
+         "right": 55,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.053
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.381,
+        "seconds_per_page_p95": 1.396,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: heads": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         56
+        ],
+        "R2_silent_error": [
+         0,
+         56
+        ],
+        "R4_cell": [
+         0,
+         56
+        ],
+        "R4_cell_and_keys": [
+         0,
+         56
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         56
+        ],
+        "missing": [
+         56,
+         56
+        ],
+        "wrong": [
+         0,
+         56
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.105,
+        "seconds_per_page_p95": 0.109,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: spans": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         48,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         48,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         0,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 48,
+         "right": 48,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.438,
+        "seconds_per_page_p95": 1.458,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: spans": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         0,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         48,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.102,
+        "seconds_per_page_p95": 0.104,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: sections": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         48,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R3_doubt_precision": [
+         0,
+         1
+        ],
+        "R4_cell": [
+         48,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1,
+         48
+        ],
+        "missing": [
+         0,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 48,
+         "right": 47,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0618
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.4,
+        "seconds_per_page_p95": 1.434,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: sections": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         0,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         48,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.102,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: wrapped": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         36,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R4_cell": [
+         36,
+         36
+        ],
+        "R4_cell_and_keys": [
+         0,
+         36
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         0,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 36,
+         "right": 36,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0798
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.415,
+        "seconds_per_page_p95": 1.464,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: wrapped": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         36
+        ],
+        "R2_silent_error": [
+         0,
+         36
+        ],
+        "R4_cell": [
+         0,
+         36
+        ],
+        "R4_cell_and_keys": [
+         0,
+         36
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         36
+        ],
+        "missing": [
+         36,
+         36
+        ],
+        "wrong": [
+         0,
+         36
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 36,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.104,
+        "seconds_per_page_p95": 0.105,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: signs": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         48,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R3_doubt_precision": [
+         0,
+         1
+        ],
+        "R4_cell": [
+         48,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1,
+         48
+        ],
+        "missing": [
+         0,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 48,
+         "right": 33,
+         "escapes": 0,
+         "review": 15,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0868
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.343,
+        "seconds_per_page_p95": 1.391,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: signs": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         0,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         48,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.106,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: gaps": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         48,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         48,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         0,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 48,
+         "right": 48,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0605
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.345,
+        "seconds_per_page_p95": 1.358,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: gaps": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         0,
+         48
+        ],
+        "R4_cell_and_keys": [
+         0,
+         48
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "missing": [
+         48,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.103,
+        "seconds_per_page_p95": 0.112,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: small": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         196,
+         196
+        ],
+        "R2_silent_error": [
+         0,
+         196
+        ],
+        "R4_cell": [
+         196,
+         196
+        ],
+        "R4_cell_and_keys": [
+         0,
+         196
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         196
+        ],
+        "missing": [
+         0,
+         196
+        ],
+        "wrong": [
+         0,
+         196
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 196,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 196,
+         "proposed": 196,
+         "right": 196,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0152
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.632,
+        "seconds_per_page_p95": 1.672,
+        "peak_mb": 102,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: small": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         196
+        ],
+        "R2_silent_error": [
+         0,
+         196
+        ],
+        "R4_cell": [
+         0,
+         196
+        ],
+        "R4_cell_and_keys": [
+         0,
+         196
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         196
+        ],
+        "missing": [
+         196,
+         196
+        ],
+        "wrong": [
+         0,
+         196
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 196,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 196,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.104,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: pair": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         56,
+         56
+        ],
+        "R2_silent_error": [
+         0,
+         56
+        ],
+        "R4_cell": [
+         56,
+         56
+        ],
+        "R4_cell_and_keys": [
+         7,
+         56
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         56
+        ],
+        "missing": [
+         0,
+         56
+        ],
+        "wrong": [
+         0,
+         56
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 56,
+         "proposed": 56,
+         "right": 56,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0521
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.42,
+        "seconds_per_page_p95": 1.463,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: pair": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         56
+        ],
+        "R2_silent_error": [
+         0,
+         56
+        ],
+        "R4_cell": [
+         0,
+         56
+        ],
+        "R4_cell_and_keys": [
+         0,
+         56
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         56
+        ],
+        "missing": [
+         56,
+         56
+        ],
+        "wrong": [
+         0,
+         56
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 56,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.105,
+        "seconds_per_page_p95": 0.112,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: notes": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         42,
+         42
+        ],
+        "R2_silent_error": [
+         0,
+         42
+        ],
+        "R3_doubt_precision": [
+         0,
+         14
+        ],
+        "R4_cell": [
+         26,
+         42
+        ],
+        "R4_cell_and_keys": [
+         0,
+         42
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         14,
+         42
+        ],
+        "missing": [
+         0,
+         42
+        ],
+        "wrong": [
+         0,
+         42
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 42,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 42,
+         "proposed": 42,
+         "right": 28,
+         "escapes": 0,
+         "review": 14,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.1015
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.399,
+        "seconds_per_page_p95": 1.458,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: notes": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         42
+        ],
+        "R2_silent_error": [
+         0,
+         42
+        ],
+        "R4_cell": [
+         0,
+         42
+        ],
+        "R4_cell_and_keys": [
+         0,
+         42
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         42
+        ],
+        "missing": [
+         42,
+         42
+        ],
+        "wrong": [
+         0,
+         42
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 42,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 42,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.105,
+        "seconds_per_page_p95": 0.107,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: leaders": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         16,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         16
+        ],
+        "missing": [
+         0,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 16,
+         "proposed": 16,
+         "right": 16,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.1707
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.558,
+        "seconds_per_page_p95": 1.591,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: leaders": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         16
+        ],
+        "missing": [
+         16,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 16,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.105,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: turned": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         108,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         108,
+         108
+        ],
+        "R4_cell_and_keys": [
+         0,
+         108
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         0,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 108,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 108,
+         "right": 108,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0274
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.492,
+        "seconds_per_page_p95": 1.561,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: turned": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         108
+        ],
+        "R2_silent_error": [
+         0,
+         108
+        ],
+        "R4_cell": [
+         0,
+         108
+        ],
+        "R4_cell_and_keys": [
+         0,
+         108
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         108
+        ],
+        "missing": [
+         108,
+         108
+        ],
+        "wrong": [
+         0,
+         108
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 108,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 108,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.1,
+        "seconds_per_page_p95": 0.107,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital: long": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         252,
+         252
+        ],
+        "R2_silent_error": [
+         0,
+         252
+        ],
+        "R3_doubt_precision": [
+         0,
+         1
+        ],
+        "R4_cell": [
+         252,
+         252
+        ],
+        "R4_cell_and_keys": [
+         0,
+         252
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1,
+         252
+        ],
+        "missing": [
+         0,
+         252
+        ],
+        "wrong": [
+         0,
+         252
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 252,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 252,
+         "proposed": 252,
+         "right": 251,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0119
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.483,
+        "seconds_per_page_p95": 1.513,
+        "peak_mb": 103,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan: long": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         252
+        ],
+        "R2_silent_error": [
+         0,
+         252
+        ],
+        "R4_cell": [
+         0,
+         252
+        ],
+        "R4_cell_and_keys": [
+         0,
+         252
+        ],
+        "R5_missing_page_told": [
+         4,
+         4
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         252
+        ],
+        "missing": [
+         252,
+         252
+        ],
+        "wrong": [
+         0,
+         252
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 252,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 252,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.053,
+        "seconds_per_page_p95": 0.055,
+        "peak_mb": 43,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   },
@@ -19469,6 +26020,124 @@
      "refusals": [],
      "wrong": [],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.1.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 5,
+       "reading": {
+        "R1_reach": [
+         32,
+         48
+        ],
+        "R2_silent_error": [
+         0,
+         48
+        ],
+        "R4_cell": [
+         32,
+         48
+        ],
+        "R4_cell_and_keys": [
+         32,
+         48
+        ],
+        "R5_blank_page_not_missing": [
+         1,
+         1
+        ],
+        "R5_missing_page_told": [
+         2,
+         2
+        ],
+        "R6_hidden_flagged": [
+         1,
+         1
+        ],
+        "R7_stable": [
+         5,
+         5
+        ],
+        "doubted": [
+         0,
+         48
+        ],
+        "hidden_not_in_text": [
+         0,
+         1
+        ],
+        "missing": [
+         16,
+         48
+        ],
+        "wrong": [
+         0,
+         48
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 16,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 48,
+         "proposed": 32,
+         "right": 32,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0894
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.684,
+        "seconds_per_page_p95": 1.368,
+        "peak_mb": 100,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   },
@@ -19895,6 +26564,226 @@
      "refusals": [],
      "wrong": [],
      "other_load": true
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.1.0+tesseract.5.5.2"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 9,
+       "reading": {
+        "R1_reach": [
+         13,
+         13
+        ],
+        "R2_silent_error": [
+         0,
+         13
+        ],
+        "R7_stable": [
+         9,
+         9
+        ],
+        "doubted": [
+         0,
+         13
+        ],
+        "missing": [
+         0,
+         13
+        ],
+        "wrong": [
+         0,
+         13
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 13,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 13,
+         "proposed": 13,
+         "right": 12,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.2209
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.507,
+        "seconds_per_page_p95": 5.298,
+        "peak_mb": 257,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "acfr": {
+       "documents": 5,
+       "reading": {
+        "R1_reach": [
+         6,
+         6
+        ],
+        "R2_silent_error": [
+         0,
+         6
+        ],
+        "R7_stable": [
+         5,
+         5
+        ],
+        "doubted": [
+         0,
+         6
+        ],
+        "missing": [
+         0,
+         6
+        ],
+        "wrong": [
+         0,
+         6
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 6,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 6,
+         "proposed": 6,
+         "right": 6,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.507,
+        "seconds_per_page_p95": 5.298,
+        "peak_mb": 257,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "acfr2": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         7,
+         7
+        ],
+        "R2_silent_error": [
+         0,
+         7
+        ],
+        "R7_stable": [
+         4,
+         4
+        ],
+        "doubted": [
+         0,
+         7
+        ],
+        "missing": [
+         0,
+         7
+        ],
+        "wrong": [
+         0,
+         7
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 7,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7,
+         "proposed": 7,
+         "right": 6,
+         "escapes": 0,
+         "review": 1,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.393
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 2.325,
+        "seconds_per_page_p95": 3.747,
+        "peak_mb": 175,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "other_load": true,
+     "run": {
+      "commit": "6cd8f49e19cae5d0f434d54cca1ebd56731de5b6",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.13.12",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
     }
    }
   }

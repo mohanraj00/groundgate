@@ -1,0 +1,239 @@
+"""The audit of a PDF text layer with OCR of the page image (#879)."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_read_ocr import HEADER, _fake, _gray, _row
+
+from groundgate import PacketError
+from groundgate.cli import main
+from groundgate.completeness import check_completeness, completeness_of
+from groundgate.read import ReadError, read
+from groundgate.read import ocr as ocr_module
+from groundgate.read.document import Document, DocumentError, read_document
+from groundgate.read.layout import Box
+from groundgate.read.text_audit import agreement
+
+from pdfgen import make_pdf, make_scan
+
+NEEDS_TESSERACT = pytest.mark.skipif(
+    shutil.which("tesseract") is None, reason="the tesseract program is not installed"
+)
+POSIX = pytest.mark.skipif(sys.platform == "win32", reason="the fake program is a shell script")
+Found = tuple[str, Box]
+
+
+def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) -> Found:
+    return text, Box(1, x0, top, x1, top + height)
+
+
+@pytest.mark.parametrize(
+    ("words", "seen", "want"),
+    [
+        # the same words, with another case, quote, dash and end
+        ([at("Fee", 0, 20)], [at("FEE", 1, 21)], [True]),
+        ([at("lessor" + chr(0x2019) + "s", 0, 40)], [at("lessor's", 0, 40)], [True]),
+        ([at(chr(0x2212) + "5", 0, 15)], [at("-5", 0, 15)], [True]),
+        ([at("total,", 0, 30)], [at("total.", 0, 30)], [True]),
+        ([at("1,180.", 0, 40)], [at("1,180", 0, 38)], [True]),
+        # another digit, another separator and a lost sign
+        ([at("1,180", 0, 40)], [at("1,130", 0, 40)], [False]),
+        ([at("1,180", 0, 40)], [at("1.180", 0, 40)], [False]),
+        ([at("-5", 0, 15)], [at("5", 8, 15)], [False]),
+        ([at("(2,406)", 0, 50)], [at("2,406", 5, 45)], [False]),
+        # the engine joins or divides the words
+        ([at("$", 0, 8), at("95", 12, 30)], [at("$95", 0, 30)], [True, True]),
+        ([at("$95", 0, 30)], [at("$", 0, 8), at("95", 12, 30)], [True]),
+        # no OCR word at the place: beside, on another line, and no OCR word on the page
+        ([at("95", 0, 20)], [at("95", 60, 80)], [False]),
+        ([at("95", 0, 20)], [at("95", 0, 20, top=130)], [False]),
+        ([at("95", 0, 20)], [], [False]),
+        ([], [at("95", 0, 20)], []),
+        # hidden text under a visible value: only the visible value agrees
+        ([at("3,303.34", 0, 50), at("8,649.17", 0, 50)], [at("8,649.17", 0, 50)], [False, True]),
+        # a small hidden digit in the box of a visible word
+        ([at("1,180", 0, 40), at("7", 18, 19)], [at("1,180", 0, 40)], [True, False]),
+        # a leader dot or a bullet holds no value, and a sign does
+        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [True, True, True]),
+        ([at("-", 0, 2), at("$", 5, 9), at("(", 9, 12)], [], [False, False, False]),
+        # a box with no width does not divide by zero
+        ([at("x", 5, 5)], [at("x", 0, 10)], [True]),
+    ],
+)
+def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> None:
+    assert agreement(words, seen) == want
+
+
+def test_the_order_of_the_ocr_words_makes_no_difference() -> None:
+    words = [at(str(n), n * 30, n * 30 + 10, top=(n % 4) * 20) for n in range(40)]
+    assert agreement(words, words[::-1]) == [True] * 40
+
+
+def test_completeness_takes_the_audited_pages() -> None:
+    found = completeness_of("text", [(2, "ocr_off")], [3, 1])
+    assert found == {"status": "partial", "missing": [{"page": 2, "reason": "ocr_off"}],
+                     "audited": [1, 3]}  # fmt: skip
+    assert check_completeness(found, "text") == found
+    assert "audited" not in completeness_of("text")
+    with pytest.raises(PacketError, match="page 2 is missing and audited"):
+        check_completeness({**found, "audited": [2]}, "text")
+    with pytest.raises(PacketError, match="must be a list"):
+        check_completeness({**found, "audited": "1"}, "text")
+
+
+# "Fee: $500" at the place where make_pdf writes it, and then one wrong digit. The numbers are
+# pixels at 300 dpi.
+RIGHT = (
+    HEADER
+    + _row(5, 1, 1, 1, 1, "300\t255\t105\t50", "96", "Fee:")
+    + _row(5, 1, 1, 1, 2, "417\t255\t112\t50", "30", "$500")
+)
+
+
+def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tsv: str) -> Path:
+    pytest.importorskip("pypdfium2")
+    _fake(tmp_path, "tesseract 5.3.0", tsv)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    path = tmp_path / "fee.pdf"
+    path.write_bytes(make_pdf([[(72, 720, "Fee: $500")]]))
+    return path
+
+
+@POSIX
+def test_a_word_that_does_not_agree_is_doubt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    plain, before = read_document(path)
+    extracted, document = read_document(path, audit=True)
+    assert extracted.text == plain.text == "Fee: $500"
+    # a low confidence of the engine is not a difference
+    assert document.doubt == [] and extracted.warnings == ()
+    assert extracted.completeness == {"status": "complete", "missing": [], "audited": [1]}
+    assert document.options == {"pages": None, "ocr": False, "audit": True}
+    assert document.reader["name"] == "groundgate.read+tesseract"
+    assert before.options == {"pages": None} and before.reader["name"] == "groundgate.read"
+    assert plain.completeness == {"status": "complete", "missing": []}
+
+    fake(tmp_path, monkeypatch, RIGHT.replace("$500", "$600"))
+    extracted, document = read_document(path, audit=True)
+    assert document.doubt == [{"start": 5, "end": 9, "confidence": 0}]
+    assert extracted.warnings == (
+        "page 1: 1 of the words of the text layer do not agree with the page image",
+    )
+
+
+@POSIX
+def test_a_loaded_audited_document_is_read_again_with_the_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    _, document = read_document(path, audit=True)
+    obj, source = document.to_dict(), (path, path.read_bytes())
+
+    def verified(**given: Any) -> bool:
+        return Document.from_dict(obj, document.text, **given)._verified_reading is not None
+
+    assert verified(source=source, ocr=True)
+    assert not verified(source=source)  # the audit starts the OCR program
+    for options in ({"pages": None, "audit": True}, {"pages": None, "ocr": False},
+                    {"pages": None, "ocr": 1, "audit": True},
+                    {"pages": None, "ocr": False, "audit": False}):  # fmt: skip
+        with pytest.raises(DocumentError, match="option"):
+            Document.from_dict({**obj, "options": options}, document.text)
+
+
+@POSIX
+def test_the_audit_and_ocr_share_the_page_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from groundgate.read.document import _read_document_here
+
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    path.write_bytes(make_pdf([[(72, 720, "Fee: $500")], [(72, 720, "Fee: $500")]]))
+    monkeypatch.setattr(ocr_module, "MAX_PAGES", 1)
+    with pytest.raises(ReadError, match="page 2: OCR reads at most 1 pages"):
+        _read_document_here(path, None, ocr=False, audit=True, data=None)
+
+
+@POSIX
+def test_a_scan_is_not_audited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    path.write_bytes(make_scan([_gray()]))
+    extracted, document = read_document(path, audit=True)
+    assert extracted.completeness == {
+        "status": "no_text", "missing": [{"page": 1, "reason": "ocr_off"}], "audited": [],
+    }  # fmt: skip
+    assert document.reader["name"] == "groundgate.read"  # no page went to the engine
+    extracted, document = read_document(path, ocr=True, audit=True)
+    assert extracted.completeness == {"status": "complete", "missing": [], "audited": []}
+    assert [d["confidence"] for d in document.doubt] == [0.96, 0.3]  # of the engine
+
+
+def test_the_audit_is_only_for_a_pdf(tmp_path: Path) -> None:
+    path = tmp_path / "a.txt"
+    path.write_text("Fee: $500\n", encoding="utf-8")
+    extracted, document = read_document(path, audit=True)
+    assert document.options == {"pages": None}
+    assert "audited" not in (extracted.completeness or {})
+
+
+@POSIX
+def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = fake(tmp_path, monkeypatch, RIGHT.replace("$500", "$600"))
+    assert main(["read", "--audit", str(path)]) == 2
+    assert "--audit needs --document" in capsys.readouterr().err
+    store, text, model = (str(tmp_path / n) for n in ("store", "doc.txt", "doc.json"))
+    command = ["read", "--audit", "--store", store, str(path), "-o", text, "--document", model]
+    assert main(command) == 0
+    reading = capsys.readouterr().out.strip()
+    schema, candidates, out = (tmp_path / n for n in ("schema.json", "c.json", "receipt.json"))
+    fee = {"type": "integer", "unit": "USD", "aliases": ["Fee"]}
+    schema.write_text(json.dumps({"fields": {"fee": fee}}), encoding="utf-8")
+    evidence = [{"text": "$500"}, {"role": "field", "text": "Fee"}]
+    row = {"id": "c1", "field": "fee", "value": 500, "unit": "USD", "evidence": evidence}
+    candidates.write_text(json.dumps([row]), encoding="utf-8")
+    command = ["admit", "--store", store, "--reading", reading, text, str(schema),
+               str(candidates), "-o", str(out)]  # fmt: skip
+    assert main(command) == 0
+    packet = capsys.readouterr().out.strip()
+    receipt = json.loads(out.read_text(encoding="utf-8"))
+    (decision,) = receipt["decisions"]
+    assert (decision["outcome"], decision["codes"]) == ("needs_verification", ["READ_DOUBT"])
+    assert receipt["completeness"] == {"status": "complete", "missing": [], "audited": [1]}
+    assert receipt["document"]["doubt_sha256"] is not None
+    given = tmp_path / "completeness.json"
+    given.write_text(json.dumps(receipt["completeness"]), encoding="utf-8")
+    assert main([*command, "--completeness", str(given)]) == 0
+    assert capsys.readouterr().out.strip() == packet
+    assert main(["verify", "--store", store, packet]) == 0
+    assert main(["report", "--store", store, packet, "-o", str(tmp_path / "r.html")]) == 0
+    page = (tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "text layer compared with OCR on 1 page" in page
+
+
+@NEEDS_TESSERACT
+def test_tesseract_agrees_with_a_right_text_layer_and_not_with_hidden_text(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("pypdfium2")
+    lines = [(72, 720, "Rent of the garden shed: $1,180 per month"),
+             (72, 690, "Deposit: $2,406.50")]  # fmt: skip
+    path = tmp_path / "rent.pdf"
+    path.write_bytes(make_pdf([lines]))
+    assert read_document(path, audit=True)[1].doubt == []
+    hidden = b"q BT /F1 12 Tf 3 Tr 300 690 Td ($9,999) Tj ET Q\n"
+    path.write_bytes(make_pdf([lines], drawings=[hidden]))
+    extracted, document = read_document(path, audit=True)
+    assert "$9,999" in read(path).text
+    data = extracted.text.encode("utf-8")
+    assert [data[d["start"] : d["end"]] for d in document.doubt] == [b"$9,999"]

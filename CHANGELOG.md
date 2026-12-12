@@ -5,6 +5,14 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- `read_document(..., audit=True)` and `groundgate read --audit --document FILE` compare the text
+  layer of each PDF page with OCR of the page image. Each word that does not agree goes into
+  `doubt` with the confidence 0, so a wrong font map or hidden text goes to review. The
+  completeness of the reading gets the optional member `audited`, the list of the compared pages,
+  and the receipt keeps it (SPEC §4.16). A packet without it keeps its receipt, so the spec
+  version stays 1.0. On the planted faults of the reader bench, the gate admits 0 of the 33 wrong
+  and hidden numbers that it admits without the audit. On the other sets it sends 28 of 1896 right
+  values to review (#879).
 - The koodam Agent example and its seam test pin koodam `v0.7.3` (commit 9eb81c8) in place of
   `v0.7.0`, with the chart and controller image digests of that release. The API stays
   `core.koodam.dev/v1beta1`. No code in `src/` changes.

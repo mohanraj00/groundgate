@@ -19,6 +19,7 @@ The OCR reader needs the `tesseract` program.
 |---|---|
 | `pdf` | `read_document` of this checkout, with OCR off |
 | `ocr` | `read_document` with OCR on: a page with an image and no text layer goes to `tesseract` |
+| `audit` | `read_document` with the audit of the text layer, and OCR off: each word that does not agree with OCR of the page image is in doubt (#879) |
 
 A reader is one function in [reading.py](reading.py). It gives the `Extracted` and the `Document`
 of `groundgate.read.document`, so an adapter of an outside reader needs no change to a metric.
@@ -73,17 +74,22 @@ escape. The candidates of each reading stay in `.cache/candidates`, with the dig
 
 ## What the runs show
 
-The runs measure the two readers of groundgate, before an outside reader joins the bench.
+The runs measure the readers of groundgate, before an outside reader joins the bench.
 [RESULTS.md](RESULTS.md) has each number.
 
-- **No silent error and no escape on a page with no planted fault.** Both readers give the exact text at the place of each value
-  of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
+- **No silent error and no escape on a page with no planted fault.** The readers give the exact text
+  at the place of each value of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
   renders with no noise or skew, so `forms` gives the damaged ones.
 - **A wrong font map gives silent errors.** On `faults`, 47 of the 60 values of a page with a wrong
   font map are wrong with no doubt, and the gate admits 23 of them. The text layer has other
-  characters than the page shows. Both readers trust a text layer, and neither one looks at the page.
+  characters than the page shows. The two readers trust a text layer, and they do not look at the
+  page.
 - **The gate admits hidden text.** 10 of the 12 hidden numbers are in the text with no doubt, and the
   gate admits each one. Only the text outside the page is not in the text.
+- **The audit of the text layer stops both faults.** With `audit`, each of the 47 wrong values and
+  each of the 12 hidden numbers is in doubt or not in the text. The gate admits none of them.
+- **The audit costs some reviews.** On the other five sets, the gate admits 1868 right values and
+  not 1896. The engine did not read the other 28 as the text layer has them.
 - **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
   and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a

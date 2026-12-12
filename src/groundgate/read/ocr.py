@@ -22,6 +22,9 @@ same words: the program runs with one thread (``OMP_THREAD_LIMIT=1``), the langu
 and the dpi is fixed. The reader then records the tesseract version (``read.reader``), so a new
 version is a new reading.
 
+The audit of a text layer (``read/text_audit.py``, #879) also uses this module. A page that it
+compares counts for ``MAX_PAGES``.
+
 This module, the crop of the review page (``read/crop.py``) and the outer bound of a read
 (``read/bound.py``) are the only code of groundgate that starts a process.
 """
@@ -74,6 +77,8 @@ class Scan:
     doubt: list[dict[str, Any]] = field(default_factory=list)
     # the reason of each page that gave no text (SPEC §4.16), also when OCR is off
     missing: dict[int, str] = field(default_factory=dict)
+    # the pages whose text layer the audit compared with OCR, or None with no audit (#879)
+    audited: list[int] | None = None
     _program: str | None = None
     _pdf: Any = None
 
@@ -174,13 +179,12 @@ def start(scan: Scan, number: int, data: bytes, pages: int) -> None:
         return
     program = find_program("tesseract")
     if program is None:
-        raise ReadError(f"page {number} has no text layer, and OCR needs tesseract: {INSTALL}")
+        raise ReadError(f"page {number}: OCR needs tesseract: {INSTALL}")
     try:  # pypdfium2 has no type marker, so mypy does not read it
         pypdfium2: Any = importlib.import_module("pypdfium2")
     except ImportError as e:
         raise ImportError(
-            f"page {number} has no text layer, and OCR needs pypdfium2: "
-            "pip install 'groundgate[ocr]'"
+            f"page {number}: OCR needs pypdfium2: pip install 'groundgate[ocr]'"
         ) from e
     try:
         code, stdout, stderr = _run([program, "--version"], b"", VERSION_TIMEOUT, MAX_VERSION)

@@ -175,8 +175,8 @@ still be wrong. A recorded judgment never removes `READ_DOUBT`.
   the run. See [Read documents](documents.md).
 - `admit_packet` takes `doubt=` too. The packet in the store keeps the list, so `verify` from the
   store decides again with it (#573).
-- The `admit` command takes no doubt. A receipt from `groundgate admit` on OCR text has no
-  `READ_DOUBT`. Use Python or `extract` for scanned documents.
+- The `admit` command takes the doubt with `--doubt doc.json`. With no `--doubt`, a receipt on
+  OCR text has no `READ_DOUBT`.
 
 ## 5. Check a value against the scan
 
@@ -197,10 +197,42 @@ The packet must name the reading, so give `admit_packet` the reading key that
 `read --store --ocr` prints. [Review flagged facts](review.md) shows how to make the tasks and
 start the page.
 
+## 6. Audit a text layer
+
+A PDF with a text layer needs no OCR, but the layer can be wrong. A font map can give `6,006.31`
+where the page shows `5,995.20`. Hidden text can give a number that a person cannot see. The gate
+reads the text layer, so it admits both. The audit finds them (#879):
+
+```bash
+groundgate read price-list.pdf --audit -o doc.txt --document doc.json
+```
+
+groundgate renders each page that has a text layer, gives the image to `tesseract`, and compares
+the words at the same place. Each word that does not agree goes into the `doubt` of `doc.json`
+with the confidence 0, and a warning gives the number of the words for each page. So a value on
+such a word goes to review at each `min_read_confidence` above 0.
+
+- The case, the kind of quote and the kind of dash make no difference. In a word with a digit,
+  each other character counts. In a word with no digit, only the letters count.
+- A word of only leader dots or bullets always agrees, because it holds no value.
+- A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
+  tell the two apart, so a small or pale word can go to review too.
+- The audit does not correct a word. It also does not find text that the page shows and the text
+  layer does not have.
+- The completeness of the reading gets `audited`, the list of the pages that the audit compared.
+  The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
+- `groundgate admit --store DIR --reading KEY` takes the doubt of an audited reading from the
+  store, also when you give `--completeness`. Without a store, give `--doubt doc.json`. In Python,
+  give the `doubt` of the `Document` to `admit`.
+- The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
+  read. [The reader bench](../../bench/readers/RESULTS.md) gives the time for each page.
+- `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.
+
 ## Checklist
 
 - Install `groundgate[ocr]` and `tesseract`.
 - Read the scan with `groundgate read FILE --ocr -o doc.txt --document doc.json`.
 - Give the `doubt` of `doc.json` to `admit`, or give the `Document` to `extract`.
+- For a PDF from a source that you do not control, read the text layer with `--audit`.
 - Keep `min_read_confidence` at 1 unless you have measured a lower limit on your scans.
 - Store the packet with the reading key, so the review page shows the crop of the scan.

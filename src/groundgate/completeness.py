@@ -27,15 +27,35 @@ def status_of(text: str, missing: Sequence[object]) -> str:
     return "partial" if missing else "complete"
 
 
-def completeness_of(text: str, missing: Iterable[tuple[int, str]] = ()) -> dict[str, Any]:
-    """The completeness of a reading with ``text``, from (page, reason) pairs."""
+def completeness_of(
+    text: str, missing: Iterable[tuple[int, str]] = (), audited: Iterable[int] | None = None
+) -> dict[str, Any]:
+    """The completeness of a reading with ``text``, from (page, reason) pairs. ``audited`` are
+    the pages of the audit of the text layer, or None when the audit was off (#879)."""
     pages = [{"page": p, "reason": r} for p, r in sorted(dict(missing).items())]
-    return {"status": status_of(text, pages), "missing": pages}
+    out = {"status": status_of(text, pages), "missing": pages}
+    return out if audited is None else {**out, "audited": sorted(audited)}
+
+
+def _audited(raw: object, missing: Sequence[Mapping[str, Any]]) -> list[int]:
+    if isinstance(raw, (str, bytes)) or not isinstance(raw, Sequence) or len(raw) > MAX_PAGE:
+        raise PacketError(f"completeness audited must be a list of at most {MAX_PAGE} pages")
+    none = {m["page"] for m in missing}
+    last = 0
+    for page in raw:
+        if type(page) is not int or not last < page <= MAX_PAGE:
+            raise PacketError(
+                f"completeness audited must have pages from 1 to {MAX_PAGE}, in page order"
+            )
+        if page in none:
+            raise PacketError(f"completeness page {page} is missing and audited")
+        last = page
+    return list(raw)
 
 
 def check_completeness(raw: object, text: str) -> dict[str, Any]:
     """The completeness of the packet (SPEC §4.16), or ``PacketError``."""
-    if not isinstance(raw, Mapping) or set(raw) != {"status", "missing"}:
+    if not isinstance(raw, Mapping) or set(raw) - {"audited"} != {"status", "missing"}:
         raise PacketError("completeness must be an object with status and missing")
     status, missing = raw["status"], raw["missing"]
     if not isinstance(status, str) or status not in STATUSES:
@@ -64,4 +84,7 @@ def check_completeness(raw: object, text: str) -> dict[str, Any]:
         raise PacketError(
             f"completeness status is {status}, and the document and the missing pages give {want}"
         )
-    return {"status": status, "missing": out}
+    checked: dict[str, Any] = {"status": status, "missing": out}
+    if "audited" in raw:
+        checked["audited"] = _audited(raw["audited"], out)
+    return checked

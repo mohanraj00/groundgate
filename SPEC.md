@@ -1976,6 +1976,7 @@ statement in the receipt, and uses it at step 9a and for the flag of a passage (
 |---|---|
 | `status` | `complete`, `partial` or `no_text`. |
 | `missing` | The pages of the source that gave no text: a list of `{"page": n, "reason": r}`, in page order. |
+| `audited` | Optional (#879). The pages whose text layer the reader compared with OCR of the page image: a list of page numbers, in page order. |
 
 `page` is an integer from 1 to 1,000,000, and each page is higher than the page before it. A
 boolean is not an integer. `reason` is one of:
@@ -1996,9 +1997,17 @@ The status follows from the document and from `missing`:
 2. `partial`: the document is not empty, and `missing` has one or more entries.
 3. `complete`: the document is not empty, and `missing` is empty.
 
-The packet is invalid when its completeness is not an object with exactly `status` and
-`missing`, the status is not one of the three, `missing` is not a list, an entry is not an
-object with exactly `page` and `reason`, a page or a reason breaks the rules above, or the
+**The audit of the text layer (#879).** A text layer can give other characters than the page
+shows. A reader can compare the two, and it gives each word that does not agree as a doubt span
+(§2.1) with the confidence 0. Then `audited` lists each page that it compared, so the receipt
+shows that the audit ran, also when no word is in doubt. The list is empty when the audit was on
+and no page had a text layer. Without the member, the reader compared no page. `audited` changes
+no decision: only the doubt spans do. A page of `audited` gave text, so it is not in `missing`.
+
+The packet is invalid when its completeness is not an object with `status`, `missing`,
+optionally `audited`, and no other member, the status is not one of the three, `missing` is not a list, an entry is not an
+object with exactly `page` and `reason`, a page or a reason breaks the rules above, `audited` is
+not a list of pages that follows the same rules, a page is in both lists, or the
 status is not the status that rules 1 to 3 give.
 
 At step 9a, a quote of the document that does not occur gets `SOURCE_NOT_READ` when the status
@@ -2738,7 +2747,7 @@ Receipt members:
 | `profile` | object | the packet gives a profile (§4.10) | `id`, `version` and `sha256`. |
 | `pin` | object | the packet gives a source pin (§4.14) | The pin after defaults without `groundgate_pin`, and `sha256`. |
 | `places_sha256` | digest | the packet gives places (§4.15), also an empty list | The digest of the places. |
-| `completeness` | object | the packet gives a completeness (§4.16) | `status` and `missing`. |
+| `completeness` | object | the packet gives a completeness (§4.16) | `status` and `missing`, and `audited` when the packet gives it. |
 | `outline_sha256` | digest | the packet gives an outline (§4.17), also an empty list | The digest of the outline. |
 | `schema_sha256` | digest | always | The digest of the schema after defaults (§2.3). |
 | `policy_sha256` | digest | always | The digest of the policy after defaults (§2.4). |
@@ -2809,8 +2818,8 @@ each decision also has the member `locator` (§4.15) as its last member. A recei
 with no places has no `places_sha256` member, and its decisions have no `locator` member.
 
 `completeness` is the completeness of the packet (§4.16), after `places_sha256`: the object
-with `status` and `missing`. A receipt of a packet with no completeness has no `completeness`
-member.
+with `status` and `missing`, and then `audited` when the packet gives it. A receipt of a packet
+with no completeness has no `completeness` member.
 
 `outline_sha256` is the digest of the outline of the packet (§4.17), after `completeness`. A
 receipt of a packet with no outline has no `outline_sha256` member. A decision of a `passage`

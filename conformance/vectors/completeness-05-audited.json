@@ -1,0 +1,80 @@
+{
+ "name": "completeness-05-audited",
+ "description": "The reader compared the text layer of page 1 with OCR of the page. The word $95 does not agree, so its doubt span has the confidence 0 and the value goes to review. The other value is admitted. The receipt keeps the list of the pages (SPEC §4.16).",
+ "document": "Annual fee: $90\nAnnual fee: $95\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "aliases": [
+     "Annual fee"
+    ],
+    "multiple": true
+   }
+  }
+ },
+ "policy": null,
+ "doubt": [
+  {
+   "start": 28,
+   "end": 31,
+   "confidence": 0
+  }
+ ],
+ "completeness": {
+  "status": "complete",
+  "missing": [],
+  "audited": [
+   1
+  ]
+ },
+ "candidates": [
+  {
+   "id": "r1",
+   "field": "fee",
+   "value": 90,
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 12,
+     "end": 15
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "field": "fee",
+   "value": 95,
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 28,
+     "end": 31
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   }
+  ],
+  "coverage": [],
+  "completeness": {
+   "status": "complete",
+   "missing": [],
+   "audited": [
+    1
+   ]
+  }
+ }
+}

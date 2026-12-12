@@ -188,7 +188,7 @@ elements have no count: the nodes stop at a depth of 256, and the text continues
 - `ReadError` (a `ValueError`): `x.csv: unsupported file type .csv`, `x.txt is not UTF-8`,
   `page.xml: not well-formed XML (...)`, `x.pdf: not a readable PDF (...)`, the HTML and XML
   counts above, and the size and zip limits of a DOCX or XLSX file.
-- `ReadError`: with `ocr=True`, `page N has no text layer, and OCR needs tesseract: ...` and
+- `ReadError`: with `ocr=True`, `page N: OCR needs tesseract: ...` and
   the other tesseract faults.
 - `ImportError`: `PDF support needs pdfminer.six: pip install 'groundgate[pdf]'`.
 - `FileNotFoundError` and the other `OSError` types, when `path` cannot be opened.

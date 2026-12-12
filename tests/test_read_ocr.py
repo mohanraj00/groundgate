@@ -138,7 +138,7 @@ def test_no_tesseract_gives_an_error_with_the_fix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(ocr_module, "find_program", lambda name: None)
-    with pytest.raises(ReadError, match=r"page 1 has no text layer, and OCR needs tesseract.*brew"):
+    with pytest.raises(ReadError, match=r"page 1: OCR needs tesseract.*brew"):
         read(_scan(tmp_path, _gray()), ocr=True)
 
 

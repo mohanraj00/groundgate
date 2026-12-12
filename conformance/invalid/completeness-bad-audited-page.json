@@ -1,0 +1,28 @@
+{
+ "name": "completeness-bad-audited-page",
+ "description": "A completeness with the audited page 0 is invalid (SPEC §4.16).",
+ "document": "Annual fee: $90\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "aliases": [
+     "Annual fee"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "completeness": {
+  "status": "complete",
+  "missing": [],
+  "audited": [
+   0
+  ]
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

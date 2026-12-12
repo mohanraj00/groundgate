@@ -37,6 +37,7 @@ from .nodes import PageNodes, Raw
 from .ocr import OcrLine, Scan
 from .pdf_outline import Bookmark, bookmarks, match
 from .pdf_tags import TagKey, cell_header, cell_kinds, device_class, word_kind
+from .text_audit import agreement
 
 LIGATURES = str.maketrans(
     {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
@@ -233,6 +234,7 @@ def read_pdf(
     data: bytes | None = None,
     scan: Scan | None = None,
     ocr: bool = False,
+    audit: bool = False,
 ) -> Result:
     """Text, pages, words and warnings for a PDF. ``pages`` are 1-based page numbers. If
     ``nodes`` is a list, it gets the nodes of the document model, with byte offsets. If
@@ -242,6 +244,10 @@ def read_pdf(
     is off by default, because an OCR word can be wrong. ``extract`` gives the ``doubt`` spans
     to ``admit`` (#573). If ``scan`` is given, it gets the tesseract version, the OCR pages and
     the doubt spans.
+
+    If ``audit`` is True, each page with a text layer also gets OCR, and each word that does not
+    agree with the page image goes into ``scan.doubt`` with the confidence 0
+    (``read/text_audit.py``). ``scan.audited`` then lists these pages.
 
     A read has limits on the file size, the pages, the decoded stream bytes and the layout work
     (``read/pdf_limits.py``). A PDF above a limit gives ``ReadError``."""
@@ -258,6 +264,7 @@ def read_pdf(
         if not wanted or wanted[0] < 1:
             raise ReadError("pages must be 1-based page numbers")
     scan = Scan() if scan is None else scan
+    scan.audited = [] if audit else None
     try:
         if data is not None:
             _check_size(path, len(data))
@@ -325,7 +332,7 @@ def _ocr_blocks(fp: BinaryIO, scan: Scan, index: int, number: int) -> list[list[
 
     from . import ReadError, ocr
 
-    if len(scan.pages) >= ocr.MAX_PAGES:
+    if len(scan.pages) + len(scan.audited or ()) >= ocr.MAX_PAGES:
         raise ReadError(
             f"page {number}: OCR reads at most {ocr.MAX_PAGES} pages in one read; "
             "read fewer pages with pages (--pages)"
@@ -338,7 +345,6 @@ def _ocr_blocks(fp: BinaryIO, scan: Scan, index: int, number: int) -> list[list[
         count = sum(1 for _ in PDFPage.get_pages(io.BytesIO(data)))
         ocr.start(scan, number, data, count)
     image, scale = ocr.render(scan, index)
-    scan.pages.append(number)
     return ocr.recognize(scan, number, image, scale)
 
 
@@ -366,6 +372,7 @@ def _read_pages(
     page_list: list[Page] = []
     words: list[Word] = []
     dropped: dict[int, int] = {}
+    apart: dict[int, int] = {}  # the words of each page that the audit did not find
     marks = None if nodes is None else PageNodes(nodes)
     outline: dict[int, list[Bookmark]] = {} if marks is None else bookmarks(fp, LIGATURES)
     for i, pdf_page in enumerate(PDFPage.get_pages(fp, index)):
@@ -411,6 +418,7 @@ def _read_pages(
             table = _tables(blocks, grids(rules), kinds)
         else:  # a scan: the engine's paragraphs, one line of words on each line (no tables)
             scanned = _ocr_blocks(fp, scan, number - 1, number)
+            scan.pages.append(number)
             confidence = [c for b in scanned for line in b for _, _, c in line]
             table = [[[[(t, box) for t, box, _ in line]] for line in b] for b in scanned]
             kinds.extend(None for _ in table)
@@ -419,6 +427,7 @@ def _read_pages(
             heads = match(table, kinds, outline[pdf_page.pageid], _place_of(pdf_page, vy1))
         ends = {(bi, last) for (bi, _), (last, _) in heads.items()}
         first = len(words)
+        page_words: list[tuple[str, Box]] = []
         for bi, rows in enumerate(table):
             if bi:
                 out.add(BLOCK_BREAK)
@@ -442,6 +451,7 @@ def _read_pages(
                             out.add(" ")
                         ws, we = out.add(t)
                         words.append(Word(ws, we, box))
+                        page_words.append((t, box))
                     if marks:
                         marks.end_cell(out.size)
                 if marks:
@@ -454,6 +464,14 @@ def _read_pages(
             for word, c in zip(words[first:], confidence, strict=True):
                 if c < 1:
                     scan.doubt.append({"start": word.start, "end": word.end, "confidence": c})
+        if blocks and scan.audited is not None:
+            seen = [(t, box) for b in _ocr_blocks(fp, scan, number - 1, number)
+                    for line in b for t, box, _ in line]  # fmt: skip
+            scan.audited.append(number)
+            for word, agrees in zip(words[first:], agreement(page_words, seen), strict=True):
+                if not agrees:
+                    scan.doubt.append({"start": word.start, "end": word.end, "confidence": 0})
+                    apart[number] = apart.get(number, 0) + 1
         if start == out.size:
             reason = _no_text_reason(device.get_result(), number in scan.pages, hidden)
             if reason is not None:
@@ -461,6 +479,10 @@ def _read_pages(
         page_list.append(Page(number, round(vx1 - vx0, 2), round(vy1 - vy0, 2), start, out.size))
         dropped[number] = hidden
     warnings = layout_warnings(page_list, wanted, dropped, scan.pages, ocr)
+    for number, n in apart.items():
+        warnings.append(
+            f"page {number}: {n} of the words of the text layer do not agree with the page image"
+        )
     return out.text(), page_list, words, warnings
 
 

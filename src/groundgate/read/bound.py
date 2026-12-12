@@ -298,11 +298,14 @@ def run(
     *,
     source: bytes,
     ocr: bool,
+    audit: bool = False,
     document: bool,
 ) -> tuple[Extracted, Any]:
     """Read ``source`` as ``kind`` in a child process under the limits. Give the ``Extracted``
     and, with ``document=True``, the ``Document``. Raise ``ReadLimitError`` above a limit."""
     options = {"pages": pages, "ocr": ocr, "document": document}
+    if audit:  # a refusal of a read with no audit keeps its options
+        options["audit"] = True
     request = {"name": str(path), **options, "limits": _limits()}
     line = json.dumps(request).encode("utf-8") + b"\n"
     result = _exchange(line, source)
@@ -412,7 +415,10 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         request = json.loads(line)
         path = Path(request["name"])
         pages, ocr, document = request["pages"], request["ocr"], request["document"]
-        if not isinstance(request["name"], str) or type(ocr) is not bool:
+        audit = request.get("audit", False)
+        if not isinstance(request["name"], str) or type(ocr) is not bool or type(audit) is not bool:
+            raise ValueError("the request is not valid")
+        if audit and document is not True:  # the audit gives its result in the doubt
             raise ValueError("the request is not valid")
         if type(document) is not bool or not (pages is None or isinstance(pages, list)):
             raise ValueError("the request is not valid")
@@ -423,7 +429,7 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         if document:
             from .document import _read_document_here
 
-            extracted, model = _read_document_here(path, pages, ocr=ocr, data=source)
+            extracted, model = _read_document_here(path, pages, ocr=ocr, audit=audit, data=source)
         else:
             from . import _read_here
 
