@@ -1,0 +1,58 @@
+# The nightly run of the reader bench (bench/readers, #875). It is not a check of a PR, so it blocks
+# nothing. It fails when the main branch of an outside package changes a count of the bench.
+name: Reader bench
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: readers
+jobs:
+  bench:
+    if: github.repository == 'mohanraj00/groundgate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # The job runs code of a main branch that nobody pinned. So it has no secret, and it can only
+    # read this public repository.
+    permissions:
+      contents: read
+    env:
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - run: sudo apt-get update -q && sudo apt-get install -qy tesseract-ocr
+      - run: uv sync --python 3.12
+      # Each download has a pinned SHA-256, and the bench checks it after the cache gives it.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/readers/.cache/pdf
+          key: readers-pdf-${{ hashFiles('bench/readers/sets/*.json') }}
+          restore-keys: readers-pdf-
+      - name: Read each set with the pinned packages
+        run: |
+          uv run python bench/readers/reader_bench.py run --out "$OUT/pinned"
+          uv run python bench/report.py --readers "$OUT/pinned/results.json" >> "$GITHUB_STEP_SUMMARY"
+          mv bench/readers/.cache/candidates "$OUT/pinned/candidates"
+      - name: Read each set with the main branch of pdfminer.six
+        run: |
+          uv pip install "pdfminer.six @ git+https://github.com/pdfminer/pdfminer.six@master"
+          uv run --no-sync python bench/readers/reader_bench.py run --out "$OUT/upstream"
+          mv bench/readers/.cache/candidates "$OUT/upstream/candidates"
+      - name: Compare the two runs
+        shell: bash  # with pipefail, so that tee does not hide the exit code
+        run: |
+          uv run --no-sync python bench/readers/reader_bench.py compare \
+            "$OUT/pinned/results.json" "$OUT/upstream/results.json" | tee "$OUT/changes.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reader-bench
+          path: out
+          if-no-files-found: ignore
+          retention-days: 30

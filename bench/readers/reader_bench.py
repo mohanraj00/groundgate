@@ -1,0 +1,241 @@
+"""The reader bench (#875): the same documents, read by each reader, with the same metrics.
+
+    uv run python bench/readers/reader_bench.py run                      # each reader on each set
+    uv run python bench/readers/reader_bench.py run --sets smoke --readers pdf --out /tmp/bench
+    uv run python bench/readers/reader_bench.py compare results.json /tmp/bench/results.json
+    uv run python bench/report.py --readers bench/readers/results.json   # RESULTS.md, with --out
+
+``run`` writes ``results.json`` in the folder of ``--out``. The default is this folder. Git does
+not track ``.cache/``. It keeps the downloads, each reading, and the candidates of each extractor
+with the digest of the text that they cite.
+
+``compare`` lists each count that is not the same in two results, and it fails when there is one.
+The nightly job uses it for the pinned and the newest version of an outside package.
+
+A document that is not available is listed under ``not_available`` and is in no count. A refusal
+of a reader is a result: its values count as missing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.metadata
+import json
+import platform
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import goldset  # noqa: E402
+import reader_metrics as metrics  # noqa: E402
+from reading import READERS  # noqa: E402
+
+FORMAT = "reader-bench@1"
+PACKAGES = ("pdfminer.six", "pypdfium2")  # the outside packages of the readers
+TIMEOUT = 1800  # seconds for all the reads of one document; a reader has its own limits
+
+
+def _dump(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def read(reader: str, doc: dict[str, Any], data: bytes) -> dict[str, Any]:
+    """Read one document in a new process."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / f"{doc['id']}.pdf"
+        path.write_bytes(data)
+        argv = [sys.executable, str(HERE / "reading.py"), reader, str(path)]
+        if doc.get("pages"):
+            argv.append(",".join(map(str, doc["pages"])))
+        try:
+            done = subprocess.run(argv, capture_output=True, timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return {"refused": f"more than {TIMEOUT} seconds", "limit": "time"}
+    if done.returncode != 0:
+        last = done.stderr.decode("utf-8", "replace").strip().splitlines()[-1:]
+        return {"refused": f"the process stopped: {''.join(last)[:300]}", "limit": None}
+    found: dict[str, Any] = json.loads(done.stdout)
+    return found
+
+
+def _pages(doc: dict[str, Any], raw: dict[str, Any]) -> int:
+    return len(doc["pages"]) if doc.get("pages") else len(raw.get("spans", [])) or 1
+
+
+def _failures(doc: dict[str, Any], states: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each value that the reading gives wrong. The counts have the missing values. The text of a
+    document from a URL stays out of the file."""
+    out = []
+    for gold in doc.get("values", []):
+        state = states[gold["id"]]
+        if state["state"] != "wrong":
+            continue
+        row = {"doc": doc["id"], "value": gold["id"], "silent": state["silent"]}
+        if "made" in doc["source"]:
+            row.update(gold=gold["text"], read=state["text"])
+        out.append(row)
+    return out
+
+
+def score(gold: dict[str, Any], raws: dict[str, dict[str, Any]]) -> tuple[Any, Any]:
+    """The result of one reader on one set, and the candidates of each extractor."""
+    groups: dict[str, dict[str, Any]] = {}
+    failures: list[dict[str, Any]] = []
+    cached: dict[str, Any] = {name: {} for name in metrics.EXTRACTORS}
+    for doc in gold["documents"]:
+        if doc["id"] not in raws:
+            continue
+        reading = metrics.Reading(raws[doc["id"]])
+        found = metrics.reading_metrics(doc, reading)
+        failures += _failures(doc, found["values"])
+        gates = {}
+        for name in metrics.EXTRACTORS:
+            gates[name], rows = metrics.gate_metrics(doc, reading, name)
+            if rows:
+                key = raws[doc["id"]]["digests"][0]
+                cached[name][doc["id"]] = {"text_sha256": key, "candidates": rows}
+        for group in ("all", *doc.get("groups", [])):
+            part = groups.setdefault(group, {"reads": [], "counts": [], "gates": []})
+            part["reads"].append((_pages(doc, raws[doc["id"]]), reading))
+            part["counts"].append(found["counts"])
+            part["gates"].append(gates)
+    result = {
+        group: {
+            "documents": len(part["reads"]),
+            "reading": metrics.tally(part["counts"]),
+            "gate": {
+                name: metrics.tally_gate(g[name] for g in part["gates"])
+                for name in metrics.EXTRACTORS
+            },
+            "cost": metrics.cost_metrics(part["reads"]),
+        }
+        for group, part in groups.items()
+    }
+    refusals = [
+        {"doc": doc, "reason": raw["refused"], "limit": raw["limit"]}
+        for doc, raw in raws.items()
+        if "refused" in raw
+    ]
+    return {"groups": result, "refusals": refusals, "wrong": failures}, cached
+
+
+def _versions(raws: dict[str, dict[str, Any]]) -> list[dict[str, str]]:
+    """The reader that each reading names, each one time."""
+    found = {json.dumps(raw["reader"], sort_keys=True) for raw in raws.values() if "reader" in raw}
+    return [json.loads(v) for v in sorted(found)]
+
+
+def _packages() -> dict[str, str]:
+    """The version of each package that a reader uses, with the commit of a git install."""
+    out = {}
+    for name in PACKAGES:
+        try:
+            found = importlib.metadata.distribution(name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+        origin = json.loads(found.read_text("direct_url.json") or "{}")
+        commit = origin.get("vcs_info", {}).get("commit_id")
+        out[name] = f"{found.version} at {commit}" if commit else found.version
+    return out
+
+
+def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """One line for each count of ``new`` that is not the count of ``base``, for the sets and the
+    readers that both have. The cost changes with the host, so it is not compared."""
+    out = []
+    for name, found in new["sets"].items():
+        old = base["sets"].get(name)
+        if old is None:
+            continue
+        if old["gold_sha256"] != found["gold_sha256"]:
+            out.append(f"{name}: the gold is not the same")
+            continue
+        for reader in found["readers"].keys() & old["readers"].keys():
+            before, after = (_flat(x["readers"][reader]["groups"]) for x in (old, found))
+            for key in sorted(before.keys() | after.keys()):
+                if before.get(key) != after.get(key):
+                    out.append(f"{name}: {reader}: {key}: {before.get(key)} -> {after.get(key)}")
+    return sorted(out)
+
+
+def _flat(groups: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for group, part in groups.items():
+        out[f"{group}: documents"] = part["documents"]
+        out.update({f"{group}: {k}": v for k, v in part["reading"].items()})
+        for extractor, gate in part["gate"].items():
+            out.update({f"{group}: {extractor}: {k}": v for k, v in gate.items()})
+    return out
+
+
+def run(sets: list[str], readers: list[str], out: Path) -> dict[str, Any]:
+    git = ["git", "describe", "--always", "--abbrev=40", "--dirty", "--exclude=*"]
+    commit = subprocess.run(git, capture_output=True, text=True, cwd=HERE)
+    results: dict[str, Any] = {
+        "format": FORMAT,
+        "commit": commit.stdout.strip() or None,
+        "host": {
+            "system": platform.system(),
+            "machine": platform.machine(),
+            "python": platform.python_version(),
+            "packages": _packages(),
+        },
+        "sets": {},
+    }
+    for name in sets:
+        gold = goldset.load(name)
+        sources, missing = {}, []
+        for doc in gold["documents"]:
+            try:
+                sources[doc["id"]] = goldset.source(doc)
+            except goldset.SourceError as e:
+                missing.append(str(e))
+        entry: dict[str, Any] = {
+            "about": gold["about"],
+            "gold_sha256": goldset.digest(gold),
+            "documents": len(gold["documents"]),
+            "values": sum(len(d.get("values", [])) for d in gold["documents"]),
+            "not_available": missing,
+            "readers": {},
+        }
+        for reader in readers:
+            raws = {}
+            for doc in gold["documents"]:
+                if doc["id"] in sources:
+                    raw = read(reader, doc, sources[doc["id"]])
+                    raws[doc["id"]] = raw
+                    _dump(goldset.CACHE / "readings" / name / reader / f"{doc['id']}.json", raw)
+            result, cached = score(gold, raws)
+            entry["readers"][reader] = {"versions": _versions(raws), **result}
+            _dump(goldset.CACHE / "candidates" / name / f"{reader}.json", cached)
+            print(f"{name}: {reader} read {len(raws)} documents", file=sys.stderr)
+        results["sets"][name] = entry
+    _dump(out / "results.json", results)
+    return results
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("run", help="read each set with each reader, and write results.json")
+    p.add_argument("--sets", nargs="+", default=goldset.names(), choices=goldset.names())
+    p.add_argument("--readers", nargs="+", default=list(READERS), choices=list(READERS))
+    p.add_argument("--out", type=Path, default=HERE)
+    p = sub.add_parser("compare", help="list each count that is not the same in two results")
+    p.add_argument("base", type=Path)
+    p.add_argument("new", type=Path)
+    args = ap.parse_args()
+    if args.command == "compare":
+        found = compare(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.base, args.new)))
+        print("\n".join(found) or "No count changed.")
+        raise SystemExit(1 if found else 0)
+    run(args.sets, args.readers, args.out)
+
+
+if __name__ == "__main__":
+    main()
