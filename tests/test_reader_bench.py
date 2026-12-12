@@ -259,7 +259,11 @@ def test_compare_lists_each_changed_count() -> None:
     assert bench.compare(base, base) == []
     new = copy.deepcopy(base)
     new["sets"]["smoke"]["readers"]["pdf"]["groups"]["all"]["reading"]["R1_reach"] = [31, 48]
-    assert bench.compare(base, new) == ["smoke: pdf: all: R1_reach: [32, 48] -> [31, 48]"]
+    changed = ["smoke: pdf: all: R1_reach: [32, 48] -> [31, 48]"]
+    assert bench.compare(base, new) == changed
+    old = copy.deepcopy(base)
+    del old["sets"]["smoke"]["files_sha256"]  # a result from before the digest of the files
+    assert bench.compare(old, new) == changed
     new["sets"]["smoke"]["gold_sha256"] = "sha256:0"
     assert bench.compare(base, new) == ["smoke: the gold is not the same"]
 
