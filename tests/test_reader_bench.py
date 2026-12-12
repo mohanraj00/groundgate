@@ -414,8 +414,20 @@ def test_a_download_that_stops_gives_a_document_that_is_not_available(
 def test_the_seconds_of_a_run_with_other_load_are_not_shown() -> None:
     results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
     results["sets"] = {"smoke": results["sets"]["smoke"]}
-    [pdf, ocr] = results["sets"]["smoke"]["readers"].values()
-    pdf["other_load"] = True
-    ocr.pop("other_load", None)
+    for reader, found in results["sets"]["smoke"]["readers"].items():
+        found["other_load"] = reader == "pdf"
     cost = report.render_readers(results).partition("### Cost")[2]
     assert cost.count("| not measured | not measured |") == 1
+
+
+def test_a_joined_reader_keeps_its_run_and_needs_the_same_files() -> None:
+    results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
+    smoke = results["sets"]["smoke"]
+    new = {**results, "commit": "b" * 40, "sets": {"smoke": {**smoke, "readers": {}}}}
+    new["sets"]["smoke"]["readers"]["other"] = dict(smoke["readers"]["pdf"])
+    bench.join(results, new)
+    assert smoke["readers"]["other"]["run"] == {"commit": "b" * 40, "host": results["host"]}
+    assert f"The run of `other`: Commit `{'b' * 40}`" in report.render_readers(results)
+    new["sets"]["smoke"]["files_sha256"] = "sha256:0"
+    with pytest.raises(SystemExit, match="the set is not the same"):
+        bench.join(results, new)
