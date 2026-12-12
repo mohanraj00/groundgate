@@ -21,6 +21,12 @@ spec version, and receipts name the spec version they were decided under.
 - `docs/concepts.md` explains the flow from a document to a value that an app can store, with one
   made-up document through each step. `CONTEXT.md` has eight new terms, and `tests/test_docs.py`
   runs the code of the page with no API key and no network (#872). No code in `src/` changes.
+- `bench/readers` gives the same documents to each reader and scores each reading with the same
+  metrics: reach, silent errors, doubt, table cells, completeness, hidden text, stability and
+  cost, and the decisions of the gate on it. The first run has the PDF reader and the OCR reader
+  on 100 documents, with a new held-out set of made-up reports. CI reads the small set, and a
+  nightly job compares the pinned pdfminer.six with its main branch (#875). No code in `src/`
+  changes.
 
 ## 1.1.0 (2026-12-02)
 

@@ -192,6 +192,12 @@ right after the number and does not look further.
 - **Small n.** 30 documents and seven models is enough to show where the failure classes are,
   not to rank models.
 
+## Readers
+
+These sets measure the gate on the text of one reader. [readers/README.md](readers/README.md) gives
+the same documents to each reader and scores the reading itself, so it shows which reader gives a
+wrong text, and where (#875).
+
 ## Reproduce
 
 ```bash

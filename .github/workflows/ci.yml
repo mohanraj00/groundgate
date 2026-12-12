@@ -77,6 +77,22 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --python ${{ matrix.python }}
       - run: uv run pytest --cov --cov-report=term-missing
+  # The small set of the reader bench, also with OCR. The other jobs have no tesseract program.
+  readers:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: sudo apt-get update -q && sudo apt-get install -qy tesseract-ocr
+      - run: uv sync --python 3.12
+      - run: uv run pytest tests/test_reader_bench.py tests/test_read_ocr.py -rs
   # The macOS jobs are not required, so ci-ok does not collect them.
   test-macos:
     needs: changes
@@ -316,7 +332,7 @@ jobs:
           tests/test_calibration_events.py::test_entelos_profile_promotion
   # The required check. Add each project job to needs. A skipped job passes. A failed or cancelled job fails.
   ci-ok:
-    needs: [changes, check, lint, test, package, langextract]
+    needs: [changes, check, lint, test, readers, package, langextract]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2

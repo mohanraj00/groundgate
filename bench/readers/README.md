@@ -67,3 +67,29 @@ candidates of each reading stay in `.cache/candidates`, with the digest of the t
 
 ## What the first run shows
 
+The first run measures the two readers of groundgate, before an outside reader joins the bench.
+[RESULTS.md](RESULTS.md) has each number.
+
+- **No silent error and no escape.** Both readers give the exact text at the place of each value
+  of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
+  renders with no noise or skew, so this says little about a real scan.
+- **The OCR reader sends each value to a person.** The engine gave each value a confidence below
+  1, and the default policy counts each one as doubt. So the gate admits no value of a scan, and
+  the doubt precision is 0.
+- **The headings of most tables in `reports` do not match their columns.** Their heading row has no
+  text above the row labels. The PDF reader then starts that row at column 0, so each heading is one
+  column to the left of its numbers. The text of the row is right, and no decision reads the
+  column number (#895).
+- **The structure reader proposes nothing.** It needs a heading mark on the cells, and an untagged
+  PDF gives none (#823).
+
+## Runs
+
+- **CI** reads `smoke` with both readers on each change (`tests/test_reader_bench.py`).
+- **Each night** [readers.yml](../../.github/workflows/readers.yml) reads all sets two times:
+  with the pinned packages, and with the main branch of pdfminer.six. `reader_bench.py compare`
+  lists each count that is not the same. The job blocks nothing. It fails when a count changes, so
+  I see a regression of a package before I upgrade it.
+
+The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
+run that I choose, with its `results.json`.
