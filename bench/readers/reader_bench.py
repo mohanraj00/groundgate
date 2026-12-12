@@ -3,6 +3,7 @@
     uv run python bench/readers/reader_bench.py run                      # each reader on each set
     uv run python bench/readers/reader_bench.py run --sets smoke --readers pdf --out /tmp/bench
     uv run python bench/readers/reader_bench.py compare results.json /tmp/bench/results.json
+    uv run python bench/readers/reader_bench.py join results.json /tmp/bench/results.json
     uv run python bench/report.py --readers bench/readers/results.json   # RESULTS.md, with --out
 
 ``run`` writes ``results.json`` in the folder of ``--out``. The default is this folder. Git does
@@ -11,6 +12,10 @@ with the digest of the text that they cite.
 
 ``compare`` lists each count that is not the same in two results, and it fails when there is one.
 The nightly job uses it for the pinned and the newest version of an outside package.
+
+``join`` puts the readers of the second results into the first, for the same gold and the same
+files. An outside reader has its own environment, so it has its own run. The result of the reader
+names the commit and the host of that run.
 
 A document that is not available is listed under ``not_available`` and is in no count. A refusal
 of a reader is a result: its values count as missing.
@@ -33,10 +38,16 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import goldset  # noqa: E402
 import reader_metrics as metrics  # noqa: E402
-from reading import READERS  # noqa: E402
+from reading import OWN, READERS  # noqa: E402
 
 FORMAT = "reader-bench@1"
-PACKAGES = ("pdfminer.six", "pypdfium2")  # the outside packages of the readers
+PACKAGES = (
+    "pdfminer.six",
+    "pypdfium2",
+    "docling-slim",
+    "docling-parse",
+    "torch",
+)  # the outside packages of the readers
 TIMEOUT = 1800  # seconds for all the reads of one document; a reader has its own limits
 
 
@@ -166,6 +177,19 @@ def compare(base: dict[str, Any], new: dict[str, Any]) -> list[str]:
     return sorted(out)
 
 
+def join(base: dict[str, Any], new: dict[str, Any]) -> None:
+    """Put the readers of ``new`` into ``base``. Each one keeps the commit and the host of its run.
+    A set that is not in ``base``, or that has another gold or other files, is an error."""
+    for name, found in new["sets"].items():
+        old = base["sets"].get(name)
+        same = ("gold_sha256", "files_sha256", "not_available")
+        if old is None or any(old[k] != found[k] for k in same):
+            raise SystemExit(f"{name}: the set is not the same in the two results")
+        for reader, result in found["readers"].items():
+            run = result.get("run", {"commit": new["commit"], "host": new["host"]})
+            old["readers"][reader] = {**result, "run": run}
+
+
 def _flat(groups: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for group, part in groups.items():
@@ -229,12 +253,20 @@ def main() -> None:
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("run", help="read each set with each reader, and write results.json")
     p.add_argument("--sets", nargs="+", default=goldset.names(), choices=goldset.names())
-    p.add_argument("--readers", nargs="+", default=list(READERS), choices=list(READERS))
+    p.add_argument("--readers", nargs="+", default=list(OWN), choices=list(READERS))
     p.add_argument("--out", type=Path, default=HERE)
     p = sub.add_parser("compare", help="list each count that is not the same in two results")
     p.add_argument("base", type=Path)
     p.add_argument("new", type=Path)
+    p = sub.add_parser("join", help="put the readers of new into the results file base")
+    p.add_argument("base", type=Path)
+    p.add_argument("new", type=Path)
     args = ap.parse_args()
+    if args.command == "join":
+        base = json.loads(args.base.read_text(encoding="utf-8"))
+        join(base, json.loads(args.new.read_text(encoding="utf-8")))
+        _dump(args.base, base)
+        return
     if args.command == "compare":
         found = compare(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.base, args.new)))
         print("\n".join(found) or "No count changed.")

@@ -31,6 +31,11 @@ keywords = ["llm", "extraction", "grounding", "verification", "langextract"]
 pdf = ["pdfminer.six>=20231228"]
 langextract = ["langextract>=1.0"]
 ocr = ["pdfminer.six>=20231228", "pypdfium2>=4.30"]
+# Experimental (#878). The standard pipeline of docling, with no reader for other formats.
+docling = [
+  "docling-slim[convert-core,format-pdf,models-local]>=2.158,<3",
+  "opencv-python-headless>=4.6,<5",
+]
 
 [project.scripts]
 groundgate = "groundgate.cli:main"

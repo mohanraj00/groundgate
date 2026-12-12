@@ -8,13 +8,15 @@ memory of that reading, with the child processes of the reader.
 
 A reader is a function in ``READERS``. It takes the path and the pages, and it gives the
 ``Extracted`` and the ``Document`` of ``groundgate.read.document``. An adapter of an outside
-reader gives the same two objects, so the metrics do not know which reader gave them.
+reader gives the same two objects, so the metrics do not know which reader gave them. The two
+readers of docling need the folder of its models in the variable ``DOCLING_MODELS``.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import resource
 import sys
 import time
@@ -43,11 +45,24 @@ def _audit(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
     return read_document(path, pages, audit=True)
 
 
+def _docling(path: Path, pages: list[int] | None, ocr: bool = False) -> tuple[Any, Any]:
+    from groundgate.adapters.docling import read_docling
+
+    return read_docling(path, pages, artifacts=os.environ["DOCLING_MODELS"], ocr=ocr)
+
+
+def _docling_ocr(path: Path, pages: list[int] | None) -> tuple[Any, Any]:
+    return _docling(path, pages, ocr=True)
+
+
 READERS: dict[str, Callable[[Path, list[int] | None], tuple[Any, Any]]] = {
     "pdf": _pdf,
     "ocr": _ocr,
     "audit": _audit,
+    "docling": _docling,
+    "docling-ocr": _docling_ocr,
 }
+OWN = ("pdf", "ocr", "audit")  # the readers of groundgate, which need no model
 
 
 def to_json(extracted: Any, document: Any) -> dict[str, Any]:
