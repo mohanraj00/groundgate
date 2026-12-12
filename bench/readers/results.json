@@ -8250,7 +8250,7 @@
        "documents": 324,
        "reading": {
         "R1_reach": [
-         4001,
+         3996,
          5238
         ],
         "R2_silent_error": [
@@ -8258,7 +8258,7 @@
          5238
         ],
         "R3_doubt_precision": [
-         1671,
+         1676,
          5472
         ],
         "R4_cell": [
@@ -8282,7 +8282,7 @@
          5238
         ],
         "wrong": [
-         907,
+         912,
          5238
         ]
        },
@@ -8611,7 +8611,7 @@
        "documents": 54,
        "reading": {
         "R1_reach": [
-         946,
+         942,
          1026
         ],
         "R2_silent_error": [
@@ -8619,7 +8619,7 @@
          1026
         ],
         "R3_doubt_precision": [
-         158,
+         162,
          1366
         ],
         "R4_cell": [
@@ -8643,7 +8643,7 @@
          1026
         ],
         "wrong": [
-         78,
+         82,
          1026
         ]
        },
@@ -8903,7 +8903,7 @@
        "documents": 54,
        "reading": {
         "R1_reach": [
-         551,
+         550,
          1026
         ],
         "R2_silent_error": [
@@ -8911,7 +8911,7 @@
          1026
         ],
         "R3_doubt_precision": [
-         927,
+         928,
          1612
         ],
         "R4_cell": [
@@ -8935,7 +8935,7 @@
          1026
         ],
         "wrong": [
-         470,
+         471,
          1026
         ]
        },
@@ -9272,7 +9272,7 @@
        "documents": 18,
        "reading": {
         "R1_reach": [
-         280,
+         279,
          342
         ],
         "R2_silent_error": [
@@ -9280,7 +9280,7 @@
          342
         ],
         "R3_doubt_precision": [
-         129,
+         130,
          457
         ],
         "R4_cell": [
@@ -9304,7 +9304,7 @@
          342
         ],
         "wrong": [
-         57,
+         58,
          342
         ]
        },
@@ -9986,7 +9986,7 @@
        "documents": 18,
        "reading": {
         "R1_reach": [
-         435,
+         431,
          450
         ],
         "R2_silent_error": [
@@ -9994,7 +9994,7 @@
          450
         ],
         "R3_doubt_precision": [
-         22,
+         26,
          510
         ],
         "R4_cell": [
@@ -10018,7 +10018,7 @@
          450
         ],
         "wrong": [
-         15,
+         19,
          450
         ]
        },
@@ -10140,7 +10140,7 @@
        "documents": 18,
        "reading": {
         "R1_reach": [
-         290,
+         289,
          450
         ],
         "R2_silent_error": [
@@ -10148,7 +10148,7 @@
          450
         ],
         "R3_doubt_precision": [
-         259,
+         260,
          585
         ],
         "R4_cell": [
@@ -10172,7 +10172,7 @@
          450
         ],
         "wrong": [
-         160,
+         161,
          450
         ]
        },
@@ -15152,6 +15152,13 @@
        "read": "-100:77"
       },
       {
+       "doc": "account-1-D2",
+       "value": "v16",
+       "silent": false,
+       "gold": "315.32",
+       "read": "~315.32"
+      },
+      {
        "doc": "account-1-D3",
        "value": "v2",
        "silent": false,
@@ -15349,10 +15356,24 @@
       },
       {
        "doc": "account-2-D2",
+       "value": "v6",
+       "silent": false,
+       "gold": "367.65",
+       "read": "~367.65"
+      },
+      {
+       "doc": "account-2-D2",
        "value": "v10",
        "silent": false,
        "gold": "34.39",
        "read": "+3439"
+      },
+      {
+       "doc": "account-2-D4",
+       "value": "v8",
+       "silent": false,
+       "gold": "1.52",
+       "read": "=1.52"
       },
       {
        "doc": "account-2-D4",
@@ -16364,6 +16385,13 @@
       },
       {
        "doc": "account-14-D2",
+       "value": "v6",
+       "silent": false,
+       "gold": "351.95",
+       "read": "~351.95"
+      },
+      {
+       "doc": "account-14-D2",
        "value": "v17",
        "silent": false,
        "gold": "6,981.67",
@@ -16403,6 +16431,13 @@
        "silent": false,
        "gold": "211.39",
        "read": "21139"
+      },
+      {
+       "doc": "account-16-D2",
+       "value": "v16",
+       "silent": false,
+       "gold": "279.78",
+       "read": "~279.78"
       },
       {
        "doc": "account-16-D2",

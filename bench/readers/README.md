@@ -90,10 +90,10 @@ The runs measure the readers of groundgate, before an outside reader joins the b
 - **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
   and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a
-  clean scan (D1), 92.2% at fax quality (D2), 61.2% of a phone photo (D3) and 53.7% of a turned page
+  clean scan (D1), 91.8% at fax quality (D2), 61.2% of a phone photo (D3) and 53.6% of a turned page
   (D4). It reads no value of a page on its head. Each wrong value has a word in doubt, so
   there is still no silent error and no escape.
-- **The low doubt precision is the cost.** On `forms`, 30.5% of the doubt spans at a value hold a
+- **The low doubt precision is the cost.** On `forms`, 30.6% of the doubt spans at a value hold a
   wrong value. A person reads the others for nothing.
 - **The OCR reader sends each value to a person.** The engine gave each value a confidence below
   1, and the default policy counts each one as doubt. So the gate admits no value of a scan, and
