@@ -1,0 +1,14 @@
+{
+ "name": "answer-bad-unsure-failure",
+ "kind": "answer",
+ "description": "A cause with unsure, which does not change the value.",
+ "blind": false,
+ "body": {
+  "task": "task:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "unsure",
+  "failure": "extractor"
+ },
+ "expected": {
+  "error": "bad_answer"
+ }
+}

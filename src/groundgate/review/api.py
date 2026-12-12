@@ -64,7 +64,7 @@ from typing import Any
 
 from .blind import is_label_task
 from .labels import QUESTIONS
-from .resolve import CORRECTIONS, VERDICTS
+from .resolve import CORRECTIONS, FAILURE_VERDICTS, FAILURES, VERDICTS
 from .serve import (
     ID_KEY_BYTES,
     MAX_BODY,
@@ -148,7 +148,7 @@ _LIMIT = 2**31  # keys and ms
 _OFFSET = 2**53  # a span offset
 _BODY = frozenset({
     "task", "verdict", "choice", "span", "value", "parts", "codes_kept", "parts_seen",
-    "statements", "reason_seen", "keys", "ms",
+    "statements", "reason_seen", "keys", "ms", "failure",
 })  # fmt: skip
 _TASK = re.compile(r"/v1/tasks/(task:[0-9a-f]{64})(/document)?")
 
@@ -603,6 +603,11 @@ def check_body(body: object, blind: bool = False) -> dict[str, Any]:
     statements = body.get("statements")
     if statements is not None and not isinstance(statements, list):
         raise bad("statements must be a list, or null")
+    failure = body.get("failure")
+    if failure is not None and (not isinstance(failure, str) or failure not in FAILURES):
+        raise bad(f"failure must be null or one of {', '.join(FAILURES)}")
+    if failure is not None and (blind or verdict not in FAILURE_VERDICTS):
+        raise ApiError("bad_answer", "only an answer that changes a shown value has a failure")
     if blind and (verdict not in BLIND_VERDICTS or choice is not None):
         raise ApiError(
             "bad_answer",
@@ -627,6 +632,7 @@ def check_body(body: object, blind: bool = False) -> dict[str, Any]:
         "reason_seen": body.get("reason_seen", False),
         "keys": body.get("keys", 0),
         "ms": body.get("ms", 0),
+        "failure": failure,
     }
 
 
@@ -857,7 +863,7 @@ class Service:
             page: dict[str, Any] = {
                 member: checked[member]
                 for member in ("verdict", "value", "codes_kept", "parts_seen", "statements",
-                               "reason_seen", "keys", "ms")
+                               "reason_seen", "keys", "ms", "failure")
             }  # fmt: skip
             page["task"] = key
             # An answer names a choice by its number in the task. The record has the index of

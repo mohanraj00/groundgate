@@ -213,6 +213,9 @@ you must see when the source at the URL is not the edition that you pinned.
    pin.json` writes the packet with the pin.
 4. `groundgate store check --store store` checks each pinned packet against its reading.
 5. After the source changes, pin the new edition and admit again.
+6. To know which old facts still have their quote, run
+   [groundgate recheck](cli/recheck.md) with the old packet and the new reading. A second example has
+   12 admitted fees: 9 are the same in the new edition, 1 is on another page, and 2 are lost.
 
 **The output.** Before the change, `store check` gives 0 findings. The job then reads the new
 edition and admits it with the old pin. `store check` gives 2 findings for that packet and
@@ -229,6 +232,7 @@ gives the comparison rule.
 
 ```bash
 uv run python examples/source-pin/run.py
+uv run python examples/recheck/run.py
 ```
 
 ## 6. Run the extraction as a batch job

@@ -9,6 +9,7 @@
   groundgate verify   --store DIR PACKET
   groundgate export   --store DIR PACKET               > facts.json
   groundgate export   --store DIR PACKET --resolution KEY  (facts@2, with the review results)
+  groundgate recheck  --store DIR PACKET READING --pin PIN  > recheck.json  (a new capture)
   groundgate report   RECEIPT DOC SCHEMA CANDIDATES [--pack-dir DIR] -o report.html
   groundgate report   --store DIR PACKET -o report.html
   groundgate review   tasks --store DIR PACKET          > task keys
@@ -25,7 +26,8 @@
   groundgate calibrate STEP ...                         (experimental; calibrate --help)
 
 DOC may be "-" to read the document from standard input. Exit codes: 0 success, 1 the receipt
-does not match its inputs (or schema check has a finding), 2 invalid input, or an input that is
+does not match its inputs (or schema check has a finding, or recheck has a fact that is not the
+same or moved), 2 invalid input, or an input that is
 not in the store ("input deleted" or "input missing").
 """
 
@@ -277,6 +279,24 @@ def _parser() -> argparse.ArgumentParser:
         "and the open slots (SPEC 5.2)",
     )
     pack_dir(e)
+
+    n = sub.add_parser(
+        "recheck",
+        help="admit the candidates of a packet again on a new capture, and report each old fact",
+    )
+    n.add_argument("packet", metavar="PACKET", help="the store key of the old packet")
+    n.add_argument("reading", metavar="READING", help="the store key of the new reading")
+    n.add_argument("--store", metavar="DIR", required=True, help="the store folder")
+    n.add_argument(
+        "--pin", metavar="FILE", required=True, help="the source pin of the new capture (SPEC 4.14)"
+    )
+    n.add_argument(
+        "--judgments",
+        metavar="FILE",
+        help="new judgments, each with document_sha256 and candidate_sha256 "
+        "(docs/design/recheck.md)",
+    )
+    n.add_argument("-o", "--output", help="write the report here instead of stdout")
 
     r = sub.add_parser("report", help="verify a receipt, then render an HTML review page")
     r.add_argument("receipt", help="the receipt JSON, or the packet key with --store")
@@ -595,6 +615,8 @@ def main(argv: list[str] | None = None) -> int:
             return _schema(args)
         if args.command == "export":
             return _export(args)
+        if args.command == "recheck":
+            return _recheck(args)
         if args.command == "review" and args.step == "resolve":
             return _review_resolve(args)
         if args.command == "review" and args.step == "serve":
@@ -855,10 +877,16 @@ def _admit_store(
 
 
 def _from_store(args: argparse.Namespace) -> int:
+    from .review.measures import failures
     from .store.packets import load_packet, printable
 
     with _store(args.store, make=False) as store:
         packet = load_packet(store, args.receipt, layout=args.command == "report")
+        causes = None
+        if args.command == "report":
+            causes, skipped = failures(store, args.receipt)
+            for line in skipped:
+                print(f"groundgate: {line}", file=sys.stderr)
     extra = {**packet.inputs(), "pack_dir": args.pack_dir}
     result = verify(packet.receipt, packet.text, packet.schema, packet.candidates, **extra)
     for problem in result.problems:  # a problem can quote store data: escape each control
@@ -872,7 +900,9 @@ def _from_store(args: argparse.Namespace) -> int:
         return 1
     layout = _json(args.layout) if args.layout else packet.layout
     extra["schema"] = packet.schema
-    return _report(args, packet.receipt, packet.text, packet.candidates, extra, layout, None)
+    return _report(
+        args, packet.receipt, packet.text, packet.candidates, extra, layout, None, causes
+    )
 
 
 def _export(args: argparse.Namespace) -> int:
@@ -907,6 +937,26 @@ def _export(args: argparse.Namespace) -> int:
         facts = admitted_facts(store, packet)
     _write(_dumps(facts), args.output)
     return 0
+
+
+def _recheck(args: argparse.Namespace) -> int:
+    from .store.recheck import recheck
+
+    pin = _json(args.pin)
+    judgments = _json(args.judgments) if args.judgments else []
+    if not isinstance(judgments, list):
+        raise PacketError("--judgments must be a JSON list")
+    with _store(args.store, make=False) as store:
+        report = recheck(store, args.packet, args.reading, pin, judgments)
+    _write(_dumps(report), args.output)
+    counts = {name: n for name, n in report["counts"].items() if n}
+    told = ", ".join(f"{n} {name}" for name, n in counts.items()) or "no admitted fact"
+    print(
+        f"groundgate: {told}. The report has only the old facts: new text of the source is not "
+        "in it.",
+        file=sys.stderr,
+    )
+    return 0 if set(counts) <= {"same", "moved"} else 1
 
 
 def _review_tasks(args: argparse.Namespace) -> int:
@@ -1401,6 +1451,7 @@ def _report(
     extra: dict[str, Any],
     layout_dict: Any,
     file_title: str | None,
+    failures: dict[str, int] | None = None,
 ) -> int:
     from .canonical import digest
     from .read import Layout
@@ -1413,7 +1464,7 @@ def _report(
             raise PacketError("the layout was extracted from a different document")
     doc_id = receipt.get("document", {}).get("id") if isinstance(receipt, dict) else None
     title = args.title or doc_id or file_title
-    page = render(receipt, text, candidates, layout=layout, title=title, **extra)
+    page = render(receipt, text, candidates, layout=layout, title=title, failures=failures, **extra)
     _write(page, args.output)
     return 0
 
