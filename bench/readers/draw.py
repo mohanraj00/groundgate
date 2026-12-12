@@ -1,8 +1,9 @@
 """Draw small synthetic PDF pages, and give the box of each text that a page prints.
 
-The fonts are standard fonts of PDF, so the width of each glyph is fixed by their font metrics. A box is in PDF points from the top-left of the page, as the places
-of a reading are (SPEC §4.15): it goes from the ascent to the descent of the font. The same calls
-give the same bytes: a file has no date and no random ID.
+The fonts are standard fonts of PDF, so the width of each glyph is fixed by their font metrics. A
+box is in PDF points from the top-left of the page, as the places of a reading are (SPEC §4.15):
+it goes from the ascent to the descent of the font. The same calls give the same bytes: a file
+has no date and no random ID.
 
 ``scan`` renders each page and gives a PDF with only images, so the page has no text layer.
 """

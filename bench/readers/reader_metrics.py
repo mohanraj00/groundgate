@@ -167,6 +167,15 @@ def value_of(reading: Reading, gold: Json) -> Json:
     }
 
 
+def _same_value(text: str, gold: Json) -> bool:
+    """If the text of a cell is the gold value, and nothing more than its sign and a currency
+    sign."""
+    if gold.get("number") is None:
+        return text.split() == gold["text"].split()
+    rest = text.replace("$", "").strip().strip(f"(){_DASHES}").split()
+    return rest == gold["text"].split() and number(text) == gold["number"]
+
+
 def cell_of(reading: Reading, gold: Json, state: Json) -> tuple[bool, bool]:
     """R4: if a cell of the reading holds exactly the gold text at its place, and if the cells of
     its row and its column have the gold row label and the gold column heading."""
@@ -176,9 +185,7 @@ def cell_of(reading: Reading, gold: Json, state: Json) -> tuple[bool, bool]:
     for cell in reading.cells:
         if not (cell["start"] <= start and end <= cell["end"]):
             continue
-        # a currency sign can stand in the cell of its number
-        text = reading.slice(cell["start"], cell["end"]).strip().lstrip("$").strip()
-        if text.split() != gold["text"].split():
+        if not _same_value(reading.slice(cell["start"], cell["end"]), gold):
             continue
         table = reading.table_of[cell["parent"]]
         row, column = False, gold["column"]
@@ -214,6 +221,7 @@ def reading_metrics(doc: Json, reading: Reading) -> Json:
         add("R2_silent_error", state.get("silent", False))
         add("wrong", state["state"] == "wrong")
         add("missing", state["state"] in ("missing", "unplaced"))
+        add("doubted", state["span"] is not None and reading.in_doubt(*state["span"]))
         if gold["boxes"] and state["span"] is not None:
             for a, b in reading.doubt:
                 if a < state["span"][1] and state["span"][0] < b and (a, b) not in checked:

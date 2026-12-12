@@ -1,6 +1,1 @@
-{
- "format": "reader-set@1",
- "name": "reports",
- "made": "reports",
- "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00"
-}
+{"format": "reader-set@1", "name": "reports", "made": "reports", "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00"}

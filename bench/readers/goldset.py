@@ -25,10 +25,10 @@ of the document has. Nothing in it comes from a run of a reader that the bench m
   because the pixels can change with the renderer.
 - ``pages`` are the pages to read, or null for all pages.
 - ``values``: each printed value. ``text`` is the exact text. A run of spaces in it matches any run
-  of spaces. ``number`` is the value as the page prints it, with its sign, or null. ``boxes`` are the
-  places where the page prints that text and the label does not tell them apart. An empty list says
-  that the place is not known, and the bench then checks the page only. ``row`` and ``column`` are
-  the texts of the row label and the column heading, when the value is in a table cell. A column
+  of spaces. ``number`` is the value as the page prints it, with its sign, or null. ``boxes`` are
+  the places where the page prints that text and the label does not tell them apart. An empty list
+  says that the place is not known, and the bench then checks the page only. ``row`` and ``column``
+  are the texts of the row label and the column heading, when the value is in a table cell. A column
   with headings on more than one level has a list of them.
 - ``schema`` and ``facts`` give the gate metrics of the extractor ``structure``.
 - ``content`` are the pages that print something, and ``blank`` the pages that print nothing. A
@@ -94,7 +94,11 @@ def freeze(name: str) -> None:
 def save(gold: dict[str, Any]) -> None:
     path = SETS / f"{gold['name']}.json"
     path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(gold, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    head = json.dumps({k: v for k, v in gold.items() if k != "documents"}, ensure_ascii=False)
+    if "documents" in gold:  # one line for each document
+        lines = ",\n".join(json.dumps(d, ensure_ascii=False) for d in gold["documents"])
+        head = f'{head[:-1]}, "documents": [\n{lines}\n]}}'
+    path.write_text(head + "\n", encoding="utf-8")
 
 
 def digest(gold: dict[str, Any]) -> str:

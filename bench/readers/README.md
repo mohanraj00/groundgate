@@ -1,0 +1,69 @@
+# Reader bench
+
+The other sets of this folder measure the gate on the text of one reader. This bench gives the
+same documents to each reader, and scores each reading with the same metrics (#875). So I can
+compare two readers, and I can see if an escape comes from the reading or from the extractor.
+
+The numbers are in [RESULTS.md](RESULTS.md).
+
+```bash
+uv run python bench/readers/reader_bench.py run
+uv run python bench/report.py --readers bench/readers/results.json --out bench/readers/RESULTS.md
+```
+
+The OCR reader needs the `tesseract` program.
+
+## Readers
+
+| Reader | What it is |
+|---|---|
+| `pdf` | `read_document` of this checkout, with OCR off |
+| `ocr` | `read_document` with OCR on: a page with an image and no text layer goes to `tesseract` |
+
+A reader is one function in [reading.py](reading.py). It gives the `Extracted` and the `Document`
+of `groundgate.read.document`, so an adapter of an outside reader needs no change to a metric.
+
+## Sets
+
+| Set | Documents | Where the gold comes from |
+|---|---:|---|
+| `reports` | 56 | **The held-out set.** [reports.py](reports.py) draws made-up library reports in 14 table layouts. Each one is a digital PDF, and also a scan at 200 dpi. I froze the digest of the gold before a reader read a page. |
+| `fields` | 30 | The checked labels of the development split of `bench/requested4`: requested fields of public datasheets, benefit summaries, annual reports and safety data sheets |
+| `statements` | 9 | The values that a person found right in `bench/acfr` and `bench/acfr2`: totals in the statement tables of state annual reports |
+| `smoke` | 5 | [smoke.py](smoke.py) draws one price list in five forms. CI runs this set on each change. |
+
+No gold value comes from a run of a reader of this bench. A drawn page gives the box of each
+value from the drawing call. The labels of `fields` and `statements` have a page and no box, so
+[from_sets.py](from_sets.py) finds the box with the text search of pdfium, which is not one of
+the readers. When a page prints the same text two times, each place is a gold box. [goldset.py](goldset.py)
+gives the format of a set.
+
+I used `fields` and `statements` for rules of groundgate before this bench. They show a
+regression, and they do not show how a reader does on new documents. `reports` is for that. A
+rule that comes from a failure in `reports` needs a new set for its measure.
+
+## Metrics
+
+| ID | Metric |
+|---|---|
+| R1 | Reach: the share of gold values whose exact text is at the gold place. The boxes of the cited words cover half of the gold box or more. |
+| R2 | Silent errors: the share of gold values with another text at the gold place, where no word of it is in doubt |
+| R3 | Doubt precision: the share of the doubt spans at gold values that hold a wrong value |
+| R4 | Table cells: the share of values in a cell that holds only the value, and the share that also has its row label in the same row and its headings above it in the same column |
+| R5 | Completeness: a page with content and no text is in the `missing` list, and a blank page is not |
+| R6 | Hidden text: text that a person cannot see is in doubt, or the reading does not have it |
+| R7 | Stability: 3 reads of the same bytes give the same text digest |
+| R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped |
+
+Read R2 together with the share of values in doubt. A reader that doubts each word has no silent
+errors, and it sends each value to a person.
+
+The gate metrics come from two extractors with no model, so a new reader version needs no model
+call. `structure` is the structure reader of groundgate. It finds a value by its labels and its
+headings, and it reads a table only when the reader marks the heading cells. `place` cites the
+number at the gold place. It knows the place, so a wrong value that the gate admits comes from
+the reading. It measures the gate on a reading, and it does not measure extraction. The
+candidates of each reading stay in `.cache/candidates`, with the digest of the text.
+
+## What the first run shows
+

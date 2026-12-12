@@ -4,8 +4,8 @@
 
 | File | From | The label gives |
 |---|---|---|
-| `sets/fields.json` | the development split of `bench/requested4` | the value, the page and the printed form |
-| `sets/statements.json` | `bench/acfr` and `bench/acfr2` | the value |
+| `sets/fields.json` | the development split of `requested4` | the value, page and printed form |
+| `sets/statements.json` | `acfr` and `acfr2` | the value |
 
 No value comes from a run of this bench. The labels have no box. So this script looks for the
 printed form on the page with the text search of pdfium, which is not a reader of the bench. For
@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import goldset
-from metrics import number
+from reader_metrics import number
 
 BENCH = goldset.HERE.parent
 Json = dict[str, Any]

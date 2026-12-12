@@ -1,0 +1,241 @@
+"""The reader bench (#875): the frozen sets, the metrics, and the small set on each reader."""
+
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+BENCH = Path(__file__).parent.parent / "bench"
+READERS = BENCH / "readers"
+sys.path[:0] = [str(BENCH), str(READERS)]  # not a package
+
+import goldset  # noqa: E402
+import reader_bench as bench  # noqa: E402  (bench/readers/reader_bench.py)
+import reader_metrics as metrics  # noqa: E402
+import report  # noqa: E402  (bench/report.py)
+
+TEXT = "Item\tLoans\nMaps\t1,180\nMusic\t(2,406)"
+
+
+def raw(text: str = TEXT, **more: Any) -> dict[str, Any]:
+    """A reading of one page with a table of 3 rows. The words are 40 points wide and 10 high."""
+    words, nodes, at = [], [{"id": 0, "kind": "table", "parent": None}], 0
+    for r, line in enumerate(text.split("\n")):
+        row = len(nodes)
+        nodes.append({"id": row, "kind": "row", "parent": 0})
+        for c, word in enumerate(line.split("\t")):
+            end = at + len(word)
+            words.append([at, end, 1, c * 100, r * 20, c * 100 + 40, r * 20 + 10])
+            nodes.append(
+                {"id": len(nodes), "kind": "cell", "parent": row, "row": r, "column": c,
+                 "columns": 1, "start": at, "end": end}
+            )  # fmt: skip
+            at = end + 1
+    base = {
+        "text": text,
+        "words": words,
+        "spans": [[1, 0, len(text)]],
+        "doubt": [],
+        "completeness": {"status": "complete", "missing": []},
+        "document": {"nodes": nodes},
+        "digests": ["a", "a", "a"],
+        "seconds": [3.0, 1.0, 2.0],
+        "peak_bytes": 5_000_000,
+    }
+    return {**base, **more}
+
+
+def value(text: str, row: int, number: str, label: str) -> dict[str, Any]:
+    box = [100, row * 20, 140, row * 20 + 10]
+    return {"id": f"v{row}", "page": 1, "text": text, "number": number, "boxes": [box],
+            "row": label, "column": "Loans"}  # fmt: skip
+
+
+DOC = {
+    "id": "d",
+    "values": [value("1,180", 1, "1180", "Maps"), value("2,406", 2, "-2406", "Music")],
+    "content": [1],
+}
+
+
+def counts(reading: dict[str, Any], doc: dict[str, Any] = DOC) -> dict[str, list[int]]:
+    found: dict[str, list[int]] = metrics.reading_metrics(doc, metrics.Reading(reading))["counts"]
+    return found
+
+
+def test_a_generated_set_agrees_with_its_frozen_digest() -> None:
+    for name in goldset.names():
+        assert goldset.load(name)["documents"]  # load compares the digest
+    for name in ("smoke", "reports"):
+        for doc in goldset.load(name)["documents"]:
+            if doc["source"]["sha256"] is not None:
+                goldset.source(doc)  # source compares the hash of the file
+
+
+def test_a_changed_generator_does_not_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    import smoke
+
+    changed = smoke.gold()
+    changed["documents"][0]["values"][0]["text"] = "24.51"
+    monkeypatch.setattr(smoke, "gold", lambda: changed)
+    with pytest.raises(SystemExit, match="the pin is"):
+        goldset.load("smoke")
+
+
+@pytest.mark.parametrize(
+    ("text", "before", "want"),
+    [
+        ("35", "y 6 ", "35"),  # the 6 is another number
+        ("40", " -", "-40"),
+        ("85", "40-", "85"),  # a range
+        ("85", "0 - ", "85"),
+        ("1 180", "(", "-1180"),
+        ("24.50 1,180", "", "24.50"),
+        ("2,406.5", "$ (", "-2406.5"),
+        ("none", "", None),
+    ],
+)
+def test_the_number_of_a_text_has_the_sign_before_it(
+    text: str, before: str, want: str | None
+) -> None:
+    assert metrics.number(text, before) == want
+
+
+def test_a_right_reading_reaches_each_value_and_cell() -> None:
+    found = counts(raw())
+    assert found["R1_reach"] == [2, 2]
+    assert found["R2_silent_error"] == [0, 2]
+    assert found["R4_cell"] == [2, 2]  # "(2,406)" is the value with its sign
+    assert found["R4_cell_and_keys"] == [2, 2]
+    assert found["R7_stable"] == [1, 1]
+
+
+def test_a_wrong_digit_is_a_silent_error_only_outside_doubt() -> None:
+    wrong = TEXT.replace("1,180", "1,130")
+    found = counts(raw(wrong))
+    assert found["R1_reach"] == [1, 2]
+    assert found["R2_silent_error"] == [1, 2]
+    start = wrong.index("1,130")
+    doubt = [
+        {"start": start, "end": start + 5, "confidence": 0.5},
+        {"start": wrong.index("("), "end": len(wrong), "confidence": 0.5},
+    ]
+    found = counts(raw(wrong, doubt=doubt))
+    assert found["R2_silent_error"] == [0, 2]
+    assert found["R3_doubt_precision"] == [1, 2]
+    assert found["doubted"] == [2, 2]
+
+
+def test_a_value_at_another_place_is_not_reached() -> None:
+    moved = raw()
+    for word in moved["words"]:
+        word[4] += 300
+        word[6] += 300
+    found = counts(moved)
+    assert found["R1_reach"] == [0, 2]
+    assert found["missing"] == [2, 2]
+
+
+def test_a_cell_under_another_heading_has_no_right_keys() -> None:
+    moved = raw()
+    for node in moved["document"]["nodes"]:
+        if node["kind"] == "cell" and node["row"] == 0:
+            node["column"] += 1
+    found = counts(moved)
+    assert found["R4_cell"] == [2, 2]
+    assert found["R4_cell_and_keys"] == [0, 2]
+
+
+def test_a_page_with_no_text_must_be_told_as_missing() -> None:
+    doc = {"id": "d", "content": [1, 2], "blank": [3]}
+    assert counts(raw(), doc)["R5_missing_page_told"] == [0, 1]
+    told = {"status": "partial", "missing": [{"page": 2}, {"page": 3}]}
+    found = counts(raw(completeness=told), doc)
+    assert found["R5_missing_page_told"] == [1, 1]
+    assert found["R5_blank_page_not_missing"] == [0, 1]
+
+
+def test_hidden_text_is_flagged_by_doubt_or_is_not_in_the_text() -> None:
+    doc = {"id": "d", "hidden": [{"page": 1, "text": "Maps"}]}
+    assert counts(raw(), doc)["R6_hidden_flagged"] == [0, 1]
+    start = TEXT.index("Maps")
+    doubt = [{"start": start, "end": start + 4, "confidence": 0.1}]
+    assert counts(raw(doubt=doubt), doc)["R6_hidden_flagged"] == [1, 1]
+    doc = {"id": "d", "hidden": [{"page": 1, "text": "Poetry"}]}
+    assert counts(raw(), doc)["hidden_not_in_text"] == [1, 1]
+
+
+def test_two_digests_are_not_stable_and_a_refusal_misses_each_value() -> None:
+    assert counts(raw(digests=["a", "b", "a"]))["R7_stable"] == [0, 1]
+    refused = {"refused": "too large", "limit": "memory"}
+    found = counts(refused)
+    assert found["R1_reach"] == [0, 2]
+    assert found["R5_missing_page_told"] == [1, 1]
+    assert metrics.gate_metrics(DOC, metrics.Reading(refused), "place") == ({"facts": 2}, [])
+    cost = metrics.cost_metrics([(1, metrics.Reading(refused)), (2, metrics.Reading(raw()))])
+    assert cost["stopped_by_limit"] == cost["refused"] == 1
+    assert cost["seconds_per_page_p50"] == 1.0  # the median read, for each of 2 pages
+
+
+def test_the_place_extractor_gives_an_escape_for_a_silent_error() -> None:
+    found, rows = metrics.gate_metrics(DOC, metrics.Reading(raw()), "place")
+    assert [r["value"] for r in rows] == ["1180", "-2406"]
+    assert found.get("escapes", 0) == 0
+    wrong = raw(TEXT.replace("1,180", "1,130"))
+    found, _ = metrics.gate_metrics(DOC, metrics.Reading(wrong), "place")
+    assert found["escapes"] == 1
+
+
+def smoke_run(reader: str, out: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    monkeypatch.setattr(goldset, "CACHE", out / "cache")
+    results: dict[str, Any] = bench.run(["smoke"], [reader], out)
+    assert results == json.loads((out / "results.json").read_text(encoding="utf-8"))
+    found: dict[str, Any] = results["sets"]["smoke"]["readers"][reader]
+    assert found["refusals"] == found["wrong"] == []
+    return found["groups"]["all"]
+
+
+def test_the_pdf_reader_on_the_small_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    found = smoke_run("pdf", tmp_path, monkeypatch)
+    reading = found["reading"]
+    assert reading["R1_reach"] == reading["R4_cell_and_keys"] == [32, 48]  # 16 are in images
+    assert reading["R2_silent_error"][0] == 0
+    assert reading["R5_missing_page_told"] == [2, 2]
+    assert reading["R5_blank_page_not_missing"] == [1, 1]
+    assert reading["R7_stable"] == [5, 5]
+    assert (found["gate"]["place"]["right"], found["gate"]["place"]["escapes"]) == (32, 0)
+
+
+@pytest.mark.skipif(shutil.which("tesseract") is None, reason="tesseract is not installed")
+def test_the_ocr_reader_on_the_small_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    found = smoke_run("ocr", tmp_path, monkeypatch)
+    reading = found["reading"]
+    assert reading["R1_reach"] == [48, 48]
+    assert reading["R2_silent_error"][0] == 0
+    assert reading["R7_stable"] == [5, 5]
+    assert found["gate"]["place"]["escapes"] == 0
+
+
+def test_the_report_is_the_render_of_the_results() -> None:
+    results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
+    text = (READERS / "RESULTS.md").read_text(encoding="utf-8")
+    assert report.render_readers(results) == text
+    for name, found in results["sets"].items():
+        assert found["gold_sha256"] == goldset.digest(goldset.load(name))
+        assert found["not_available"] == []
+
+
+def test_compare_lists_each_changed_count() -> None:
+    base = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
+    assert bench.compare(base, base) == []
+    new = copy.deepcopy(base)
+    new["sets"]["smoke"]["readers"]["pdf"]["groups"]["all"]["reading"]["R1_reach"] = [31, 48]
+    assert bench.compare(base, new) == ["smoke: pdf: all: R1_reach: [32, 48] -> [31, 48]"]
+    new["sets"]["smoke"]["gold_sha256"] = "sha256:0"
+    assert bench.compare(base, new) == ["smoke: the gold is not the same"]

@@ -1,9 +1,0 @@
-{
- "readers": [
-  {"id": "pdf", "name": "groundgate.read", "package": null, "repository": "mohanraj00/groundgate",
-   "pin": null, "licence": "Apache-2.0", "about": "the PDF reader of this checkout, with OCR off"},
-  {"id": "ocr", "name": "groundgate.read+tesseract", "package": null,
-   "repository": "tesseract-ocr/tesseract", "pin": "5.5.2", "licence": "Apache-2.0",
-   "about": "the same reader with OCR on: a page with an image and no text layer goes to tesseract"}
- ]
-}
