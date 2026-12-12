@@ -1,0 +1,28 @@
+# The monthly release watch of the outside readers (bench/readers/watch.py, #887). It compares the
+# pins of bench/readers/tracked.json with the newest releases, and keeps one issue for each month.
+name: Reader releases
+on:
+  schedule:
+    - cron: "41 4 2 * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: reader-releases
+jobs:
+  watch:
+    if: github.repository == 'mohanraj00/groundgate' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The job runs only code of this repository, and it installs no package. The one write
+    # permission is for the issue of the month.
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the pins and write the issue of the month
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I bench/readers/watch.py --month "$(date -u +%Y-%m)" --open

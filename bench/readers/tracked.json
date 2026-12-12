@@ -1,0 +1,8 @@
+{"format": "tracked-readers@1",
+ "about": "The outside packages and programs of the reader bench. pin is the version of results.json, and licence is the licence text of that source at the pin. watch.py compares them with the newest release.",
+ "readers": [
+  {"name": "pdfminer.six", "pypi": "pdfminer.six", "pin": "20260107", "licence": "MIT"},
+  {"name": "pypdfium2", "pypi": "pypdfium2", "pin": "5.14.0",
+   "licence": "BSD-3-Clause, Apache-2.0, dependency licenses"},
+  {"name": "tesseract", "github": "tesseract-ocr/tesseract", "pin": "5.5.2", "licence": "Apache-2.0"}
+ ]}
