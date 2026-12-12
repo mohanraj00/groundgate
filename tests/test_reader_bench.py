@@ -133,6 +133,14 @@ def test_a_wrong_digit_is_a_silent_error_only_outside_doubt() -> None:
     assert found["doubted"] == [2, 2]
 
 
+@pytest.mark.parametrize("wrong", [("1,180", "1,130"), ("2,406", "2,4060")])
+def test_a_doubt_span_on_two_values_is_right_if_one_of_them_is_wrong(wrong: Any) -> None:
+    text = TEXT.replace(*wrong)
+    whole = [{"start": 0, "end": len(text), "confidence": 0.5}]
+    assert counts(raw(text, doubt=whole))["R3_doubt_precision"] == [1, 1]
+    assert counts(raw(doubt=[{**whole[0], "end": len(TEXT)}]))["R3_doubt_precision"] == [0, 1]
+
+
 def test_a_value_at_another_place_is_not_reached() -> None:
     moved = raw()
     for word in moved["words"]:
@@ -230,6 +238,21 @@ def test_the_report_is_the_render_of_the_results() -> None:
     for name, found in results["sets"].items():
         assert found["gold_sha256"] == goldset.digest(goldset.load(name))
         assert found["not_available"] == []
+
+
+def test_a_set_with_no_available_document_has_a_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gone(doc: Any) -> Path:
+        raise goldset.SourceError(f"{doc['id']} is gone")
+
+    monkeypatch.setattr(goldset, "source", gone)
+    monkeypatch.setattr(goldset, "CACHE", tmp_path / "cache")
+    results = bench.run(["smoke"], ["pdf", "ocr"], tmp_path)
+    assert len(results["sets"]["smoke"]["not_available"]) == 5
+    text = report.render_readers(results)
+    assert "No document was available, so this set has no counts." in text
+    assert bench.compare(results, results) == []
 
 
 def test_compare_lists_each_changed_count() -> None:
