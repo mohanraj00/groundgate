@@ -48,7 +48,7 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 
 | ID | Metric |
 |---|---|
-| R1 | Reach: the share of gold values whose exact text is at the gold place. The boxes of the cited words cover half of the gold box or more. |
+| R1 | Reach: the share of gold values whose exact text is at the gold place, with the gold sign of a number. The boxes of the cited words cover half of the gold box or more. |
 | R2 | Silent errors: the share of gold values with another text at the gold place, where no word of it is in doubt |
 | R3 | Doubt precision: the share of the doubt spans at gold values that hold a wrong value |
 | R4 | Table cells: the share of values in a cell that holds only the value, and the share that also has its row label in the same row and its headings above it in the same column |
@@ -56,6 +56,9 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 | R6 | Hidden text: text that a person cannot see is in doubt, or the reading does not have it |
 | R7 | Stability: 3 reads of the same bytes give the same text digest |
 | R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped. A run with `--other-load` has no seconds in the report, because the host did other work. |
+
+The gold of a number has its digits and its sign. The bench does not compare a currency sign or a
+percent sign next to the number.
 
 Read R2 together with the share of values in doubt. A reader that doubts each word has no silent
 errors, and it sends each value to a person.
