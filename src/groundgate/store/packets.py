@@ -271,7 +271,7 @@ def put_reading(
     if not path.is_file():
         raise ReadError(f"{path} is not a regular file")
     source = path.read_bytes()
-    want = {
+    want: dict[str, Any] = {
         "source": key("source@1", source),
         "reader": reader(),
         "options": {"pages": None if pages is None else list(pages)},
@@ -288,15 +288,30 @@ def put_reading(
         doc, model = read_document(path, pages, ocr=ocr, audit=audit, data=source)
     else:
         doc = read(path, pages=pages, data=source, ocr=ocr)
+    options = want["options"] if model is None else model.options
+    return write_reading(store, source, source_format, reader(doc.ocr), options, doc, model), doc
+
+
+def write_reading(
+    store: Store,
+    source: bytes,
+    source_format: str,
+    read_by: Mapping[str, str],
+    options: Mapping[str, Any],
+    doc: Any,
+    model: Any = None,
+) -> str:
+    """Write the source, the text, the layout, the document and the ``reading@2`` object of one
+    read. ``doc`` is the ``Extracted``, and ``model`` the ``Document`` or None. Give the key."""
     store.put("source@1", source)
     layout = None
     if doc.layout is not None:
         layout = store.put("layout@1", _json(doc.layout.to_dict(), "layout"))
     reading = {
         "format": "reading@2",
-        **want,
-        "reader": reader(doc.ocr),
-        "options": want["options"] if model is None else model.options,
+        "source": key("source@1", source),
+        "reader": dict(read_by),
+        "options": dict(options),
         "text": store.put("text@1", doc.text.encode("utf-8")),
         "layout": layout,
         "document": None if model is None else store.put("document@1", model.to_json()),
@@ -304,7 +319,7 @@ def put_reading(
         "completeness": doc.completeness,
         "source_format": source_format,
     }
-    return store.put("reading@2", _json(reading, "reading")), doc
+    return store.put("reading@2", _json(reading, "reading"))
 
 
 def _cached_reading(

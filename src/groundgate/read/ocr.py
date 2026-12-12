@@ -168,6 +168,22 @@ def find_program(name: str) -> str | None:
     return None
 
 
+def version_of(program: str) -> str:
+    """The version that the tesseract ``program`` gives, or ``ReadError`` with the fix."""
+    from . import ReadError
+
+    try:
+        code, stdout, stderr = _run([program, "--version"], b"", VERSION_TIMEOUT, MAX_VERSION)
+    except (OSError, _Over, subprocess.TimeoutExpired) as e:
+        raise ReadError(f"tesseract --version failed ({e}): {INSTALL}") from e
+    # Tesseract 3 wrote the version to stderr, later versions write it to stdout.
+    out = (stdout or stderr).decode("utf-8", "replace")
+    found = _VERSION.match(out.strip())
+    if code != 0 or found is None:
+        raise ReadError(f"tesseract --version gave no version: {INSTALL}")
+    return found.group(1)
+
+
 def start(scan: Scan, number: int, data: bytes, pages: int) -> None:
     """Find the program and its version, and open the PDF ``data`` for rendering. ``pages`` is
     the number of pages that pdfminer gives. Raises ``ReadError`` or ``ImportError`` with the
@@ -186,15 +202,7 @@ def start(scan: Scan, number: int, data: bytes, pages: int) -> None:
         raise ImportError(
             f"page {number}: OCR needs pypdfium2: pip install 'groundgate[ocr]'"
         ) from e
-    try:
-        code, stdout, stderr = _run([program, "--version"], b"", VERSION_TIMEOUT, MAX_VERSION)
-    except (OSError, _Over, subprocess.TimeoutExpired) as e:
-        raise ReadError(f"tesseract --version failed ({e}): {INSTALL}") from e
-    # Tesseract 3 wrote the version to stderr, later versions write it to stdout.
-    out = (stdout or stderr).decode("utf-8", "replace")
-    found = _VERSION.match(out.strip())
-    if code != 0 or found is None:
-        raise ReadError(f"tesseract --version gave no version: {INSTALL}")
+    version = version_of(program)
     try:
         scan._pdf = pypdfium2.PdfDocument(data)
     except pypdfium2.PdfiumError as e:
@@ -206,7 +214,7 @@ def start(scan: Scan, number: int, data: bytes, pages: int) -> None:
             f"the PDF has {pages} pages for pdfminer and {rendered} pages for pypdfium2, "
             "so OCR cannot match the pages"
         )
-    scan._program, scan.version = program, found.group(1)
+    scan._program, scan.version = program, version
 
 
 def render(scan: Scan, index: int) -> tuple[bytes, float]:

@@ -42,6 +42,7 @@ CPU_SECONDS = 900
 WALL_SECONDS = 1800.0
 MAX_MEMORY = 4 * 2**30
 MAX_ADDRESS = 8 * 2**30
+DOCLING_ADDRESS = 64 * 2**30  # torch maps far more addresses than it uses
 MAX_RESPONSE = 512 * 2**20
 SAMPLE = 0.05  # seconds between two reads of the memory of the child
 MAX_ERROR = 2**12  # bytes of stderr that the parent keeps
@@ -74,8 +75,8 @@ def _argv() -> list[str]:
     return _child_argv(__name__)
 
 
-def _limits() -> dict[str, Any]:
-    return {"cpu_seconds": CPU_SECONDS, "address_bytes": MAX_ADDRESS}
+def _limits(address: int) -> dict[str, Any]:
+    return {"cpu_seconds": CPU_SECONDS, "address_bytes": address}
 
 
 def apply_limits(limits: dict[str, Any]) -> None:
@@ -300,13 +301,21 @@ def run(
     ocr: bool,
     audit: bool = False,
     document: bool,
+    docling: Path | None = None,
 ) -> tuple[Extracted, Any]:
     """Read ``source`` as ``kind`` in a child process under the limits. Give the ``Extracted``
-    and, with ``document=True``, the ``Document``. Raise ``ReadLimitError`` above a limit."""
+    and, with ``document=True``, the ``Document``. Raise ``ReadLimitError`` above a limit.
+    ``docling`` is the model folder of ``adapters/docling.py``, which then reads the source."""
     options = {"pages": pages, "ocr": ocr, "document": document}
     if audit:  # a refusal of a read with no audit keeps its options
         options["audit"] = True
-    request = {"name": str(path), **options, "limits": _limits()}
+    address = MAX_ADDRESS
+    if docling is not None:
+        options["docling"] = True
+        address = DOCLING_ADDRESS
+    request = {"name": str(path), **options, "limits": _limits(address)}
+    if docling is not None:  # the folder is not in a refusal: it names a path of this computer
+        request["artifacts"] = str(docling)
     line = json.dumps(request).encode("utf-8") + b"\n"
     result = _exchange(line, source)
     if result.stop is not None:
@@ -316,7 +325,7 @@ def run(
     if xcpu is not None and code == -xcpu:
         _refuse(path, kind, source, options, _Stop("time", "RLIMIT_CPU", CPU_SECONDS, "seconds"))
     if code == MEMORY_EXIT:
-        _refuse(path, kind, source, options, _Stop("memory", "RLIMIT_AS", MAX_ADDRESS, "bytes"))
+        _refuse(path, kind, source, options, _Stop("memory", "RLIMIT_AS", address, "bytes"))
     if code < 0:
         name = signal.Signals(-code).name if -code in signal.valid_signals() else str(-code)
         raise ReadError(f"{path}: the reader process stopped with signal {name}")
@@ -324,7 +333,9 @@ def run(
         _raise_error(path, result.out, result.err)
     if code != 0:
         raise ReadError(f"{path}: the reader process failed ({_last_line(result.err)})")
-    return _load(path, kind, result.out, source, ocr=ocr, document=document)
+    return _load(
+        path, kind, result.out, source, ocr=ocr, document=document, docling=docling is not None
+    )
 
 
 _ERRORS = ("ReadError", "DocumentError", "ImportError")
@@ -349,7 +360,14 @@ def _raise_error(path: Path, out: bytes, err: bytes) -> None:
 
 
 def _load(
-    path: Path, kind: str, out: bytes, source: bytes, *, ocr: bool, document: bool
+    path: Path,
+    kind: str,
+    out: bytes,
+    source: bytes,
+    *,
+    ocr: bool,
+    document: bool,
+    docling: bool = False,
 ) -> tuple[Extracted, Any]:
     """Check the result of the child, and build the ``Extracted`` and the ``Document``."""
     from ..canonical import digest, is_nfc
@@ -396,6 +414,16 @@ def _load(
         model = Document.from_dict(obj["document"], text)
     except DocumentError as e:
         raise bad(str(e)) from e
+    if docling:
+        from ..adapters.docling import reader as docling_reader
+
+        if "docling" not in model.options or model.source != key("source@1", source):
+            raise bad("document source")
+        # The child gives the version of docling, because this process does not import it
+        of_docling = model.reader["version"].partition("+docling.")[2].partition("+tesseract.")[0]
+        if not of_docling or model.reader != docling_reader(of_docling, version):
+            raise bad("document reader")
+        return extracted, model
     want = reader(version)
     names = (want["name"], _OPEN_TABLE_READER)
     if model.source != key("source@1", source) or model.reader["name"] not in names:
@@ -416,6 +444,9 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         path = Path(request["name"])
         pages, ocr, document = request["pages"], request["ocr"], request["document"]
         audit = request.get("audit", False)
+        artifacts = request.get("artifacts")
+        if artifacts is not None and (not isinstance(artifacts, str) or audit or not document):
+            raise ValueError("the request is not valid")
         if not isinstance(request["name"], str) or type(ocr) is not bool or type(audit) is not bool:
             raise ValueError("the request is not valid")
         if audit and document is not True:  # the audit gives its result in the doubt
@@ -426,7 +457,13 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         return 1, json.dumps({"error": "ReadError", "message": f"bad request ({e})"}).encode()
     try:
         model = None
-        if document:
+        if artifacts is not None:
+            from ..adapters.docling import _read_docling_here
+
+            extracted, model = _read_docling_here(
+                path, pages, ocr=ocr, artifacts=Path(artifacts), data=source
+            )
+        elif document:
             from .document import _read_document_here
 
             extracted, model = _read_document_here(path, pages, ocr=ocr, audit=audit, data=source)

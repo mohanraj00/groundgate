@@ -109,6 +109,10 @@ strict = true
 python_version = "3.10"
 files = ["src"]
 
+[[tool.mypy.overrides]]
+module = "docling.*"  # the dev group does not have it: it brings torch
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests", "bench/requested", "bench/judges/codex", "bench/release1"]
 addopts = "-q"

@@ -274,8 +274,16 @@ class Document:
             raise DocumentError("the reader name and version must be strings that are not empty")
         options = obj["options"]
         audited = isinstance(options, Mapping) and "audit" in options
-        _members(options, ("pages", "ocr", "audit") if audited else ("pages",), "options")
-        if audited and (options["audit"] is not True or type(options["ocr"]) is not bool):
+        outside = isinstance(options, Mapping) and "docling" in options
+        names = ("pages", "docling") if outside else ("pages", "ocr", "audit")
+        _members(options, names if audited or outside else ("pages",), "options")
+        if outside:
+            _check_docling(options["docling"])
+        if (
+            audited
+            and not outside
+            and (options["audit"] is not True or type(options["ocr"]) is not bool)
+        ):
             raise DocumentError("the option audit must be true, and the option ocr a boolean")
         pages = options["pages"]
         if pages is not None and not (
@@ -318,6 +326,23 @@ class Document:
         except (ValueError, LookupError, ImportError, OSError, RecursionError):
             return False
         return fresh._reading_identity() == self._reading_identity()
+
+
+def _check_docling(option: object) -> None:
+    """The option of ``adapters/docling.py``: the pipeline, the OCR and each weight file."""
+    _members(option, ("models", "ocr", "pipeline"), "the option docling")
+    assert isinstance(option, Mapping)
+    if not isinstance(option["pipeline"], str) or type(option["ocr"]) is not bool:
+        raise DocumentError("the option docling must have a pipeline name and a boolean ocr")
+    if not isinstance(option["models"], list):
+        raise DocumentError("the models of the option docling must be a list")
+    for model in option["models"]:
+        _members(model, ("name", "sha256"), "a model of the option docling")
+        digest = model["sha256"]
+        if not isinstance(model["name"], str) or not isinstance(digest, str):
+            raise DocumentError("a model of the option docling must have a name and a digest")
+        if not _KEY.fullmatch(digest):
+            raise DocumentError("a model digest must be sha256:<64 hex digits>")
 
 
 def _integer(value: object) -> bool:
