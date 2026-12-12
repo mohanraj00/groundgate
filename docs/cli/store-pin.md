@@ -58,6 +58,8 @@ stored text of each reading. It uses NFC for the marker and text. For both texts
 each whitespace run with one space, removes spaces at the two ends, and uses the case fold
 of SPEC §4.
 If the marker is absent after these steps, `store check` reports `edition_marker_missing`.
+
+After a new edition, [groundgate recheck](recheck.md) says which admitted facts still have their quote.
 The edition check skips a packet with no reading or a null `edition`. It skips text that
 `store forget` removed. This check changes no receipt.
 
