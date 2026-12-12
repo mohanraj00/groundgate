@@ -55,7 +55,7 @@ rule that comes from a failure in `reports` needs a new set for its measure.
 | R5 | Completeness: a page with content and no text is in the `missing` list with the right reason, and a blank page is not |
 | R6 | Hidden text: text that a person cannot see is in doubt, or the reading does not have it |
 | R7 | Stability: 3 reads of the same bytes give the same text digest |
-| R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped |
+| R8 | Cost: seconds for each page, peak memory, and the reads that a limit stopped. A run with `--other-load` has no seconds in the report, because the host did other work. |
 
 Read R2 together with the share of values in doubt. A reader that doubts each word has no silent
 errors, and it sends each value to a person.
@@ -73,9 +73,16 @@ escape. The candidates of each reading stay in `.cache/candidates`, with the dig
 The runs measure the two readers of groundgate, before an outside reader joins the bench.
 [RESULTS.md](RESULTS.md) has each number.
 
-- **No silent error and no escape.** Both readers give the exact text at the place of each value
+- **No silent error and no escape on a page with no planted fault.** Both readers give the exact text at the place of each value
   of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
   renders with no noise or skew, so `forms` gives the damaged ones.
+- **A wrong font map gives silent errors.** On `faults`, 47 of the 60 values of a page with a wrong
+  font map are wrong with no doubt, and the gate admits 23 of them. The text layer has other
+  characters than the page shows. Both readers trust a text layer, and neither one looks at the page.
+- **The gate admits hidden text.** 10 of the 12 hidden numbers are in the text with no doubt, and the
+  gate admits each one. Only the text outside the page is not in the text.
+- **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
+  and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a
   clean scan (D1), 92.2% at fax quality (D2), 61.2% of a phone photo (D3) and 53.7% of a turned page
   (D4). It reads no value of a page on its head. Each wrong value has a word in doubt, so

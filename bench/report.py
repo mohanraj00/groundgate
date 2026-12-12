@@ -1288,7 +1288,8 @@ def render_readers(results: dict[str, Any]) -> str:
             ["Reader", "Versions", "Seconds for each page, p50", "p95", "Peak memory, MB",
              "Stopped by a limit", "Refused"],
             [[f"`{reader}`", ", ".join(f"{v['name']} {v['version']}" for v in r["versions"]),
-              cost["seconds_per_page_p50"], cost["seconds_per_page_p95"], cost["peak_mb"],
+              *("not measured" if r.get("other_load") else cost[f"seconds_per_page_{p}"]
+                for p in ("p50", "p95")), cost["peak_mb"],
               cost["stopped_by_limit"], cost["refused"]]
              for reader, r in readers.items() for cost in [r["groups"]["all"]["cost"]]],
             2,

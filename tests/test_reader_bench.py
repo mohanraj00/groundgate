@@ -7,10 +7,13 @@ import json
 import random
 import shutil
 import sys
+from http.client import IncompleteRead
 from pathlib import Path
 from typing import Any
 
 import pytest
+
+from groundgate.store import key
 
 BENCH = Path(__file__).parent.parent / "bench"
 READERS = BENCH / "readers"
@@ -361,3 +364,58 @@ def test_a_person_cannot_see_the_hidden_text(variant: str) -> None:
     page, _ = faults._list(random.Random(f"faults/{name}"), 1)
     [shown], [want] = draw.render(faults.make(name), 72), draw.render(draw.pdf([page]), 72)
     assert shown.pixels == want.pixels
+
+
+STRING = {"type": "string", "aliases": ["UN number"]}
+MONEY = {"type": "number", "unit": "USD", "aliases": ["Late fee"]}
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "value", "unit", "result"),
+    [
+        ("UN number: UN1075", STRING, "UN1075", None, "right"),
+        ("UN number: UN1075", STRING, "UN1076", None, "escapes"),
+        ("Late fee: $5.00", MONEY, "5", "USD", "right"),
+        ("Late fee: $5.00", MONEY, "5", "EUR", "escapes"),
+    ],
+)
+def test_an_admitted_value_is_right_with_the_gold_value_and_unit(
+    text: str, field: dict[str, Any], value: str, unit: str | None, result: str
+) -> None:
+    doc = {"schema": {"fields": {"f": field}}, "facts": [{"field": "f", "value": value,
+           "unit": unit}]}  # fmt: skip
+    node = {"id": 0, "kind": "paragraph", "basis": "layout", "parent": None}
+    document = {
+        "format": "document@1", "source": key("source@1", b""),
+        "text": key("text@1", text.encode()),
+        "reader": {"name": "r", "version": "1"}, "options": {"pages": None},
+        "nodes": [{**node, "start": 0, "end": len(text)}], "doubt": [],
+    }  # fmt: skip
+    reading = {"text": text, "doubt": [], "completeness": None, "document": document}
+    counts, _ = metrics.gate_metrics(doc, metrics.Reading(reading), "structure")
+    assert counts == {"facts": 1, "proposed": 1, result: 1}
+
+
+def test_a_download_that_stops_gives_a_document_that_is_not_available(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import fetch
+
+    def stopped(url: str, path: Path) -> bytes:
+        raise IncompleteRead(b"")
+
+    monkeypatch.setattr(goldset, "CACHE", tmp_path)
+    monkeypatch.setattr(fetch, "download", stopped)
+    doc = {"id": "d", "source": {"url": "https://example.com/a.pdf", "sha256": "0" * 64}}
+    with pytest.raises(goldset.SourceError, match="the download failed"):
+        goldset.source(doc)
+
+
+def test_the_seconds_of_a_run_with_other_load_are_not_shown() -> None:
+    results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
+    results["sets"] = {"smoke": results["sets"]["smoke"]}
+    [pdf, ocr] = results["sets"]["smoke"]["readers"].values()
+    pdf["other_load"] = True
+    ocr.pop("other_load", None)
+    cost = report.render_readers(results).partition("### Cost")[2]
+    assert cost.count("| not measured | not measured |") == 1

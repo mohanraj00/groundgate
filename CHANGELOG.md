@@ -31,6 +31,10 @@ spec version, and receipts name the spec version they were decided under.
   values, each at 6 levels of damage from a digital PDF to a mark over a value. The OCR reader
   reaches 92.2% of the values at fax quality and 61.2% on a phone photo, with no silent error and no
   escape (#876). No code in `src/` changes.
+- The reader bench has a set of planted reading faults, `faults`: 52 price lists with a wrong font
+  map, hidden text, an image page, a blank page or a page with only lines. With a wrong font map, 47
+  of 60 values are wrong with no doubt, and the gate admits 23 of them. The gate also admits 10 of 12
+  hidden numbers. The bench counts both as escapes (#877). No code in `src/` changes.
 
 ## 1.1.0 (2026-12-02)
 
