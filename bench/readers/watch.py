@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -85,7 +86,9 @@ def newest(reader: Json, get: Fetch = fetch) -> Json:
         base = f"https://api.github.com/repos/{reader['github']}"
         found = get(f"{base}/releases/latest")
         version, when = found["tag_name"], found["published_at"]
-        licence = get(f"{base}/license")["license"]["spdx_id"]
+        # The licence at the tag: the default branch can have another one.
+        ref = urllib.parse.quote(str(version), safe="")
+        licence = get(f"{base}/license?ref={ref}")["license"]["spdx_id"]
     named, day = _VERSION.fullmatch(str(version)), _DATE.match(str(when))
     if named is None or day is None:
         raise WatchError(f"{reader['name']}: the newest release has no version or no date")

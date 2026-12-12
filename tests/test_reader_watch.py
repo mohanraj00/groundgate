@@ -27,7 +27,9 @@ def index(version: str = "5.15.2", when: str = "2026-11-09T15:32:35Z", **info: A
         "https://api.github.com/repos/o/ocr/releases/latest": {
             "tag_name": "v5.5.2", "published_at": "2025-12-26T00:00:00Z",
         },
-        "https://api.github.com/repos/o/ocr/license": {"license": {"spdx_id": "Apache-2.0"}},
+        "https://api.github.com/repos/o/ocr/license?ref=v5.5.2": {  # at the tag of the release
+            "license": {"spdx_id": "Apache-2.0"},
+        },
     }  # fmt: skip
     return answers.__getitem__
 
