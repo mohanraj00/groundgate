@@ -221,6 +221,16 @@ def test_the_child_gives_the_same_reading_as_this_process(tmp_path: Path) -> Non
 
 
 @child
+def test_a_library_that_prints_does_not_change_the_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = "print('from python', flush=True)\nos.write(1, b'from a library')\nreturn 0, b'{}'"
+    _work(monkeypatch, body)
+    request = json.dumps({"limits": bound._limits(bound.MAX_ADDRESS)}).encode() + b"\n"
+    done = bound._exchange(request, b"")
+    assert (done.code, done.out) == (0, b"{}")
+    assert b"from python" in done.err and b"from a library" in done.err
+
+
+@child
 def test_a_read_error_in_the_child_keeps_its_message() -> None:
     with pytest.raises(ReadError, match=r"x\.xml: not well-formed XML") as caught:
         read("x.xml", data=b"<doc>")

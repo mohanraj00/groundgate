@@ -86,8 +86,9 @@ receipt verified
 
 `receipt.json` has the three decisions and their codes. `verify` decides again from the inputs
 and fails on each difference. In your own project, `pip install groundgate` installs the same
-package. The core has no dependencies. The extras `groundgate[pdf]`, `groundgate[ocr]` and
-`groundgate[langextract]` add PDF text, OCR of scanned pages and the LangExtract adapter.
+package. The core has no dependencies. The extras `groundgate[pdf]`, `groundgate[ocr]`,
+`groundgate[langextract]` and `groundgate[docling]` add PDF text, OCR of scanned pages, the
+LangExtract adapter and the Docling reader (experimental).
 
 **Pick your use case.** [docs/use-cases.md](docs/use-cases.md) starts from nine tasks, from one
 document to a blind audit, and gives an example for each one that runs with no API key.

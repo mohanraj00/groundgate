@@ -19,6 +19,7 @@ The OCR reader needs the `tesseract` program.
 |---|---|
 | `pdf` | `read_document` of this checkout, with OCR off |
 | `ocr` | `read_document` with OCR on: a page with an image and no text layer goes to `tesseract` |
+| `docling-ocr` | [read_docling()](../../docs/api/read-docling.md) with OCR on: Docling finds the layout and the tables, and starts `tesseract` for a part with no text layer (#878) |
 
 A reader is one function in [reading.py](reading.py). It gives the `Extracted` and the `Document`
 of `groundgate.read.document`, so an adapter of an outside reader needs no change to a metric.
@@ -73,8 +74,9 @@ escape. The candidates of each reading stay in `.cache/candidates`, with the dig
 
 ## What the runs show
 
-The runs measure the two readers of groundgate, before an outside reader joins the bench.
-[RESULTS.md](RESULTS.md) has each number.
+The runs measure the two readers of groundgate, and Docling as the first outside reader.
+[RESULTS.md](RESULTS.md) has each number. A point below is about the readers of groundgate if it does
+not name Docling.
 
 - **No silent error and no escape on a page with no planted fault.** Both readers give the exact text at the place of each value
   of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
@@ -101,6 +103,25 @@ The runs measure the two readers of groundgate, before an outside reader joins t
   column number (#895).
 - **The structure reader proposes nothing.** It needs a heading mark on the cells, and an untagged
   PDF gives none (#823).
+- **Docling gives the tables that the structure reader needs.** On `reports`, 1253 of 2044 values are
+  in a cell with the right row label and the right heading, and 7 with the PDF reader. The
+  structure reader then proposes 958 of 1948 facts with no model. The gate admits 350 of them, each
+  one right, and 608 go to review. 578 of these are on a scan, where each OCR word is in doubt.
+- **Docling has the same text layer faults.** On `faults`, the gate admits 23 wrong values, as
+  with the PDF reader, and 8 hidden numbers. Docling trusts the text layer too.
+- **Docling sends more totals to review.** On `statements`, the gate admits 3 of 13 right values, and
+  12 with the PDF reader. The other ten go to review with `PART_MISSING`. The table of Docling has
+  a tab between its cells, so "(in thousands)" above the table reaches the value (SPEC §4.1), and the
+  candidate of `place` does not cite that scale.
+- **Docling reads a damaged form better, and the gate admits the same values.** On `forms`, Docling
+  reaches 87.4% of the values, and the OCR reader 76.3%. The largest difference is the phone photo
+  (D3), with 94.1% and 61.2%. At fax quality (D2) the OCR reader is better, with 91.8% and 87.9%. The
+  gate admits the same 720 values of the digital forms for both. Each value of a scan goes to
+  review, as with the OCR reader.
+- **The adapter refuses four forms.** At fax quality, Docling gives two table cells at one place in
+  four of 54 documents. The adapter does not select one of them, so each value counts as not read.
+- **Docling gives the structure reader nothing on `forms`.** The scored fields are boxes with the
+  label above the number, and not table cells.
 
 ## Runs
 

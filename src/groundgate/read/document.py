@@ -273,7 +273,10 @@ class Document:
         if not all(isinstance(reader[k], str) and reader[k] for k in ("name", "version")):
             raise DocumentError("the reader name and version must be strings that are not empty")
         options = obj["options"]
-        _members(options, ("pages",), "options")
+        outside = isinstance(options, Mapping) and "docling" in options
+        _members(options, ("pages", "docling") if outside else ("pages",), "options")
+        if outside:
+            _check_docling(options["docling"])
         pages = options["pages"]
         if pages is not None and not (
             isinstance(pages, list) and all(_integer(p) and p >= 1 for p in pages)
@@ -311,6 +314,23 @@ class Document:
         except (ValueError, LookupError, ImportError, OSError, RecursionError):
             return False
         return fresh._reading_identity() == self._reading_identity()
+
+
+def _check_docling(option: object) -> None:
+    """The option of ``adapters/docling.py``: the pipeline, the OCR and each weight file."""
+    _members(option, ("models", "ocr", "pipeline"), "the option docling")
+    assert isinstance(option, Mapping)
+    if not isinstance(option["pipeline"], str) or type(option["ocr"]) is not bool:
+        raise DocumentError("the option docling must have a pipeline name and a boolean ocr")
+    if not isinstance(option["models"], list):
+        raise DocumentError("the models of the option docling must be a list")
+    for model in option["models"]:
+        _members(model, ("name", "sha256"), "a model of the option docling")
+        digest = model["sha256"]
+        if not isinstance(model["name"], str) or not isinstance(digest, str):
+            raise DocumentError("a model of the option docling must have a name and a digest")
+        if not _KEY.fullmatch(digest):
+            raise DocumentError("a model digest must be sha256:<64 hex digits>")
 
 
 def _integer(value: object) -> bool:
