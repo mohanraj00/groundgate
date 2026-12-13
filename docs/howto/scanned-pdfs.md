@@ -231,6 +231,8 @@ such a word goes to review at each `min_read_confidence` above 0.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
 - `groundgate admit --store DIR --reading KEY` and `admit_packet(..., reading=KEY)` take the doubt
   of an audited reading from the store. If you give a doubt too, it must have each of these spans.
+  The command also takes the completeness of the reading. `admit_packet` does not, so give it the
+  `completeness`, or the receipt does not show that the audit ran.
   Without a store, give `--doubt doc.json --completeness completeness.json`. In Python, give the
   `doubt` of the `Document` and the `completeness` of the reading to `admit`.
 - The gate compares the doubt with the words that the candidate cites (SPEC §3.3). If the value
@@ -247,6 +249,7 @@ such a word goes to review at each `min_read_confidence` above 0.
     units of your schema or the words of another pack.
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read. [The reader bench](../../bench/readers/RESULTS.md) gives the time for each page.
+- The audit is for a PDF. Another format ignores `--audit`, and its completeness has no `audited`.
 - `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.
 
 ## Checklist
