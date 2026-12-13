@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
 
-from groundgate import PacketError
+from groundgate import PacketError, admit
 from groundgate.canonical import jcs
 from groundgate.cli import main
 from groundgate.completeness import check_completeness, completeness_of
@@ -81,6 +81,56 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
 )
 def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> None:
     assert agreement(words, seen) == want
+
+
+@pytest.mark.parametrize(
+    ("page", "other"),
+    [
+        ("95", "95\u00b2"),  # a superscript, as of a footnote
+        ("952", "95\u00b2"),
+        ("-95", "\u00ad95"),  # a soft hyphen and each other dash is not a minus sign
+        ("-95", "\u201095"),
+        ("-95", "\u201395"),
+        ("-95", "\u201495"),
+        ("95-", "95"),  # a sign after the number
+        ("95-", "95 -"),
+        ("1234", "1\u2009234"),  # a thin space
+        ("1.5", "1,5"),  # a decimal comma
+        ("1,180.50", "1.180,50"),
+        ("95%", "95"),
+        ("5m", "5M"),
+        ("1\u00bd", "11/2"),
+        ("US$", "US\u20ac"),
+        ("k%", "k"),
+    ],
+)
+def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
+    for layer, seen in ((page, other), (other, page)):
+        assert agreement([at(layer, 0, 40)], [at(seen, 0, 40)]) == [False]
+    for same in (page, other):
+        assert agreement([at(same, 0, 40)], [at(same, 0, 40)]) == [True]
+
+
+@pytest.mark.parametrize(
+    ("one", "two", "value"),
+    [
+        ("$-95", "$\u221295", -95),
+        ("$95", "$ 95", 95),
+        ("$1\u2009234", "$1\u00a0234", 1),
+        ("$95.", "$95,", 95),
+        ("$95;", "$95:", 95),
+    ],
+)
+def test_the_gate_reads_the_same_number_in_a_permitted_form(one: str, two: str, value: int) -> None:
+    assert agreement([at(one, 0, 40)], [at(two, 0, 40)]) == [True]
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD", "aliases": ["Fee"]}}}
+    found = []
+    for text in (one, two):
+        row = {"id": "c1", "field": "fee", "value": value, "unit": "USD",
+               "evidence": [{"text": text}, {"role": "field", "text": "Fee"}]}  # fmt: skip
+        (decision,) = admit(f"Fee: {text}\n", schema, [row]).decisions
+        found.append((decision.outcome, decision.codes))
+    assert found[0] == found[1] == ("admitted", ())
 
 
 def test_the_order_of_the_ocr_words_makes_no_difference() -> None:

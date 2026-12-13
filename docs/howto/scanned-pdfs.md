@@ -213,13 +213,16 @@ the words at the same place. Each word that does not agree goes into the `doubt`
 with the confidence 0, and a warning gives the number of the words for each page. So a value on
 such a word goes to review at each `min_read_confidence` above 0.
 
-- The case, the kind of quote and the kind of dash make no difference. In a word with a digit,
-  each other character counts. In a word with no digit, only the letters count.
-- A gap inside a number, or beside its sign, counts too: `$12 345` and `$12345` do not agree, and
-  `- $95` and `-$95` do not agree.
+- In a word with no digit, only the letters, the currency signs and `%` count. The case makes no
+  difference.
+- In a word with a digit, the two texts must be equal. The permitted differences are the two minus
+  signs (`-` and U+2212), the kind of a space, a space after a currency sign, and a full stop, a
+  comma, a semicolon or a colon at the end. So `$12 345` and `$12345` do not agree, and `95²` and
+  `952` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
+- If the engine makes the same mistake as the text layer, the audit does not find it.
 - The audit does not correct a word. It also does not find text that the page shows and the text
   layer does not have.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.

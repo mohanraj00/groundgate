@@ -9,13 +9,15 @@ a person (SPEC §2.1, §4.16).
 The words of the two readings are put together by their place, because one reading can have
 ``$ 95`` where the other has ``$95``. A group of words agrees when its characters are the same:
 
-- The case, the kind of quote and the kind of dash make no difference.
-- In a word with no digit, only the letters count. OCR often loses a comma or a full stop.
-- In a word with a digit, each character counts, but not a ``.``, ``,``, ``;`` or ``:`` at its end.
+- In a group with no digit, only the letters, the currency signs, ``%`` and ``‰`` count. The case
+  makes no difference. OCR often loses a comma or a full stop.
+- In a group with a digit, the two texts must be equal. Only four differences are permitted,
+  because the gate reads the same number with each of them: ``-`` for the minus sign U+2212,
+  another kind of space, a space between a currency sign and a digit, and a ``.``, ``,``, ``;`` or
+  ``:`` at the end.
 
-- A gap in a number counts, also one beside its sign or its parenthesis. ``$12 345`` and ``$12345``
-  do not agree, because the gate reads ``$12`` as a number of its own. ``- $95`` and ``-$95`` do not
-  agree, because the gate reads the first one with no sign.
+So a gap in a number, a gap beside its sign, another dash, a superscript and a lost ``%`` each give
+a doubt, because the gate can read another number from them.
 
 When a group does not agree, a word of it still agrees if one OCR word at its place has the same
 characters. A word with no OCR word at its place is not on the page image, so it is hidden text
@@ -36,27 +38,33 @@ from .layout import Box
 SHARE = 0.5  # of the smaller height, and of the smaller width for two words that are the same
 TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
-# The code points that are one character for the comparison: quotes, double quotes and dashes
-_SAME = {
-    **dict.fromkeys((0x2018, 0x2019, 0x201A, 0x201B, 0x2032, 0x60, 0xB4), "'"),
-    **dict.fromkeys((0x201C, 0x201D, 0x201E, 0x201F, 0x2033, 0xAB, 0xBB), '"'),
-    **dict.fromkeys((*range(0x2010, 0x2016), 0x2212, 0xAD), "-"),
-}
 _MARKS = set(".\u2026\u00b7\u2022\u25cf\u25aa\u25e6")  # leader dots and bullets
 Found = tuple[str, Box]
 
 
 def _plain(text: str) -> str:
     """``text`` as the comparison reads it (module docstring)."""
-    out = unicodedata.normalize("NFKC", text.translate(_SAME)).casefold()
-    out = "".join(out.split())
-    if any(c.isdigit() for c in out):
-        return out.rstrip(".,;:")
-    return "".join(c for c in out if c.isalnum()) or out
+    if any(c.isnumeric() for c in text):
+        out = " ".join(text.replace("\u2212", "-").split()).rstrip(".,;:")
+        return "".join(
+            c for i, c in enumerate(out)
+            if not (c == " " and _currency(out[i - 1]) and out[i + 1].isdigit())
+        )  # fmt: skip
+    out = "".join(unicodedata.normalize("NFKC", text).casefold().split())
+    kept = "".join(c for c in out if c.isalnum() or c in "%‰" or _currency(c))
+    return kept or "".join("-" if c == "\u2212" or _is(c, "Pd") else c for c in out)
+
+
+def _is(c: str, category: str) -> bool:
+    return unicodedata.category(c) == category
+
+
+def _currency(c: str) -> bool:
+    return _is(c, "Sc")
 
 
 def _mark(text: str) -> bool:
-    return all(c in _MARKS or unicodedata.category(c) == "Co" for c in text)
+    return all(c in _MARKS or _is(c, "Co") for c in text)
 
 
 def _overlap(a0: float, a1: float, b0: float, b1: float) -> float:
@@ -75,27 +83,8 @@ def _near(a: Box, b: Box, width: float) -> bool:
     )
 
 
-def _gap(a: str, b: str) -> bool:
-    """Whether a gap between the characters ``a`` and ``b`` can give another number."""
-    return (
-        a in "-+("
-        or b == ")"
-        or (a.isdigit() and (b.isdigit() or b in ".,-+"))
-        or (a in ".," and b.isdigit())
-    )
-
-
-def _joined(words: Sequence[Found]) -> tuple[str, list[int]]:
-    """The characters of ``words`` from left to right, and with a digit in them, the places of
-    the gaps that can give another number."""
-    out = ""
-    gaps = []
-    for text, _ in sorted(words, key=lambda w: (w[1].x0, w[1].x1)):
-        for piece in unicodedata.normalize("NFKC", text.translate(_SAME)).split():
-            if out and _gap(out[-1], piece[0]):
-                gaps.append(len(out))
-            out += piece
-    return _plain(out), gaps if any(map(str.isdigit, out)) else []
+def _joined(words: Sequence[Found]) -> str:
+    return _plain(" ".join(t for t, _ in sorted(words, key=lambda w: (w[1].x0, w[1].x1))))
 
 
 def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
@@ -142,7 +131,7 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
                 same
                 or _mark(text)
                 or any(
-                    _joined([seen[j]]) == _joined([words[i]]) and _near(box, seen[j][1], SHARE)
+                    _plain(seen[j][0]) == _plain(text) and _near(box, seen[j][1], SHARE)
                     for j in near[i]
                 )
             )
