@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
+from itertools import product
 from pathlib import Path
 from typing import Any
 
 import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
-from text_audit_search import LINES, SMALL, gaps, given, placed, search, search_lines
+from text_audit_search import LINES, SMALL, gaps, given, numbers, placed, search, search_lines
 
 from groundgate import PacketError, admit
 from groundgate.canonical import jcs
@@ -36,6 +38,30 @@ Found = tuple[str, Box]
 
 def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) -> Found:
     return text, Box(1, x0, top, x1, top + height)
+
+
+def reads(text: str) -> set[tuple[float, str | None]]:
+    """Each value and unit that the gate admits for a number of ``text``, with nothing in doubt."""
+    values = {n * sign for n in {*numbers(text), 0, 1, 5} for sign in (1, -1)}
+    out: set[tuple[float, str | None]] = set()
+    for found in re.finditer(r"[$(-]*([0-9][0-9.,]*)[)%]*", text):
+        starts, ends = {found.start(), found.start(1)}, {found.end(), found.end(1), len(text)}
+        spans = [[5 + len(text[:n].encode()) for n in span] for span in product(starts, ends)]
+        for (start, end), value, unit in product(spans, values, (None, "USD", "%")):
+            with_unit = {"unit": unit} if unit else {}
+            field = {"type": "number", "aliases": ["Fee"], **with_unit}
+            row = {"id": "c1", "field": "fee", "value": int(value) if value % 1 == 0 else value,
+                   **with_unit, "evidence": [
+                       {"source": "document", "role": "value", "start": start, "end": end},
+                       {"source": "document", "role": "field", "start": 0, "end": 3}]}  # fmt: skip
+            (decision,) = admit(f"Fee: {text}\n", {"fields": {"fee": field}}, [row]).decisions
+            if decision.outcome == "admitted":
+                out.add((value, unit))
+    return out
+
+
+def line(words: list[Found]) -> str:
+    return "".join(gap + word for gap, (word, _) in zip(gaps(words), words, strict=True))
 
 
 @pytest.mark.parametrize(
@@ -93,42 +119,50 @@ def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> N
 
 
 @pytest.mark.parametrize(
-    ("page", "other"),
+    ("page", "other", "text"),
     [
-        ("95", "95\u00b2"),  # a superscript, as of a footnote
-        ("952", "95\u00b2"),
-        ("-95", "\u00ad95"),  # a soft hyphen and each other dash is not a minus sign
-        ("-95", "\u201095"),
-        ("-95", "\u201395"),
-        ("-95", "\u221295"),  # "$1 -95" is a range, and "$1" with U+2212 and 95 is not
-        ("$-", "$"),
-        ("million", "-million"),  # the gate reads no scale in "$5 -million"
-        ("USD", "USD."),
-        ("-95", "\u201495"),
-        ("95-", "95"),  # a sign after the number
-        ("95-", "95 -"),
-        ("1234", "1\u2009234"),  # a thin space
-        ("$1 234", "$1\u2003234"),  # beside a tab, one is 1234 and the other is 1
-        ("1.5", "1,5"),  # a decimal comma
-        ("1,180.50", "1.180,50"),
-        ("95%", "95"),
-        ("5m", "5M"),
-        ("1\u00bd", "11/2"),
-        ("US$", "US\u20ac"),
-        ("k%", "k"),
-        ("$1K", "$ 1K"),  # one is 1000, and the gate reads the other one as 1
-        ("$1-$2", "$1\u2212$2"),  # a range, and a number with a sign
-        ("$000", "$ 000"),  # a scale, and a number
-        ("1\u65e5", "\u33e0"),  # one character that holds a number
-        ("%", "\uff05"),
-        ("$95.", "$95"),
+        ("95", "95\u00b2", "{}"),  # a superscript, as of a footnote
+        ("952", "95\u00b2", "{}"),
+        ("-95", "\u00ad95", "{}"),  # a soft hyphen and each other dash is not a minus sign
+        ("-95", "\u201095", "{}"),
+        ("-95", "\u201395", "{}"),
+        ("-95", "\u221295", "$1 {}"),  # "$1 -95" is a range, and "$1" with U+2212 and 95 is not
+        ("$-", "$", "{}5"),
+        ("million", "-million", "$1 {}"),  # the gate reads no scale in "$5 -million"
+        ("USD", "USD.", "{} 5"),
+        ("-95", "\u201495", "{}"),
+        ("95-", "95", "{} 5"),  # a sign after the number
+        ("95-", "95 -", "{}5"),
+        ("1234", "1\u2009234", "{}"),  # a thin space
+        ("$1 234", "$1\u2003234", "\t{}"),  # beside a tab, one is 1234 and the other is 1
+        ("95%", "95", "{}"),
+        ("1\u00bd", "11/2", "{}"),
+        ("US$", "US\u20ac", "{} 5"),
+        ("k%", "k", "$1 {}"),
+        ("$1K", "$ 1K", "{}"),  # one is 1000, and the gate reads the other one as 1
+        ("$1-$2", "$1\u2212$2", "{}"),  # a range, and a number with a sign
+        ("$000", "$ 000", "{}"),  # a scale, and a number
+        ("1\u65e5", "\u33e0", "{}"),  # one character that holds a number
+        ("%", "\uff05", "$1 {}"),
+        ("$95.", "$95", "{} million"),
     ],
 )
-def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
+def test_another_form_of_a_number_is_in_doubt(page: str, other: str, text: str) -> None:
+    """``text`` is a place where the gate does not read the two forms in the same way."""
+    assert reads(text.format(page)) != reads(text.format(other))
     for layer, seen in ((page, other), (other, page)):
         assert agreement([at(layer, 0, 40)], [at(seen, 0, 40)]) == [False]
     for same in (page, other):
         assert agreement([at(same, 0, 40)], [at(same, 0, 40)]) == [True]
+
+
+@pytest.mark.parametrize(
+    ("page", "other"), [("1.5", "1,5"), ("1,180.50", "1.180,50"), ("5m", "5M")]
+)
+def test_the_audit_is_stricter_than_the_gate(page: str, other: str) -> None:
+    """These forms give an extra review. The gate reads them in the same way."""
+    assert reads(page) == reads(other)
+    assert agreement([at(page, 0, 40)], [at(other, 0, 40)]) == [False]
 
 
 @pytest.mark.parametrize(
@@ -323,6 +357,7 @@ def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
     doc = Path(text).read_text(encoding="utf-8")
     schema_, rows = {"fields": {"fee": fee}}, [row]
     with FolderStore(Path(store)) as objects:  # the Python call has the same rule (#879)
+        assert admit(doc, schema_, rows).decisions[0].outcome == "admitted"
         _, made = admit_packet(objects, doc, schema_, rows, reading=reading)
         assert made.decisions[0].codes == ("READ_DOUBT",)
         with pytest.raises(PacketError, match="each doubt span of the audited reading"):
@@ -356,6 +391,12 @@ def test_tesseract_agrees_with_a_right_text_layer_and_not_with_hidden_text(
     assert "$9,999" in read(path).text
     data = extracted.text.encode("utf-8")
     assert [data[d["start"] : d["end"]] for d in document.doubt] == [b"$9,999"]
+    schema = {"fields": {"deposit": {"type": "number", "unit": "USD", "aliases": ["Deposit"]}}}
+    row = {"id": "c1", "field": "deposit", "value": 9999, "unit": "USD",
+           "evidence": [{"text": "$9,999"}, {"role": "field", "text": "Deposit"}]}  # fmt: skip
+    assert admit(extracted.text, schema, [row]).decisions[0].outcome == "admitted"
+    (decision,) = admit(extracted.text, schema, [row], doubt=document.doubt).decisions
+    assert decision.codes == ("READ_DOUBT",)
 
 
 MARKS = [".", ",", ";", ":", "-", "\u2022", "\u00b7", "\u2026"]
@@ -367,16 +408,13 @@ MARKS = [".", ",", ";", ":", "-", "\u2022", "\u00b7", "\u2026"]
         # a hidden mark between the words of a qualifier, and between a number and its scale word
         *((f"no more {mark} than $5", "no more than $5") for mark in MARKS),
         ("no more .... than $5", "no more than $5"),
-        ("not . more than $5", "not more than $5"),
         ("$5 . or less", "$5 or less"),
         ("$5 . million", "$5 million"),
         ("$5 • million", "$5 million"),
-        ("- . $5", "- $5"),
         # a mark that the page does not have in a word, at its end and before it
         ("no m.ore than $5", "no more than $5"),
         ("no more, than $5", "no more than $5"),
         ("no more; than $5", "no more than $5"),
-        ("no more than: $5 m.illion", "no more than: $5 million"),
         ("$5 m.illion", "$5 million"),
         ("$5 million", "$5 m.illion"),
         ("$5 -million", "$5 million"),
@@ -391,6 +429,7 @@ def test_hidden_text_beside_a_value_does_not_admit_it(layer: str, page: str) -> 
     seen = placed(page.split())
     words = _on(seen, layer.split())
     right = {value for _, value in given(seen, [True] * len(seen))}
+    assert not {value for _, value in given(words, [True] * len(words))} <= right
     found = given(words, audit(words, gaps(words), seen))
     assert {value for _, value in found} <= right
     assert all(audit(words, gaps(words), words))
@@ -416,7 +455,7 @@ def test_one_hidden_word_never_gives_a_wrong_value() -> None:
     """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
     count, wrong, missed = search_lines(LINES[1:10:2], [".", "xx"])
     assert missed == []
-    assert (count, wrong) == (1147, 592)
+    assert (count, wrong) == (1147, 688)
 
 
 @pytest.mark.parametrize(
@@ -425,13 +464,13 @@ def test_one_hidden_word_never_gives_a_wrong_value() -> None:
         ("no more xx than $5", "no more than $5", "no rnore than $5"),
         ("no more . than $5", "no more than $5", "no more tban $5"),
         ("$5 . million", "$5 million", "$5 mi11ion"),
-        ("no more than $5", "no more than $5", "no m0re than $5"),
     ],
 )
 def test_an_ocr_error_beside_hidden_text(layer: str, page: str, ocr: str) -> None:
     seen = placed(page.split())
     words = _on(seen, layer.split())
     read = [(text, box) for text, (_, box) in zip(ocr.split(), seen, strict=True)]
+    assert given(words, [True] * len(words))
     assert given(words, audit(words, gaps(words), read)) == set()
 
 
@@ -443,6 +482,7 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
         layer = [*page[:3], at(word, 69, 70), page[3]]
         agrees = audit(layer, ["\n\n", " ", " ", " ", "\n"], page)
         assert agrees == [True, True, True, word == "\u2022", False]
+    assert reads("no more than " + "x" * 60 + "\n$5") - reads("no more than\n$5")
     # a qualifier that only the page has, after the number and before it
     assert audit(page[3:], [""], [page[3], at("million", 16, 50, top=130)]) == [False]
     assert audit(
@@ -481,6 +521,7 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
 def test_a_difference_around_a_number_puts_it_in_doubt(
     words: list[Found], seen: list[Found]
 ) -> None:
+    assert reads(line(words)) - reads(line(seen))
     number = next(i for i, (text, _) in enumerate(words) if "5" in text)
     assert not audit(words, gaps(words), seen)[number]
     assert audit(words, gaps(words), words) == [True] * len(words)

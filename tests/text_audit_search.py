@@ -201,30 +201,33 @@ def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
 
 
 def given(words: list[Found], agrees: list[bool]) -> set[tuple[str, int]]:
-    """The values of $5 that ``admit`` admits, with the label before or after the line. The
+    """The values of $5 that ``admit`` admits, with the label before the line, after it, and
+    directly before the number. A full stop in the line cuts only the first two from the number. The
     candidate cites the number, or all of the text from it."""
-    text, doubt, at = "Fee", [], 0
-    for (word, _), gap, good in zip(words, gaps(words), agrees, strict=True):
-        text += gap or " "
-        start = len(text.encode())
-        text += word
-        if word == "$5":
-            at = start
-        if not good:
-            doubt.append({"start": start, "end": len(text.encode()), "confidence": 0})
-    end = len(text.encode())
-    text += " Fee\n"
     out = set()
-    for cited, stop in (("number", at + 2), ("rest", end)):
-        for label in (0, end + 1):
-            for value in VALUES:
-                row = {"id": "c1", "field": "fee", "value": value, "unit": "USD", "evidence": [
-                    {"source": "document", "role": "value", "start": at, "end": stop},
-                    {"source": "document", "role": "field", "start": label, "end": label + 3},
-                ]}  # fmt: skip
-                (decision,) = admit(text, SCHEMA, [row], doubt=doubt).decisions
-                if decision.outcome == "admitted":
-                    out.add((cited, value))
+    for beside in (False, True):
+        text, doubt, at = "" if beside else "Fee", [], 0
+        for (word, _), gap, good in zip(words, gaps(words), agrees, strict=True):
+            text += gap or ("" if beside else " ")
+            if word == "$5":
+                text += "Fee " if beside else ""
+                at = len(text.encode())
+            start = len(text.encode())
+            text += word
+            if not good:
+                doubt.append({"start": start, "end": len(text.encode()), "confidence": 0})
+        end = len(text.encode())
+        text += "\n" if beside else " Fee\n"
+        for cited, stop in (("number", at + 2), ("rest", end)):
+            for label in (at - 4,) if beside else (0, end + 1):
+                for value in VALUES:
+                    row = {"id": "c1", "field": "fee", "value": value, "unit": "USD", "evidence": [
+                        {"source": "document", "role": "value", "start": at, "end": stop},
+                        {"source": "document", "role": "field", "start": label, "end": label + 3},
+                    ]}  # fmt: skip
+                    (decision,) = admit(text, SCHEMA, [row], doubt=doubt).decisions
+                    if decision.outcome == "admitted":
+                        out.add((cited, value))
     return out
 
 
