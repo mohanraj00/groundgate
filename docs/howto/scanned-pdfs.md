@@ -216,7 +216,7 @@ such a word goes to review at each `min_read_confidence` above 0.
 - In a word with no digit, the letters, a mark before them and a full stop at the end count. The
   case makes no difference.
 - A word with a digit, a currency sign or `%` must have the same text as the page. The permitted
-  differences are the kind of a space, and a space after the currency sign of an amount. So
+  differences are a no-break space for a space, and a space after the currency sign of an amount. So
   `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
@@ -226,7 +226,7 @@ such a word goes to review at each `min_read_confidence` above 0.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
-  audit finds it only when it changes the reading of a number beside it.
+  audit looks only for a change in the reading of a number beside it.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
 - `groundgate admit --store DIR --reading KEY` and `admit_packet(..., reading=KEY)` take the doubt

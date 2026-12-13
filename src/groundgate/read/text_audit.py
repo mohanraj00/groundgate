@@ -13,8 +13,8 @@ The words of the two readings are put together by their place, because one readi
   a mark in the group or at its end makes none, except a full stop at the end. A mark before the
   first letter counts, because the gate does not read the scale word of ``$5 -million``.
 - Each other group must have equal texts. Only two differences are permitted, because the gate reads
-  the same number with each of them: another kind of space, and in a text that is only one amount,
-  a space after the currency sign.
+  the same number with each of them: a no-break space for a space, and in a text that is only one
+  amount, a space after the currency sign.
 
 So a gap in a number, a gap beside its sign, another dash or minus sign, a superscript, a full stop
 and a lost ``%`` each give a doubt, because the gate can read another number from them.
@@ -62,7 +62,7 @@ from .layout import Box
 SHARE = 0.5  # of the smaller height, and of the smaller width for two words that are the same
 TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
-AROUND = 400  # characters on each side of a number. No rule of the gate in _reading looks farther.
+AROUND = 400  # characters on each side of a number, more than the gate reads in a usual text
 WINDOW = 24  # the default unit_window of a policy
 # The units by the form before a number, and by the form after it
 _PREFIXES: dict[str, tuple[list[str], list[str]]] = {
@@ -79,7 +79,7 @@ Found = tuple[str, Box]
 
 def _plain(text: str) -> str:
     """``text`` as the comparison reads it (module docstring)."""
-    out = re.sub(r"\s", " ", text.strip())
+    out = text.strip().replace("\u00a0", " ")
     if any(c.isnumeric() for c in out):
         one = _AMOUNT.fullmatch("".join("$" if _currency(c) else c for c in out))
         return out.replace(" ", "", 1) if one and one[1] else out
@@ -254,9 +254,10 @@ def _with_the_rest(
     order = sorted(range(len(words)), key=lambda i: words[i][1].top)
     tallest = max((b.bottom - b.top for _, b in words), default=0.0)
     tops = [words[i][1].top for i in order]
-    after: dict[int, list[str]] = {}
-    before: dict[int, list[str]] = {}
-    for text, box in sorted(free, key=lambda w: (w[1].top, w[1].x0)):
+    after: dict[int, list[Found]] = {}
+    before: dict[int, list[Found]] = {}
+    alone: list[Found] = []
+    for text, box in free:
         line = [
             i
             for n in _between(tops, box.top - tallest, box.bottom)
@@ -266,25 +267,55 @@ def _with_the_rest(
         middle = box.x0 + box.x1
         left = [i for i in line if words[i][1].x0 + words[i][1].x1 <= middle]
         if left:
-            after.setdefault(max(left, key=lambda i: (words[i][1].x1, i)), []).append(text)
+            after.setdefault(max(left, key=lambda i: (words[i][1].x1, i)), []).append((text, box))
         elif line:
-            before.setdefault(min(line, key=lambda i: (words[i][1].x0, i)), []).append(text)
+            before.setdefault(min(line, key=lambda i: (words[i][1].x0, i)), []).append((text, box))
         else:
-            here = bisect_left(tops, box.top)
-            for near, to in (
-                (order[max(0, here - MOST) : here], after),
-                (order[here : here + MOST], before),
-            ):
-                if near:
-                    to.setdefault(min(near, key=lambda i: _distance(box, words[i][1])), []).append(
-                        text
-                    )
+            alone.append((text, box))
+    for text, box in _lines(alone):
+        here = bisect_left(tops, box.top)
+        above, below = order[max(0, here - MOST) : here], order[here : here + MOST]
+        if above:  # the last one of the words that are as near
+            i = min(above, key=lambda i: (*_distance(box, words[i][1]), -words[i][1].x1))
+            after.setdefault(i, []).append((text, box))
+        if below:
+            i = min(below, key=lambda i: (*_distance(box, words[i][1]), words[i][1].x0))
+            before.setdefault(i, []).append((text, box))
     out, first = list(shown), dict(lead)
-    for i, texts in after.items():
-        out[i] = " ".join([*filter(None, [out[i]]), *texts])
-    for i, texts in before.items():
-        first[i] = " ".join([*texts, *filter(None, [first.get(i)])])
+    for i, found in after.items():
+        out[i] = " ".join([*filter(None, [out[i]]), *(line for line, _ in _lines(found))])
+    for i, found in before.items():
+        first[i] = " ".join([*(line for line, _ in _lines(found)), *filter(None, [first.get(i)])])
     return out, first
+
+
+def _lines(words: Sequence[Found]) -> list[Found]:
+    """The lines of ``words`` from top to bottom, each with its text from left to right and its
+    box. Two words of one line can have tops that are not the same."""
+    lines: list[list[Found]] = []
+    for word in sorted(words, key=lambda w: w[1].top + w[1].bottom):
+        last = lines[-1][0][1] if lines else None
+        if last and _overlap(last.top, last.bottom, word[1].top, word[1].bottom) >= SHARE:
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    out = []
+    for line in lines:
+        line.sort(key=lambda w: (w[1].x0, w[1].x1))
+        boxes = [b for _, b in line]
+        out.append(
+            (
+                " ".join(t for t, _ in line),
+                Box(
+                    boxes[0].page,
+                    min(b.x0 for b in boxes),
+                    min(b.top for b in boxes),
+                    max(b.x1 for b in boxes),
+                    max(b.bottom for b in boxes),
+                ),
+            )
+        )
+    return out
 
 
 def _distance(a: Box, b: Box) -> tuple[float, float]:

@@ -6,9 +6,10 @@ puts the texts that ``text_audit`` takes as equal, as one word or word for word,
 one group, ``admit`` must admit the same values for each text.
 
 The second one takes lines of a page with $5 and makes each text layer that differs from the line in
-one word. The gate must admit no value from the layer that it does not admit from the page.
+one word. It also takes away all words before or after the number. The gate must admit no value from
+the layer that it does not admit from the page.
 
-``test_text_audit.py`` runs the small forms. This command runs the full forms in about 80 seconds:
+``test_text_audit.py`` runs the small forms. This command runs the full forms in about 5 minutes:
 
     uv run python tests/text_audit_search.py
 """
@@ -62,7 +63,7 @@ def numbers(text: str) -> set[float]:
                        raw.replace(",", "").replace(".", "")):  # fmt: skip
             if number.count(".") < 2:
                 out.add(float(number))
-    return out | {n * 1000 for n in out}
+    return out | {n * power for n in out for power in (1000, 1_000_000)}
 
 
 def admitted(text: str, values: set[float]) -> set[float]:
@@ -147,19 +148,36 @@ HIDDEN = [
 VALUES = (5, -5, 5000, -5000, 5_000_000, -5_000_000)
 
 
-def placed(words: list[str]) -> list[Found]:
-    """Each word at its place on one line."""
-    out, x = [], 0.0
-    for word in words:
-        out.append((word, Box(1, x, 0, x + 6 * len(word), 10)))
+def placed(words: list[str], shape: str = "line") -> list[Found]:
+    """Each word at its place on one line. With ``shape``, the tops of the line are not the same, or
+    the page has a line break before or after the number."""
+    out, x, top = [], 0.0, 0.0
+    for n, word in enumerate(words):
+        if (n and (shape, word) == ("before", "$5")) or (shape, words[n - 1]) == ("after", "$5"):
+            x, top = 0.0, 15.0
+        up = n % 2 * 1.5 if shape == "uneven" else 0.0
+        out.append((word, Box(1, x, top + up, x + 6 * len(word), top + up + 10)))
         x += 6 * len(word) + 4
     return out
 
 
+def gaps(words: list[Found]) -> list[str]:
+    """The text before each word: a line break if the word starts a line."""
+    pairs = itertools.pairwise(words)
+    return ["", *("\n" if b.top - a.top > 5 else " " for (_, a), (_, b) in pairs)][: len(words)]
+
+
 def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
     """The text layers that differ from the page in one word: a hidden word in a gap or on top of
-    a word, a mark in a word, another word, and no word, also with a wider word at its place."""
+    a word, a mark in a word, another word, and no word, also with a wider word at its place. And
+    the layers that have only the words up to the number, those from it, and the number."""
+    number = next(i for i, (word, _) in enumerate(page) if word == "$5")
+    yield from (page[: number + 1], page[number:], [page[number]])
     for n, (word, box) in enumerate(page):
+
+        def put(text: str, left: float, right: float, box: Box = box) -> Found:
+            return text, Box(1, left, box.top, right, box.bottom)
+
         for text in hidden:
             for left, right in (
                 (box.x0 - 3, box.x0 - 1),
@@ -167,8 +185,7 @@ def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
                 (box.x1 + 1, box.x1 + 3),
             ):
                 after = left > box.x0
-                new = (text, Box(1, left, 0, right, 10))
-                yield [*page[: n + after], new, *page[n + after :]]
+                yield [*page[: n + after], put(text, left, right), *page[n + after :]]
             for cut in range(len(word) + 1) if word != "$5" else ():
                 yield [*page[:n], (word[:cut] + text + word[cut:], box), *page[n + 1 :]]
             if word != "$5":
@@ -178,17 +195,19 @@ def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
             yield rest
             for m in {max(0, n - 1), min(n, len(rest) - 1)}:  # a word that covers the lost word
                 text, near = rest[m]
-                wide = Box(1, min(box.x0, near.x0), 0, max(box.x1, near.x1), 10)
-                yield [*rest[:m], (text, wide), *rest[m + 1 :]]
+                if abs(near.top - box.top) < 5:
+                    wide = put(text, min(box.x0, near.x0), max(box.x1, near.x1), near)
+                    yield [*rest[:m], wide, *rest[m + 1 :]]
 
 
 def given(words: list[Found], agrees: list[bool]) -> set[tuple[str, int]]:
     """The values of $5 that ``admit`` admits, with the label before or after the line. The
     candidate cites the number, or all of the text from it."""
     text, doubt, at = "Fee", [], 0
-    for (word, _), good in zip(words, agrees, strict=True):
-        start = len(text.encode()) + 1
-        text += f" {word}"
+    for (word, _), gap, good in zip(words, gaps(words), agrees, strict=True):
+        text += gap or " "
+        start = len(text.encode())
+        text += word
         if word == "$5":
             at = start
         if not good:
@@ -209,21 +228,20 @@ def given(words: list[Found], agrees: list[bool]) -> set[tuple[str, int]]:
     return out
 
 
-def search_lines(hidden: list[str]) -> tuple[int, int, list[str]]:
+def search_lines(lines: list[str], hidden: list[str]) -> tuple[int, int, list[str]]:
     """The number of layers, how many of them the gate reads as a value that the page does not give
     if nothing is in doubt, and the layers for which the audit does not stop this."""
     count, wrong, bad = 0, 0, []
-    for line in LINES:
-        page = placed(line.split())
+    for line, shape in itertools.product(lines, ("line", "uneven", "before", "after")):
+        page = placed(line.split(), shape)
         right = {value for _, value in given(page, [True] * len(page))}
         for layer in layers(page, hidden):
             count += 1
             if {value for _, value in given(layer, [True] * len(layer))} <= right:
                 continue
             wrong += 1
-            gaps = ["", *[" "] * (len(layer) - 1)]
-            if not {value for _, value in given(layer, audit(layer, gaps, page))} <= right:
-                bad.append(" ".join(t for t, _ in layer) + " | " + line)
+            if not {value for _, value in given(layer, audit(layer, gaps(layer), page))} <= right:
+                bad.append(" ".join(t for t, _ in layer) + " | " + line + " | " + shape)
     return count, wrong, bad
 
 
@@ -231,7 +249,7 @@ if __name__ == "__main__":
     count, groups, bad = search(FULL)
     print(f"{count} texts, {groups} groups with two or more texts, {len(bad)} with two results")
     print("\n".join(ascii(group) for group in bad))
-    layers_, wrong, missed = search_lines(HIDDEN)
+    layers_, wrong, missed = search_lines(LINES, HIDDEN)
     print(
         f"{layers_} layers, {wrong} give a wrong value with no audit, {len(missed)} with the audit"
     )

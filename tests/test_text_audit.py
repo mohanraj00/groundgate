@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
-from text_audit_search import SMALL, given, placed, search, search_lines
+from text_audit_search import LINES, SMALL, gaps, given, placed, search, search_lines
 
 from groundgate import PacketError, admit
 from groundgate.canonical import jcs
@@ -108,6 +108,7 @@ def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> N
         ("95-", "95"),  # a sign after the number
         ("95-", "95 -"),
         ("1234", "1\u2009234"),  # a thin space
+        ("$1 234", "$1\u2003234"),  # beside a tab, one is 1234 and the other is 1
         ("1.5", "1,5"),  # a decimal comma
         ("1,180.50", "1.180,50"),
         ("95%", "95"),
@@ -134,7 +135,7 @@ def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
     ("one", "two", "value"),
     [
         ("$95", "$ 95", 95),
-        ("$1\u2009234", "$1\u00a0234", 1),
+        ("$1 234", "$1\u00a0234", 1),
     ],
 )
 def test_the_gate_reads_the_same_number_in_a_permitted_form(one: str, two: str, value: int) -> None:
@@ -390,9 +391,9 @@ def test_hidden_text_beside_a_value_does_not_admit_it(layer: str, page: str) -> 
     seen = placed(page.split())
     words = _on(seen, layer.split())
     right = {value for _, value in given(seen, [True] * len(seen))}
-    found = given(words, audit(words, _spaces(words), seen))
+    found = given(words, audit(words, gaps(words), seen))
     assert {value for _, value in found} <= right
-    assert all(audit(words, _spaces(words), words))
+    assert all(audit(words, gaps(words), words))
 
 
 def _on(page: list[Found], layer: list[str]) -> list[Found]:
@@ -411,15 +412,11 @@ def _letters(text: str) -> str:
     return "".join(c for c in text if c.isalnum() or c in "$%") or text
 
 
-def _spaces(words: list[Found]) -> list[str]:
-    return ["", *[" "] * (len(words) - 1)]
-
-
 def test_one_hidden_word_never_gives_a_wrong_value() -> None:
     """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
-    count, wrong, missed = search_lines([".", "xx"])
+    count, wrong, missed = search_lines(LINES[1:10:2], [".", "xx"])
     assert missed == []
-    assert (count, wrong) == (852, 334)
+    assert (count, wrong) == (1147, 592)
 
 
 @pytest.mark.parametrize(
@@ -435,13 +432,12 @@ def test_an_ocr_error_beside_hidden_text(layer: str, page: str, ocr: str) -> Non
     seen = placed(page.split())
     words = _on(seen, layer.split())
     read = [(text, box) for text, (_, box) in zip(ocr.split(), seen, strict=True)]
-    assert given(words, audit(words, _spaces(words), read)) == set()
+    assert given(words, audit(words, gaps(words), read)) == set()
 
 
 def test_the_text_around_a_number_keeps_its_lines() -> None:
     page = [at("no", 0, 12), at("more", 16, 40), at("than", 44, 68), at("$5", 0, 12, top=130)]
-    gaps = ["\n\n", " ", " ", "\n"]
-    assert audit(page, gaps, page) == [True] * 4
+    assert audit(page, ["\n\n", " ", " ", "\n"], page) == [True] * 4
     # a hidden word at the end of the first line, and a long hidden word before the value
     for word in ("\u2022", "x" * 60):
         layer = [*page[:3], at(word, 69, 70), page[3]]
@@ -478,11 +474,13 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
         # words that only the page has, on a line with no word: below the number, and above it
         ([at("$5", 0, 12)], [at("$5", 0, 12), at("million", 0, 42, top=116)]),
         ([at("$5", 0, 12, top=116)], [at("up", 0, 12), at("to", 16, 28), at("$5", 0, 12, top=116)]),
+        # words that only the page has, with tops that are not the same
+        ([at("$5", 40, 52)], [at("up", 0, 12, top=101), at("to", 16, 28), at("$5", 40, 52)]),
     ],
 )
 def test_a_difference_around_a_number_puts_it_in_doubt(
     words: list[Found], seen: list[Found]
 ) -> None:
     number = next(i for i, (text, _) in enumerate(words) if "5" in text)
-    assert not audit(words, _spaces(words), seen)[number]
-    assert audit(words, _spaces(words), words) == [True] * len(words)
+    assert not audit(words, gaps(words), seen)[number]
+    assert audit(words, gaps(words), words) == [True] * len(words)
