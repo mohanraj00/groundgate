@@ -88,8 +88,10 @@ The runs measure the readers of groundgate, before an outside reader joins the b
   gate admits each one. Only the text outside the page is not in the text.
 - **The audit of the text layer stops both faults.** With `audit`, each of the 47 wrong values and
   each of the 12 hidden numbers is in doubt or not in the text. The gate admits none of them.
-- **The audit costs some reviews.** On the other five sets, the gate admits 1868 right values and
-  not 1896. The engine did not read the other 28 as the text layer has them.
+- **The audit costs some reviews.** On the other five sets, the gate admits 1847 right values with
+  the audit and 1896 with no audit, so 49 right values go to review. On `forms` it is 694 and 720. No
+  wrong value is admitted. In most of these cases on `forms`, the engine divides a right number at
+  its separator, such as `52,061.` and `07` (#913).
 - **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
   and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a

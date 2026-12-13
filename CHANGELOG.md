@@ -53,8 +53,10 @@ spec version, and receipts name the spec version they were decided under.
   completeness of the reading gets the optional member `audited`, the list of the compared pages,
   and the receipt keeps it (SPEC §4.16). A packet without it keeps its receipt, so the spec
   version stays 1.0. On the planted faults of the reader bench, the gate admits 0 of the 33 wrong
-  and hidden numbers that it admits without the audit. On the other sets it sends 28 of 1896 right
-  values to review (#879).
+  and hidden numbers that it admits without the audit. The audit costs reviews: on the other five
+  sets, 49 of 1896 right values go to review, and no wrong value is admitted (#879, #913).
+  `admit_packet` takes the doubt of an audited reading from the store, and it refuses a `doubt`
+  that does not have each of these spans.
 
 ## 1.1.0 (2026-12-02)
 
