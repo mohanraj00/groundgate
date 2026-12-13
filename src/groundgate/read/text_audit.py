@@ -34,6 +34,10 @@ page shows at the same places, and from the text layer without the words that ar
 If one of these readings is not the same, the number is in doubt. A hidden mark in ``no more than
 $5``, or a hidden word in ``$5 million``, gives this doubt. A leader dot or an OCR error in another
 word does not. The vocabulary is the base pack, and the units are the built-in units.
+
+The audit lowers the risk, and it does not prove that a text layer is correct. It can miss a word
+beside a number if the engine misreads this word, and it does not compare how a label, a heading or
+a table header changes a value.
 """
 
 from __future__ import annotations
@@ -60,8 +64,13 @@ TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
 AROUND = 400  # characters on each side of a number. No rule of the gate in _reading looks farther.
 WINDOW = 24  # the default unit_window of a policy
-_UNITS = builtin_units()
-_PREFIXES = [p for prefixes, _ in _UNITS.values() for p in prefixes]
+# The units by the form before a number, and by the form after it
+_PREFIXES: dict[str, tuple[list[str], list[str]]] = {
+    unit: (prefixes, []) for unit, (prefixes, _) in builtin_units().items()
+}
+_SUFFIXES: dict[str, tuple[list[str], list[str]]] = {
+    unit: ([], suffixes) for unit, (_, suffixes) in builtin_units().items()
+}
 _MARKS = set(".\u2026\u00b7\u2022\u25cf\u25aa\u25e6")  # leader dots and bullets
 # One amount with a space after its currency sign, ``$`` here. ``$000`` is a scale.
 _AMOUNT = re.compile(r"\(?[-\u2212]?\$( )(?!00)[0-9][0-9.,]*\)?")
@@ -70,7 +79,7 @@ Found = tuple[str, Box]
 
 def _plain(text: str) -> str:
     """``text`` as the comparison reads it (module docstring)."""
-    out = " ".join(text.split())
+    out = re.sub(r"\s", " ", text.strip())
     if any(c.isnumeric() for c in out):
         one = _AMOUNT.fullmatch("".join("$" if _currency(c) else c for c in out))
         return out.replace(" ", "", 1) if one and one[1] else out
@@ -121,10 +130,10 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
 def audit(words: Sequence[Found], gaps: Sequence[str], seen: Sequence[Found]) -> list[bool]:
     """``agreement``, and a number agrees only if the text around it gives it the same reading on
     the page (module docstring). ``gaps`` has the text between each word and the word before it."""
-    out, shown, free = _compare(words, seen)
+    out, shown, lead, free = _compare(words, seen)
     text, places = _text([t for t, _ in words], {}, gaps)
     hidden = [None if s is None else t for (t, _), s in zip(words, shown, strict=True)]
-    others = [_text(*_with_the_rest(words, shown, free), gaps)]
+    others = [_text(*_with_the_rest(words, shown, lead, free), gaps)]
     if None in hidden:
         others.append(_text(hidden, {}, gaps))
     starts, ends = [a for a, _ in places], [b for _, b in places]
@@ -144,10 +153,10 @@ def audit(words: Sequence[Found], gaps: Sequence[str], seen: Sequence[Found]) ->
 
 def _compare(
     words: Sequence[Found], seen: Sequence[Found]
-) -> tuple[list[bool], list[str | None], list[Found]]:
-    """``agreement``, the text that the page shows for each word, and the OCR words that have no
-    word at their place. The text is None for a word that is not on the page, and the first word of
-    a group can have the text of the others."""
+) -> tuple[list[bool], list[str | None], dict[int, str], list[Found]]:
+    """``agreement``, the text that the page shows for each word, the text before a word, and the
+    OCR words that have no word at their place. The text is None for a word that is not on the
+    page, and the first word of a group can have the text of the others."""
     order = sorted(range(len(seen)), key=lambda j: seen[j][1].top)
     tallest = max((b.bottom - b.top for _, b in seen), default=0.0)
     tops = [seen[j][1].top for j in order]
@@ -180,6 +189,7 @@ def _compare(
         theirs.update(js)
     out = [False] * len(words)
     shown: list[str | None] = [None] * len(words)
+    lead: dict[int, str] = {}
     for mine, theirs in members.values():
         same = bool(theirs) and _joined([words[i] for i in mine]) == _joined(
             [seen[j] for j in theirs]
@@ -200,18 +210,30 @@ def _compare(
                     pairs[j] = i
                     shown[i] = text if _exact(text) else seen[j][0]
                     break
-        rest = sorted(theirs - pairs.keys(), key=lambda j: (seen[j][1].x0, seen[j][1].x1))
         for i in mine:
             alone = shown[i] is not None and all(j in pairs for j in near[i])
             out[i] = same or alone or _mark(words[i][0])
-        if rest:
-            left = [i for i in mine if shown[i] is None]
-            for i in left:
-                shown[i] = ""
-            i = left[0] if left else mine[-1]
-            shown[i] = " ".join([*filter(None, [shown[i]]), *(seen[j][0] for j in rest)])
+        # the other OCR words of the group, in their order between the words with a pair
+        in_line = sorted(theirs, key=lambda j: (seen[j][1].x0, seen[j][1].x1))
+        free = [i for i in mine if shown[i] is None] if len(pairs) < len(theirs) else []
+        for i in free:
+            shown[i] = ""
+        before: list[str] = []
+        last: int | None = None
+        for j in in_line:
+            if j in pairs:
+                if before:
+                    lead[pairs[j]] = " ".join(before)
+                    before = []
+                last = pairs[j]
+            elif last is None:
+                before.append(seen[j][0])
+            else:
+                shown[last] = f"{shown[last]} {seen[j][0]}"
+        if before:
+            shown[mine[0]] = " ".join(before)
     used = {j for js in near for j in js}
-    return out, shown, [w for j, w in enumerate(seen) if j not in used]
+    return out, shown, lead, [w for j, w in enumerate(seen) if j not in used]
 
 
 def _exact(text: str) -> bool:
@@ -220,16 +242,21 @@ def _exact(text: str) -> bool:
 
 
 def _with_the_rest(
-    words: Sequence[Found], shown: Sequence[str | None], free: Sequence[Found]
+    words: Sequence[Found],
+    shown: Sequence[str | None],
+    lead: Mapping[int, str],
+    free: Sequence[Found],
 ) -> tuple[list[str | None], dict[int, str]]:
-    """``shown`` with each OCR word that has no word at its place, after the nearest word of its
-    line, and the OCR words before the first word of a line. So a scale word that only the page has
-    counts too."""
+    """``shown`` and ``lead`` with each OCR word that has no word at its place. So a scale word that
+    only the page has counts too. It goes after the nearest word to its left, or else before the
+    nearest one to its right. If its line has no word, it goes after the nearest word above it, and
+    before the nearest one below it."""
     order = sorted(range(len(words)), key=lambda i: words[i][1].top)
     tallest = max((b.bottom - b.top for _, b in words), default=0.0)
     tops = [words[i][1].top for i in order]
-    beside: dict[tuple[int, bool], list[Found]] = {}
-    for text, box in free:
+    after: dict[int, list[str]] = {}
+    before: dict[int, list[str]] = {}
+    for text, box in sorted(free, key=lambda w: (w[1].top, w[1].x0)):
         line = [
             i
             for n in _between(tops, box.top - tallest, box.bottom)
@@ -239,21 +266,33 @@ def _with_the_rest(
         middle = box.x0 + box.x1
         left = [i for i in line if words[i][1].x0 + words[i][1].x1 <= middle]
         if left:
-            at = max(left, key=lambda i: (words[i][1].x1, i)), True
+            after.setdefault(max(left, key=lambda i: (words[i][1].x1, i)), []).append(text)
         elif line:
-            at = min(line, key=lambda i: (words[i][1].x0, i)), False
+            before.setdefault(min(line, key=lambda i: (words[i][1].x0, i)), []).append(text)
         else:
-            continue
-        beside.setdefault(at, []).append((text, box))
-    out = list(shown)
-    lead: dict[int, str] = {}
-    for (i, after), found in beside.items():
-        text = " ".join(t for t, _ in sorted(found, key=lambda w: w[1].x0))
-        if after:
-            out[i] = f"{out[i]} {text}" if out[i] else text
-        else:
-            lead[i] = text
-    return out, lead
+            here = bisect_left(tops, box.top)
+            for near, to in (
+                (order[max(0, here - MOST) : here], after),
+                (order[here : here + MOST], before),
+            ):
+                if near:
+                    to.setdefault(min(near, key=lambda i: _distance(box, words[i][1])), []).append(
+                        text
+                    )
+    out, first = list(shown), dict(lead)
+    for i, texts in after.items():
+        out[i] = " ".join([*filter(None, [out[i]]), *texts])
+    for i, texts in before.items():
+        first[i] = " ".join([*texts, *filter(None, [first.get(i)])])
+    return out, first
+
+
+def _distance(a: Box, b: Box) -> tuple[float, float]:
+    """The distance between two boxes on different lines: between the lines, then on the line."""
+    return (
+        max(a.top - b.bottom, b.top - a.bottom),
+        max(0.0, a.x0 - b.x1, b.x0 - a.x1),
+    )
 
 
 def _text(
@@ -297,8 +336,9 @@ def _reading(text: str, token: Token) -> tuple[object, ...]:
         token.value,
         qualifiers(near, at),
         token_scale(near, at),
-        units_next(near, at, _UNITS, WINDOW),
-        brackets_around(near, at, _PREFIXES) is not None,
+        units_next(near, at, _PREFIXES, WINDOW),
+        units_next(near, at, _SUFFIXES, WINDOW),
+        [u for u, (p, _) in _PREFIXES.items() if brackets_around(near, at, p)],
     )
 
 

@@ -49,7 +49,9 @@ spec version, and receipts name the spec version they were decided under.
   hidden numbers. The bench counts both as escapes (#877). No code in `src/` changes.
 - `read_document(..., audit=True)` and `groundgate read --audit --document FILE` compare the text
   layer of each PDF page with OCR of the page image. Each word that does not agree goes into
-  `doubt` with the confidence 0, so a wrong font map or hidden text goes to review. The
+  `doubt` with the confidence 0, and so does a number if the page gives it another qualifier,
+  scale, sign or unit. So a wrong font map or hidden text goes to review. The audit lowers the
+  risk, and it does not prove that the text layer is correct: the how-to gives the limits. The
   completeness of the reading gets the optional member `audited`, the list of the compared pages,
   and the receipt keeps it (SPEC §4.16). A packet without it keeps its receipt, so the spec
   version stays 1.0. On the planted faults of the reader bench, the gate admits 0 of the 33 wrong

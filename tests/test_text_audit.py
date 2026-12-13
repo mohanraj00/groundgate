@@ -153,7 +153,7 @@ def test_two_short_texts_that_agree_give_the_same_values() -> None:
     """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
     count, groups, bad = search(SMALL)
     assert (count, bad) == (2294, [])
-    assert groups == 15
+    assert groups == 12
 
 
 def test_the_order_of_the_ocr_words_makes_no_difference() -> None:
@@ -419,7 +419,7 @@ def test_one_hidden_word_never_gives_a_wrong_value() -> None:
     """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
     count, wrong, missed = search_lines([".", "xx"])
     assert missed == []
-    assert (count, wrong) == (795, 299)
+    assert (count, wrong) == (852, 334)
 
 
 @pytest.mark.parametrize(
@@ -453,3 +453,36 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
         [at("$5", 60, 72)], [""], [at("up", 0, 12), at("to", 16, 28), at("$5", 60, 72)]
     ) == [False]
     assert audit([at("$5", 60, 72)], [""], [at("Fee", 0, 18), at("$5", 60, 72)]) == [True]
+
+
+@pytest.mark.parametrize(
+    ("words", "seen"),
+    [
+        # the number of spaces in one word: "$5   million" has no scale word for the gate
+        ([at("$5   million", 0, 60)], [at("$5", 0, 12), at("million", 18, 60)]),
+        # a hidden currency sign, where the unit on the page is per kg
+        (
+            [at("$", 0, 1), at("5", 4, 10), at("USD", 14, 32), at("per", 36, 54), at("kg", 58, 70)],
+            [at("5", 4, 10), at("USD", 14, 32), at("per", 36, 54), at("kg", 58, 70)],
+        ),
+        # another currency sign in the brackets on the page
+        (
+            [at("(", 0, 6), at("$5", 20, 32), at(")", 36, 42)],
+            [at("(", 0, 6), at("\u20ac", 10, 16), at("$5", 20, 32), at(")", 36, 42)],
+        ),
+        # a wide word that covers a word that only the page has
+        (
+            [at("$5", 0, 12), at("note", 16, 90)],
+            [at("$5", 0, 12), at("million", 16, 58), at("note", 62, 90)],
+        ),
+        # words that only the page has, on a line with no word: below the number, and above it
+        ([at("$5", 0, 12)], [at("$5", 0, 12), at("million", 0, 42, top=116)]),
+        ([at("$5", 0, 12, top=116)], [at("up", 0, 12), at("to", 16, 28), at("$5", 0, 12, top=116)]),
+    ],
+)
+def test_a_difference_around_a_number_puts_it_in_doubt(
+    words: list[Found], seen: list[Found]
+) -> None:
+    number = next(i for i, (text, _) in enumerate(words) if "5" in text)
+    assert not audit(words, _spaces(words), seen)[number]
+    assert audit(words, _spaces(words), words) == [True] * len(words)

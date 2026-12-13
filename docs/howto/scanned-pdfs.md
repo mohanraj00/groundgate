@@ -221,16 +221,10 @@ such a word goes to review at each `min_read_confidence` above 0.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
   and its unit from the text layer and from the page. If they are not the same, the number is in
-  doubt. So a hidden mark in `no more than $5` or a hidden word in `$5 million` sends 5 to review.
-  This check knows the built-in units and the words of the base pack, and not those of your schema
-  or of another pack.
-- If the engine misreads a word beside a number, and the text layer has another word at that same
-  place, the check can miss the difference. It also does not compare the label of a field, a
-  heading or a table header with the reading of a value. A doubt on one of these words counts only
-  if the candidate cites the word (#911).
+  doubt. So 5 goes to review if the text layer has a hidden mark in `no more than $5`, or a hidden
+  word between `$5` and `million`.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
-- If the engine makes the same mistake as the text layer, the audit does not find it.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
   audit finds it only when it changes the reading of a number beside it.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
@@ -242,6 +236,15 @@ such a word goes to review at each `min_read_confidence` above 0.
 - The gate compares the doubt with the words that the candidate cites (SPEC §3.3). If the value
   needs a word beside the number, such as "million" or "USD", cite this word too. The gate does
   not see a doubt on a word that no item cites (#911).
+- The audit lowers the risk of a wrong text layer. It does not prove that the text layer is
+  correct, and it can miss a difference in these cases:
+  - The engine misreads a word beside a number, and the text layer has another word at that place.
+  - The engine makes the same mistake as the text layer.
+  - The difference is in the label of a field, a heading or a table header, such as
+    `(in thousands)` above a table. The audit does not compare how these change a value. A doubt on
+    such a word counts only if the candidate cites the word.
+  - The qualifier, the scale word or the unit is not in the base pack. The audit does not know the
+    units of your schema or the words of another pack.
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read. [The reader bench](../../bench/readers/RESULTS.md) gives the time for each page.
 - `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.

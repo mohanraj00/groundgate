@@ -140,6 +140,9 @@ HIDDEN = [
     "7",
     "not",
     "million",
+    "$",
+    "\u20ac",
+    "USD",
 ]
 VALUES = (5, -5, 5000, -5000, 5_000_000, -5_000_000)
 
@@ -155,7 +158,7 @@ def placed(words: list[str]) -> list[Found]:
 
 def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
     """The text layers that differ from the page in one word: a hidden word in a gap or on top of
-    a word, a mark in a word, another word, and no word."""
+    a word, a mark in a word, another word, and no word, also with a wider word at its place."""
     for n, (word, box) in enumerate(page):
         for text in hidden:
             for left, right in (
@@ -171,7 +174,12 @@ def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
             if word != "$5":
                 yield [*page[:n], (text, box), *page[n + 1 :]]
         if word != "$5":
-            yield [*page[:n], *page[n + 1 :]]
+            rest = [*page[:n], *page[n + 1 :]]
+            yield rest
+            for m in {max(0, n - 1), min(n, len(rest) - 1)}:  # a word that covers the lost word
+                text, near = rest[m]
+                wide = Box(1, min(box.x0, near.x0), 0, max(box.x1, near.x1), 10)
+                yield [*rest[:m], (text, wide), *rest[m + 1 :]]
 
 
 def given(words: list[Found], agrees: list[bool]) -> set[tuple[str, int]]:
