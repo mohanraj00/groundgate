@@ -74,12 +74,12 @@ print(extracted.warnings)
 ```
 
 ```text
-Late fee 2.50 [{'start': 9, 'end': 13, 'confidence': 0}]
-('page 1: docling left out 1 of the words of the page',)
+Late fee 2.50 [{'start': 0, 'end': 4, 'confidence': 0}, {'start': 5, 'end': 8, 'confidence': 0}, {'start': 9, 'end': 13, 'confidence': 0}]
+('page 1: docling left out 1 of the words of the page, so this page and the pages beside it are in doubt',)
 ```
 
-The page has 2.00 and the item has 2.50, so the word is in doubt. `admit` sends a value on it to a
-person.
+The page has 2.00 and the item has 2.50, so the word 2.50 is in doubt. The word 2.00 is not in the
+text, so the other words of the page are in doubt too. `admit` sends a value on them to a person.
 
 ## What the adapter maps
 

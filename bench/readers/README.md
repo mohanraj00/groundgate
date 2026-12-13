@@ -109,10 +109,18 @@ not name Docling.
   one right, and 608 go to review. 578 of these are on a scan, where each OCR word is in doubt.
 - **Docling has the same text layer faults.** On `faults`, the gate admits 23 wrong values, as
   with the PDF reader, and 8 hidden numbers. Docling trusts the text layer too.
-- **Docling sends more totals to review.** On `statements`, the gate admits 3 of 13 right values, and
-  12 with the PDF reader. The other ten go to review with `PART_MISSING`. The table of Docling has
-  a tab between its cells, so "(in thousands)" above the table reaches the value (SPEC §4.1), and the
-  candidate of `place` does not cite that scale.
+- **Docling sends each total to review.** On `statements`, the gate admits 0 of 13 right values, and
+  12 with the PDF reader. For ten of them the first cause is the scale: the table of Docling has a tab
+  between its cells, so "(in thousands)" above the table reaches the value (SPEC §4.1), and the
+  candidate of `place` does not cite it. The other three are in doubt. Docling left out a word of the
+  page, or it put the `$` after its number.
+- **A word that Docling leaves out or moves costs reviews.** Such a word can be a sign or a scale, so
+  the adapter puts the words around it in doubt. On `fields`, the gate then admits 86 of 122 right
+  values, and 106 with the PDF reader. Each of these 20 values is right, so here the rule only costs
+  reviews. On the other four sets the rule changes no
+  admitted value.
+- **One lost sign on a clean scan.** On `reports`, the OCR engine lost one minus sign in the run of
+  Docling, so 2079 of 2080 values are right. The value is in doubt, and the gate does not admit it.
 - **Docling reads a damaged form better, and the gate admits the same values.** On `forms`, Docling
   reaches 87.4% of the values, and the OCR reader 76.3%. The largest difference is the phone photo
   (D3), with 94.1% and 61.2%. At fax quality (D2) the OCR reader is better, with 91.8% and 87.9%. The
@@ -126,6 +134,8 @@ not name Docling.
 ## Runs
 
 - **CI** reads `smoke` with both readers on each change (`tests/test_reader_bench.py`).
+- **Docling** is one run of the six sets by hand, on one machine. The limit of the run was 4 GB of
+  memory, and 5 GB for the document `annual-c02` of `fields`, which I read alone. It used 3.5 GB.
 - **Each night** [readers.yml](../../.github/workflows/readers.yml) reads all sets two times:
   with the pinned packages, and with the PDF reader on the main branch of pdfminer.six.
   `reader_bench.py compare` lists each count that is not the same. The job blocks nothing. It fails
