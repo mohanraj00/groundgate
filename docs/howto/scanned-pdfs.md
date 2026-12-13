@@ -215,10 +215,10 @@ such a word goes to review at each `min_read_confidence` above 0.
 
 - In a word with no digit, only the letters, the currency signs and `%` count. The case makes no
   difference.
-- In a word with a digit, the two texts must be equal. The permitted differences are the two minus
-  signs (`-` and U+2212), the kind of a space, a space after a currency sign, and a full stop, a
-  comma, a semicolon or a colon at the end. So `$12 345` and `$12345` do not agree, and `95²` and
-  `952` do not agree.
+- In a word with a digit, the two texts must be equal. The permitted differences are the kind of a
+  space, and a full stop, a comma, a semicolon or a colon at the end. In a text that is only one
+  amount, the two minus signs (`-` and U+2212) and a space after the currency sign are permitted
+  too. So `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.

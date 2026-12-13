@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import shutil
@@ -20,7 +21,7 @@ from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
-from groundgate.read.text_audit import MOST, agreement
+from groundgate.read.text_audit import MOST, _plain, agreement
 from groundgate.store import FolderStore
 from groundgate.store.packets import admit_packet, load_reading
 
@@ -102,6 +103,8 @@ def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> N
         ("1\u00bd", "11/2"),
         ("US$", "US\u20ac"),
         ("k%", "k"),
+        ("$1K", "$ 1K"),  # one is 1000, and the gate reads the other one as 1
+        ("$1-$2", "$1\u2212$2"),  # a range, and a number with a sign
     ],
 )
 def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
@@ -131,6 +134,38 @@ def test_the_gate_reads_the_same_number_in_a_permitted_form(one: str, two: str, 
         (decision,) = admit(f"Fee: {text}\n", schema, [row]).decisions
         found.append((decision.outcome, decision.codes))
     assert found[0] == found[1] == ("admitted", ())
+
+
+def test_two_short_texts_that_agree_do_not_give_two_values() -> None:
+    """Each text of at most 4 of these characters, with 1 as the only digit."""
+    groups: dict[str, list[str]] = {}
+    for size in (2, 3, 4):
+        for chars in itertools.product("1$ -\u2212\u2013.,()K\u00b2", repeat=size):
+            text = "".join(chars)
+            if text == text.strip() and text.count("$") == 1 and "1" in text:
+                groups.setdefault(_plain(text), []).append(text)
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD", "aliases": ["Fee"]}}}
+    pairs = 0
+    for texts in (g for g in groups.values() if len(g) > 1):
+        pairs += 1
+        given = []
+        for text in texts:
+            rows = [
+                {"id": f"c{i}", "field": "fee", "value": value, "unit": "USD",
+                 "evidence": [{"source": "document", "role": "value", "start": 5,
+                               "end": 5 + len(text.encode())},
+                              {"role": "field", "text": "Fee"}]}
+                for i, value in enumerate((1, -1, 11, -11, 111, -111, 1.1, -1.1, 1000))
+            ]  # fmt: skip
+            found = set()
+            for row in rows:  # one at a time, because two values are a conflict
+                (decision,) = admit(f"Fee: {text}\n", schema, [row]).decisions
+                if decision.outcome == "admitted":
+                    found.add(row["value"])
+            if found:
+                given.append(found)
+        assert all(found == given[0] for found in given), texts
+    assert pairs > 50
 
 
 def test_the_order_of_the_ocr_words_makes_no_difference() -> None:

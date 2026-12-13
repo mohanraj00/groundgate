@@ -12,9 +12,9 @@ The words of the two readings are put together by their place, because one readi
 - In a group with no digit, only the letters, the currency signs, ``%`` and ``‰`` count. The case
   makes no difference. OCR often loses a comma or a full stop.
 - In a group with a digit, the two texts must be equal. Only four differences are permitted,
-  because the gate reads the same number with each of them: ``-`` for the minus sign U+2212,
-  another kind of space, a space between a currency sign and a digit, and a ``.``, ``,``, ``;`` or
-  ``:`` at the end.
+  because the gate reads the same number with each of them: another kind of space, one ``.``,
+  ``,``, ``;`` or ``:`` at the end, and in a text that is only one amount, ``-`` for the minus
+  sign U+2212 and a space after the currency sign.
 
 So a gap in a number, a gap beside its sign, another dash, a superscript and a lost ``%`` each give
 a doubt, because the gate can read another number from them.
@@ -29,6 +29,7 @@ it holds no value, and the engine gives a row of leader dots in another form.
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Sequence
 from itertools import islice
@@ -39,17 +40,19 @@ SHARE = 0.5  # of the smaller height, and of the smaller width for two words tha
 TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
 _MARKS = set(".\u2026\u00b7\u2022\u25cf\u25aa\u25e6")  # leader dots and bullets
+# One amount, with ``$`` for each currency sign
+_AMOUNT = re.compile(r"\(?-?(\$ ?)?-?[0-9][0-9., ]*\)?")
 Found = tuple[str, Box]
 
 
 def _plain(text: str) -> str:
     """``text`` as the comparison reads it (module docstring)."""
     if any(c.isnumeric() for c in text):
-        out = " ".join(text.replace("\u2212", "-").split()).rstrip(".,;:")
-        return "".join(
-            c for i, c in enumerate(out)
-            if not (c == " " and _currency(out[i - 1]) and out[i + 1].isdigit())
-        )  # fmt: skip
+        out = re.sub("[.,;:]$", "", " ".join(text.split()))
+        amount = out.replace("\u2212", "-")
+        if not _AMOUNT.fullmatch("".join("$" if _currency(c) else c for c in amount)):
+            return out
+        return re.sub("(?<=[^0-9., ]) ", "", amount)
     out = "".join(unicodedata.normalize("NFKC", text).casefold().split())
     kept = "".join(c for c in out if c.isalnum() or c in "%‰" or _currency(c))
     return kept or "".join("-" if c == "\u2212" or _is(c, "Pd") else c for c in out)
