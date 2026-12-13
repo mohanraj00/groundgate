@@ -59,6 +59,10 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
         ([at("12345", 0, 40)], [at("12", 0, 18), at("345", 20, 40)], [False]),
         ([at("1,", 0, 10), at("234", 11, 30)], [at("1,234", 0, 30)], [False, False]),
         ([at("12", 0, 18), at("345", 20, 40)], [at("12", 0, 18), at("345", 20, 40)], [True, True]),
+        ([at("$12 345", 0, 40)], [at("$12345", 0, 40)], [False]),
+        ([at("-", 0, 4), at("$95", 6, 30)], [at("-$95", 0, 30)], [False, False]),
+        ([at("(", 0, 4), at("95)", 6, 30)], [at("(95)", 0, 30)], [False, False]),
+        ([at("(", 0, 4), at("note)", 6, 30)], [at("(note)", 0, 30)], [True, True]),
         # no OCR word at the place: beside, on another line, and no OCR word on the page
         ([at("95", 0, 20)], [at("95", 60, 80)], [False]),
         ([at("95", 0, 20)], [at("95", 0, 20, top=130)], [False]),
@@ -248,7 +252,10 @@ def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
         assert made.decisions[0].codes == ("READ_DOUBT",)
         with pytest.raises(PacketError, match="each doubt span of the audited reading"):
             admit_packet(objects, doc, schema_, rows, reading=reading, doubt=[])
-        for bad in ({"doubt": None}, {}):  # a document model that another program wrote
+        with pytest.raises(PacketError, match="text"):
+            admit_packet(objects, doc.encode(), schema_, rows, reading=reading)  # type: ignore[arg-type]
+        unaudited = {"doubt": [], "options": {"pages": None}}
+        for bad in ({"doubt": None}, {}, unaudited):  # a document model that another program wrote
             broken = json.loads(Path(model).read_text(encoding="utf-8"))
             del broken["doubt"]
             found = load_reading(objects, reading)

@@ -13,8 +13,9 @@ The words of the two readings are put together by their place, because one readi
 - In a word with no digit, only the letters count. OCR often loses a comma or a full stop.
 - In a word with a digit, each character counts, but not a ``.``, ``,``, ``;`` or ``:`` at its end.
 
-- The characters must also have the same gaps between two digits. ``$12 345`` and ``$12345`` do not
-  agree, because the gate reads ``$12`` as a number of its own.
+- A gap in a number counts, also one beside its sign or its parenthesis. ``$12 345`` and ``$12345``
+  do not agree, because the gate reads ``$12`` as a number of its own. ``- $95`` and ``-$95`` do not
+  agree, because the gate reads the first one with no sign.
 
 When a group does not agree, a word of it still agrees if one OCR word at its place has the same
 characters. A word with no OCR word at its place is not on the page image, so it is hidden text
@@ -74,20 +75,27 @@ def _near(a: Box, b: Box, width: float) -> bool:
     )
 
 
+def _gap(a: str, b: str) -> bool:
+    """Whether a gap between the characters ``a`` and ``b`` can give another number."""
+    return (
+        a in "-+("
+        or b == ")"
+        or (a.isdigit() and (b.isdigit() or b in ".,-+"))
+        or (a in ".," and b.isdigit())
+    )
+
+
 def _joined(words: Sequence[Found]) -> tuple[str, list[int]]:
-    """The characters of ``words`` from left to right, and the places of the gaps that are between
-    two digits, or between a digit and the ``.`` or ``,`` of a number."""
+    """The characters of ``words`` from left to right, and with a digit in them, the places of
+    the gaps that can give another number."""
     out = ""
     gaps = []
     for text, _ in sorted(words, key=lambda w: (w[1].x0, w[1].x1)):
-        text = "".join(unicodedata.normalize("NFKC", text.translate(_SAME)).split())
-        pair = out[-1:] + text[:1]
-        if len(pair) == 2 and any(map(str.isdigit, pair)) and all(
-            c.isdigit() or c in ".," for c in pair
-        ):  # fmt: skip
-            gaps.append(len(out))
-        out += text
-    return _plain(out), gaps
+        for piece in unicodedata.normalize("NFKC", text.translate(_SAME)).split():
+            if out and _gap(out[-1], piece[0]):
+                gaps.append(len(out))
+            out += piece
+    return _plain(out), gaps if any(map(str.isdigit, out)) else []
 
 
 def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
@@ -134,7 +142,7 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
                 same
                 or _mark(text)
                 or any(
-                    _plain(seen[j][0]) == _plain(text) and _near(box, seen[j][1], SHARE)
+                    _joined([seen[j]]) == _joined([words[i]]) and _near(box, seen[j][1], SHARE)
                     for j in near[i]
                 )
             )

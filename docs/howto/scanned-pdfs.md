@@ -215,7 +215,8 @@ such a word goes to review at each `min_read_confidence` above 0.
 
 - The case, the kind of quote and the kind of dash make no difference. In a word with a digit,
   each other character counts. In a word with no digit, only the letters count.
-- A gap inside a number counts too: `$12 345` and `$12345` do not agree.
+- A gap inside a number, or beside its sign, counts too: `$12 345` and `$12345` do not agree, and
+  `- $95` and `-$95` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.

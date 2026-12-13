@@ -578,7 +578,26 @@ def admit_packet(
     store keeps canonical JSON, where the number 5.0 is
     5. If that change gives another receipt, ``admit_packet`` raises ``PacketError`` and writes
     nothing, because ``verify`` from the store would then fail."""
-    audited: list[dict[str, Any]] = []
+
+    def run(doubt: Sequence[object] | None) -> tuple[Receipt, dict[str, Any]]:
+        return _checked(
+            text,
+            schema,
+            candidates,
+            policy,
+            document_id,
+            judgments,
+            references=references,
+            document_source=document_source,
+            packs=packs,
+            doubt=doubt,
+            pin=pin,
+            places=places,
+            completeness=completeness,
+            outline=outline,
+        )
+
+    receipt, given = run(doubt)
     if reading is not None:
         if not isinstance(reading, str) or not KEY.fullmatch(reading):
             raise PacketError(f"{_printable(reading)} is not a store key")
@@ -586,28 +605,12 @@ def admit_packet(
         if obj["text"] != key("text@1", text.encode("utf-8")):
             raise PacketError(f"the reading {reading} is of another text")
         audited = _audit_doubt(store, obj, text)
-        if doubt is None and audited:
-            doubt = audited
-    receipt, given = _checked(
-        text,
-        schema,
-        candidates,
-        policy,
-        document_id,
-        judgments,
-        references=references,
-        document_source=document_source,
-        packs=packs,
-        doubt=doubt,
-        pin=pin,
-        places=places,
-        completeness=completeness,
-        outline=outline,
-    )
-    if audited:  # ``_checked`` found each span of ``doubt`` valid
-        kept = {(d["start"], d["end"], d["confidence"]) for d in given["doubt"] or ()}
-        if any((d["start"], d["end"], d["confidence"]) not in kept for d in audited):
-            raise PacketError("the doubt must have each doubt span of the audited reading")
+        if audited and doubt is None:
+            receipt, given = run(audited)
+        elif audited:
+            kept = {(d["start"], d["end"], d["confidence"]) for d in given["doubt"] or ()}
+            if any((d["start"], d["end"], d["confidence"]) not in kept for d in audited):
+                raise PacketError("the doubt must have each doubt span of the audited reading")
     return _put_packet(store, text, given, receipt, document_source, reading, None), receipt
 
 
@@ -620,11 +623,12 @@ def _audit_doubt(store: Store, reading: Mapping[str, Any], text: str) -> list[di
     if reading["document"] is None:
         raise PacketError("an audited reading needs its document model")
     try:
-        return list(
-            Document.from_dict(_get_json(store, "document@1", reading["document"]), text).doubt
-        )
+        model = Document.from_dict(_get_json(store, "document@1", reading["document"]), text)
     except DocumentError as exc:
         raise PacketError(f"the document model of the audited reading: {exc}") from exc
+    if "audit" not in model.options:
+        raise PacketError("the document model of the audited reading has no audit")
+    return list(model.doubt)
 
 
 def _put_packet(
