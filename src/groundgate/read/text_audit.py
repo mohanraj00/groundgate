@@ -9,19 +9,20 @@ a person (SPEC §2.1, §4.16).
 The words of the two readings are put together by their place, because one reading can have
 ``$ 95`` where the other has ``$95``. A group of words agrees when its characters are the same:
 
-- In a group with no digit, only the letters, the currency signs, ``%`` and ``‰`` count. The case
-  makes no difference. OCR often loses a comma or a full stop.
-- In a group with a digit, the two texts must be equal. Only four differences are permitted,
-  because the gate reads the same number with each of them: another kind of space, one ``.``,
-  ``,``, ``;`` or ``:`` at the end, and in a text that is only one amount, ``-`` for the minus
-  sign U+2212 and a space after the currency sign.
+- In a group with no digit and no sign of a currency or a percent, the case makes no difference, and
+  a mark in the group or at its end makes none, except a full stop at the end. A mark before the
+  first letter counts, because the gate does not read the scale word of ``$5 -million``.
+- Each other group must have equal texts. Only two differences are permitted, because the gate reads
+  the same number with each of them: another kind of space, and in a text that is only one amount,
+  a space after the currency sign.
 
-So a gap in a number, a gap beside its sign, another dash, a superscript and a lost ``%`` each give
-a doubt, because the gate can read another number from them.
+So a gap in a number, a gap beside its sign, another dash or minus sign, a superscript, a full stop
+and a lost ``%`` each give a doubt, because the gate can read another number from them.
 
 When a group does not agree, a word of it still agrees if one OCR word at its place has the same
-characters. A word with no OCR word at its place is not on the page image, so it is hidden text
-or the engine did not see it. The audit cannot tell the two apart, and each one goes to a person.
+characters. Each OCR word counts for one word only, and no other OCR word can be left at that place.
+A word with no OCR word at its place is not on the page image, so it is hidden text or the engine
+did not see it. The audit cannot tell the two apart, and each one goes to a person.
 
 A word of only dots, bullets or private-use characters always agrees: it is a leader or a list mark,
 it holds no value, and the engine gives a row of leader dots in another form.
@@ -40,34 +41,33 @@ SHARE = 0.5  # of the smaller height, and of the smaller width for two words tha
 TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
 _MARKS = set(".\u2026\u00b7\u2022\u25cf\u25aa\u25e6")  # leader dots and bullets
-# One amount, with ``$`` for each currency sign
-_AMOUNT = re.compile(r"\(?-?(\$ ?)?-?[0-9][0-9., ]*\)?")
+# One amount with a space after its currency sign, ``$`` here. ``$000`` is a scale.
+_AMOUNT = re.compile(r"\(?[-\u2212]?\$( )(?!00)[0-9][0-9.,]*\)?")
 Found = tuple[str, Box]
 
 
 def _plain(text: str) -> str:
     """``text`` as the comparison reads it (module docstring)."""
-    if any(c.isnumeric() for c in text):
-        out = re.sub("[.,;:]$", "", " ".join(text.split()))
-        amount = out.replace("\u2212", "-")
-        if not _AMOUNT.fullmatch("".join("$" if _currency(c) else c for c in amount)):
-            return out
-        return re.sub("(?<=[^0-9., ]) ", "", amount)
-    out = "".join(unicodedata.normalize("NFKC", text).casefold().split())
-    kept = "".join(c for c in out if c.isalnum() or c in "%‰" or _currency(c))
-    return kept or "".join("-" if c == "\u2212" or _is(c, "Pd") else c for c in out)
-
-
-def _is(c: str, category: str) -> bool:
-    return unicodedata.category(c) == category
+    out = " ".join(text.split())
+    if any(c.isnumeric() for c in out):
+        one = _AMOUNT.fullmatch("".join("$" if _currency(c) else c for c in out))
+        return out.replace(" ", "", 1) if one and one[1] else out
+    if any(c in "%‰" or _currency(c) for c in out):
+        return out
+    places = [i for i, c in enumerate(out) if c.isalnum()]
+    if not places:
+        return out
+    before, after = out[: places[0]], out[places[-1] + 1 :]
+    letters = "".join(out[i] for i in places).casefold()
+    return before.replace(" ", "") + letters + ("." if "." in after else "")
 
 
 def _currency(c: str) -> bool:
-    return _is(c, "Sc")
+    return unicodedata.category(c) == "Sc"
 
 
 def _mark(text: str) -> bool:
-    return all(c in _MARKS or _is(c, "Co") for c in text)
+    return all(c in _MARKS or unicodedata.category(c) == "Co" for c in text)
 
 
 def _overlap(a0: float, a1: float, b0: float, b1: float) -> float:
@@ -128,16 +128,21 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
         same = bool(theirs) and _joined([words[i] for i in mine]) == _joined(
             [seen[j] for j in theirs]
         )
-        for i in mine:
+        pairs: dict[int, int] = {}  # an OCR word and its one word
+        for i in [] if same else mine:
             text, box = words[i]
-            out[i] = (
-                same
-                or _mark(text)
-                or any(
-                    _plain(seen[j][0]) == _plain(text) and _near(box, seen[j][1], SHARE)
-                    for j in near[i]
-                )
-            )
+            for j in near[i]:
+                if (
+                    j not in pairs
+                    and _plain(seen[j][0]) == _plain(text)
+                    and _near(box, seen[j][1], SHARE)
+                ):
+                    pairs[j] = i
+                    break
+        paired = set(pairs.values())
+        for i in mine:
+            alone = i in paired and all(j in pairs for j in near[i])
+            out[i] = same or alone or _mark(words[i][0])
     return out
 
 

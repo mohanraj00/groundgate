@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import itertools
 import json
 import os
 import shutil
@@ -12,6 +11,7 @@ from typing import Any
 
 import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
+from text_audit_search import SMALL, search
 
 from groundgate import PacketError, admit
 from groundgate.canonical import jcs
@@ -21,7 +21,7 @@ from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
-from groundgate.read.text_audit import MOST, _plain, agreement
+from groundgate.read.text_audit import MOST, agreement
 from groundgate.store import FolderStore
 from groundgate.store.packets import admit_packet, load_reading
 
@@ -44,9 +44,8 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
         # the same words, with another case, quote, dash and end
         ([at("Fee", 0, 20)], [at("FEE", 1, 21)], [True]),
         ([at("lessor" + chr(0x2019) + "s", 0, 40)], [at("lessor's", 0, 40)], [True]),
-        ([at(chr(0x2212) + "5", 0, 15)], [at("-5", 0, 15)], [True]),
-        ([at("total,", 0, 30)], [at("total.", 0, 30)], [True]),
-        ([at("1,180.", 0, 40)], [at("1,180", 0, 38)], [True]),
+        ([at("total,", 0, 30)], [at("total:", 0, 30)], [True]),
+        ([at("1,180.", 0, 40)], [at("1,180", 0, 38)], [False]),
         # another digit, another separator and a lost sign
         ([at("1,180", 0, 40)], [at("1,130", 0, 40)], [False]),
         ([at("1,180", 0, 40)], [at("1.180", 0, 40)], [False]),
@@ -73,6 +72,15 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
         ([at("3,303.34", 0, 50), at("8,649.17", 0, 50)], [at("8,649.17", 0, 50)], [False, True]),
         # a small hidden digit in the box of a visible word
         ([at("1,180", 0, 40), at("7", 18, 19)], [at("1,180", 0, 40)], [True, False]),
+        # an OCR word counts for one word, and no OCR word can be left at the place of a word
+        ([at("111", 0, 30), at("111", 0, 30)], [at("111", 0, 30)], [True, False]),
+        ([at("$1", 0, 60)], [at("$1", 0, 20), at("million", 25, 60)], [False]),
+        ([at("95", 0, 30)], [at("95", 0, 20), at("%", 22, 30)], [False]),
+        (
+            [at("$1.", 0, 22), at("million", 25, 60)],
+            [at("$1", 0, 20), at("million", 25, 60)],
+            [False, True],
+        ),
         # a leader dot or a bullet holds no value, and a sign does
         ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [True, True, True]),
         ([at("-", 0, 2), at("$", 5, 9), at("(", 9, 12)], [], [False, False, False]),
@@ -92,6 +100,10 @@ def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> N
         ("-95", "\u00ad95"),  # a soft hyphen and each other dash is not a minus sign
         ("-95", "\u201095"),
         ("-95", "\u201395"),
+        ("-95", "\u221295"),  # "$1 -95" is a range, and "$1" with U+2212 and 95 is not
+        ("$-", "$"),
+        ("million", "-million"),  # the gate reads no scale in "$5 -million"
+        ("USD", "USD."),
         ("-95", "\u201495"),
         ("95-", "95"),  # a sign after the number
         ("95-", "95 -"),
@@ -105,6 +117,10 @@ def test_agreement(words: list[Found], seen: list[Found], want: list[bool]) -> N
         ("k%", "k"),
         ("$1K", "$ 1K"),  # one is 1000, and the gate reads the other one as 1
         ("$1-$2", "$1\u2212$2"),  # a range, and a number with a sign
+        ("$000", "$ 000"),  # a scale, and a number
+        ("1\u65e5", "\u33e0"),  # one character that holds a number
+        ("%", "\uff05"),
+        ("$95.", "$95"),
     ],
 )
 def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
@@ -117,11 +133,8 @@ def test_another_form_of_a_number_is_in_doubt(page: str, other: str) -> None:
 @pytest.mark.parametrize(
     ("one", "two", "value"),
     [
-        ("$-95", "$\u221295", -95),
         ("$95", "$ 95", 95),
         ("$1\u2009234", "$1\u00a0234", 1),
-        ("$95.", "$95,", 95),
-        ("$95;", "$95:", 95),
     ],
 )
 def test_the_gate_reads_the_same_number_in_a_permitted_form(one: str, two: str, value: int) -> None:
@@ -136,36 +149,11 @@ def test_the_gate_reads_the_same_number_in_a_permitted_form(one: str, two: str, 
     assert found[0] == found[1] == ("admitted", ())
 
 
-def test_two_short_texts_that_agree_do_not_give_two_values() -> None:
-    """Each text of at most 4 of these characters, with 1 as the only digit."""
-    groups: dict[str, list[str]] = {}
-    for size in (2, 3, 4):
-        for chars in itertools.product("1$ -\u2212\u2013.,()K\u00b2", repeat=size):
-            text = "".join(chars)
-            if text == text.strip() and text.count("$") == 1 and "1" in text:
-                groups.setdefault(_plain(text), []).append(text)
-    schema = {"fields": {"fee": {"type": "number", "unit": "USD", "aliases": ["Fee"]}}}
-    pairs = 0
-    for texts in (g for g in groups.values() if len(g) > 1):
-        pairs += 1
-        given = []
-        for text in texts:
-            rows = [
-                {"id": f"c{i}", "field": "fee", "value": value, "unit": "USD",
-                 "evidence": [{"source": "document", "role": "value", "start": 5,
-                               "end": 5 + len(text.encode())},
-                              {"role": "field", "text": "Fee"}]}
-                for i, value in enumerate((1, -1, 11, -11, 111, -111, 1.1, -1.1, 1000))
-            ]  # fmt: skip
-            found = set()
-            for row in rows:  # one at a time, because two values are a conflict
-                (decision,) = admit(f"Fee: {text}\n", schema, [row]).decisions
-                if decision.outcome == "admitted":
-                    found.add(row["value"])
-            if found:
-                given.append(found)
-        assert all(found == given[0] for found in given), texts
-    assert pairs > 50
+def test_two_short_texts_that_agree_give_the_same_values() -> None:
+    """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
+    count, groups, bad = search(SMALL)
+    assert (count, bad) == (2294, [])
+    assert groups == 15
 
 
 def test_the_order_of_the_ocr_words_makes_no_difference() -> None:
@@ -283,10 +271,11 @@ def test_the_audit_is_only_for_a_pdf(tmp_path: Path) -> None:
 
 
 def test_a_box_with_too_many_ocr_words_is_in_doubt() -> None:
-    page = at("95", 0, 1000, top=0, height=1000)
-    seen = [at("95", n * 10, n * 10 + 8, top=n * 10) for n in range(MOST + 1)]
-    assert agreement([page, seen[0]], seen) == [False, True]
-    assert agreement([page], seen[:MOST]) == [True]
+    words = [at("95", n * 10, n * 10 + 8, top=n * 10) for n in range(MOST + 1)]
+    page = at(" ".join("95" for _ in words), 0, 1000, top=0, height=1000)
+    assert agreement([page], words) == [False]
+    page = at(" ".join("95" for _ in words[1:]), 0, 1000, top=0, height=1000)
+    assert agreement([page], words[1:]) == [True]
 
 
 @POSIX
