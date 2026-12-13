@@ -420,6 +420,7 @@ def _load(
         of_docling = model.reader["version"].partition("+docling.")[2].partition("+tesseract.")[0]
         if not of_docling or model.reader != docling_reader(of_docling, version):
             raise bad("document reader")
+        model._verified_reading = model._reading_identity()
         return extracted, model
     want = reader(version)
     names = (want["name"], _OPEN_TABLE_READER)

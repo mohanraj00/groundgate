@@ -15,12 +15,18 @@ the child process of ``read/bound.py`` and gives the result of ``convert``.
 A word of the text is not in doubt only when the same word is in the text layer of the page at the
 place of its item. Each other word is in doubt: an OCR word has the confidence of the engine, and a
 word that no page word gives has the confidence 0.
+
+The gate also reads the words around a number, such as its sign and its scale, and the models decide
+the order of the words. So two more rules give the confidence 0. If a visible word of a page is not
+in the text, each word of this page and of the pages beside it is in doubt. If two words are side by
+side on the page and not in the text, both are in doubt.
 """
 
 from __future__ import annotations
 
 import hashlib
 import unicodedata
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -36,6 +42,8 @@ PIPELINE = "standard"
 TITLE, SECTION = "title", "section_header"
 HIDDEN_LAYERS = ("invisible", "notes")  # content that a person does not see on the page
 NEAR = 2.0  # points: a page word belongs to an item when its middle is this near to the box
+BESIDE = 1.0  # of the height of a word: a word is beside another one if the gap is not more
+HYPHENS = "-\u00ad\u2010"  # a word that goes on in the next line can end with one
 INVISIBLE = 3  # the text rendering mode of a PDF that draws nothing
 _CELLS = {"word_cells", "textline_cells"}
 MAX_DEPTH = 100  # groups in groups
@@ -78,28 +86,32 @@ def convert(
     drawn: Iterable[int] = (),
     *,
     ocr: bool = False,
+    keep: Iterable[int] | None = None,
 ) -> tuple[Extracted, list[dict[str, Any]], list[dict[str, Any]]]:
     """The ``Extracted``, the nodes and the doubt of an exported ``DoclingDocument``. ``words`` has
     the words of each page, ``marked`` the pages that have an image, and ``drawn`` the pages that
     draw something else, such as lines. A page with no text in the result is missing when it has
-    one of these. ``ocr`` says if the read had OCR."""
+    one of these. ``ocr`` says if the read had OCR. ``keep`` has the pages that the caller wants:
+    Docling reads a range, so the document can have pages between them."""
     marked, drawn = set(marked), set(drawn)
     try:
         sizes = {
             int(p["page_no"]): (float(p["size"]["width"]), float(p["size"]["height"]))
             for p in document["pages"].values()
         }
-        blocks = sorted(_blocks(document, sizes), key=lambda b: b.page)
+        wanted = set(sizes) if keep is None else set(keep)
+        blocks = sorted(_blocks(document, sizes, wanted), key=lambda b: b.page)
     except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
         raise ReadError(f"not a DoclingDocument that this adapter reads ({e!r})") from e
     out = _Writer()
     pages: list[Page] = []
     warnings: list[str] = []
     missing: dict[int, str] = {}
+    lost: list[int] = []  # the pages with a word that is not in the text
     unknown = sorted({b.page for b in blocks} - set(sizes))
     if unknown:
         raise ReadError(f"not a DoclingDocument that this adapter reads (no page {unknown[0]})")
-    for number in sorted(sizes):
+    for number in sorted(wanted & set(sizes)):
         if pages:
             out.add("\n\f")
         start = out.size
@@ -110,14 +122,26 @@ def convert(
             out.block(block, found, number)
         width, height = sizes[number]
         pages.append(Page(number, width, height, start, out.size))
+        out.low(number, found.apart())
         left = found.left()
+        if left:
+            lost.append(number)
         if out.size == start:
             if number in marked and not left:
                 missing[number] = "ocr_no_text" if ocr else "ocr_off"
             elif left or number in drawn:
                 missing[number] = "no_text_layer"
         elif left:
-            warnings.append(f"page {number}: docling left out {left} of the words of the page")
+            warnings.append(
+                f"page {number}: docling left out {left} of the words of the page, so this page "
+                "and the pages beside it are in doubt"
+            )
+    written = [p.number for p in pages if p.start < p.end]
+    for number in lost:
+        at = bisect_left(written, number)
+        here = at < len(written) and written[at] == number
+        for near in written[max(0, at - 1) : at + 1 + here]:
+            out.low(near)
     text = "".join(out.parts)
     if not is_nfc(text):  # pragma: no cover - each token is NFC, with a separator between two
         raise ReadError("the text of the docling adapter is not NFC")
@@ -128,7 +152,7 @@ def convert(
     extracted = Extracted(
         text, layout, tuple(warnings), None, completeness_of(text, missing.items())
     )
-    return extracted, finish(text, out.raws), out.doubt
+    return extracted, finish(text, out.raws), out.doubt()
 
 
 class _Writer:
@@ -138,7 +162,7 @@ class _Writer:
         self.parts: list[str] = []
         self.size = 0
         self.words: list[Word] = []
-        self.doubt: list[dict[str, Any]] = []
+        self.tokens: dict[int, list[list[Any]]] = {}  # of each page: start, end and confidence
         self.raws: list[Raw] = []
         self.group: tuple[str, int] | None = None  # the open list, and its raw node
 
@@ -155,8 +179,22 @@ class _Writer:
             place, confidence = found.take(token, rect)
             if place is not None:
                 self.words.append(Word(start, self.size, Box(page, *place)))
-            if confidence is not None and confidence < 1:
-                self.doubt.append({"start": start, "end": self.size, "confidence": confidence})
+            level = 1 if confidence is None else confidence
+            self.tokens.setdefault(page, []).append([start, self.size, level])
+
+    def low(self, page: int, numbers: Iterable[int] | None = None) -> None:
+        """Give the confidence 0 to the tokens of ``page``, or to those with ``numbers``."""
+        tokens = self.tokens.get(page, [])
+        for n in range(len(tokens)) if numbers is None else numbers:
+            tokens[n][2] = 0
+
+    def doubt(self) -> list[dict[str, Any]]:
+        return [
+            {"start": start, "end": end, "confidence": level}
+            for tokens in self.tokens.values()
+            for start, end, level in tokens
+            if level < 1
+        ]
 
     def _node(self, kind: str, parent: int | None, members: dict[str, Any] | None = None) -> int:
         self.raws.append(Raw(kind, "layout", self.size, parent, self.size, members=members))
@@ -200,37 +238,69 @@ class _Matcher:
     """The words of one page. ``take`` gives each page word to one token only."""
 
     def __init__(self, words: Sequence[PageWord]) -> None:
-        self.words = [(_plain(w.text), w) for w in words]
-        self.used = [not text for text, _ in self.words]
+        self.words = [(_plain(w.text), w) for w in words if _plain(w.text)]
+        self.token: list[int | None] = [None] * len(self.words)  # the token that has the word
+        self.count = 0
         self.by_first: dict[str, list[int]] = {}
         for n, (text, _) in enumerate(self.words):
-            if text:
-                self.by_first.setdefault(text[0], []).append(n)
+            self.by_first.setdefault(text[0], []).append(n)
 
     def take(self, token: str, rect: Rect | None) -> tuple[Rect | None, float | None]:
-        """The box and the confidence of ``token``: the first run of page words that are not
-        used, are in ``rect`` and spell the token. With no run, the box of the item and 0."""
-        want = _plain(token)
+        """The box and the confidence of the next ``token``: the first run of page words that are
+        not used, are in ``rect`` and spell the token. With no run, the box of the item and 0. A run
+        that spells it with no hyphen at the end of a word gives 0 too, but its words are used."""
+        number, want = self.count, _plain(token)
+        self.count += 1
+        for joined in (False, True):
+            run = self._run(want, rect, joined)
+            if run:
+                for n in run:
+                    self.token[n] = number
+                taken = [self.words[n][1] for n in run]
+                levels = [w.confidence for w in taken if w.confidence is not None]
+                level = 0 if joined else min(levels) if levels else None
+                return _around([w.rect for w in taken]), level
+        return rect, 0
+
+    def _run(self, want: str, rect: Rect | None, joined: bool) -> list[int]:
         for first in self.by_first.get(want[:1], ()):
             run, rest = [], want
             for n in range(first, len(self.words)):
                 text, word = self.words[n]
-                if self.used[n] or not rest.startswith(text) or not _inside(word.rect, rect):
+                if joined and text[-1] in HYPHENS and not rest.startswith(text):
+                    text = text[:-1]
+                if self.token[n] is not None or not text or not rest.startswith(text):
+                    break
+                if not _inside(word.rect, rect):
                     break
                 run.append(n)
                 rest = rest[len(text) :]
                 if not rest:
-                    break
-            if run and not rest:
-                for n in run:
-                    self.used[n] = True
-                taken = [self.words[n][1] for n in run]
-                levels = [w.confidence for w in taken if w.confidence is not None]
-                return _around([w.rect for w in taken]), min(levels) if levels else None
-        return rect, 0
+                    return run
+        return []
 
     def left(self) -> int:
-        return self.used.count(False)
+        return self.token.count(None)
+
+    def apart(self) -> set[int]:
+        """The tokens with a page word directly beside them that is not beside them in the text."""
+        used = [
+            (w.rect, t) for (_, w), t in zip(self.words, self.token, strict=True) if t is not None
+        ]
+        used.sort(key=lambda u: u[0][2])
+        ends = [rect[2] for rect, _ in used]
+        out: set[int] = set()
+        for rect, token in used:
+            high = rect[3] - rect[1]
+            first = bisect_left(ends, rect[0] - BESIDE * high)
+            for n in range(bisect_right(ends, rect[0] + high / 4) - 1, first - 1, -1):
+                other, before = used[n]
+                shared = min(rect[3], other[3]) - max(rect[1], other[1])
+                if other[0] < rect[0] and 2 * shared >= min(high, other[3] - other[1]):
+                    if token - before not in (0, 1):
+                        out |= {token, before}
+                    break
+        return out
 
 
 def _plain(text: str) -> str:
@@ -259,8 +329,13 @@ def top_left(box: Mapping[str, Any], height: float) -> Rect:
     return round(x0, 2), round(top, 2), round(x1, 2), round(bottom, 2)
 
 
-def _blocks(document: Mapping[str, Any], sizes: Sizes) -> Iterator[_Block]:
-    """The blocks in reading order. An item on two pages gives one block for each page."""
+def _blocks(document: Mapping[str, Any], sizes: Sizes, wanted: set[int]) -> Iterator[_Block]:
+    """The blocks in reading order. An item on two pages gives one block for each page. A block of a
+    page that is in the document and not in ``wanted`` is left out."""
+
+    def skip(page: int) -> bool:
+        return page in sizes and page not in wanted
+
     seen: set[str] = set()
     stack = [(child["$ref"], 0) for child in reversed(_roots(document))]
     while stack:
@@ -276,8 +351,8 @@ def _blocks(document: Mapping[str, Any], sizes: Sizes) -> Iterator[_Block]:
         if item.get("content_layer") in HIDDEN_LAYERS:
             continue
         if kind == "texts":
-            yield from _text_blocks(item, sizes)
-        elif kind == "tables" and item.get("prov"):
+            yield from (b for b in _text_blocks(item, sizes) if not skip(b.page))
+        elif kind == "tables" and item.get("prov") and not skip(int(item["prov"][0]["page_no"])):
             yield _table_block(item, sizes)
 
 
@@ -519,9 +594,7 @@ def _read_docling_here(
         if page.parsed_page.bitmap_resources:
             marked.append(page.page_no)
     drawn = _drawn(data, [n for n, found in words.items() if not found and n not in marked])
-    if pages is not None:
-        document = _only(document, set(pages))
-    extracted, nodes, doubt = convert(document, words, marked, drawn, ocr=ocr)
+    extracted, nodes, doubt = convert(document, words, marked, drawn, ocr=ocr, keep=pages)
     obj = {
         "format": FORMAT,
         "source": key("source@1", data),
@@ -536,15 +609,3 @@ def _read_docling_here(
     }
     made = Document.from_dict(obj, extracted.text)
     return replace(extracted, ocr=tesseract), made
-
-
-def _only(document: dict[str, Any], pages: set[int]) -> dict[str, Any]:
-    """``document`` with only ``pages``. Docling reads a range, so it can have pages between."""
-    keep = {n: p for n, p in document["pages"].items() if int(p["page_no"]) in pages}
-    out = {**document, "pages": keep}
-    for name in ("texts", "tables"):
-        out[name] = [
-            {**i, "prov": [p for p in i.get("prov") or [] if p["page_no"] in pages]}
-            for i in document.get(name) or []
-        ]
-    return out

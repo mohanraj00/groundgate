@@ -13,7 +13,9 @@ from groundgate import admit
 from groundgate.adapters import docling
 from groundgate.adapters.docling import PageWord, convert, page_words, read_docling
 from groundgate.canonical import digest
-from groundgate.read import ReadError
+from groundgate.extract.structure import propose
+from groundgate.model import Schema
+from groundgate.read import ReadError, bound
 from groundgate.read.document import Document, DocumentError
 from groundgate.store import key
 
@@ -106,11 +108,17 @@ def test_a_word_is_in_doubt_if_the_text_layer_does_not_have_it_there() -> None:
     # the page has 120.00 at the item, and 125.00 at another place
     words = {1: line("Total 120.00 USD", 50, 20) + line("125.00", 50, 300)}
     extracted, _, doubt = convert(document, words)
-    assert doubt == [{"start": 6, "end": 12, "confidence": 0}]
+    # two words of the page are not in the text, so each word of the page is in doubt
+    assert doubt == [
+        {"start": start, "end": end, "confidence": 0} for start, end in ((0, 5), (6, 12), (13, 16))
+    ]
     assert extracted.layout is not None
     (place,) = extracted.layout.locate(6, 12)
     assert (place.x0, place.x1) == (50, 200)  # the box of the item
-    assert extracted.warnings == ("page 1: docling left out 2 of the words of the page",)
+    assert extracted.warnings == (
+        "page 1: docling left out 2 of the words of the page, so this page and the pages beside it "
+        "are in doubt",
+    )
 
 
 def test_the_gate_sends_a_word_of_the_model_to_review() -> None:
@@ -125,6 +133,66 @@ def test_the_gate_sends_a_word_of_the_model_to_review() -> None:
         receipt = admit(extracted.text, schema, [candidate], doubt=doubt)
         outcomes.append(receipt.decisions[0].outcome)
     assert outcomes == ["admitted", "needs_verification"]
+
+
+def decide(items: list[Any], words: dict[int, list[PageWord]], pages: int = 1) -> Any:
+    """The decision on the fee 5 USD, with the doubt of the reading and without it."""
+    extracted, _, doubt = convert(made(items, pages=pages), words)
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD", "aliases": ["Fee"]}}}
+    row = {"id": "c", "field": "fee", "value": "5", "unit": "USD",
+           "evidence": [{"text": "5 USD"}, {"role": "field", "text": "Fee"}]}  # fmt: skip
+    return [admit(extracted.text, schema, [row], doubt=d).decisions[0].outcome for d in ([], doubt)]
+
+
+FEE = text("text", "Fee 5 USD", (50, 20, 200, 30))
+SIGNED = line("Fee", 50, 20) + line("-", 70, 20) + line("5 USD", 76, 20)
+
+
+def test_a_word_that_docling_leaves_out_does_not_change_a_value() -> None:
+    assert decide([FEE], {1: line("Fee 5 USD", 50, 20)}) == ["admitted", "admitted"]
+    assert decide([FEE], {1: SIGNED}) == ["admitted", "needs_verification"]
+    # the gate reads the scale word of a number also from the next page and from the page before
+    plain, scale = line("Fee 5 USD", 50, 20), line("million", 50, 20)
+    other = line("other", 90, 20)
+    after, before = text("text", "other", (90, 20, 200, 30), page=2), dict(FEE)
+    assert decide([FEE, after], {1: plain, 2: scale + other}, 2) == [
+        "admitted", "needs_verification",
+    ]  # fmt: skip
+    before["prov"] = [{**FEE["prov"][0], "page_no": 2}]
+    first = text("text", "other", (90, 20, 200, 30))
+    assert decide([first, before], {1: scale + other, 2: plain}, 2) == [
+        "admitted", "needs_verification",
+    ]  # fmt: skip
+    # a page between them has no text, and the page after the next one is not in doubt
+    far = text("text", "other", (90, 20, 200, 30), page=3)
+    assert decide([FEE, far], {1: plain, 2: scale, 3: other}, 3)[1] == "needs_verification"
+    end = text("text", "last", (90, 20, 200, 30), page=3)
+    three = {1: plain, 2: other, 3: scale + line("last", 90, 20)}
+    assert decide([FEE, after, end], three, 3) == ["admitted", "admitted"]
+
+
+def test_a_sign_that_docling_puts_in_another_block_does_not_change_a_value() -> None:
+    sign = text("text", "-", (69, 20, 76, 30))
+    for items in ([FEE, sign], [sign, FEE]):
+        assert decide(items, {1: SIGNED}) == ["admitted", "needs_verification"]
+
+
+def test_the_columns_of_a_page_are_not_in_doubt() -> None:
+    """Two lines at one height, with more space between them than between two words."""
+    items = [text("text", "Fee 5 USD", (50, 20, 100, 30)),
+             text("text", "Open all day", (50, 40, 110, 50)),
+             text("text", "Closed", (120, 20, 150, 30))]  # fmt: skip
+    words = {1: line("Fee 5 USD", 50, 20) + line("Closed", 120, 20)
+             + line("Open all day", 50, 40)}  # fmt: skip
+    assert convert(made(items), words)[2] == []
+
+
+def test_a_word_that_docling_joined_at_a_line_end_is_the_only_one_in_doubt() -> None:
+    document = made([text("text", "The payment is late", (50, 20, 200, 50))])
+    words = {1: line("The pay-", 50, 20) + line("ment is late", 50, 40)}
+    extracted, _, doubt = convert(document, words)
+    assert extracted.warnings == ()
+    assert doubt == [{"start": 4, "end": 11, "confidence": 0}]
 
 
 def test_ocr_words_keep_the_confidence_of_the_engine() -> None:
@@ -216,6 +284,28 @@ def test_an_item_on_two_pages_gives_a_block_on_each_page() -> None:
     assert [extracted.layout.page_at(n) for n in (0, 15)] == [1, 2]
 
 
+def test_a_page_that_the_caller_did_not_ask_for_gives_no_text() -> None:
+    item = text("text", "The fee is five dollars", (50, 700, 200, 710))
+    item["prov"] = [
+        {"page_no": 1, "bbox": box(50, 700, 200, 710), "charspan": [0, 10]},
+        {"page_no": 2, "bbox": box(50, 20, 200, 30), "charspan": [11, 23]},
+    ]
+    last = text("text", "End", (50, 20, 200, 30), page=3)
+    wrong = table([cell("a", 0, 0), cell("b", 0, 0)], 1, 1, page=2)
+    words = {
+        1: line("The fee is", 50, 700),
+        2: line("five dollars", 50, 20),
+        3: line("End", 50, 20),
+    }
+    document = made([item, last], [wrong], pages=3)
+    extracted, _, doubt = convert(document, words, keep=[1, 3])
+    assert extracted.text == "The fee is\n\fEnd" and doubt == []
+    assert extracted.layout is not None
+    assert [page.number for page in extracted.layout.pages] == [1, 3]
+    extracted, _, _ = convert(made([item, last], pages=3), words, keep=[2])
+    assert extracted.text == "five dollars"
+
+
 def test_a_page_with_no_text_is_missing_with_its_reason() -> None:
     words = {1: line("Page one", 50, 20), 2: [], 3: line("lost", 50, 20), 4: [], 5: []}
     document = made([text("text", "Page one", (50, 20, 200, 30))], pages=5)
@@ -299,6 +389,34 @@ def test_the_weights_have_their_digests(tmp_path: Path) -> None:
         {"name": "b/model.safetensors",
          "sha256": "sha256:9a129038d9a00aed0cf6a7ea059ca50a813449061ab87848cf1a13eafdf33b2c"}
     ]  # fmt: skip
+
+
+def test_extract_uses_the_tables_of_a_reading_of_the_child() -> None:
+    """The process of the caller checks the reading of the child, so its tables are verified."""
+    cells = [cell("2026", 0, 1, (100, 100, 150, 110), column_header=True),
+             cell("Revenue", 1, 0, (10, 120, 90, 130), row_header=True),
+             cell("5", 1, 1, (100, 120, 150, 130))]  # fmt: skip
+    words = {1: line("2026", 100, 100) + line("Revenue", 10, 120) + line("5", 100, 120)}
+    extracted, nodes, doubt = convert(made([], [table(cells, 2, 2)]), words)
+    found, _ = obj()
+    found |= {"text": key("text@1", extracted.text.encode()), "nodes": nodes, "doubt": doubt}
+    assert extracted.layout is not None
+    sent = {"text": extracted.text, "layout": extracted.layout.to_dict(), "warnings": [],
+            "ocr": None, "completeness": extracted.completeness, "document": found}  # fmt: skip
+
+    def load(source: bytes) -> Document:
+        out = json.dumps(sent).encode()
+        path = Path("a.pdf")
+        return bound._load(path, "pdf", out, source, ocr=False, document=True, docling=True)[1]
+
+    schema = Schema.from_dict(
+        {"fields": {"revenue": {"type": "number", "aliases": ["Revenue"], "keys": ["2026"]}}}
+    )
+    (row,) = propose(extracted.text, load(b"pdf"), schema)
+    assert (row["field"], row["key"], row["value"]) == ("revenue", "2026", "5")
+    assert propose(extracted.text, Document.from_dict(found, extracted.text), schema) == []
+    with pytest.raises(ReadError, match="document source"):
+        load(b"another file")
 
 
 def test_the_run_takes_only_a_pdf_and_a_model_folder(tmp_path: Path) -> None:

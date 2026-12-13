@@ -99,8 +99,16 @@ of its item. A word that OCR read has the confidence of the engine. A word that 
 has the confidence 0, for example a word that Docling joined at the end of a line. So the trust in a
 word never comes from a model.
 
+The gate also reads the words around a number, such as its sign and its scale word. The models decide
+which words are in the text, and in which order. So two more rules give the confidence 0:
+
+- If a visible word of a page is not in the text, each word of this page and of the pages beside it is
+  in doubt. A warning gives the number of these words.
+- If two words are side by side on the page and not in the text, both words are in doubt. An example is
+  a minus sign that Docling puts in another block than its number.
+
 **Completeness.** A page that shows something, and has no text in the result, is in `missing` with
-its reason. `drawn` names the pages that show only lines and shapes. If Docling leaves out words of a page that has text, a warning gives their number.
+its reason. `drawn` names the pages that show only lines and shapes.
 
 **The reader record.** `reader` names the versions of groundgate, Docling and tesseract.
 `options.docling` has the pipeline, the OCR option, and the SHA-256 of each weight file in `artifacts`.
@@ -110,6 +118,8 @@ its reason. `drawn` names the pages that show only lines and shapes. If Docling 
 - Only the standard pipeline, on the processor and not on a GPU. A visual model (VLM) has no
   adapter.
 - A text layer with wrong characters gives wrong words with no doubt, as in the own PDF reader.
+- The models decide the order of the blocks. If they put another block between two lines that belong
+  together, the gate reads the second line with no first line. The adapter does not find this.
 - Text in a color that a person cannot see is in the text. Only the text mode that draws nothing is
   in doubt.
 - Each read loads the models again, because it runs in its own process with the time and memory
