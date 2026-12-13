@@ -13,6 +13,9 @@ The words of the two readings are put together by their place, because one readi
 - In a word with no digit, only the letters count. OCR often loses a comma or a full stop.
 - In a word with a digit, each character counts, but not a ``.``, ``,``, ``;`` or ``:`` at its end.
 
+- The characters must also have the same gaps between two digits. ``$12 345`` and ``$12345`` do not
+  agree, because the gate reads ``$12`` as a number of its own.
+
 When a group does not agree, a word of it still agrees if one OCR word at its place has the same
 characters. A word with no OCR word at its place is not on the page image, so it is hidden text
 or the engine did not see it. The audit cannot tell the two apart, and each one goes to a person.
@@ -25,11 +28,13 @@ from __future__ import annotations
 
 import unicodedata
 from collections.abc import Sequence
+from itertools import islice
 
 from .layout import Box
 
 SHARE = 0.5  # of the smaller height, and of the smaller width for two words that are the same
 TOUCH = 0.3  # of the smaller width: two words are in one group
+MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
 # The code points that are one character for the comparison: quotes, double quotes and dashes
 _SAME = {
     **dict.fromkeys((0x2018, 0x2019, 0x201A, 0x201B, 0x2032, 0x60, 0xB4), "'"),
@@ -69,8 +74,20 @@ def _near(a: Box, b: Box, width: float) -> bool:
     )
 
 
-def _joined(words: Sequence[Found]) -> str:
-    return _plain("".join(t for t, _ in sorted(words, key=lambda w: (w[1].x0, w[1].x1))))
+def _joined(words: Sequence[Found]) -> tuple[str, list[int]]:
+    """The characters of ``words`` from left to right, and the places of the gaps that are between
+    two digits, or between a digit and the ``.`` or ``,`` of a number."""
+    out = ""
+    gaps = []
+    for text, _ in sorted(words, key=lambda w: (w[1].x0, w[1].x1)):
+        text = "".join(unicodedata.normalize("NFKC", text.translate(_SAME)).split())
+        pair = out[-1:] + text[:1]
+        if len(pair) == 2 and any(map(str.isdigit, pair)) and all(
+            c.isdigit() or c in ".," for c in pair
+        ):  # fmt: skip
+            gaps.append(len(out))
+        out += text
+    return _plain(out), gaps
 
 
 def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
@@ -81,13 +98,13 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
     tops = [seen[j][1].top for j in order]
     near: list[list[int]] = []
     for _, box in words:
-        near.append(
-            [
-                order[n]
-                for n in _between(tops, box.top - tallest, box.bottom)
-                if _near(box, seen[order[n]][1], TOUCH)
-            ]
+        at = (
+            order[n]
+            for n in _between(tops, box.top - tallest, box.bottom)
+            if _near(box, seen[order[n]][1], TOUCH)
         )
+        found = list(islice(at, MOST + 1))
+        near.append(found if len(found) <= MOST else [])
     # a group: the words that share an OCR word, and their OCR words
     group = list(range(len(words)))
 

@@ -204,7 +204,8 @@ where the page shows `5,995.20`. Hidden text can give a number that a person can
 reads the text layer, so it admits both. The audit finds them (#879):
 
 ```bash
-groundgate read price-list.pdf --audit -o doc.txt --document doc.json
+groundgate read price-list.pdf --audit -o doc.txt --document doc.json \
+  --completeness completeness.json
 ```
 
 groundgate renders each page that has a text layer, gives the image to `tesseract`, and compares
@@ -214,6 +215,7 @@ such a word goes to review at each `min_read_confidence` above 0.
 
 - The case, the kind of quote and the kind of dash make no difference. In a word with a digit,
   each other character counts. In a word with no digit, only the letters count.
+- A gap inside a number counts too: `$12 345` and `$12345` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
@@ -221,9 +223,13 @@ such a word goes to review at each `min_read_confidence` above 0.
   layer does not have.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
-- `groundgate admit --store DIR --reading KEY` takes the doubt of an audited reading from the
-  store, also when you give `--completeness`. Without a store, give `--doubt doc.json`. In Python,
-  give the `doubt` of the `Document` to `admit`.
+- `groundgate admit --store DIR --reading KEY` and `admit_packet(..., reading=KEY)` take the doubt
+  of an audited reading from the store. If you give a doubt too, it must have each of these spans.
+  Without a store, give `--doubt doc.json --completeness completeness.json`. In Python, give the
+  `doubt` of the `Document` and the `completeness` of the reading to `admit`.
+- The gate compares the doubt with the words that the candidate cites (SPEC §3.3). If the value
+  needs a word beside the number, such as "million" or "USD", cite this word too. The gate does
+  not see a doubt on a word that no item cites (#911).
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read. [The reader bench](../../bench/readers/RESULTS.md) gives the time for each page.
 - `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.

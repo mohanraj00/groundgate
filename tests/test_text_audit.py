@@ -13,13 +13,16 @@ import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
 
 from groundgate import PacketError
+from groundgate.canonical import jcs
 from groundgate.cli import main
 from groundgate.completeness import check_completeness, completeness_of
 from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
-from groundgate.read.text_audit import agreement
+from groundgate.read.text_audit import MOST, agreement
+from groundgate.store import FolderStore
+from groundgate.store.packets import admit_packet, load_reading
 
 from pdfgen import make_pdf, make_scan
 
@@ -51,6 +54,11 @@ def at(text: str, x0: float, x1: float, top: float = 100, height: float = 10) ->
         # the engine joins or divides the words
         ([at("$", 0, 8), at("95", 12, 30)], [at("$95", 0, 30)], [True, True]),
         ([at("$95", 0, 30)], [at("$", 0, 8), at("95", 12, 30)], [True]),
+        # a gap inside a number gives another number, in each direction
+        ([at("$12", 0, 20), at("345", 22, 40)], [at("$12345", 0, 40)], [False, False]),
+        ([at("12345", 0, 40)], [at("12", 0, 18), at("345", 20, 40)], [False]),
+        ([at("1,", 0, 10), at("234", 11, 30)], [at("1,234", 0, 30)], [False, False]),
+        ([at("12", 0, 18), at("345", 20, 40)], [at("12", 0, 18), at("345", 20, 40)], [True, True]),
         # no OCR word at the place: beside, on another line, and no OCR word on the page
         ([at("95", 0, 20)], [at("95", 60, 80)], [False]),
         ([at("95", 0, 20)], [at("95", 0, 20, top=130)], [False]),
@@ -185,6 +193,13 @@ def test_the_audit_is_only_for_a_pdf(tmp_path: Path) -> None:
     assert "audited" not in (extracted.completeness or {})
 
 
+def test_a_box_with_too_many_ocr_words_is_in_doubt() -> None:
+    page = at("95", 0, 1000, top=0, height=1000)
+    seen = [at("95", n * 10, n * 10 + 8, top=n * 10) for n in range(MOST + 1)]
+    assert agreement([page, seen[0]], seen) == [False, True]
+    assert agreement([page], seen[:MOST]) == [True]
+
+
 @POSIX
 def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
@@ -215,10 +230,32 @@ def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
     given.write_text(json.dumps(receipt["completeness"]), encoding="utf-8")
     assert main([*command, "--completeness", str(given)]) == 0
     assert capsys.readouterr().out.strip() == packet
+    # the doubt of the caller cannot drop a span of the audit
+    given.write_text("[]", encoding="utf-8")
+    assert main([*command, "--doubt", str(given)]) == 2
+    assert "each doubt span of the audited reading" in capsys.readouterr().err
+    assert main([*command, "--doubt", model]) == 0
+    assert capsys.readouterr().out.strip() == packet
     assert main(["verify", "--store", store, packet]) == 0
     assert main(["report", "--store", store, packet, "-o", str(tmp_path / "r.html")]) == 0
     page = (tmp_path / "r.html").read_text(encoding="utf-8")
     assert "text layer compared with OCR on 1 page" in page
+
+    doc = Path(text).read_text(encoding="utf-8")
+    schema_, rows = {"fields": {"fee": fee}}, [row]
+    with FolderStore(Path(store)) as objects:  # the Python call has the same rule (#879)
+        _, made = admit_packet(objects, doc, schema_, rows, reading=reading)
+        assert made.decisions[0].codes == ("READ_DOUBT",)
+        with pytest.raises(PacketError, match="each doubt span of the audited reading"):
+            admit_packet(objects, doc, schema_, rows, reading=reading, doubt=[])
+        for bad in ({"doubt": None}, {}):  # a document model that another program wrote
+            broken = json.loads(Path(model).read_text(encoding="utf-8"))
+            del broken["doubt"]
+            found = load_reading(objects, reading)
+            found["document"] = objects.put("document@1", jcs({**broken, **bad}).encode())
+            other = objects.put("reading@2", jcs(found).encode())
+            with pytest.raises(PacketError, match="document model of the audited reading"):
+                admit_packet(objects, doc, schema_, rows, reading=other)
 
 
 @NEEDS_TESSERACT

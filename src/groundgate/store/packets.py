@@ -570,11 +570,24 @@ def admit_packet(
     ``pin@1`` object. ``places`` is the places list of ``admit`` (SPEC §4.15): a packet with
     places names a ``places@1`` object. ``completeness`` is the completeness of ``admit``
     (SPEC §4.16): a packet with it names a ``completeness@1`` object. ``admit_packet`` does not
-    take it from the reading: give the member ``completeness`` of the reading. ``outline`` is
+    take it from the reading: give the member ``completeness`` of the reading. The one input that
+    it takes from the reading is the doubt of an audit: if the reading is audited and ``doubt`` is
+    None, it uses the doubt of the document model. If ``doubt`` is given, it must have each of
+    these spans, or ``admit_packet`` raises ``PacketError`` (#879). ``outline`` is
     the outline of ``admit`` (SPEC §4.17): a packet with it names an ``outline@1`` object. The
     store keeps canonical JSON, where the number 5.0 is
     5. If that change gives another receipt, ``admit_packet`` raises ``PacketError`` and writes
     nothing, because ``verify`` from the store would then fail."""
+    audited: list[dict[str, Any]] = []
+    if reading is not None:
+        if not isinstance(reading, str) or not KEY.fullmatch(reading):
+            raise PacketError(f"{_printable(reading)} is not a store key")
+        obj = load_reading(store, reading)
+        if obj["text"] != key("text@1", text.encode("utf-8")):
+            raise PacketError(f"the reading {reading} is of another text")
+        audited = _audit_doubt(store, obj, text)
+        if doubt is None and audited:
+            doubt = audited
     receipt, given = _checked(
         text,
         schema,
@@ -591,13 +604,27 @@ def admit_packet(
         completeness=completeness,
         outline=outline,
     )
-    if reading is not None:
-        if not isinstance(reading, str) or not KEY.fullmatch(reading):
-            raise PacketError(f"{_printable(reading)} is not a store key")
-        text_key = key("text@1", text.encode("utf-8"))
-        if load_reading(store, reading)["text"] != text_key:
-            raise PacketError(f"the reading {reading} is of another text")
+    if audited:  # ``_checked`` found each span of ``doubt`` valid
+        kept = {(d["start"], d["end"], d["confidence"]) for d in given["doubt"] or ()}
+        if any((d["start"], d["end"], d["confidence"]) not in kept for d in audited):
+            raise PacketError("the doubt must have each doubt span of the audited reading")
     return _put_packet(store, text, given, receipt, document_source, reading, None), receipt
+
+
+def _audit_doubt(store: Store, reading: Mapping[str, Any], text: str) -> list[dict[str, Any]]:
+    """The doubt spans of an audited reading, or no span for a reading with no audit (#879)."""
+    if "audited" not in (reading.get("completeness") or {}):
+        return []
+    from ..read.document import Document, DocumentError
+
+    if reading["document"] is None:
+        raise PacketError("an audited reading needs its document model")
+    try:
+        return list(
+            Document.from_dict(_get_json(store, "document@1", reading["document"]), text).doubt
+        )
+    except DocumentError as exc:
+        raise PacketError(f"the document model of the audited reading: {exc}") from exc
 
 
 def _put_packet(
