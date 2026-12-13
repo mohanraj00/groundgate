@@ -219,11 +219,20 @@ such a word goes to review at each `min_read_confidence` above 0.
   differences are the kind of a space, and a space after the currency sign of an amount. So
   `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
 - A word of only leader dots or bullets always agrees, because it holds no value.
+- A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
+  and its unit from the text layer and from the page. If they are not the same, the number is in
+  doubt. So a hidden mark in `no more than $5` or a hidden word in `$5 million` sends 5 to review.
+  This check knows the built-in units and the words of the base pack, and not those of your schema
+  or of another pack.
+- If the engine misreads a word beside a number, and the text layer has another word at that same
+  place, the check can miss the difference. It also does not compare the label of a field, a
+  heading or a table header with the reading of a value. A doubt on one of these words counts only
+  if the candidate cites the word (#911).
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
 - If the engine makes the same mistake as the text layer, the audit does not find it.
-- The audit does not correct a word. It also does not find text that the page shows and the text
-  layer does not have.
+- The audit does not correct a word. If the page shows text that the text layer does not have, the
+  audit finds it only when it changes the reading of a number beside it.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran.
 - `groundgate admit --store DIR --reading KEY` and `admit_packet(..., reading=KEY)` take the doubt

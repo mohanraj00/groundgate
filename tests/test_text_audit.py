@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
-from text_audit_search import SMALL, search
+from text_audit_search import SMALL, given, placed, search, search_lines
 
 from groundgate import PacketError, admit
 from groundgate.canonical import jcs
@@ -21,7 +21,7 @@ from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
-from groundgate.read.text_audit import MOST, agreement
+from groundgate.read.text_audit import MOST, agreement, audit
 from groundgate.store import FolderStore
 from groundgate.store.packets import admit_packet, load_reading
 
@@ -355,3 +355,101 @@ def test_tesseract_agrees_with_a_right_text_layer_and_not_with_hidden_text(
     assert "$9,999" in read(path).text
     data = extracted.text.encode("utf-8")
     assert [data[d["start"] : d["end"]] for d in document.doubt] == [b"$9,999"]
+
+
+MARKS = [".", ",", ";", ":", "-", "\u2022", "\u00b7", "\u2026"]
+
+
+@pytest.mark.parametrize(
+    ("layer", "page"),
+    [
+        # a hidden mark between the words of a qualifier, and between a number and its scale word
+        *((f"no more {mark} than $5", "no more than $5") for mark in MARKS),
+        ("no more .... than $5", "no more than $5"),
+        ("not . more than $5", "not more than $5"),
+        ("$5 . or less", "$5 or less"),
+        ("$5 . million", "$5 million"),
+        ("$5 • million", "$5 million"),
+        ("- . $5", "- $5"),
+        # a mark that the page does not have in a word, at its end and before it
+        ("no m.ore than $5", "no more than $5"),
+        ("no more, than $5", "no more than $5"),
+        ("no more; than $5", "no more than $5"),
+        ("no more than: $5 m.illion", "no more than: $5 million"),
+        ("$5 m.illion", "$5 million"),
+        ("$5 million", "$5 m.illion"),
+        ("$5 -million", "$5 million"),
+        # a hidden word, and a word that is another one on the page
+        ("no more xx than $5", "no more than $5"),
+        ("$5 xx million", "$5 million"),
+        ("no more then $5", "no more than $5"),
+    ],
+)  # fmt: skip
+def test_hidden_text_beside_a_value_does_not_admit_it(layer: str, page: str) -> None:
+    """The gate admits a value from the layer only if it admits it from the page too."""
+    seen = placed(page.split())
+    words = _on(seen, layer.split())
+    right = {value for _, value in given(seen, [True] * len(seen))}
+    found = given(words, audit(words, _spaces(words), seen))
+    assert {value for _, value in found} <= right
+    assert all(audit(words, _spaces(words), words))
+
+
+def _on(page: list[Found], layer: list[str]) -> list[Found]:
+    """The words of the layer: each one at the place of the same word of the page, and a hidden one
+    in the gap before the next word."""
+    out, left = [], list(page)
+    for word in layer:
+        same = [w for w in left if _letters(w[0]) == _letters(word)]
+        x = left[0][1].x0 if left else page[-1][1].x1 + 4
+        out.append((word, same[0][1]) if same else at(word, x - 3, x - 1))
+        left = left[left.index(same[0]) + 1 :] if same else left
+    return out
+
+
+def _letters(text: str) -> str:
+    return "".join(c for c in text if c.isalnum() or c in "$%") or text
+
+
+def _spaces(words: list[Found]) -> list[str]:
+    return ["", *[" "] * (len(words) - 1)]
+
+
+def test_one_hidden_word_never_gives_a_wrong_value() -> None:
+    """The small form of the search. ``python tests/text_audit_search.py`` runs the full form."""
+    count, wrong, missed = search_lines([".", "xx"])
+    assert missed == []
+    assert (count, wrong) == (795, 299)
+
+
+@pytest.mark.parametrize(
+    ("layer", "page", "ocr"),
+    [
+        ("no more xx than $5", "no more than $5", "no rnore than $5"),
+        ("no more . than $5", "no more than $5", "no more tban $5"),
+        ("$5 . million", "$5 million", "$5 mi11ion"),
+        ("no more than $5", "no more than $5", "no m0re than $5"),
+    ],
+)
+def test_an_ocr_error_beside_hidden_text(layer: str, page: str, ocr: str) -> None:
+    seen = placed(page.split())
+    words = _on(seen, layer.split())
+    read = [(text, box) for text, (_, box) in zip(ocr.split(), seen, strict=True)]
+    assert given(words, audit(words, _spaces(words), read)) == set()
+
+
+def test_the_text_around_a_number_keeps_its_lines() -> None:
+    page = [at("no", 0, 12), at("more", 16, 40), at("than", 44, 68), at("$5", 0, 12, top=130)]
+    gaps = ["\n\n", " ", " ", "\n"]
+    assert audit(page, gaps, page) == [True] * 4
+    # a hidden word at the end of the first line, and a long hidden word before the value
+    for word in ("\u2022", "x" * 60):
+        layer = [*page[:3], at(word, 69, 70), page[3]]
+        agrees = audit(layer, ["\n\n", " ", " ", " ", "\n"], page)
+        assert agrees == [True, True, True, word == "\u2022", False]
+    # a qualifier that only the page has, after the number and before it
+    assert audit(page[3:], [""], [page[3], at("million", 16, 50, top=130)]) == [False]
+    assert audit(
+        [at("$5", 60, 72)], [""], [at("up", 0, 12), at("to", 16, 28), at("$5", 60, 72)]
+    ) == [False]
+    assert audit([at("$5", 60, 72)], [""], [at("Fee", 0, 18), at("$5", 60, 72)]) == [True]

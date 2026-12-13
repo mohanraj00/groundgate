@@ -37,7 +37,7 @@ from .nodes import PageNodes, Raw
 from .ocr import OcrLine, Scan
 from .pdf_outline import Bookmark, bookmarks, match
 from .pdf_tags import TagKey, cell_header, cell_kinds, device_class, word_kind
-from .text_audit import agreement
+from .text_audit import audit
 
 LIGATURES = str.maketrans(
     {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
@@ -428,6 +428,8 @@ def _read_pages(
         ends = {(bi, last) for (bi, _), (last, _) in heads.items()}
         first = len(words)
         page_words: list[tuple[str, Box]] = []
+        gaps: list[str] = []  # the text between a word and the word before it
+        last = len(out.parts)
         for bi, rows in enumerate(table):
             if bi:
                 out.add(BLOCK_BREAK)
@@ -452,6 +454,8 @@ def _read_pages(
                         ws, we = out.add(t)
                         words.append(Word(ws, we, box))
                         page_words.append((t, box))
+                        gaps.append("".join(out.parts[last:-1]))
+                        last = len(out.parts)
                     if marks:
                         marks.end_cell(out.size)
                 if marks:
@@ -468,7 +472,7 @@ def _read_pages(
             seen = [(t, box) for b in _ocr_blocks(fp, scan, number - 1, number)
                     for line in b for t, box, _ in line]  # fmt: skip
             scan.audited.append(number)
-            for word, agrees in zip(words[first:], agreement(page_words, seen), strict=True):
+            for word, agrees in zip(words[first:], audit(page_words, gaps, seen), strict=True):
                 if not agrees:
                     scan.doubt.append({"start": word.start, "end": word.end, "confidence": 0})
                     apart[number] = apart.get(number, 0) + 1

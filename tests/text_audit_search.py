@@ -1,10 +1,14 @@
-"""A search for two texts that the text layer audit takes as equal, but that the gate reads in two
-ways (#879).
+"""Two searches for a text layer that the audit lets through, but that the gate reads in another way
+than the page (#879).
 
-It makes each text of some parts, up to a size. There is no random part and no seed. It puts the
-texts that ``text_audit`` takes as equal, as one word or word for word, into one group. In one
-group, ``admit`` must admit the same values for each text. ``test_text_audit.py`` runs the small
-form. This command runs the full form in about 20 seconds:
+The first one makes each text of some parts, up to a size. There is no random part and no seed. It
+puts the texts that ``text_audit`` takes as equal, as one word or word for word, into one group. In
+one group, ``admit`` must admit the same values for each text.
+
+The second one takes lines of a page with $5 and makes each text layer that differs from the line in
+one word. The gate must admit no value from the layer that it does not admit from the page.
+
+``test_text_audit.py`` runs the small forms. This command runs the full forms in about 80 seconds:
 
     uv run python tests/text_audit_search.py
 """
@@ -17,7 +21,8 @@ import unicodedata
 from collections.abc import Iterator, Sequence
 
 from groundgate import admit
-from groundgate.read.text_audit import _plain
+from groundgate.read.layout import Box
+from groundgate.read.text_audit import Found, _plain, audit
 
 SCHEMA = {"fields": {"fee": {"type": "number", "unit": "USD", "aliases": ["Fee"]}}}
 Form = list[tuple[Sequence[str], tuple[int, ...], int]]
@@ -97,8 +102,130 @@ def search(form: Form) -> tuple[int, int, list[list[str]]]:
     return count, len(many), bad
 
 
+# Lines of a page, and the marks and the words that the layer can have in addition
+LINES = [
+    "$5",
+    "no more than $5",
+    "up to $5",
+    "not more than $5",
+    "at least $5",
+    "about $5",
+    "$5 or less",
+    "$5 or more",
+    "$5 million",
+    "$5 thousand or less",
+    "between $5 and $9",
+    "$5 to $9",
+    "$5 - $9",
+    "( $5 )",
+    "- $5",
+    "$5 USD",
+    "$5 per month",
+    "paid $5 and",
+    "less than a total of $5",
+]
+HIDDEN = [
+    ".",
+    ",",
+    ";",
+    ":",
+    "-",
+    "(",
+    ")",
+    "\u2022",
+    "\u00b7",
+    "\u2026",
+    "....",
+    "xx",
+    "7",
+    "not",
+    "million",
+]
+VALUES = (5, -5, 5000, -5000, 5_000_000, -5_000_000)
+
+
+def placed(words: list[str]) -> list[Found]:
+    """Each word at its place on one line."""
+    out, x = [], 0.0
+    for word in words:
+        out.append((word, Box(1, x, 0, x + 6 * len(word), 10)))
+        x += 6 * len(word) + 4
+    return out
+
+
+def layers(page: list[Found], hidden: list[str]) -> Iterator[list[Found]]:
+    """The text layers that differ from the page in one word: a hidden word in a gap or on top of
+    a word, a mark in a word, another word, and no word."""
+    for n, (word, box) in enumerate(page):
+        for text in hidden:
+            for left, right in (
+                (box.x0 - 3, box.x0 - 1),
+                (box.x0, box.x1),
+                (box.x1 + 1, box.x1 + 3),
+            ):
+                after = left > box.x0
+                new = (text, Box(1, left, 0, right, 10))
+                yield [*page[: n + after], new, *page[n + after :]]
+            for cut in range(len(word) + 1) if word != "$5" else ():
+                yield [*page[:n], (word[:cut] + text + word[cut:], box), *page[n + 1 :]]
+            if word != "$5":
+                yield [*page[:n], (text, box), *page[n + 1 :]]
+        if word != "$5":
+            yield [*page[:n], *page[n + 1 :]]
+
+
+def given(words: list[Found], agrees: list[bool]) -> set[tuple[str, int]]:
+    """The values of $5 that ``admit`` admits, with the label before or after the line. The
+    candidate cites the number, or all of the text from it."""
+    text, doubt, at = "Fee", [], 0
+    for (word, _), good in zip(words, agrees, strict=True):
+        start = len(text.encode()) + 1
+        text += f" {word}"
+        if word == "$5":
+            at = start
+        if not good:
+            doubt.append({"start": start, "end": len(text.encode()), "confidence": 0})
+    end = len(text.encode())
+    text += " Fee\n"
+    out = set()
+    for cited, stop in (("number", at + 2), ("rest", end)):
+        for label in (0, end + 1):
+            for value in VALUES:
+                row = {"id": "c1", "field": "fee", "value": value, "unit": "USD", "evidence": [
+                    {"source": "document", "role": "value", "start": at, "end": stop},
+                    {"source": "document", "role": "field", "start": label, "end": label + 3},
+                ]}  # fmt: skip
+                (decision,) = admit(text, SCHEMA, [row], doubt=doubt).decisions
+                if decision.outcome == "admitted":
+                    out.add((cited, value))
+    return out
+
+
+def search_lines(hidden: list[str]) -> tuple[int, int, list[str]]:
+    """The number of layers, how many of them the gate reads as a value that the page does not give
+    if nothing is in doubt, and the layers for which the audit does not stop this."""
+    count, wrong, bad = 0, 0, []
+    for line in LINES:
+        page = placed(line.split())
+        right = {value for _, value in given(page, [True] * len(page))}
+        for layer in layers(page, hidden):
+            count += 1
+            if {value for _, value in given(layer, [True] * len(layer))} <= right:
+                continue
+            wrong += 1
+            gaps = ["", *[" "] * (len(layer) - 1)]
+            if not {value for _, value in given(layer, audit(layer, gaps, page))} <= right:
+                bad.append(" ".join(t for t, _ in layer) + " | " + line)
+    return count, wrong, bad
+
+
 if __name__ == "__main__":
     count, groups, bad = search(FULL)
     print(f"{count} texts, {groups} groups with two or more texts, {len(bad)} with two results")
     print("\n".join(ascii(group) for group in bad))
-    raise SystemExit(bool(bad))
+    layers_, wrong, missed = search_lines(HIDDEN)
+    print(
+        f"{layers_} layers, {wrong} give a wrong value with no audit, {len(missed)} with the audit"
+    )
+    print("\n".join(ascii(line) for line in missed))
+    raise SystemExit(bool(bad or missed))
