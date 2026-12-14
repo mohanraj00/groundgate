@@ -450,10 +450,38 @@ def test_html(html: str, text: str) -> None:
         ('<r xmlns:h="urn:x"><h:paragraph>a</h:paragraph><h:paragraph>b</h:paragraph></r>',
          "a\n\nb"),
         ("<r>A<![CDATA[ 5 mg ]]>B<script>x</script></r>", "A 5 mg B"),
+        ("<r>950<SU>1</SU></r>", "950^1"),
+        ('<r>10<E T="51">9</E>5</r>', "10^9 5"),
+        ('<r>H<E T="52">2</E>O</r>', "H_2O"),
+        ('<r>see <E T="03">Note 1</E>, 7<E>8</E></r>', "see Note 1, 78"),
+        ('<r>7<note T="51">8</note></r>', "78"),
     ],
 )  # fmt: skip
 def test_xml(xml: str, text: str) -> None:
     assert xml_text(xml.encode()) == text
+
+
+@pytest.mark.parametrize(
+    ("cell", "right", "joined"),
+    [("950<SU>1</SU>", "950", "9501"), ('10<E T="51">9</E>', None, "109")],
+)
+def test_a_raised_sign_in_an_xml_cell_is_not_a_digit_of_the_number(
+    cell: str, right: str | None, joined: str
+) -> None:
+    xml = f"<r><TABLE><TR><TD>Widget</TD><TD>{cell}</TD></TR></TABLE></r>".encode()
+    text = xml_text(xml)
+    assert markup.xml_nodes(xml)[0] == text
+    schema = {"fields": {"limit": {"type": "integer"}}}
+
+    def outcome(value: str, quote: str) -> str:
+        evidence = [{"source": "document", "role": "value", "text": quote}]
+        candidate = {"id": "a", "field": "limit", "value": value, "evidence": evidence}
+        return gg.admit(text, schema, [candidate]).decisions[0].outcome
+
+    cited = text.split("\t")[1]
+    assert outcome(joined, cited) == "rejected"
+    if right is not None:
+        assert outcome(right, cited) == "admitted"
 
 
 def test_deep_hidden_html_reads_in_linear_time() -> None:
