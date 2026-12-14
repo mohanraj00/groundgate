@@ -1,0 +1,19 @@
+{
+ "name": "field-unit-heading-not-a-boolean",
+ "description": "A field's unit_heading is not a boolean (SPEC §2.3, #920).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "number",
+    "unit": "%",
+    "unit_heading": "yes"
+   }
+  }
+ },
+ "policy": {},
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "name": "field-unit-heading-without-unit",
+ "description": "A field's unit_heading is true on a field without a unit (SPEC §2.3, #920).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "number",
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": {},
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

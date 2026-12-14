@@ -11125,6 +11125,170 @@ receipt_vector(
 )  # fmt: skip
 
 
+# the heading cell (#920): a column heading gives the unit of the cells below it
+HEADING_TEXT = (
+    "Product\tPercent\nWidget\t0.5\nGadget\t0.71\n\n"
+    "Product\t%\nWidget\t0.5\nGadget\t0.72\n\n"
+    "Product\tRate (%)\nWidget\t0.5\nGadget\t0.73\n\n"
+    "Product\tRate (percent)\nWidget\t0.5\nGadget\t0.74\n\n"
+    "Product\tUSD\nWidget\t5\nGadget\t7.5\n\n"
+    "Product\t$\nWidget\t5\nGadget\t7.6\n\n"
+    "Product\tPrice (USD)\nWidget\t5\nGadget\t7.7\n\n"
+    "Product\tPrice ($)\nWidget\t5\nGadget\t7.8\n\n"
+    "Product\tCount\tDose (mg)\nWidget\t3\t5\nGadget\t4\t7.9\n"
+)
+
+
+def unit_item(quote: str, n: int = 1) -> dict[str, Any]:
+    return q(quote, n, role="unit")
+
+
+def heading_fields(**member: Any) -> dict[str, Any]:
+    return {
+        "fields": {
+            name: {
+                "type": "number",
+                "unit": unit,
+                "aliases": ["Gadget"],
+                "multiple": True,
+                **member,
+            }
+            for name, unit in (("rate", "%"), ("price", "USD"), ("dose", "mg"))
+        }
+    }
+
+
+def heading_rows(expect: tuple[Any, ...]) -> list[dict[str, Any]]:
+    """The candidates of 198 and 199. ``expect`` is the decision of each value."""
+    return [
+        c("h1", "rate", "0.71", "%", [q("0.71"), row("Gadget"), unit_item("Percent")], expect),
+        c("h2", "rate", "0.72", "%", [q("0.72"), row("Gadget"), unit_item("%")], expect),
+        c("h3", "rate", "0.73", "%", [q("0.73"), row("Gadget"), unit_item("Rate (%)")], expect),
+        # the item is a quote with no offsets
+        c("h4", "rate", "0.74", "%",
+          [q("0.74"), row("Gadget"), {"role": "unit", "text": "(percent)"}], expect),
+        c("h5", "price", "7.5", "USD", [q("7.5"), row("Gadget"), unit_item("USD")], expect),
+        c("h6", "price", "7.6", "USD", [q("7.6"), row("Gadget"), unit_item("$")], expect),
+        c("h7", "price", "7.7", "USD", [q("7.7"), row("Gadget"), unit_item("(USD)")], expect),
+        c("h8", "price", "7.8", "USD", [q("7.8"), row("Gadget"), unit_item("Price ($)")], expect),
+        c("h9", "dose", "7.9", "mg", [q("7.9"), row("Gadget"), unit_item("Dose (mg)")], expect),
+    ]  # fmt: skip
+
+
+UNIT_INVALID = (REVIEW, ["UNIT_CITATION_INVALID"])
+
+vector(
+    "198-unit-heading",
+    "On a field with unit_heading, a unit item also passes at the heading cell: the first line "
+    "of the table, in the slot of the value, holds only a form of the unit, or ends with the form "
+    "in brackets. A form of four or more letters also matches with other letter cases, so Percent "
+    "is the form percent (SPEC §2.3, §4.6, #920).",
+    HEADING_TEXT,
+    heading_fields(unit_heading=True),
+    heading_rows(ADMIT),
+)
+
+vector(
+    "199-unit-heading-absent",
+    "The packet of 198 without unit_heading. Each unit item fails, as in spec 1.0 (SPEC §2.3, "
+    "§4.6, #920).",
+    HEADING_TEXT,
+    heading_fields(),
+    heading_rows(UNIT_INVALID),
+)
+
+vector(
+    "200-unit-heading-refused",
+    "A heading cell gives no unit when its text is not clear, when it is above another column, in "
+    "another table, in the first column or in a row of data, when a line between has another "
+    "number of slots, a word in the column or a page break, and when the cell of the value holds "
+    "other text. A cell with another unit rejects the value as before (SPEC §4.6, #920).",
+    "Product\tPercent of change (points)\nGadget\t0.61\n\n"
+    "Product\tPercent change ($)\nGadget\t0.62\n\n"
+    "Product\tPercent\tCount\nGadget\t0.5\t0.63\n\n"
+    "Product\tPercent\nWidget\t0.5\n\nGadget\t0.64\n\n"
+    "Product\tRate\nUnit\tPercent\nGadget\t0.65\n\n"
+    "Product\tPercent\nWidget\t0.5\t3\nGadget\t0.66\n\n"
+    "Product\tPercent\nWidget\tnone\nGadget\t0.67\n\n"
+    "Product\tPercent\nWidget\t0.5\n\fGadget\t0.68\n\n"
+    "Product\tPercent\nGadget\t0.69 net\n\n"
+    "Product\tRate (%)\nGadget\t$0.7\n\n"
+    "Product\tRate %\nGadget\t0.75\n\n"
+    "Product\tRate (% a year)\nGadget\t0.76\n",
+    heading_fields(unit_heading=True),
+    [
+        c("r1", "rate", "0.61", "%", [q("0.61"), row("Gadget"), unit_item("Percent")],
+          UNIT_INVALID),
+        c("r2", "price", "0.62", "USD", [q("0.62"), row("Gadget"), unit_item("($)")],
+          UNIT_INVALID),
+        c("r3", "rate", "0.63", "%", [q("0.63"), row("Gadget"), unit_item("Percent", 3)],
+          UNIT_INVALID),
+        c("r4", "rate", "0.64", "%", [q("0.64"), row("Gadget"), unit_item("Percent", 4)],
+          UNIT_INVALID),
+        c("r5", "rate", "0.65", "%", [q("0.65"), row("Gadget"), unit_item("Percent", 5)],
+          UNIT_INVALID),
+        c("r6", "rate", "0.66", "%", [q("0.66"), row("Gadget"), unit_item("Percent", 6)],
+          UNIT_INVALID),
+        c("r7", "rate", "0.67", "%", [q("0.67"), row("Gadget"), unit_item("Percent", 7)],
+          UNIT_INVALID),
+        c("r8", "rate", "0.68", "%", [q("0.68"), row("Gadget"), unit_item("Percent", 8)],
+          UNIT_INVALID),
+        c("r9", "rate", "0.69", "%", [q("0.69"), row("Gadget"), unit_item("Percent", 9)],
+          UNIT_INVALID),
+        c("r10", "rate", "0.7", "%", [q("$0.7"), row("Gadget"), unit_item("(%)")],
+          ("rejected", ["UNIT_NOT_IN_EVIDENCE"])),
+        c("r11", "rate", "0.75", "%", [q("0.75"), row("Gadget"), unit_item("Rate %")],
+          UNIT_INVALID),
+        c("r12", "rate", "0.76", "%", [q("0.76"), row("Gadget"), unit_item("(% a year)")],
+          UNIT_INVALID),
+    ],
+)  # fmt: skip
+
+vector(
+    "201-unit-heading-needs-the-row",
+    "The heading cell needs a unit item and a passing field check. Without a unit item the unit "
+    "is missing, and without a field item the unit item fails (SPEC §4.6, #920).",
+    "Product\tPercent\nGadget\t0.7\n",
+    heading_fields(unit_heading=True),
+    [
+        c("w1", "rate", "0.7", "%", [q("0.7"), row("Gadget"), unit_item("Percent")]),
+        c("w2", "rate", "0.7", "%", [q("0.7"), row("Gadget")],
+          (REVIEW, ["PART_MISSING"], ["unit"])),
+        c("w3", "rate", "0.7", "%", [q("0.7"), unit_item("Percent")], UNIT_INVALID),
+    ],
+)  # fmt: skip
+
+for name, why, spec in (
+    ("not-a-boolean", "is not a boolean", {"type": "number", "unit": "%", "unit_heading": "yes"}),
+    ("without-unit", "is true on a field without a unit", {"type": "number", "unit_heading": True}),
+):
+    INVALID.append(
+        {
+            "name": f"field-unit-heading-{name}",
+            "description": f"A field's unit_heading {why} (SPEC §2.3, #920).",
+            "document": BAD_DOC,
+            "schema": {"fields": {"fee": spec}},
+            "policy": {},
+        }
+    )
+
+receipt_vector(
+    "receipt-15-unit-heading",
+    "A field with `unit_heading` true, and a field with it false (#920). The schema after defaults "
+    "holds the member only when it is true, so `schema_sha256` covers it.",
+    {"document": "Product\tPercent\nGadget\t7\n",
+     "schema": {"fields": {
+         "rate": {"type": "integer", "unit": "%", "unit_heading": True},
+         "count": {"type": "integer", "unit_heading": False}}},
+     "candidates": [{"id": "u1", "field": "count", "value": 7,
+                     "evidence": [{"start": 23, "end": 24, "text": "7"}]}]},
+    [decided("u1", "count", "admitted", [], "7", None, "document", (23, 24))],
+    (1, 0, 0),
+    {"fields": {"rate": {**after(type="integer", unit="%"), "unit_heading": True},
+                "count": after(type="integer")}, "units": {}},
+)  # fmt: skip
+
+
 def main() -> None:
     out_dir = HERE / "vectors"
     out_dir.mkdir(exist_ok=True)

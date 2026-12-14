@@ -1,0 +1,392 @@
+{
+ "name": "200-unit-heading-refused",
+ "description": "A heading cell gives no unit when its text is not clear, when it is above another column, in another table, in the first column or in a row of data, when a line between has another number of slots, a word in the column or a page break, and when the cell of the value holds other text. A cell with another unit rejects the value as before (SPEC §4.6, #920).",
+ "document": "Product\tPercent of change (points)\nGadget\t0.61\n\nProduct\tPercent change ($)\nGadget\t0.62\n\nProduct\tPercent\tCount\nGadget\t0.5\t0.63\n\nProduct\tPercent\nWidget\t0.5\n\nGadget\t0.64\n\nProduct\tRate\nUnit\tPercent\nGadget\t0.65\n\nProduct\tPercent\nWidget\t0.5\t3\nGadget\t0.66\n\nProduct\tPercent\nWidget\tnone\nGadget\t0.67\n\nProduct\tPercent\nWidget\t0.5\n\fGadget\t0.68\n\nProduct\tPercent\nGadget\t0.69 net\n\nProduct\tRate (%)\nGadget\t$0.7\n\nProduct\tRate %\nGadget\t0.75\n\nProduct\tRate (% a year)\nGadget\t0.76\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "r1",
+   "field": "rate",
+   "value": "0.61",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 42,
+     "end": 46,
+     "text": "0.61"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 15,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "field": "price",
+   "value": "0.62",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 82,
+     "end": 86,
+     "text": "0.62"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 71,
+     "end": 74,
+     "text": "($)"
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "field": "rate",
+   "value": "0.63",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 121,
+     "end": 125,
+     "text": "0.63"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 96,
+     "end": 103,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "field": "rate",
+   "value": "0.64",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 162,
+     "end": 166,
+     "text": "0.64"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 135,
+     "end": 142,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r5",
+   "field": "rate",
+   "value": "0.65",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 201,
+     "end": 205,
+     "text": "0.65"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 186,
+     "end": 193,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r6",
+   "field": "rate",
+   "value": "0.66",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 243,
+     "end": 247,
+     "text": "0.66"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 215,
+     "end": 222,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r7",
+   "field": "rate",
+   "value": "0.67",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 284,
+     "end": 288,
+     "text": "0.67"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 257,
+     "end": 264,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r8",
+   "field": "rate",
+   "value": "0.68",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 325,
+     "end": 329,
+     "text": "0.68"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 298,
+     "end": 305,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r9",
+   "field": "rate",
+   "value": "0.69",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 354,
+     "end": 358,
+     "text": "0.69"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 339,
+     "end": 346,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 388,
+     "end": 392,
+     "text": "$0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 377,
+     "end": 380,
+     "text": "(%)"
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "field": "rate",
+   "value": "0.75",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 416,
+     "end": 420,
+     "text": "0.75"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 402,
+     "end": 408,
+     "text": "Rate %"
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "field": "rate",
+   "value": "0.76",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 453,
+     "end": 457,
+     "text": "0.76"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 435,
+     "end": 445,
+     "text": "(% a year)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "UNIT_NOT_IN_EVIDENCE"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

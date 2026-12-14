@@ -66,6 +66,7 @@ from .text import (
     gain_word,
     header,
     header_column,
+    heading_form,
     heading_rows,
     holds_form,
     host,
@@ -1286,6 +1287,35 @@ def _column_ok(ctx: _Ctx, t: _Text, f: Field, span: tuple[int, int], tok: Token)
     return v_start <= _reach(ctx, t, head, n)
 
 
+def _heading_cell(ctx: _Ctx, t: _Text, f: Field, a: int, b: int, tok: Token) -> bool:
+    """Whether the unit item at text[a:b] holds the form of a clear heading cell above the token
+    (SPEC §4.6, unit places, the heading cell, #920)."""
+    if not f.unit_heading or f.unit is None or b > tok.start:
+        return False
+    text = t.text
+    head, row = t.slots(a), t.slots(tok.start)
+    n = next((i for i, (x, y) in enumerate(head) if x <= a and b <= y), 0)
+    if n == 0 or len(row) != len(head) or not (row[n][0] <= tok.start and tok.end <= row[n][1]):
+        return False  # the same slot, not the first one, and the same slot count
+    if not (_only(text, row[n][0], tok.start, ()) and _only(text, tok.end, row[n][1], ())):
+        return False
+    start, h_end, v_start = head[0][0], head[-1][1], row[0][0]
+    if h_end >= v_start or "\f" in text[b:h_end] or "\f" in text[v_start : tok.start]:
+        return False
+    if start:
+        above = text[t.line(start - 1)[0] : start - 1]
+        if above.strip(" \t\r") and "\t" in above:
+            return False  # the heading is not the first line of its table
+    x, y = head[n]
+    units = ctx.schema.units
+    others = [s for u, (pre, suf) in units.items() if u != f.unit for s in (*pre, *suf)]
+    prefixes, suffixes = units.get(f.unit, ([], []))
+    form = heading_form(text[x:y], prefixes + suffixes, others)
+    if form is None or not (a <= x + form[0] and x + form[1] <= b):
+        return False
+    return v_start <= _reach(ctx, t, head, n)
+
+
 def _reach(ctx: _Ctx, t: _Text, head: list[tuple[int, int]], n: int) -> int:
     """The start of the first line after the header line that cannot stand between it and a
     value (rules 3 and 5 of column items), read once for each header slot."""
@@ -1382,6 +1412,15 @@ def _relief(
     return out[0], out[1]
 
 
+def _unit_place(
+    ctx: _Ctx, t: _Text, f: Field, tok: Token, places: UnitPlaces
+) -> Callable[[int, int], bool]:
+    """Whether a unit item at a span is at a unit place of the value (SPEC §4.6)."""
+    if not f.unit_heading:
+        return places
+    return lambda a, b: places(a, b) or _heading_cell(ctx, t, f, a, b, tok)
+
+
 def _unit_at_place(places: UnitPlaces, tok: Token) -> bool:
     """Whether a form of the unit is at a unit place of the value, before it (#249)."""
     return places(_places_start(places), tok.start)
@@ -1455,7 +1494,9 @@ def _roles(
     checks: list[tuple[str, _Item]] = [(r, roles[r]) for r in ("column", "marker") if r in roles]
     checks += [("field", i) for i in fields] + [(r, roles[r]) for r in _CHECK_ORDER if r in roles]
     for role, item in checks:
-        place = places if role == "unit" else None
+        place = None
+        if role == "unit" and tok is not None and places is not None:
+            place = _unit_place(ctx, t, f, tok, places)
         span, located = _find(t, item, at, region, place) if _same(item, at.item) else (None, False)
         ok = False
         if span is not None and located:
@@ -1518,6 +1559,11 @@ def _roles(
                                 and places(a, b)
                             )
                         )
+                    )
+                    or (
+                        passed.get("field", False)
+                        and not ctx.any_unit_at(t, tok)
+                        and _heading_cell(ctx, t, f, a, b, tok)
                     )
                     or (
                         f.unit is not None

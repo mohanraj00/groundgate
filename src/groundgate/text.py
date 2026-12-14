@@ -1525,6 +1525,32 @@ def holds_form(text: str, start: int, end: int, forms: list[str]) -> bool:
     return False
 
 
+def heading_form(cell: str, forms: list[str], others: Iterable[str]) -> tuple[int, int] | None:
+    """The span of the unit form of a clear heading cell (SPEC §4.6, the heading cell, #920):
+    the cell holds only a form, or ends with a form in its only brackets with no form of another
+    unit (``others``) before them. Else None."""
+    a, b = len(cell) - len(cell.lstrip()), len(cell.rstrip())
+    if cell.endswith(")", 0, b) and cell.count("(") == cell.count(")") == 1:
+        head = cell.index("(")
+        if any(_heading_pattern(x).search(cell, 0, head) for x in others):
+            return None
+        a, b = head + 1, b - 1
+        a, b = a + len(cell[a:b]) - len(cell[a:b].lstrip()), a + len(cell[a:b].rstrip())
+    whole = any(_heading_pattern(x).fullmatch(cell, a, b) for x in forms)
+    return (a, b) if whole else None
+
+
+@functools.lru_cache(maxsize=1024)
+def _heading_pattern(form: str) -> re.Pattern[str]:
+    """A unit form as a whole in a heading: one of four or more letters in any letter case."""
+    pat = re.escape(form)
+    if form[0].isalnum():
+        pat = _NOT_ALNUM_BEFORE + pat
+    if form[-1].isalnum():
+        pat += _NOT_ALNUM_AFTER
+    return re.compile(pat, re.IGNORECASE if len(form) >= 4 and form.isalpha() else 0)
+
+
 def _form_spans(text: str, start: int, end: int, forms: list[str]) -> list[tuple[int, int]]:
     """The spans of the unit forms as a whole in text[start:end], as holds_form finds them, also
     the ones that overlap."""

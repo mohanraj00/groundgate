@@ -1,0 +1,78 @@
+{
+ "name": "receipt-15-unit-heading",
+ "description": "A field with `unit_heading` true, and a field with it false (#920). The schema after defaults holds the member only when it is true, so `schema_sha256` covers it.",
+ "document": "Product\tPercent\nGadget\t7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "integer",
+    "unit": "%",
+    "unit_heading": true
+   },
+   "count": {
+    "type": "integer",
+    "unit_heading": false
+   }
+  }
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "count",
+   "value": 7,
+   "evidence": [
+    {
+     "start": 23,
+     "end": 24,
+     "text": "7"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:b6f64728c6c07424938afaab070bc53823efe293bf65b2193d164755e0592638",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:796fc51fcf59d4e89f6341719bb490021cc22e3fd09864d63288144a88a90bb6",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
+   "decisions": [
+    {
+     "candidate_id": "u1",
+     "candidate_sha256": "sha256:91a230dbc373e0a8894fe005df5da279026434468239a7419bfb5ed6238dc19f",
+     "field": "count",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "7",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 23,
+      "end": 24
+     },
+     "parts": [],
+     "missing": [],
+     "packs": []
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 1,
+    "needs_verification": 0,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:d4618824c14371f93a9f9ecb07fec4b09ef1021e3deb4dc8e30598664486efd7"
+  }
+ }
+}
