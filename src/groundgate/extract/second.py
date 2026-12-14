@@ -97,13 +97,16 @@ def propose_second(
     the document and the layout of the other reading of the same PDF. A candidate has the value that
     the second reader read, so a value that the first text does not have there does not pass the
     gate. A candidate with a citation that has no place in the first text is left out. Each one has
-    the proposer ``second-reader``, and no ``id``.
+    the proposer ``second-reader``, and no ``id``. A field with no ``keys`` gets no candidate,
+    because the structure reader can read its value from a line outside a table.
 
     A reading from a file that is not checked proposes nothing, as in the structure reader (#628).
     """
     place = SpanMap(first, second_layout)
     out = []
     for found in propose(second.text, second, schema):
+        if found["key"] is None:
+            continue
         items = []
         for item in found["evidence"]:
             span = place(item["start"], item["end"])

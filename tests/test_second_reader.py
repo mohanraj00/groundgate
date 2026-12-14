@@ -12,6 +12,7 @@ from groundgate.adapters.docling import PageWord, convert
 from groundgate.canonical import digest
 from groundgate.extract import second as second_reader
 from groundgate.extract.second import PROPOSER, SpanMap, propose_second
+from groundgate.extract.structure import propose
 from groundgate.model import Schema
 from groundgate.read.document import Document
 from groundgate.read.layout import Box, Layout, Page, Word
@@ -184,3 +185,20 @@ def test_many_words_at_one_place_or_on_one_line_have_a_limit(
     assert place(0, 599) is None
     assert place(0, 2) is None  # the limit is for all spans of one call together
     assert compared == 1000
+
+
+def test_a_field_with_no_keys_gets_no_candidate() -> None:
+    """The structure reader also reads a line and a table with no headings for such a field."""
+    text = "Late fee: 5"
+    words = tuple(Word(a, b, Box(1, 10 * a, 10, 10 * b, 20)) for a, b in ((0, 4), (5, 9), (10, 11)))
+    layout = Layout("", (), words)
+    line = Document.from_dict(
+        {"format": "document@1", "source": key("source@1", b"pdf"), "nodes": [], "doubt": [],
+         "text": key("text@1", text.encode()), "reader": {"name": "other", "version": "1"},
+         "options": {"pages": None}},
+        text,
+    )  # fmt: skip
+    line._verified_reading = line._reading_identity()
+    plain = Schema.from_dict({"fields": {"fee": {"type": "number", "aliases": ["Late fee"]}}})
+    assert [c["value"] for c in propose(text, line, plain)] == ["5"]
+    assert propose_second(layout, line, layout, plain) == []

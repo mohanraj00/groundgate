@@ -48,7 +48,8 @@ the gate changes.
 ## Limits
 
 - The second reader proposes only a table value with a row label from `aliases` and a heading from
-  `keys`. Each other value of a `corroborate` proposer goes to review.
+  `keys`. A field with no `keys` gets no candidate, also not for a line such as `Late fee: 5`. So
+  each other value of a `corroborate` proposer goes to review.
 - Both readers read the same text layer. If the font of a PDF gives wrong characters, both readers
   give the same wrong value, and the two candidates agree. So the agreement of two readers does not
   find that fault (#879).
