@@ -14,4 +14,5 @@ documented limit in the README's "What it does not do".
 Report a vulnerability privately through GitHub: the repository's **Security** tab, **Report a
 vulnerability**. Please don't open a public issue. I aim to reply within a week.
 
-Supported: the latest 0.x release.
+Supported: the latest 1.x release. A fix comes in a new 1.x release, and an earlier release gets no
+fix. A 0.x release gets no fix: it implements an earlier spec version (SPEC 8.6).
