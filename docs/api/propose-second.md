@@ -54,6 +54,8 @@ the gate changes.
   find that fault (#879).
 - The doubt of the second reading is not used. The gate reads the doubt of the first text, and it
   checks each candidate on the first text.
+- One call compares at most 2,000,000 pairs of word boxes, because a prepared PDF can put many words
+  at one place. After that, the other table values have no candidate.
 - The document of the second reading must come from a read of this process. A document from a saved
   file proposes nothing, because its tables are not checked against the PDF.
 

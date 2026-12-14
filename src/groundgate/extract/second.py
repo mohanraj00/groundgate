@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 
 Json = dict[str, Any]
 PROPOSER = "second-reader"
+LIMIT = 2_000_000  # pairs of boxes that one SpanMap compares: a few seconds
 
 
 def _common(a: Box, b: Box) -> float:
@@ -35,9 +36,13 @@ def _common(a: Box, b: Box) -> float:
 
 
 class SpanMap:
-    """The span of the first text at the place of a span of the second text."""
+    """The span of the first text at the place of a span of the second text.
+
+    A document can put many words at one place or on one line, so the work has a limit. After
+    ``LIMIT`` pairs, each span has no place."""
 
     def __init__(self, first: Layout, second: Layout) -> None:
+        self._left = LIMIT
         self._second = second.words
         self._starts = [w.start for w in second.words]
         self._pages: dict[int, list[tuple[int, Word]]] = {}
@@ -56,7 +61,11 @@ class SpanMap:
             return []
         tops = self._tops[box.page]
         low = bisect_left(tops, box.top - self._high[box.page])
-        near = self._pages[box.page][low : bisect_right(tops, box.bottom)]
+        high = bisect_right(tops, box.bottom)
+        self._left -= max(0, high - low)
+        if self._left < 0:
+            return []
+        near = self._pages[box.page][low:high]
         return [(n, w) for n, w in near if _common(w.box, box) >= 0.5]
 
     def __call__(self, start: int, end: int) -> tuple[int, int] | None:
@@ -64,7 +73,8 @@ class SpanMap:
         the first text at its place, and the words of the first text must be one run."""
         at = max(0, bisect_left(self._starts, start) - 1)
         hit: dict[int, Word] = {}
-        for word in self._second[at:]:
+        for n in range(at, len(self._second)):  # a slice would copy the rest of the text each time
+            word = self._second[n]
             if word.start >= end:
                 break
             if word.end <= start:

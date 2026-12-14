@@ -10,6 +10,7 @@ import pytest
 from groundgate import admit
 from groundgate.adapters.docling import PageWord, convert
 from groundgate.canonical import digest
+from groundgate.extract import second as second_reader
 from groundgate.extract.second import PROPOSER, SpanMap, propose_second
 from groundgate.model import Schema
 from groundgate.read.document import Document
@@ -156,3 +157,30 @@ def test_an_empty_or_distant_box_gives_no_span(box: Box) -> None:
     _, other = second()
     moved = Layout(other.document_sha256, other.pages, (Word(0, 4, box),))
     assert SpanMap(layout, moved)(0, 4) is None
+
+
+@pytest.mark.parametrize("step", [0, 30])
+def test_many_words_at_one_place_or_on_one_line_have_a_limit(
+    step: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With ``step`` 0 each word is at one place, and with 30 the words are side by side."""
+    boxes = [Box(1, step * n, 10, step * n + 20, 20) for n in range(200)]
+    words = tuple(Word(3 * n, 3 * n + 2, box) for n, box in enumerate(boxes))
+    layout = Layout("", (), words)
+    compared = 0
+    real = second_reader._common
+
+    def count(a: Box, b: Box) -> float:
+        nonlocal compared
+        compared += 1
+        return real(a, b)
+
+    monkeypatch.setattr(second_reader, "_common", count)
+    assert SpanMap(layout, layout)(0, 599) == (0, 599)
+    assert compared == 200 * 200
+    compared = 0
+    monkeypatch.setattr(second_reader, "LIMIT", 1000)
+    place = SpanMap(layout, layout)
+    assert place(0, 599) is None
+    assert place(0, 2) is None  # the limit is for all spans of one call together
+    assert compared == 1000
