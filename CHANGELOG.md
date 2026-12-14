@@ -5,6 +5,11 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- The XML reader marks the raised and lowered signs of the US Government Publishing Office: `SU`,
+  and `E` with `T="51"` or `T="52"`. Before, a note sign became a digit of the number before it, so
+  `950<SU>1</SU>` read `9501`, and the gate admitted 9501. It now reads `950^1`. The text of such a
+  document changes, so do a recheck of an old packet of it (#919).
+
 ## 1.2.0 (2026-12-14)
 
 Spec 1.0 stays. Release 1.2.0 only adds optional inputs and outputs that 1.1.0 refuses or does not

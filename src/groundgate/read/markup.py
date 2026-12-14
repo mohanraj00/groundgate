@@ -41,6 +41,7 @@ PARAGRAPH = {
 LINE = {"div", "li", "tr", "dt", "dd", "br", "figcaption", "address", "item", "thead", "tbody"}
 CELL = {"td", "th"}
 SCRIPTS = {"sup": "^", "sub": "_"}
+GPO_TYPES = {"51": "sup", "52": "sub"}  # the ``T`` of an ``E`` in XML of the US GPO
 _WS = re.compile(r"\s+")
 _HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
 MAX_HIDDEN = 2**16  # open elements inside a hidden HTML element
@@ -223,6 +224,17 @@ def _local(tag: object) -> str:
     return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
 
 
+def _xml_tag(e: ET.Element) -> str:
+    """The local name of an element. The raised and lowered signs of the US Government
+    Publishing Office get the HTML names: ``SU``, and ``E`` with the type 51 or 52."""
+    tag = _local(e.tag)
+    if tag == "su":
+        return "sup"
+    if tag == "e":
+        return GPO_TYPES.get(e.attrib.get("T", ""), tag)
+    return tag
+
+
 def xml_text(data: bytes) -> str:
     """Text of an XML document. Raises ``xml.etree.ElementTree.ParseError``, or ``ReadError``
     for a DOCTYPE or an element deeper than MAX_XML_DEPTH."""
@@ -279,7 +291,7 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
     Frame = tuple[ET.Element, str, str | None, int, Any]
 
     def enter(e: ET.Element, sections: int) -> Frame | None:
-        tag = _local(e.tag)
+        tag = _xml_tag(e)
         if tag in SKIP:
             return None
         w.start(tag)
