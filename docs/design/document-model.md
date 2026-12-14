@@ -89,8 +89,10 @@ in an evidence item and a chunk plan entry (runner.md §8).
   (store.md §4). The same bytes then keep one key in each spec version.
 - `reader` and `options` are the members of the reading. The object holds them too, so a
   `document@1` file is complete without a store.
+- `options` has `pages`. A reading of the Docling adapter has `docling` too, an object with
+  `pipeline`, `ocr` and `models`, the name and the SHA-256 of each weight file (#878).
 - `doubt` is a list of spans that OCR read with low confidence (section 5.2). It is empty for a
-  file with a text layer.
+  file with a text layer, except in a reading of the Docling adapter.
 
 ### 4.2 The node rules
 

@@ -47,6 +47,12 @@ spec version, and receipts name the spec version they were decided under.
   map, hidden text, an image page, a blank page or a page with only lines. With a wrong font map, 47
   of 60 values are wrong with no doubt, and the gate admits 23 of them. The gate also admits 10 of 12
   hidden numbers. The bench counts both as escapes (#877). No code in `src/` changes.
+- `groundgate.adapters.docling` reads a PDF with Docling behind the extra `groundgate[docling]`, and
+  gives the text, the places, the doubt, the completeness and the `document@1` nodes. A word has no
+  doubt only when the text layer of the page has the same word at the same place. If Docling leaves
+  out a word, its page and the pages beside it are in doubt. If it moves a word away from the word
+  beside it, both are in doubt. The reading names the version of Docling and the SHA-256 of each
+  weight file. The adapter is experimental, and the core still has no dependency (#878).
 
 ## 1.1.0 (2026-12-02)
 

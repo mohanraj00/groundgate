@@ -85,6 +85,7 @@ def test_the_list_names_the_readers_of_the_bench_with_their_pins() -> None:
     want = dict(results["host"]["packages"])
     for found in results["sets"].values():
         for reader in found["readers"].values():
+            want |= reader.get("run", {}).get("host", {}).get("packages", {})
             for used in reader["versions"]:
                 _, mark, version = used["version"].partition("+tesseract.")
                 if mark:

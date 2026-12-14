@@ -4,5 +4,9 @@
   {"name": "pdfminer.six", "pypi": "pdfminer.six", "pin": "20260107", "licence": "MIT"},
   {"name": "pypdfium2", "pypi": "pypdfium2", "pin": "5.14.0",
    "licence": "BSD-3-Clause, Apache-2.0, dependency licenses"},
+  {"name": "docling-slim", "pypi": "docling-slim", "pin": "2.158.0", "licence": "MIT"},
+  {"name": "docling-parse", "pypi": "docling-parse", "pin": "7.29.1", "licence": "MIT"},
+  {"name": "torch", "pypi": "torch", "pin": "2.15.0",
+   "licence": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"},
   {"name": "tesseract", "github": "tesseract-ocr/tesseract", "pin": "5.5.2", "licence": "Apache-2.0"}
  ]}
