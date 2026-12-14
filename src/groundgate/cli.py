@@ -51,6 +51,7 @@ from .pack import list_built_in_packs, load_pack
 from .text import KEY_DASHES, key_mentions, normalize_ws
 
 if TYPE_CHECKING:
+    from .model import Receipt
     from .store import FolderStore
 
 
@@ -652,6 +653,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "admit":
             receipt = admit(text, schema, candidates, policy, args.document_id, judgments, **extra)
             _write(_dumps(receipt.to_dict()), args.output)
+            _unset_checks(receipt)
             return 0
         stored = _json(args.receipt)
         if args.layout and isinstance(stored, dict) and "places_sha256" in stored:
@@ -821,6 +823,16 @@ def _store(folder: str, *, make: bool) -> Iterator[FolderStore]:
         raise ValueError(str(exc)) from exc
 
 
+def _unset_checks(receipt: Receipt) -> None:
+    """Say on stderr which extra check would send admitted values to review (#912)."""
+    for name, n in receipt.unset_checks:
+        print(
+            f"groundgate: {n} admitted {'value' if n == 1 else 'values'} would go to review with "
+            f'"extra_checks": ["{name}"] in the policy (SPEC 2.4)',
+            file=sys.stderr,
+        )
+
+
 def _admit_store(
     args: argparse.Namespace,
     text: str,
@@ -873,6 +885,7 @@ def _admit_store(
     if args.output:
         _write(_dumps(receipt.to_dict()), args.output)
     print(packet)
+    _unset_checks(receipt)
     return 0
 
 

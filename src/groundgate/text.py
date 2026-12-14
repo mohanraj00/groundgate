@@ -907,6 +907,7 @@ def _one_column(text: str, end: int, pos: int) -> bool:
 
 LONE_DASH = re.compile("(?<!\\S)[-\u2013\u2014](?!\\S)")
 _NOT_SPACE = re.compile(r"\S")
+_GAP = re.compile(r"[^\S\t\n]+")
 _EMPTY_TAB = re.compile(r"(?<=\t)[ \r]*(?=\t|\n|\Z)")
 _NEXT_SLOT = re.compile(r"[ \r]*\t[ \r]*(?:[-\u2013\u2014][ \r]*)?(?=\t|\n|\Z)")
 _WORD = re.compile(r"[^\W\d_]+")
@@ -971,6 +972,60 @@ def currency_unit(unit: str, prefixes: list[str]) -> bool:
 def minus_sign(text: str, tok: Token) -> bool:
     """Whether the token's value is negative by its leading - or the minus sign (SPEC §3.1)."""
     return tok.value is not None and tok.value < 0 and text[tok.start] in "-\u2212"
+
+
+def negative_amount(text: str, tok: Token, unit: str | None, forms: list[str]) -> bool:
+    """Whether the amount at the token is printed as negative outside the token (SPEC §3.3,
+    ``signed_currency``, #912): a minus directly before the currency form, or a table cell that
+    holds only brackets around the amount. ``forms`` are the prefixes and suffixes of ``unit``."""
+    end = _back(text, tok.start)
+    form = _longest_form(text, end, end, unit, forms)
+    if 0 < form < end and text[form - 1] in "-\u2212" and not _word_at(text, form - 2):
+        return True
+    i = _back(text, form, "\t\n")
+    if i == 0 or text[i - 1] != "(":
+        return False
+    i = _back(text, i - 1, "\t\n")
+    i = _back(text, _longest_form(text, i, i, unit, forms), "\t\n")
+    j = _on(text, _form_end(text, _on(text, _scale_end(text, tok)), unit, forms))
+    if j == len(text) or text[j] != ")":
+        return False
+    j = _on(text, _form_end(text, _on(text, j + 1), unit, forms))
+    if "\t" in text[i:j] or "\n" in text[i:j]:
+        return False  # a scale word or a currency name can match across a tab or a line break
+    left = text[i - 1] if i else "\n"
+    right = text[j] if j < len(text) else "\n"
+    return left in "\t\n" and right in "\t\n" and "\t" in (left, right)
+
+
+def _back(text: str, i: int, stop: str = "") -> int:
+    """The start of the whitespace run that ends at ``i``, which holds no character of ``stop``."""
+    start = len(text[:i].rstrip())
+    return max([start, *(text.rfind(c, start, i) + 1 for c in stop)])
+
+
+def _on(text: str, i: int) -> int:
+    """The end of the whitespace run that starts at ``i``, with no tab and no line break."""
+    m = _GAP.match(text, i)
+    return i if m is None else m.end()
+
+
+def _scale_end(text: str, tok: Token) -> int:
+    """The end of the scale word or the scale suffix of the token, else the end of the token."""
+    voc = _VOCAB.get()
+    m = voc._SCALE.match(text[tok.end : tok.end + 12])
+    if m is not None:
+        return tok.end + m.end()
+    s = voc._SCALE_SUFFIX.match(text, tok.end) if scale_word(text, tok) else None
+    return tok.end if s is None else s.end()
+
+
+def _form_end(text: str, start: int, unit: str | None, forms: list[str]) -> int:
+    """The end of the longest currency form of ``unit`` that starts at ``start``, else ``start``."""
+    end = max((start + len(f) for f in forms if f and text.startswith(f, start)), default=start)
+    named = None if unit is None else _named_pattern(unit)
+    m = None if named is None else named.match(text, start)
+    return end if m is None else max(end, m.end())
 
 
 def bracket_sign(text: str, tok: Token, prefixes: list[str] | None) -> bool:
@@ -1343,6 +1398,12 @@ def _longest_form(text: str, start: int, end: int, unit: str | None, forms: list
 def currency_name(text: str, start: int, end: int, unit: str) -> bool:
     """Whether text[start:end] holds a currency name of ``unit`` or its code in capitals (SPEC
     §4.6, spec 0.11, #423)."""
+    pat = _named_pattern(unit)
+    return pat is not None and pat.search(text, start, end) is not None
+
+
+def _named_pattern(unit: str) -> re.Pattern[str] | None:
+    """The compiled pattern of ``_named``, or None when the unit has no currency name."""
     voc = _VOCAB.get()
     try:
         pat = voc._names[unit]  # one read: another thread can clear the cache (#423)
@@ -1351,7 +1412,7 @@ def currency_name(text: str, start: int, end: int, unit: str) -> bool:
             voc._names.clear()
         named = _named(unit)
         pat = voc._names[unit] = None if named is None else re.compile(named)
-    return pat is not None and pat.search(text, start, end) is not None
+    return pat
 
 
 def currency_scale(text: str, start: int, end: int) -> bool:

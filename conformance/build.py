@@ -10847,6 +10847,167 @@ receipt_vector(
 )  # fmt: skip
 
 
+# ------------------------------------------- the extra check signed_currency (1.3.0, #912)
+SIGNED = {"extra_checks": ["signed_currency"]}
+MINUS_TEXT = (
+    "Account summary\n"
+    "Opening balance: -$95\n"
+    "Fee credit: \u2212$45\n"
+    "Refund: -US$30\n"
+    "Bank charge: -USD 20\n"
+    "Net result: -$5 million\n"
+)
+MINUS = {"fields": {"amount": usd("Opening balance", "Fee credit", "Refund", "Bank charge",
+                                  "Net result")}}  # fmt: skip
+
+
+def minus_rows(expect: tuple[Any, ...], scaled: list[str]) -> list[dict[str, Any]]:
+    """The candidates of 190 and 191. ``expect`` is the decision of each positive value, and
+    ``scaled`` has the codes of the number with no scale."""
+    return [
+        c("n1", "amount", "95", "USD", [q("$95"), row("Opening balance")], expect),
+        c("n2", "amount", "45", "USD", [q("\u2212$45"), row("Fee credit")], expect),
+        c("n3", "amount", "30", "USD", [q("US$30"), row("Refund")], expect),
+        c("n4", "amount", "20", "USD", [q("USD 20"), row("Bank charge")], expect),
+        c("n5", "amount", "5000000", "USD", [q("$5 million"), row("Net result")], expect),
+        c("n6", "amount", "5", "USD", [q("$5"), row("Net result")], (REVIEW, scaled)),
+        # must not change: the sign of a negative value has no item
+        c("n7", "amount", "-95", "USD", [q("-$95"), row("Opening balance")],
+          (REVIEW, ["PART_MISSING"], ["sign"])),
+    ]  # fmt: skip
+
+
+vector(
+    "190-signed-currency",
+    "With the extra check signed_currency, a positive value at an amount with a minus sign "
+    "directly before its currency form goes to review with SIGN_DROPPED. The form can be a sign, "
+    "a longer prefix or the code, and the amount can have a scale word. A negative value there "
+    "keeps its decision (SPEC §3.3, #912).",
+    MINUS_TEXT,
+    MINUS,
+    minus_rows(SIGN_DROPPED, ["SCALE_WORD", "SIGN_DROPPED"]),
+    policy=SIGNED,
+)
+
+vector(
+    "191-signed-currency-absent",
+    "The packet of 190 without the extra check. Each positive value keeps the decision of spec "
+    "1.0: the gate admits it (SPEC §2.4, §3.3, #912).",
+    MINUS_TEXT,
+    MINUS,
+    minus_rows(ADMIT, ["SCALE_WORD"]),
+)
+
+BRACKET_TEXT = (
+    "Item\tAmount\n"
+    "Refunds\t($95)\n"
+    "Credits\t$(45)\n"
+    "Write-off\t($5 million)\n"
+    "Rounding\t($20) net\n"
+    "Share\t(5%)\n"
+    "Exchange loss\t(30)\n"
+    "\n"
+    "The late fee ($25) is due in May.\n"
+)
+BRACKETS = {
+    "fields": {
+        "amount": usd("Refunds", "Credits", "Write-off", "Rounding", "late fee"),
+        "rand": money("ZAR", "Exchange loss", multiple=True),
+        "share": {"type": "number", "unit": "%", "aliases": ["Share"]},
+    }
+}
+
+
+def bracket_rows(expect: tuple[Any, ...], codes: list[str]) -> list[dict[str, Any]]:
+    """The candidates of 192 and 193. ``expect`` is the decision of each positive value in a
+    cell with only brackets, and ``codes`` has the codes of the value with a sign item."""
+    derived = ("admitted", ["VALUE_DERIVED"])
+    return [
+        c("b1", "amount", "95", "USD", [q("$95"), row("Refunds")], expect),
+        c("b2", "amount", "45", "USD", [q("$(45)"), row("Credits")], expect),
+        c("b3", "amount", "5000000", "USD", [q("$5 million"), row("Write-off")], expect),
+        c("b4", "rand", "30", "ZAR", [q("30"), row("Exchange loss")], expect),
+        # a sign item does not stop the check: a positive value does not agree with that sign
+        c("b5", "amount", "95", "USD", [q("$95"), row("Refunds"), q("($95)", role="sign")],
+          (expect[0], codes, [], [("sign", True), ("field", True)])),
+        # must not change: a negative value
+        c("b6", "amount", "-95", "USD", [q("$95"), row("Refunds")], derived),
+        # must not change: other text in the cell, no currency unit, and a sentence
+        c("b7", "amount", "20", "USD", [q("$20"), row("Rounding")]),
+        c("b8", "share", "5", "%", [q("5%"), row("Share")]),
+        c("b9", "amount", "25", "USD", [q("$25"), row("late fee")]),
+    ]  # fmt: skip
+
+
+vector(
+    "192-signed-currency-cell",
+    "With the extra check signed_currency, a positive value in a table cell that holds only "
+    "brackets around the amount goes to review with SIGN_DROPPED. A cell with other text, a "
+    "field with no currency unit and brackets in a sentence keep their decisions (SPEC §3.3, "
+    "#912).",
+    BRACKET_TEXT,
+    BRACKETS,
+    bracket_rows(SIGN_DROPPED, ["SIGN_DROPPED"]),
+    policy=SIGNED,
+)
+
+vector(
+    "193-signed-currency-cell-absent",
+    "The packet of 192 without the extra check. Each value keeps the decision of spec 1.0 "
+    "(SPEC §2.4, §3.3, #912).",
+    BRACKET_TEXT,
+    BRACKETS,
+    bracket_rows(ADMIT, []),
+)
+
+vector(
+    "194-signed-currency-other-marks",
+    "With the extra check signed_currency, a dash with a space after it and a range are no sign. "
+    "A minus between the currency and the number keeps the decisions of spec 1.0 (SPEC §3.3, "
+    "#912).",
+    "To pay:\n- $95 as a deposit\nThe price is $85-$75 for each set.\nBalance $-65 in May.\n",
+    {"fields": {"amount": {"type": "integer", "unit": "USD", "multiple": True}}},
+    [
+        c("m1", "amount", "95", "USD", q("$95")),
+        c("m2", "amount", "75", "USD", q("$75"), (REVIEW, ["QUALIFIED_VALUE"])),
+        c("m3", "amount", "65", "USD", q("$-65"), SIGN_DROPPED),
+        c("m4", "amount", "-65", "USD", q("$-65")),
+    ],
+    policy=SIGNED,
+)
+
+for name, why, checks in (
+    ("unknown", "holds an unknown name", ["signed_currency", "other_check"]),
+    ("twice", "holds a name two times", ["signed_currency", "signed_currency"]),
+    ("not-a-list", "is not a list", "signed_currency"),
+    ("null", "is null", None),
+):
+    INVALID.append(
+        {
+            "name": f"policy-extra-checks-{name}",
+            "description": f"policy.extra_checks {why} (SPEC §2.4, #912).",
+            "document": BAD_DOC,
+            "schema": {"fields": {"fee": USD}},
+            "policy": {"extra_checks": checks},
+        }
+    )
+
+receipt_vector(
+    "receipt-14-extra-checks",
+    "A policy with `extra_checks` (#912). The policy object after defaults holds the member, so "
+    "`policy_sha256` covers it. The receipt has no other new member.",
+    {"document": "Balance: -$95\n", "schema": {"fields": {"balance": USD}},
+     "policy": {"extra_checks": ["signed_currency"]},
+     "candidates": [{"id": "e1", "field": "balance", "value": 95, "unit": "USD",
+                     "evidence": [{"start": 10, "end": 13, "text": "$95"}]}]},
+    [decided("e1", "balance", "needs_verification", ["SIGN_DROPPED"], "95", "USD", "document",
+             (10, 13))],
+    (0, 1, 0),
+    {"fields": {"balance": after(type="integer", unit="USD")}, "units": {}},
+    policy_after={**PROFILE_POLICY, "extra_checks": ["signed_currency"]},
+)  # fmt: skip
+
+
 def main() -> None:
     out_dir = HERE / "vectors"
     out_dir.mkdir(exist_ok=True)

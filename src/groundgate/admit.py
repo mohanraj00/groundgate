@@ -10,7 +10,7 @@ import os
 import re
 import unicodedata
 from array import array
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal, Inexact
@@ -75,6 +75,7 @@ from .text import (
     keys_at,
     loss_sign,
     minus_sign,
+    negative_amount,
     normalize_ws,
     option_index,
     parse_value,
@@ -416,6 +417,7 @@ class _Passed:
     cleared: bool = False  # a recorded judgment removed KEY_NOT_AT_VALUE (step 12)
     cited: bool = False  # a key item removed KEY_NOT_AT_VALUE (KEY_CITED)
     record: str | None = None  # the record of a member field (SPEC §4.12)
+    unset: set[str] = dataclasses.field(default_factory=set)  # Receipt.unset_checks (#912)
 
 
 def _items(ev: object, refs: Mapping[str, _Text]) -> list[_Item]:
@@ -1031,11 +1033,22 @@ def _checked(
         flags.append("DATE_AMBIGUOUS")
     if at.missing:
         flags.append("PART_MISSING")
+    unset = set()
     if at.dropped:
         flags.append("SIGN_DROPPED")
+    elif token is not None and isinstance(value, Decimal) and value > 0 and f.unit is not None:
+        prefixes, suffixes = ctx.schema.units.get(f.unit, ([], []))
+        if currency_unit(f.unit, prefixes) and negative_amount(
+            t.text, token, f.unit, [*prefixes, *suffixes]
+        ):  # the extra check of SPEC §3.3 (#912)
+            if "signed_currency" in ctx.policy.extra_checks:
+                flags.append("SIGN_DROPPED")
+            else:
+                unset.add("signed_currency")
     if at.derived:
         info.add("VALUE_DERIVED")
     p = _Passed(f, "", None, key, at, flags, info, vitem.source, missing=set(at.missing))
+    p.unset = unset
     _roles(ctx, p, roles, fields, region)
     return p
 
@@ -1993,11 +2006,14 @@ def _admit(
     records, checks = _records(ctx, results, positions) if schema.records else ((), ())
 
     decisions: list[Decision] = []
+    unset: Counter[str] = Counter()
     read = _PackMarks(schema, [text, *(t.text for t, _ in refs.values())])
     for sha, _, cand, p in results:
         cid = cand.get("id") if isinstance(cand, Mapping) else None
         d = dataclasses.replace(_decision(ctx, sha, cand, cid, p), record=_record_id(ctx, cand))
         decisions.append(dataclasses.replace(d, packs=read.packs(cand)) if schema.packs else d)
+        if isinstance(p, _Passed) and d.outcome == "admitted":
+            unset.update(p.unset)
 
     live = {d.field for d in decisions if d.outcome != "rejected"}
     live |= {r.field for r in records if r.outcome != "rejected"}
@@ -2028,6 +2044,7 @@ def _admit(
         set_positions=tuple(sorted(positions.items())),
         records=records if schema.records else None,
         checks=checks if schema.checks else None,
+        unset_checks=tuple(sorted(unset.items())),
     )
     return Receipt(**{**draft.__dict__, "receipt_sha256": digest("receipt", draft.body())})
 

@@ -1,0 +1,183 @@
+{
+ "name": "191-signed-currency-absent",
+ "description": "The packet of 190 without the extra check. Each positive value keeps the decision of spec 1.0: the gate admits it (SPEC §2.4, §3.3, #912).",
+ "document": "Account summary\nOpening balance: -$95\nFee credit: −$45\nRefund: -US$30\nBank charge: -USD 20\nNet result: -$5 million\n",
+ "schema": {
+  "fields": {
+   "amount": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true,
+    "aliases": [
+     "Opening balance",
+     "Fee credit",
+     "Refund",
+     "Bank charge",
+     "Net result"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "n1",
+   "field": "amount",
+   "value": "95",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 34,
+     "end": 37,
+     "text": "$95"
+    },
+    {
+     "role": "field",
+     "text": "Opening balance"
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "field": "amount",
+   "value": "45",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 50,
+     "end": 56,
+     "text": "−$45"
+    },
+    {
+     "role": "field",
+     "text": "Fee credit"
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "field": "amount",
+   "value": "30",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 66,
+     "end": 71,
+     "text": "US$30"
+    },
+    {
+     "role": "field",
+     "text": "Refund"
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "field": "amount",
+   "value": "20",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 86,
+     "end": 92,
+     "text": "USD 20"
+    },
+    {
+     "role": "field",
+     "text": "Bank charge"
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "field": "amount",
+   "value": "5000000",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 106,
+     "end": 116,
+     "text": "$5 million"
+    },
+    {
+     "role": "field",
+     "text": "Net result"
+    }
+   ]
+  },
+  {
+   "id": "n6",
+   "field": "amount",
+   "value": "5",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 106,
+     "end": 108,
+     "text": "$5"
+    },
+    {
+     "role": "field",
+     "text": "Net result"
+    }
+   ]
+  },
+  {
+   "id": "n7",
+   "field": "amount",
+   "value": "-95",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 33,
+     "end": 37,
+     "text": "-$95"
+    },
+    {
+     "role": "field",
+     "text": "Opening balance"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SCALE_WORD"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "sign"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

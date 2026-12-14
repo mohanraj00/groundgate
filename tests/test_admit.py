@@ -1571,3 +1571,89 @@ def test_a_number_past_the_digit_limit_keeps_its_value_as_written() -> None:
     n = "9" * 1_000_001
     assert _outcome(f"{n} USD", n) == ("admitted", [], [])
     assert _outcome(f"{n} USD", "-" + n) == ("needs_verification", ["PART_MISSING"], ["sign"])
+
+
+SIGNED = {"extra_checks": ["signed_currency"]}
+
+
+def _amount(
+    text: str, policy: Any = None, value: str = "95", unit: str = "USD", **schema: Any
+) -> gg.Receipt:
+    at = len(text[: text.rindex("95")].encode())
+    cand = {"id": "a", "field": "x", "value": value, "unit": unit,
+            "evidence": [{"start": at, "end": at + 2}]}  # fmt: skip
+    return gg.admit(
+        text, {"fields": {"x": {"type": "number", "unit": unit}}, **schema}, [cand], policy
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "negative"),
+    [
+        ("Due -$95", True),
+        ("Due \u2212$ 95", True),
+        ("Due -US$95", True),
+        ("-$95", True),
+        ("Due - $95", False),
+        ("Due \u2013$95", False),  # an en dash is no minus (SPEC §4.1)
+        ("Set A-$95", False),
+        ("Due $95", False),
+        ("Due\t($95)", True),
+        ("($95)\tDue", True),
+        ("Due\t ( $ 95 ) \t7", True),
+        ("Due\t($95 million)", True),
+        ("Due\t(95 USD)", True),
+        ("Due\t($95) USD\r\n", True),
+        ("Due ($95)", False),  # no tab on the line
+        ("Due\tup ($95)", False),
+        ("Due\t($95) paid", False),
+        ("Due\t($95", False),
+        ("Due\t(\t$95)", False),
+        ("Due\t($95\tmillion)", False),  # the brackets are in two slots
+        ("Due\t($95\nmillion)", False),
+        ("Due\t(95 US\tdollars)", False),
+        ("a\tb\n($95)\nc", False),
+    ],
+)
+def test_signed_currency(text: str, negative: bool) -> None:
+    """The extra check of SPEC §3.3 (#912), and the count of the values that it would flag."""
+    value = "95000000" if "million" in text else "95"
+    plain, checked = _amount(text, value=value), _amount(text, SIGNED, value)
+    assert plain.decisions[0].outcome == "admitted"
+    assert plain.unset_checks == ((("signed_currency", 1),) if negative else ())
+    assert (checked.decisions[0].codes == ("SIGN_DROPPED",)) is negative
+    assert checked.unset_checks == ()
+    assert "unset_checks" not in plain.to_dict()
+
+
+def test_signed_currency_reads_a_currency_name_and_the_units_of_the_schema() -> None:
+    units = {"units": {"AUD": {"prefix": ["A$"], "suffix": []}}}
+    assert _amount("Due -A$95", SIGNED, unit="AUD", **units).decisions[0].codes == ("SIGN_DROPPED",)
+    assert _amount("Due\t(95 Swiss francs)", SIGNED, unit="CHF").decisions[0].codes == (
+        "SIGN_DROPPED",
+    )
+    metres = {"units": {"m": {"prefix": ["m"], "suffix": []}}}
+    assert _amount("Due -m 95", SIGNED, unit="m", **metres).decisions[0].outcome == "admitted"
+
+
+def test_a_policy_without_extra_checks_keeps_its_digest() -> None:
+    """A packet of 1.0 keeps its receipt (SPEC §2.4, §5)."""
+    assert "extra_checks" not in gg.Policy().to_dict()
+    receipts = [_amount("Due $95", p) for p in (None, {}, {"extra_checks": []})]
+    assert len({r.receipt_sha256 for r in receipts}) == 1
+    assert _amount("Due $95", SIGNED).policy_sha256 != receipts[0].policy_sha256
+
+
+def test_admit_says_which_check_is_not_set(tmp_path: Path, capsys: Any) -> None:
+    doc = _write(tmp_path, "doc.txt", "Due -$95")
+    schema = _write(tmp_path, "s.json", {"fields": {"x": {"type": "number", "unit": "USD"}}})
+    cand = {"id": "a", "field": "x", "value": 95, "unit": "USD", "evidence": {"text": "$95"}}
+    cands = _write(tmp_path, "c.json", [cand])
+    assert main(["admit", doc, schema, cands]) == 0
+    out, err = capsys.readouterr()
+    assert json.loads(out)["summary"]["admitted"] == 1
+    assert err.startswith("groundgate: 1 admitted value would go to review with")
+    policy = _write(tmp_path, "p.json", SIGNED)
+    assert main(["admit", doc, schema, cands, "--policy", policy]) == 0
+    out, err = capsys.readouterr()
+    assert (json.loads(out)["summary"]["admitted"], err) == (0, "")

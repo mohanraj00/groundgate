@@ -1,6 +1,6 @@
 # Groundgate constitution
 
-Version 3, 2026-11-29.
+Version 4, 2026-12-14.
 
 ## Purpose
 
@@ -13,7 +13,7 @@ never get in.
 
 ## Boundaries
 
-- The core reading rules are fixed at spec 0.12. The core adds only value kinds: date, record and passage. A new layout need goes into a document-family profile, or into the structure reader as a second proposer.
+- The core reading rules are fixed at spec 0.12. The core adds only value kinds: date, record and passage. A new layout need goes into a document-family profile, or into the structure reader as a second proposer. An optional input of the packet can add a check or a unit place to the core. Each packet without that input keeps its decision.
 - A versioned document-family profile is the unit of calibration. Each receipt names the profile digest.
 - Review answers and the decisions of an outside approver are suggestions. Only blind audit labels and gold set labels set an error bound.
 - Groundgate admits and records. It does not decide approval or activation, and it does not write the content that an application serves.
@@ -85,6 +85,10 @@ Change this constitution when the owner changes direction or evidence changes a 
 Change the governance block only with a new version of the template in `mohanraj00/.github`.
 
 ## Version log
+
+### Version 4, 2026-12-14
+
+The Boundaries section permits one more change of the core: an optional input can add a check or a unit place. Reason: the fixed reading rules admit a wrong sign (#912) and a value on a doubted word (#911), and they refuse a unit that a column heading shows (#920). A new default needs spec 2.0. An optional input corrects these cases in 1.x and changes no existing receipt. The owner approved the rules on 2026-12-14 (#912).
 
 ### Version 3, 2026-11-29
 

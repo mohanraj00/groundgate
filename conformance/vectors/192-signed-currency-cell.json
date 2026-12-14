@@ -1,0 +1,266 @@
+{
+ "name": "192-signed-currency-cell",
+ "description": "With the extra check signed_currency, a positive value in a table cell that holds only brackets around the amount goes to review with SIGN_DROPPED. A cell with other text, a field with no currency unit and brackets in a sentence keep their decisions (SPEC §3.3, #912).",
+ "document": "Item\tAmount\nRefunds\t($95)\nCredits\t$(45)\nWrite-off\t($5 million)\nRounding\t($20) net\nShare\t(5%)\nExchange loss\t(30)\n\nThe late fee ($25) is due in May.\n",
+ "schema": {
+  "fields": {
+   "amount": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true,
+    "aliases": [
+     "Refunds",
+     "Credits",
+     "Write-off",
+     "Rounding",
+     "late fee"
+    ]
+   },
+   "rand": {
+    "type": "number",
+    "unit": "ZAR",
+    "multiple": true,
+    "aliases": [
+     "Exchange loss"
+    ]
+   },
+   "share": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Share"
+    ]
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "b1",
+   "field": "amount",
+   "value": "95",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 21,
+     "end": 24,
+     "text": "$95"
+    },
+    {
+     "role": "field",
+     "text": "Refunds"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "field": "amount",
+   "value": "45",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 34,
+     "end": 39,
+     "text": "$(45)"
+    },
+    {
+     "role": "field",
+     "text": "Credits"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "field": "amount",
+   "value": "5000000",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 51,
+     "end": 61,
+     "text": "$5 million"
+    },
+    {
+     "role": "field",
+     "text": "Write-off"
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "field": "rand",
+   "value": "30",
+   "unit": "ZAR",
+   "evidence": [
+    {
+     "start": 108,
+     "end": 110,
+     "text": "30"
+    },
+    {
+     "role": "field",
+     "text": "Exchange loss"
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "field": "amount",
+   "value": "95",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 21,
+     "end": 24,
+     "text": "$95"
+    },
+    {
+     "role": "field",
+     "text": "Refunds"
+    },
+    {
+     "role": "sign",
+     "start": 20,
+     "end": 25,
+     "text": "($95)"
+    }
+   ]
+  },
+  {
+   "id": "b6",
+   "field": "amount",
+   "value": "-95",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 21,
+     "end": 24,
+     "text": "$95"
+    },
+    {
+     "role": "field",
+     "text": "Refunds"
+    }
+   ]
+  },
+  {
+   "id": "b7",
+   "field": "amount",
+   "value": "20",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 73,
+     "end": 76,
+     "text": "$20"
+    },
+    {
+     "role": "field",
+     "text": "Rounding"
+    }
+   ]
+  },
+  {
+   "id": "b8",
+   "field": "share",
+   "value": "5",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 89,
+     "end": 91,
+     "text": "5%"
+    },
+    {
+     "role": "field",
+     "text": "Share"
+    }
+   ]
+  },
+  {
+   "id": "b9",
+   "field": "amount",
+   "value": "25",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 127,
+     "end": 130,
+     "text": "$25"
+    },
+    {
+     "role": "field",
+     "text": "late fee"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ],
+    "missing": [],
+    "parts": [
+     {
+      "role": "sign",
+      "passed": true
+     },
+     {
+      "role": "field",
+      "passed": true
+     }
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": [
+     "VALUE_DERIVED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

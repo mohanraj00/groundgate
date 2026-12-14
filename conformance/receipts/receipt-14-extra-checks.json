@@ -1,0 +1,81 @@
+{
+ "name": "receipt-14-extra-checks",
+ "description": "A policy with `extra_checks` (#912). The policy object after defaults holds the member, so `policy_sha256` covers it. The receipt has no other new member.",
+ "document": "Balance: -$95\n",
+ "schema": {
+  "fields": {
+   "balance": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "e1",
+   "field": "balance",
+   "value": 95,
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 10,
+     "end": 13,
+     "text": "$95"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:62fc561e14784fda2d247d8b05cd21086d509dd8cdab009c3bf057f5e174fa26",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:1a12489063c3188ce9a8783c03bcf6362e47f9da32e7c7f82d205f72fb2b067b",
+   "policy_sha256": "sha256:dd8979efe8f561228fc1349ad2a06ce15af01f1c83a55d5f689b67ba538608ac",
+   "decisions": [
+    {
+     "candidate_id": "e1",
+     "candidate_sha256": "sha256:9f05a6758a946017c58a0afa07b5bcb0ac648553b2a87e368adabd1224fd2573",
+     "field": "balance",
+     "key": null,
+     "proposer": null,
+     "outcome": "needs_verification",
+     "codes": [
+      "SIGN_DROPPED"
+     ],
+     "value": "95",
+     "unit": "USD",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 10,
+      "end": 13
+     },
+     "parts": [],
+     "missing": [],
+     "packs": []
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 0,
+    "needs_verification": 1,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:a1636200bcfce112d73aff952e041e8b72272a1fbef9927326e80375622d08aa"
+  }
+ }
+}

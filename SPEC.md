@@ -1,7 +1,8 @@
 # groundgate specification v1.0
 
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
-`groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8).
+`groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8). groundgate 1.3.0 adds
+the optional policy member `extra_checks` (§2.4).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -306,6 +307,13 @@ party that can write candidates: that party can omit `proposer`, or add a candid
 party must set `proposer` itself. The runner in `src/groundgate/extract/runner.py` (not part of
 this specification) rejects a model reply that has a `proposer`, so a model cannot set one there.
 
+`extra_checks` (groundgate 1.3.0, #912) is an optional list of the names of extra checks (§3.3).
+An extra check only adds a flag: it never admits or rejects a candidate, and it never changes the
+evidence. This release knows one name, `signed_currency`. An unknown name, a name that occurs two
+times and a value that is not a list make the packet invalid. An empty list is the same as no
+list. The policy object after defaults has the member only when the list has a name, with its names
+in code point order. So the digest and the receipt of a policy without extra checks do not change.
+
 `min_confidence` is null or a number in [0, 1], `unit_window` a non-negative integer, and
 `reanchor` a boolean. Defaults fill in each member of the policy and of `sources` that is absent;
 other keys or values make the packet invalid.
@@ -573,7 +581,7 @@ rejected by steps 1–11 or on the outside path.
 | `SCALE_WORD` | A scale word or a scale suffix (§4.1) follows the value, and the candidate's `value` is the number as written, not its scaled value. Not on a `string` field. |
 | `DATE_AMBIGUOUS` | On a `date` field, the value is at an ambiguous date mention (§4.11): two formats of the field read the mention as two different dates, as `03/04/2025` with `D/M/YYYY` and `M/D/YYYY` (#612). |
 | `PART_MISSING` | The decision lists a part in `missing` (§3.1). |
-| `SIGN_DROPPED` | The sign is dropped (§3.1): a positive value on a field with a currency unit matches a token printed with a minus sign. A dropped sign adds no `sign` to `missing` (spec 0.12, #569). |
+| `SIGN_DROPPED` | The sign is dropped (§3.1): a positive value on a field with a currency unit matches a token printed with a minus sign. A dropped sign adds no `sign` to `missing` (spec 0.12, #569). Also with the extra check `signed_currency` (below). |
 | `SIGN_CITATION_INVALID` | The sign item fails its check (§4.6). |
 | `SCALE_CITATION_INVALID` | The scale item fails its check. |
 | `UNIT_CITATION_INVALID` | The unit item fails its check. |
@@ -593,6 +601,25 @@ rejected by steps 1–11 or on the outside path.
 | `RELATION_FAILED` | A relation that names the candidate's field fails at the candidate's key (step 13, §3.4). |
 | `MODEL_DOUBT` | An applying judgment doubts the value (step 12). |
 | `RECORD_NOT_ADMITTED` | The candidate is of a member field, and its record is not admitted (steps 14 and 15, §4.12). |
+
+**The extra check `signed_currency` (groundgate 1.3.0, #912).** The policy must name it in
+`extra_checks` (§2.4). On a field with a currency unit (§4.3), a candidate with a positive `value`
+on the checked path gets `SIGN_DROPPED` when the token that supports the value is printed as a
+negative amount in one of these ways:
+
+1. **A minus before the currency.** A currency form of the field's unit (§4.3) ends before the
+   token, with only whitespace between them, and a `-` or `−` (U+2212) stands directly before the
+   form. No letter or number stands directly before the minus. So `-$95`, `−$95`, `-US$95` and
+   `-USD 95` count. `- $95`, with a space after the dash, and `$85-$95` do not count.
+2. **A cell with only brackets.** The token is in a slot (§4.6) of a line that holds a tab. The
+   slot holds only a `(` before the token and a `)` after it, whitespace, and the scale word or the
+   scale suffix of the token (§4.1). It can also hold one currency form of the field's unit before
+   and one after each bracket. So a cell with only `($95)`, `$(95)` or `(95)` counts. `($95)` in a
+   sentence does not count, because such brackets are often only punctuation.
+
+The check also applies to a candidate with a sign item, because a positive value does not agree
+with that sign. It reads the token that steps 10 and 11 chose and changes no other member of the
+decision. Without the check, a positive value at such a token can be admitted.
 
 **Agreement (spec 0.12, #509).** Two candidates have **another proposer** when their
 `proposer` values differ. A candidate with no `proposer` counts as one more proposer, with no
