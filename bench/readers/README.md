@@ -114,6 +114,9 @@ not name Docling.
   between its cells, so "(in thousands)" above the table reaches the value (SPEC §4.1), and the
   candidate of `place` does not cite it. The other three are in doubt. Docling left out a word of the
   page, or it put the `$` after its number.
+- **Docling needs more time.** On `reports`, the median is 4.5 seconds for each page with Docling, and
+  0.16 with the OCR reader and 0.13 with the PDF reader. I measured the seconds on one quiet machine,
+  and only for `smoke`, `statements` and `reports`.
 - **A word that Docling leaves out or moves costs reviews.** Such a word can be a sign or a scale, so
   the adapter puts the words around it in doubt. On `fields`, the gate then admits 86 of 122 right
   values, and 106 with the PDF reader. Each of these 20 values is right, so here the rule only costs

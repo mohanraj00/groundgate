@@ -22895,8 +22895,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.194,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.153,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -22968,8 +22968,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 0.208,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.154,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23041,8 +23041,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.208,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23118,9 +23118,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.152,
-        "peak_mb": 42,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.13,
+        "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -23195,8 +23195,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.151,
-        "seconds_per_page_p95": 0.152,
+        "seconds_per_page_p50": 0.116,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23269,7 +23269,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.208,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23345,8 +23345,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.194,
+        "seconds_per_page_p50": 0.12,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23418,8 +23418,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.127,
-        "seconds_per_page_p95": 0.147,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23495,9 +23495,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.136,
-        "peak_mb": 42,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.128,
+        "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -23568,8 +23568,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.151,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23645,8 +23645,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.131,
-        "seconds_per_page_p95": 0.148,
+        "seconds_per_page_p50": 0.12,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23718,8 +23718,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.158,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23795,8 +23795,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.127,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.133,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23869,7 +23869,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -23945,8 +23945,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.116,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24018,8 +24018,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.127,
-        "seconds_per_page_p95": 0.132,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24095,8 +24095,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.128,
+        "seconds_per_page_p50": 0.117,
+        "seconds_per_page_p95": 0.127,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24168,7 +24168,7 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p50": 0.13,
         "seconds_per_page_p95": 0.131,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -24245,8 +24245,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.126,
-        "seconds_per_page_p95": 0.127,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24318,8 +24318,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.155,
-        "seconds_per_page_p95": 0.157,
+        "seconds_per_page_p50": 0.152,
+        "seconds_per_page_p95": 0.153,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24395,8 +24395,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.133,
-        "seconds_per_page_p95": 0.151,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24468,8 +24468,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.135,
-        "seconds_per_page_p95": 0.136,
+        "seconds_per_page_p50": 0.132,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24545,7 +24545,7 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p50": 0.128,
         "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -24619,7 +24619,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.133,
+        "seconds_per_page_p95": 0.154,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24695,7 +24695,7 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.121,
+        "seconds_per_page_p50": 0.125,
         "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -24760,8 +24760,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.147,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24829,8 +24829,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.13,
+        "seconds_per_page_p50": 0.127,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24902,8 +24902,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.15,
-        "seconds_per_page_p95": 0.155,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -24979,8 +24979,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.132,
+        "seconds_per_page_p50": 0.119,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25052,8 +25052,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.08,
-        "seconds_per_page_p95": 0.081,
+        "seconds_per_page_p50": 0.079,
+        "seconds_per_page_p95": 0.079,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25129,8 +25129,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.065,
-        "seconds_per_page_p95": 0.069,
+        "seconds_per_page_p50": 0.061,
+        "seconds_per_page_p95": 0.065,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25139,7 +25139,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "ocr": {
      "versions": [
@@ -25223,8 +25237,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.212,
-        "seconds_per_page_p95": 1.664,
+        "seconds_per_page_p50": 0.157,
+        "seconds_per_page_p95": 1.676,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25296,8 +25310,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.134,
-        "seconds_per_page_p95": 0.169,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.153,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25369,8 +25383,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.158,
-        "seconds_per_page_p95": 0.212,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25446,8 +25460,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.485,
-        "seconds_per_page_p95": 1.704,
+        "seconds_per_page_p50": 1.421,
+        "seconds_per_page_p95": 1.685,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25523,8 +25537,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.643,
-        "seconds_per_page_p95": 1.707,
+        "seconds_per_page_p50": 1.362,
+        "seconds_per_page_p95": 1.366,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25596,8 +25610,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.154,
-        "seconds_per_page_p95": 0.169,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25673,8 +25687,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.43,
-        "seconds_per_page_p95": 1.633,
+        "seconds_per_page_p50": 1.42,
+        "seconds_per_page_p95": 1.421,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25746,8 +25760,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.132,
-        "seconds_per_page_p95": 0.147,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.128,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25823,8 +25837,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.437,
-        "seconds_per_page_p95": 1.485,
+        "seconds_per_page_p50": 1.369,
+        "seconds_per_page_p95": 1.415,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25896,8 +25910,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.146,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.129,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -25973,8 +25987,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.415,
-        "seconds_per_page_p95": 1.418,
+        "seconds_per_page_p50": 1.408,
+        "seconds_per_page_p95": 1.429,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26046,8 +26060,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.133,
+        "seconds_per_page_p50": 0.128,
+        "seconds_per_page_p95": 0.131,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26123,9 +26137,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.405,
-        "seconds_per_page_p95": 1.497,
-        "peak_mb": 119,
+        "seconds_per_page_p50": 1.421,
+        "seconds_per_page_p95": 1.431,
+        "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -26196,8 +26210,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.132,
-        "seconds_per_page_p95": 0.139,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.132,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26273,9 +26287,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.483,
-        "seconds_per_page_p95": 1.485,
-        "peak_mb": 119,
+        "seconds_per_page_p50": 1.441,
+        "seconds_per_page_p95": 1.462,
+        "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -26346,7 +26360,7 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p50": 0.128,
         "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
@@ -26423,8 +26437,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.376,
-        "seconds_per_page_p95": 1.462,
+        "seconds_per_page_p50": 1.37,
+        "seconds_per_page_p95": 1.376,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26497,7 +26511,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.14,
+        "seconds_per_page_p95": 0.131,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26573,8 +26587,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.38,
-        "seconds_per_page_p95": 1.516,
+        "seconds_per_page_p50": 1.366,
+        "seconds_per_page_p95": 1.385,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26647,7 +26661,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.153,
-        "seconds_per_page_p95": 0.158,
+        "seconds_per_page_p95": 0.157,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26723,8 +26737,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.664,
-        "seconds_per_page_p95": 1.704,
+        "seconds_per_page_p50": 1.685,
+        "seconds_per_page_p95": 1.696,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26797,8 +26811,8 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.13,
-        "seconds_per_page_p95": 0.134,
-        "peak_mb": 41,
+        "seconds_per_page_p95": 0.137,
+        "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -26873,8 +26887,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.451,
-        "seconds_per_page_p95": 1.467,
+        "seconds_per_page_p50": 1.443,
+        "seconds_per_page_p95": 1.473,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -26947,7 +26961,7 @@
        },
        "cost": {
         "seconds_per_page_p50": 0.128,
-        "seconds_per_page_p95": 0.148,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 41,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27023,8 +27037,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.43,
-        "seconds_per_page_p95": 1.479,
+        "seconds_per_page_p50": 1.385,
+        "seconds_per_page_p95": 1.417,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27088,8 +27102,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.134,
-        "seconds_per_page_p95": 0.141,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.13,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27157,8 +27171,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.587,
-        "seconds_per_page_p95": 1.613,
+        "seconds_per_page_p50": 1.633,
+        "seconds_per_page_p95": 1.676,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27230,8 +27244,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.148,
-        "seconds_per_page_p95": 0.154,
+        "seconds_per_page_p50": 0.129,
+        "seconds_per_page_p95": 0.133,
         "peak_mb": 42,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27307,8 +27321,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.568,
-        "seconds_per_page_p95": 1.624,
+        "seconds_per_page_p50": 1.522,
+        "seconds_per_page_p95": 1.546,
         "peak_mb": 118,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27380,8 +27394,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.077,
-        "seconds_per_page_p95": 0.08,
+        "seconds_per_page_p50": 0.078,
+        "seconds_per_page_p95": 0.081,
         "peak_mb": 44,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27457,8 +27471,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 1.509,
-        "seconds_per_page_p95": 1.513,
+        "seconds_per_page_p50": 1.494,
+        "seconds_per_page_p95": 1.576,
         "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27467,7 +27481,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "docling-ocr": {
      "versions": [
@@ -27547,8 +27575,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.058,
-        "seconds_per_page_p95": 6.717,
+        "seconds_per_page_p50": 4.529,
+        "seconds_per_page_p95": 5.478,
         "peak_mb": 1460,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27620,8 +27648,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.691,
-        "seconds_per_page_p95": 6.717,
+        "seconds_per_page_p50": 4.354,
+        "seconds_per_page_p95": 4.666,
         "peak_mb": 1441,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27693,9 +27721,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.463,
-        "seconds_per_page_p95": 5.207,
-        "peak_mb": 1427,
+        "seconds_per_page_p50": 4.238,
+        "seconds_per_page_p95": 4.34,
+        "peak_mb": 1423,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -27770,8 +27798,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.252,
-        "seconds_per_page_p95": 6.184,
+        "seconds_per_page_p50": 4.922,
+        "seconds_per_page_p95": 5.925,
         "peak_mb": 1460,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27847,8 +27875,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.058,
-        "seconds_per_page_p95": 5.252,
+        "seconds_per_page_p50": 4.809,
+        "seconds_per_page_p95": 4.838,
         "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
@@ -27920,9 +27948,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.012,
-        "seconds_per_page_p95": 5.046,
-        "peak_mb": 1425,
+        "seconds_per_page_p50": 4.354,
+        "seconds_per_page_p95": 4.443,
+        "peak_mb": 1424,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -27997,8 +28025,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.121,
-        "seconds_per_page_p95": 5.511,
+        "seconds_per_page_p50": 5.007,
+        "seconds_per_page_p95": 5.056,
         "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28070,9 +28098,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.607,
-        "seconds_per_page_p95": 4.973,
-        "peak_mb": 1425,
+        "seconds_per_page_p50": 4.369,
+        "seconds_per_page_p95": 4.385,
+        "peak_mb": 1423,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28147,9 +28175,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.029,
-        "seconds_per_page_p95": 5.139,
-        "peak_mb": 1432,
+        "seconds_per_page_p50": 4.908,
+        "seconds_per_page_p95": 4.962,
+        "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28220,8 +28248,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.691,
-        "seconds_per_page_p95": 4.971,
+        "seconds_per_page_p50": 4.402,
+        "seconds_per_page_p95": 4.458,
         "peak_mb": 1425,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28297,8 +28325,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.068,
-        "seconds_per_page_p95": 5.178,
+        "seconds_per_page_p50": 4.893,
+        "seconds_per_page_p95": 5.098,
         "peak_mb": 1431,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28370,9 +28398,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.236,
-        "seconds_per_page_p95": 4.592,
-        "peak_mb": 1424,
+        "seconds_per_page_p50": 4.306,
+        "seconds_per_page_p95": 4.625,
+        "peak_mb": 1423,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28447,9 +28475,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.294,
-        "seconds_per_page_p95": 5.427,
-        "peak_mb": 1432,
+        "seconds_per_page_p50": 5.093,
+        "seconds_per_page_p95": 5.168,
+        "peak_mb": 1440,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28520,9 +28548,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.116,
-        "seconds_per_page_p95": 4.219,
-        "peak_mb": 1424,
+        "seconds_per_page_p50": 3.939,
+        "seconds_per_page_p95": 3.948,
+        "peak_mb": 1421,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28597,8 +28625,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.877,
-        "seconds_per_page_p95": 5.089,
+        "seconds_per_page_p50": 4.519,
+        "seconds_per_page_p95": 4.909,
         "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28670,8 +28698,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.775,
-        "seconds_per_page_p95": 5.009,
+        "seconds_per_page_p50": 4.362,
+        "seconds_per_page_p95": 4.388,
         "peak_mb": 1425,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28747,9 +28775,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.155,
-        "seconds_per_page_p95": 5.268,
-        "peak_mb": 1432,
+        "seconds_per_page_p50": 4.865,
+        "seconds_per_page_p95": 4.91,
+        "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28820,9 +28848,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.595,
-        "seconds_per_page_p95": 5.227,
-        "peak_mb": 1424,
+        "seconds_per_page_p50": 4.391,
+        "seconds_per_page_p95": 4.438,
+        "peak_mb": 1425,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -28897,8 +28925,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.092,
-        "seconds_per_page_p95": 5.164,
+        "seconds_per_page_p50": 4.887,
+        "seconds_per_page_p95": 4.922,
         "peak_mb": 1431,
         "stopped_by_limit": 0,
         "refused": 0
@@ -28970,8 +28998,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.055,
-        "seconds_per_page_p95": 5.215,
+        "seconds_per_page_p50": 4.017,
+        "seconds_per_page_p95": 5.062,
         "peak_mb": 1441,
         "stopped_by_limit": 0,
         "refused": 0
@@ -29047,9 +29075,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 6.074,
-        "seconds_per_page_p95": 6.099,
-        "peak_mb": 1439,
+        "seconds_per_page_p50": 5.925,
+        "seconds_per_page_p95": 6.053,
+        "peak_mb": 1448,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29120,8 +29148,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.276,
-        "seconds_per_page_p95": 5.038,
+        "seconds_per_page_p50": 3.93,
+        "seconds_per_page_p95": 4.529,
         "peak_mb": 1423,
         "stopped_by_limit": 0,
         "refused": 0
@@ -29197,9 +29225,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.419,
-        "seconds_per_page_p95": 5.564,
-        "peak_mb": 1436,
+        "seconds_per_page_p50": 5.061,
+        "seconds_per_page_p95": 5.072,
+        "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29270,8 +29298,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.837,
-        "seconds_per_page_p95": 4.863,
+        "seconds_per_page_p50": 4.313,
+        "seconds_per_page_p95": 4.359,
         "peak_mb": 1423,
         "stopped_by_limit": 0,
         "refused": 0
@@ -29347,9 +29375,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.3,
-        "seconds_per_page_p95": 5.648,
-        "peak_mb": 1439,
+        "seconds_per_page_p50": 4.999,
+        "seconds_per_page_p95": 5.019,
+        "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29412,9 +29440,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.359,
-        "seconds_per_page_p95": 8.116,
-        "peak_mb": 1425,
+        "seconds_per_page_p50": 3.918,
+        "seconds_per_page_p95": 3.945,
+        "peak_mb": 1422,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29481,9 +29509,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.773,
-        "seconds_per_page_p95": 6.184,
-        "peak_mb": 1432,
+        "seconds_per_page_p50": 4.614,
+        "seconds_per_page_p95": 4.622,
+        "peak_mb": 1430,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29554,9 +29582,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.362,
-        "seconds_per_page_p95": 6.717,
-        "peak_mb": 1426,
+        "seconds_per_page_p50": 3.973,
+        "seconds_per_page_p95": 4.666,
+        "peak_mb": 1424,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29631,9 +29659,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.95,
-        "seconds_per_page_p95": 6.743,
-        "peak_mb": 1434,
+        "seconds_per_page_p50": 5.367,
+        "seconds_per_page_p95": 5.478,
+        "peak_mb": 1433,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29704,8 +29732,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 2.234,
-        "seconds_per_page_p95": 2.331,
+        "seconds_per_page_p50": 2.099,
+        "seconds_per_page_p95": 2.112,
         "peak_mb": 1434,
         "stopped_by_limit": 0,
         "refused": 0
@@ -29781,8 +29809,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 2.912,
-        "seconds_per_page_p95": 3.023,
+        "seconds_per_page_p50": 2.764,
+        "seconds_per_page_p95": 2.838,
         "peak_mb": 1460,
         "stopped_by_limit": 0,
         "refused": 0
@@ -29799,9 +29827,8 @@
        "read": "6,933"
       }
      ],
-     "other_load": true,
      "run": {
-      "commit": "e0d8593e211c7f235046dd6e3b37b81e831d4633",
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
       "host": {
        "system": "Darwin",
        "machine": "arm64",
@@ -29916,9 +29943,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.129,
-        "seconds_per_page_p95": 0.157,
-        "peak_mb": 41,
+        "seconds_per_page_p50": 0.119,
+        "seconds_per_page_p95": 0.152,
+        "peak_mb": 55,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -29926,7 +29953,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "ocr": {
      "versions": [
@@ -30022,9 +30063,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.138,
-        "seconds_per_page_p95": 1.4,
-        "peak_mb": 120,
+        "seconds_per_page_p50": 0.131,
+        "seconds_per_page_p95": 1.359,
+        "peak_mb": 119,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30032,7 +30073,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "docling-ocr": {
      "versions": [
@@ -30124,8 +30179,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 4.651,
-        "seconds_per_page_p95": 5.022,
+        "seconds_per_page_p50": 4.474,
+        "seconds_per_page_p95": 4.682,
         "peak_mb": 1489,
         "stopped_by_limit": 0,
         "refused": 0
@@ -30134,9 +30189,8 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true,
      "run": {
-      "commit": "e0d8593e211c7f235046dd6e3b37b81e831d4633",
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
       "host": {
        "system": "Darwin",
        "machine": "arm64",
@@ -30227,9 +30281,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.367,
-        "seconds_per_page_p95": 3.503,
-        "peak_mb": 223,
+        "seconds_per_page_p50": 0.341,
+        "seconds_per_page_p95": 3.358,
+        "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30292,9 +30346,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.367,
-        "seconds_per_page_p95": 3.503,
-        "peak_mb": 223,
+        "seconds_per_page_p50": 0.341,
+        "seconds_per_page_p95": 3.358,
+        "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30357,8 +30411,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.241,
-        "seconds_per_page_p95": 0.93,
+        "seconds_per_page_p50": 0.237,
+        "seconds_per_page_p95": 0.929,
         "peak_mb": 111,
         "stopped_by_limit": 0,
         "refused": 0
@@ -30367,7 +30421,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "ocr": {
      "versions": [
@@ -30435,8 +30503,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.369,
-        "seconds_per_page_p95": 3.482,
+        "seconds_per_page_p50": 0.342,
+        "seconds_per_page_p95": 3.306,
         "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
@@ -30500,8 +30568,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.369,
-        "seconds_per_page_p95": 3.482,
+        "seconds_per_page_p50": 0.342,
+        "seconds_per_page_p95": 3.306,
         "peak_mb": 221,
         "stopped_by_limit": 0,
         "refused": 0
@@ -30565,8 +30633,8 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 0.262,
-        "seconds_per_page_p95": 0.977,
+        "seconds_per_page_p50": 0.239,
+        "seconds_per_page_p95": 0.92,
         "peak_mb": 111,
         "stopped_by_limit": 0,
         "refused": 0
@@ -30575,7 +30643,21 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true
+     "run": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      }
+     }
     },
     "docling-ocr": {
      "versions": [
@@ -30647,9 +30729,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 7.085,
-        "seconds_per_page_p95": 8.051,
-        "peak_mb": 1595,
+        "seconds_per_page_p50": 6.458,
+        "seconds_per_page_p95": 6.626,
+        "peak_mb": 1733,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30716,9 +30798,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 7.429,
-        "seconds_per_page_p95": 8.051,
-        "peak_mb": 1565,
+        "seconds_per_page_p50": 6.458,
+        "seconds_per_page_p95": 6.626,
+        "peak_mb": 1569,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30785,9 +30867,9 @@
         }
        },
        "cost": {
-        "seconds_per_page_p50": 5.798,
-        "seconds_per_page_p95": 7.119,
-        "peak_mb": 1595,
+        "seconds_per_page_p50": 5.316,
+        "seconds_per_page_p95": 6.487,
+        "peak_mb": 1733,
         "stopped_by_limit": 0,
         "refused": 0
        }
@@ -30795,9 +30877,8 @@
      },
      "refusals": [],
      "wrong": [],
-     "other_load": true,
      "run": {
-      "commit": "e0d8593e211c7f235046dd6e3b37b81e831d4633",
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
       "host": {
        "system": "Darwin",
        "machine": "arm64",

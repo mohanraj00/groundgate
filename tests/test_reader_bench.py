@@ -435,10 +435,16 @@ def test_a_joined_reader_keeps_its_run_and_needs_the_same_files() -> None:
     results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
     smoke = results["sets"]["smoke"]
     new = {**results, "commit": "b" * 40, "sets": {"smoke": {**smoke, "readers": {}}}}
-    new["sets"]["smoke"]["readers"]["other"] = dict(smoke["readers"]["pdf"])
+    own = {k: v for k, v in smoke["readers"]["pdf"].items() if k != "run"}
+    new["sets"]["smoke"]["readers"]["other"] = own
     bench.join(results, new)
     assert smoke["readers"]["other"]["run"] == {"commit": "b" * 40, "host": results["host"]}
     assert f"The run of `other`: Commit `{'b' * 40}`" in report.render_readers(results)
+    # a reader with another run for another set gets the names of its sets
+    faults = results["sets"]["faults"]["readers"]
+    faults["other"] = faults["pdf"]
+    text = report.render_readers(results)
+    assert f"The run of `other` (`smoke`): Commit `{'b' * 40}`" in text
     new["sets"]["smoke"]["files_sha256"] = "sha256:0"
     with pytest.raises(SystemExit, match="the set is not the same"):
         bench.join(results, new)
