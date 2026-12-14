@@ -983,7 +983,7 @@ def negative_amount(text: str, tok: Token, unit: str | None, forms: list[str]) -
     if 0 < form < end and text[form - 1] in "-\u2212" and not _word_at(text, form - 2):
         return True
     i = _back(text, form, "\t\n")
-    if i == 0 or text[i - 1] != "(" or "\t" in text[i : tok.start] or "\n" in text[i : tok.start]:
+    if i == 0 or text[i - 1] != "(":
         return False
     i = _back(text, i - 1, "\t\n")
     i = _back(text, _longest_form(text, i, i, unit, forms), "\t\n")
@@ -991,6 +991,8 @@ def negative_amount(text: str, tok: Token, unit: str | None, forms: list[str]) -
     if j == len(text) or text[j] != ")":
         return False
     j = _on(text, _form_end(text, _on(text, j + 1), unit, forms))
+    if "\t" in text[i:j] or "\n" in text[i:j]:
+        return False  # a scale word or a currency name can match across a tab or a line break
     left = text[i - 1] if i else "\n"
     right = text[j] if j < len(text) else "\n"
     return left in "\t\n" and right in "\t\n" and "\t" in (left, right)

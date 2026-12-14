@@ -1609,6 +1609,9 @@ def _amount(
         ("Due\t($95) paid", False),
         ("Due\t($95", False),
         ("Due\t(\t$95)", False),
+        ("Due\t($95\tmillion)", False),  # the brackets are in two slots
+        ("Due\t($95\nmillion)", False),
+        ("Due\t(95 US\tdollars)", False),
         ("a\tb\n($95)\nc", False),
     ],
 )
