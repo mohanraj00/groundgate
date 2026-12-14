@@ -264,7 +264,8 @@ If a PDF comes from a source that you do not control, do one of these:
 - The gate does not see a doubt on a scale word or a currency that no item cites, such as "million"
   beside a cited "$5". Cite that word in the value item (#911).
 - The gate does not read a minus sign before the currency sign. For `-$95`, it admits 95 and sends
-  -95 to review (#912). Use a review for each value that can be negative in that form.
+  -95 to review (#912). Use a review for each value that can be negative in that form. From 1.3.0,
+  the policy member `"extra_checks": ["signed_currency"]` sends 95 to review too.
 
 ## See also
 

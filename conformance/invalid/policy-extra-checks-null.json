@@ -1,0 +1,20 @@
+{
+ "name": "policy-extra-checks-null",
+ "description": "policy.extra_checks is null (SPEC §2.4, #912).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": null
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

@@ -747,6 +747,10 @@ class Sources:
         }
 
 
+# The extra checks that a policy can name (SPEC §2.4, #912), in code point order.
+EXTRA_CHECKS = ("signed_currency",)
+
+
 @dataclass(frozen=True)
 class Policy:
     min_confidence: float | None = None
@@ -756,6 +760,7 @@ class Policy:
     sources: Sources = Sources()
     min_read_confidence: float = 1  # last, so the order of the other members stays (#535)
     proposers: dict[str, str] = field(default_factory=dict, hash=False)  # SPEC §2.4, #509
+    extra_checks: tuple[str, ...] = ()  # names of EXTRA_CHECKS, sorted (SPEC §2.4, #912)
 
     @classmethod
     def from_dict(cls, d: object) -> Policy:
@@ -769,6 +774,7 @@ class Policy:
             "judge",
             "sources",
             "proposers",
+            "extra_checks",
         }
         if unknown:
             raise PacketError(f"policy has unknown keys {sorted(unknown)}")
@@ -797,6 +803,15 @@ class Policy:
             raise PacketError(
                 "policy proposers must map each non-blank proposer id to admit or corroborate"
             )
+        extra = d.get("extra_checks", [])
+        if (
+            not isinstance(extra, (list, tuple))
+            or not all(isinstance(x, str) and x in EXTRA_CHECKS for x in extra)
+            or len(set(extra)) != len(extra)
+        ):
+            raise PacketError(
+                f"policy extra_checks must be a list of different names of {list(EXTRA_CHECKS)}"
+            )
         return cls(
             min_confidence=mc,
             min_read_confidence=mr,
@@ -805,6 +820,7 @@ class Policy:
             judge=jp,
             sources=sources,
             proposers=dict(proposers),
+            extra_checks=tuple(sorted(extra)),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -816,6 +832,8 @@ class Policy:
             "judge": None if self.judge is None else self.judge.to_dict(),
             "sources": self.sources.to_dict(),
             "proposers": dict(self.proposers),
+            # absent without a name, so the digest of each earlier policy stays (SPEC §2.4)
+            **({"extra_checks": sorted(self.extra_checks)} if self.extra_checks else {}),
         }
 
 
@@ -1029,6 +1047,9 @@ class Receipt:
     set_positions: tuple[tuple[str, int], ...] = ()  # (reference id, set) (SPEC §4.13)
     records: tuple[RecordLine, ...] | None = None  # None when the schema has no record field
     checks: tuple[CheckResult, ...] | None = None  # None when the schema has no checks
+    # (name, count) of each extra check that the policy does not name and that would send admitted
+    # values to review (#912). It is not a member of the receipt, so body() leaves it out.
+    unset_checks: tuple[tuple[str, int], ...] = field(default=(), compare=False)
 
     def body(self) -> dict[str, Any]:
         counts = {"admitted": 0, "needs_verification": 0, "rejected": 0}

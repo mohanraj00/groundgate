@@ -1,0 +1,23 @@
+{
+ "name": "policy-extra-checks-unknown",
+ "description": "policy.extra_checks holds an unknown name (SPEC §2.4, #912).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency",
+   "other_check"
+  ]
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

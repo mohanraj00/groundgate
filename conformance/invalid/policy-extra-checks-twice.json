@@ -1,0 +1,23 @@
+{
+ "name": "policy-extra-checks-twice",
+ "description": "policy.extra_checks holds a name two times (SPEC §2.4, #912).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency",
+   "signed_currency"
+  ]
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "name": "policy-extra-checks-not-a-list",
+ "description": "policy.extra_checks is not a list (SPEC §2.4, #912).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": "signed_currency"
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

@@ -5,6 +5,12 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- **The gate can send a dropped sign to review for `-$95` and for a cell with only `($95)`.** Set
+  `"extra_checks": ["signed_currency"]` in the policy. The check gives `SIGN_DROPPED` to a positive
+  amount at such a number. Without the check, the gate admits that amount, as in each 1.x release,
+  and each receipt stays the same. Spec 2.0 will make it the default. `groundgate admit` writes one
+  line to stderr when the check is not set and would send admitted values to review, and
+  `Receipt.unset_checks` gives the same count in Python. It is not in the receipt JSON (#912).
 - The XML reader marks the raised and lowered signs of the US Government Publishing Office: `SU`,
   and `E` with `T="51"` or `T="52"`. Before, a note sign became a digit of the number before it, so
   `950<SU>1</SU>` read `9501`, and the gate admitted 9501. It now reads `950^1`. The text of such a

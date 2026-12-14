@@ -1,0 +1,90 @@
+{
+ "name": "194-signed-currency-other-marks",
+ "description": "With the extra check signed_currency, a dash with a space after it and a range are no sign. A minus between the currency and the number keeps the decisions of spec 1.0 (SPEC §3.3, #912).",
+ "document": "To pay:\n- $95 as a deposit\nThe price is $85-$75 for each set.\nBalance $-65 in May.\n",
+ "schema": {
+  "fields": {
+   "amount": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "m1",
+   "field": "amount",
+   "value": "95",
+   "unit": "USD",
+   "evidence": {
+    "start": 10,
+    "end": 13,
+    "text": "$95"
+   }
+  },
+  {
+   "id": "m2",
+   "field": "amount",
+   "value": "75",
+   "unit": "USD",
+   "evidence": {
+    "start": 44,
+    "end": 47,
+    "text": "$75"
+   }
+  },
+  {
+   "id": "m3",
+   "field": "amount",
+   "value": "65",
+   "unit": "USD",
+   "evidence": {
+    "start": 70,
+    "end": 74,
+    "text": "$-65"
+   }
+  },
+  {
+   "id": "m4",
+   "field": "amount",
+   "value": "-65",
+   "unit": "USD",
+   "evidence": {
+    "start": 70,
+    "end": 74,
+    "text": "$-65"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "QUALIFIED_VALUE"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}
