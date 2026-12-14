@@ -13,7 +13,8 @@ The value of each of the four files is admitted.
 
 OCR needs the `tesseract` program. So for the scanned page, the script uses a recorded OCR
 reading: the text and the confidence of each word, as `groundgate read --ocr --document` gives
-them. The word `$500` has the confidence 0.41. With the policy `{"min_read_confidence": 0.9}`,
+them. The word `$500` has the confidence 0.41. With the policy
+`{"min_read_confidence": 0.9, "extra_checks": ["doubt_beside_value"]}`,
 the value gets `READ_DOUBT`, and a person checks it against the scan.
 
 The PDF reader needs `pdfminer.six`. `uv sync` installs it in the checkout. In your own

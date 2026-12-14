@@ -398,6 +398,11 @@ def _sign_class(signs: str) -> str:
 
 def qualifiers(text: str, tok: Token) -> set[str]:
     """Comparators that apply to the value at ``tok`` (SPEC §4.2)."""
+    return {c for c, _, _ in qualifier_spans(text, tok)}
+
+
+def qualifier_spans(text: str, tok: Token) -> set[tuple[str, int, int]]:
+    """The comparators of ``qualifiers``, each with the span of a text that gives it."""
     voc = _VOCAB.get()
     s0, s1 = sentence(text, tok.start, qualifiers=True)
     nearby, starts, ends = _window_tokens(text, s0, s1)
@@ -407,33 +412,35 @@ def qualifiers(text: str, tok: Token) -> set[str]:
     next_start = min([s1, tok.end + _WINDOW] + ([starts[j]] if j < len(starts) else []))
     before, after = text[prev_end : tok.start], text[tok.end : next_start]
     found = _before_qualifiers(text, s0, prev_end, tok.start)
-    found |= {c for c, rx in voc._AFTER_RE.items() if rx.search(after)}
+    for c, rx in voc._AFTER_RE.items():
+        if m := rx.search(after):
+            found.add((c, tok.end + m.start(), tok.end + m.end()))
     rest = _strip_unit_suffix(text[tok.end : s1])
     # the tokens end in order, so only the last one before the value can end at prev_end
     prev = [nearby[i - 1]] if i and ends[i - 1] >= prev_end else []
-    between_before = bool(voc._BETWEEN_END.search(before.rstrip()))
-    if (
-        (voc._RANGE_NEXT.match(rest) and not _NEXT_CELL_SIGN.match(rest))
-        or (between_before and voc._AND_NEXT.match(rest))
-        or (voc._AND_NEXT.match(rest) and _between_words_before(text, tok.start))
-        or (
-            prev
-            and voc._RANGE_PREV.fullmatch(before)
-            and not voc._CHANGE_FROM.search(text[s0 : prev[-1].start])
-        )
-        or (
-            prev
-            and voc._AND_PREV.fullmatch(before)
-            and (
-                voc._BETWEEN_END.search(
-                    text[max(s0, prev[-1].start - 20) : prev[-1].start].rstrip()
-                )
-                or _between_words_before(text, prev[-1].start)
-            )
-        )
+    at = s1 - len(rest)
+    spans: list[tuple[int, int]] = []
+    if (m := voc._RANGE_NEXT.match(rest)) and not _NEXT_CELL_SIGN.match(rest):
+        spans = [(at, at + m.end())]
+    elif (m := voc._AND_NEXT.match(rest)) and (word := _between(text, prev_end, tok.start)):
+        spans = [word, (at, at + m.end())]
+    elif prev and (
+        voc._RANGE_PREV.fullmatch(before) and not voc._CHANGE_FROM.search(text[s0 : prev[-1].start])
     ):
-        found.add("range")
-    return found
+        spans = [(prev_end, tok.start)]
+    elif prev and voc._AND_PREV.fullmatch(before):
+        word = _between(text, max(s0, prev[-1].start - 20), prev[-1].start)
+        spans = [word, (prev_end, tok.start)] if word else []
+    return found | {("range", a, b) for a, b in spans}
+
+
+def _between(text: str, start: int, end: int) -> tuple[int, int] | None:
+    """The span of the `between` that applies to the number at ``end``: the one that ends
+    text[start:end], else the one of ``_between_words_before``."""
+    m = _VOCAB.get()._BETWEEN_END.search(text[start:end].rstrip())
+    if m is not None:
+        return start + m.start(), start + m.end()
+    return _between_words_before(text, end)
 
 
 def _window_tokens(text: str, s0: int, s1: int) -> tuple[list[Token], list[int], list[int]]:
@@ -451,8 +458,8 @@ def _window_tokens(text: str, s0: int, s1: int) -> tuple[list[Token], list[int],
     return held[1], held[2], held[3]
 
 
-def _between_words_before(text: str, start: int) -> bool:
-    """Whether a `between` of the sentence stands before the number at ``start`` with only
+def _between_words_before(text: str, start: int) -> tuple[int, int] | None:
+    """The span of a `between` of the sentence that stands before the number at ``start`` with only
     whitespace and at most six words between them (SPEC §4.2). A word is a run of letters and
     combining marks that starts with a letter. Each `between` is tried."""
     voc = _VOCAB.get()
@@ -460,8 +467,8 @@ def _between_words_before(text: str, start: int) -> bool:
     for m in voc._BETWEEN.finditer(text, s0, start):
         words = text[m.end() - 1 : start].split()
         if len(words) <= 6 and text[start - 1].isspace() and all(map(_word, words)):
-            return True
-    return False
+            return m.span()
+    return None
 
 
 def _word(w: str) -> bool:
@@ -470,9 +477,9 @@ def _word(w: str) -> bool:
     )
 
 
-def _before_qualifiers(text: str, s0: int, start: int, end: int) -> set[str]:
-    """Comparators of the qualifiers in text[start:end]: the longest of overlapping matches,
-    inverted by a negation directly before it in the same sentence."""
+def _before_qualifiers(text: str, s0: int, start: int, end: int) -> set[tuple[str, int, int]]:
+    """Comparators of the qualifiers in text[start:end], each with its span: the longest of
+    overlapping matches, inverted by a negation directly before it in the same sentence."""
     voc = _VOCAB.get()
     window = text[start:end]
     hits = [
@@ -482,9 +489,10 @@ def _before_qualifiers(text: str, s0: int, start: int, end: int) -> set[str]:
     for a, b, c in hits:
         if any(a2 <= a and b <= b2 and (a2, b2) != (a, b) for a2, b2, _ in hits):
             continue  # "more than" inside "no more than"
-        if c in _INVERT and voc._NEGATION_END.search(text[s0 : start + a]):
-            c = _INVERT[c]
-        found.add(c)
+        first = start + a
+        if c in _INVERT and (no := voc._NEGATION_END.search(text[s0:first])):
+            c, first = _INVERT[c], s0 + no.start()
+        found.add((c, first, start + b))
     return found
 
 
@@ -509,14 +517,26 @@ def _currency_form(form: str) -> str:
 def token_scale(text: str, tok: Token) -> int | None:
     """The power of ten of the token's scale (SPEC §4.1): a scale word after it, or a scale
     suffix directly after it when a currency sign stands directly before it. Else None."""
+    found = _token_scale(text, tok)
+    return None if found is None else found[0]
+
+
+def scale_span(text: str, tok: Token) -> tuple[int, int] | None:
+    """The span of the scale word or the scale suffix of ``token_scale``, or None."""
+    found = _token_scale(text, tok)
+    return None if found is None else found[1]
+
+
+def _token_scale(text: str, tok: Token) -> tuple[int, tuple[int, int]] | None:
     voc = _VOCAB.get()
     m = voc._SCALE.match(text[tok.end : tok.end + 12])
     if m is not None:
-        return voc._SCALE_EXP[_listed(voc._SCALE_EXP, m.group(1))]
+        span = (tok.end + m.start(1), tok.end + m.end(1))
+        return voc._SCALE_EXP[_listed(voc._SCALE_EXP, m.group(1))], span
     if tok.start > 0 and text[tok.start - 1] in voc._CONTINUES:
         s = voc._SCALE_SUFFIX.match(text, tok.end)
         if s is not None:
-            return voc._SUFFIX_EXP[s.group(1).lower()]
+            return voc._SUFFIX_EXP[s.group(1).lower()], s.span(1)
     return None
 
 
@@ -604,19 +624,32 @@ def unit_at(
 ) -> bool:
     """Whether a unit surface form is at ``tok`` (SPEC §4.3). ``table`` holds the suffixes of
     every unit in the table; the first of them after the number decides."""
-    voc = _VOCAB.get()
     if not prefixes and not suffixes:
         return True
+    return unit_span(text, tok, prefixes, suffixes, window, table) is not None
+
+
+def unit_span(
+    text: str,
+    tok: Token,
+    prefixes: list[str],
+    suffixes: list[str],
+    window: int,
+    table: frozenset[str] = frozenset(),
+) -> tuple[int, int] | None:
+    """The span of the surface form of ``unit_at``: the longest prefix, else the suffix."""
     head = text[: tok.start].rstrip()
-    if any(_prefix_at(head, p) for p in prefixes):
-        return True
+    size = max((len(p) for p in prefixes if _prefix_at(head, p)), default=0)
+    if size:
+        return len(head) - size, len(head)
     if not suffixes:
-        return False
+        return None
     first = _first_suffix(text, tok, table | set(suffixes), window)
     if first is None or first[2] not in suffixes:
-        return False  # "10 mcg (maximum 500 mg)": mcg comes first, so mg is not at 10
-    # "10 mg/kg", "250 mg/5 mL": a per-unit is not the unit
-    return not voc._PER_UNIT.match(text, tok.end + first[1])
+        return None  # "10 mcg (maximum 500 mg)": mcg comes first, so mg is not at 10
+    if _VOCAB.get()._PER_UNIT.match(text, tok.end + first[1]):
+        return None  # "10 mg/kg", "250 mg/5 mL": a per-unit is not the unit
+    return tok.end + first[0], tok.end + first[1]
 
 
 def units_next(
@@ -741,26 +774,36 @@ def _separate_header(text: str, mentions: list[tuple[int, int, str]], start: int
     return False
 
 
-def _own_keys(text: str, mentions: list[tuple[int, int, str]], pos: int) -> set[str] | None:
-    """The keys that the value's own text names: in a table sentence those of its line (maybe
-    none), else those of its sentence, or None when the sentence names no key (SPEC §4.5)."""
+def _own_keys(
+    text: str, mentions: list[tuple[int, int, str]], pos: int
+) -> list[tuple[int, int, str]] | None:
+    """The mentions of the keys that the value's own text names: in a table sentence those of its
+    line (maybe none), else those of its sentence, or None when the sentence names no key (SPEC
+    §4.5)."""
     s0, s1 = sentence(text, pos)
-    inside = {k for a, b, k in mentions if s0 <= a and b <= s1}
-    if (len(inside) >= _TABLE_KEYS and text.count("\n", s0, s1) >= _TABLE_BREAKS) or (
-        inside and _separate_header(text, mentions, s0, pos)
-    ):
+    inside = [m for m in mentions if s0 <= m[0] and m[1] <= s1]
+    if (
+        len({k for _, _, k in inside}) >= _TABLE_KEYS and text.count("\n", s0, s1) >= _TABLE_BREAKS
+    ) or (inside and _separate_header(text, mentions, s0, pos)):
         # a table sentence: only the value's own line decides
         nl = text.rfind("\n", s0, pos)
         l0 = nl + 1 if nl >= 0 else s0
         l1 = text.find("\n", pos, s1)
         l1 = s1 if l1 < 0 else l1
-        return {k for a, b, k in mentions if l0 <= a and b <= l1}
+        return [m for m in mentions if l0 <= m[0] and m[1] <= l1]
     return inside or None
 
 
 def keys_at(text: str, mentions: list[tuple[int, int, str]], pos: int) -> set[str]:
-    """The keys a value at ``pos`` belongs to: those its sentence mentions, or in a table
-    sentence those its line mentions, else the nearest mention before it, unless a label line
+    """The keys a value at ``pos`` belongs to (SPEC §4.5)."""
+    return {k for _, _, k in key_spans(text, mentions, pos)}
+
+
+def key_spans(
+    text: str, mentions: list[tuple[int, int, str]], pos: int
+) -> list[tuple[int, int, str]]:
+    """The mentions that put their keys at a value at ``pos``: those in its sentence, or in a
+    table sentence those on its line, else the nearest mention before it, unless a label line
     stands between them and the value is not in a one-column table under it (SPEC §4.5)."""
     s0, _ = sentence(text, pos)
     named = _own_keys(text, mentions, pos)
@@ -768,14 +811,14 @@ def keys_at(text: str, mentions: list[tuple[int, int, str]], pos: int) -> set[st
         return named
     before = [(b, k) for _, b, k in mentions if b <= pos]
     if not before:
-        return set()
+        return []
     end, key = max(before)
     at = next(a for a, b, k in mentions if b == end and k == key)
     if key_break(text, end, pos) or _header_key(text, mentions, at):
-        return set()
+        return []
     if _label_line_in(text, end, s0) and not _one_column(text, end, pos):
-        return set()
-    return {key}
+        return []
+    return [(at, end, key)]
 
 
 def _mixed_header_blocks(text: str, mentions: list[tuple[int, int, str]]) -> set[int]:
@@ -1590,9 +1633,13 @@ class UnitPlaces:
 
     def __call__(self, start: int, end: int) -> bool:
         """Whether the item at text[start:end] holds a form of the unit at a unit place."""
+        return next(self.forms(start, end), None) is not None
+
+    def forms(self, start: int, end: int) -> Iterator[tuple[int, int]]:
+        """The spans of the forms of the unit in text[start:end] that are at a unit place."""
         forms = [(a, b, True) for a, b in _form_spans(self.text, start, end, self.prefixes)]
         forms += [(a, b, False) for a, b in _form_spans(self.text, start, end, self.suffixes)]
-        return any(self._at(a, b, prefix) for a, b, prefix in forms)
+        return ((a, b) for a, b, prefix in forms if self._at(a, b, prefix))
 
     def _at(self, start: int, end: int, prefix: bool) -> bool:
         """Whether the form at text[start:end] is at a unit place: the place of the form, not of

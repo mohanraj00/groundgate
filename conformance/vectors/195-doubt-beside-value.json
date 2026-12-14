@@ -1,0 +1,427 @@
+{
+ "name": "195-doubt-beside-value",
+ "description": "With the extra check doubt_beside_value, a doubt span also flags READ_DOUBT when it shares a byte with a text that the gate read for the value and that no item cites: the scale word or the scale suffix, the brackets of a negative value, the unit form, the qualifier of the field's comparator with its negation, the range, the key mention, and the form at a unit place. A doubt on another word flags nothing (SPEC §3.3, #911).",
+ "document": "The grant is $5 million.\n\nThe loan is $6M.\n\nThe fee is 7 USD.\n\nThe deposit is $8.\n\nThe net result is ($9).\n\nThe cap is up to $10.\n\nThe floor is not less than $11.\n\nThe total is now $12.\n\nThe dose is 13 mg.\n\nThe rate is 14%.\n\nIn 2025 the balance was $15.\n\nThe share is between $16 and $26.\n\nThe refund is $17.\n\nAmounts in USD\nItem\tAmount\nParts\t18\nLabor\t19\n",
+ "schema": {
+  "fields": {
+   "grant": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "loan": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "fee": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "deposit": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "net": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "total": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "refund": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "cap": {
+    "type": "number",
+    "unit": "USD",
+    "comparator": "le"
+   },
+   "floor": {
+    "type": "number",
+    "unit": "USD",
+    "comparator": "ge"
+   },
+   "share": {
+    "type": "number",
+    "unit": "USD",
+    "comparator": "range"
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg"
+   },
+   "rate": {
+    "type": "number",
+    "unit": "%"
+   },
+   "balance": {
+    "type": "number",
+    "unit": "USD",
+    "keys": [
+     "2025",
+     "2024"
+    ]
+   },
+   "parts": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Parts"
+    ]
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "doubt_beside_value"
+  ]
+ },
+ "doubt": [
+  {
+   "confidence": 0.4,
+   "start": 16,
+   "end": 23
+  },
+  {
+   "confidence": 0.4,
+   "start": 40,
+   "end": 41
+  },
+  {
+   "confidence": 0.4,
+   "start": 57,
+   "end": 60
+  },
+  {
+   "confidence": 0.4,
+   "start": 78,
+   "end": 79
+  },
+  {
+   "confidence": 0.4,
+   "start": 104,
+   "end": 105
+  },
+  {
+   "confidence": 0.4,
+   "start": 119,
+   "end": 121
+  },
+  {
+   "confidence": 0.4,
+   "start": 144,
+   "end": 147
+  },
+  {
+   "confidence": 0.4,
+   "start": 177,
+   "end": 180
+  },
+  {
+   "confidence": 0.4,
+   "start": 202,
+   "end": 204
+  },
+  {
+   "confidence": 0.4,
+   "start": 221,
+   "end": 222
+  },
+  {
+   "confidence": 0.4,
+   "start": 228,
+   "end": 232
+  },
+  {
+   "confidence": 0.4,
+   "start": 268,
+   "end": 275
+  },
+  {
+   "confidence": 0.4,
+   "start": 294,
+   "end": 300
+  },
+  {
+   "confidence": 0.4,
+   "start": 321,
+   "end": 324
+  }
+ ],
+ "candidates": [
+  {
+   "id": "b1",
+   "field": "grant",
+   "value": "5000000",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 13,
+     "end": 15,
+     "text": "$5"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "field": "loan",
+   "value": "6000000",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 38,
+     "end": 40,
+     "text": "$6"
+    }
+   ]
+  },
+  {
+   "id": "b3",
+   "field": "fee",
+   "value": "7",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 55,
+     "end": 56,
+     "text": "7"
+    }
+   ]
+  },
+  {
+   "id": "b4",
+   "field": "deposit",
+   "value": "8",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 79,
+     "end": 80,
+     "text": "8"
+    }
+   ]
+  },
+  {
+   "id": "b5",
+   "field": "net",
+   "value": "-9",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 102,
+     "end": 104,
+     "text": "$9"
+    }
+   ]
+  },
+  {
+   "id": "b6",
+   "field": "cap",
+   "value": "10",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 125,
+     "end": 128,
+     "text": "$10"
+    }
+   ]
+  },
+  {
+   "id": "b7",
+   "field": "floor",
+   "value": "11",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 158,
+     "end": 161,
+     "text": "$11"
+    }
+   ]
+  },
+  {
+   "id": "b8",
+   "field": "total",
+   "value": "12",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 181,
+     "end": 184,
+     "text": "$12"
+    }
+   ]
+  },
+  {
+   "id": "b9",
+   "field": "dose",
+   "value": "13",
+   "unit": "mg",
+   "evidence": [
+    {
+     "start": 199,
+     "end": 201,
+     "text": "13"
+    }
+   ]
+  },
+  {
+   "id": "b10",
+   "field": "rate",
+   "value": "14",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 219,
+     "end": 221,
+     "text": "14"
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "field": "balance",
+   "value": "15",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 249,
+     "end": 252,
+     "text": "$15"
+    }
+   ],
+   "key": "2025"
+  },
+  {
+   "id": "b12",
+   "field": "share",
+   "value": "16",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 276,
+     "end": 279,
+     "text": "$16"
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "field": "refund",
+   "value": "17",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 304,
+     "end": 307,
+     "text": "$17"
+    }
+   ]
+  },
+  {
+   "id": "b14",
+   "field": "parts",
+   "value": "18",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 343,
+     "end": 345,
+     "text": "18"
+    },
+    {
+     "role": "field",
+     "text": "Parts"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT",
+     "VALUE_DERIVED"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

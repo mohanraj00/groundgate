@@ -1,0 +1,102 @@
+{
+ "name": "197-doubt-beside-value-limit",
+ "description": "The extra check doubt_beside_value counts the same doubt spans as READ_DOUBT: only those with a confidence below policy.min_read_confidence. Both extra checks can be set (SPEC §3.3, #911, #912).",
+ "document": "The fee is 7 USD.\n\nThe grant is $5 million.\n\nThe tax is -$3.\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "grant": {
+    "type": "number",
+    "unit": "USD"
+   },
+   "tax": {
+    "type": "number",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "signed_currency",
+   "doubt_beside_value"
+  ],
+  "min_read_confidence": 0.8
+ },
+ "doubt": [
+  {
+   "confidence": 0.9,
+   "start": 13,
+   "end": 16
+  },
+  {
+   "confidence": 0.7,
+   "start": 35,
+   "end": 42
+  }
+ ],
+ "candidates": [
+  {
+   "id": "l1",
+   "field": "fee",
+   "value": "7",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 11,
+     "end": 12,
+     "text": "7"
+    }
+   ]
+  },
+  {
+   "id": "l2",
+   "field": "grant",
+   "value": "5000000",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 32,
+     "end": 34,
+     "text": "$5"
+    }
+   ]
+  },
+  {
+   "id": "l3",
+   "field": "tax",
+   "value": "3",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 57,
+     "end": 59,
+     "text": "$3"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SIGN_DROPPED"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

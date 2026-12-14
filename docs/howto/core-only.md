@@ -55,6 +55,9 @@ candidates = [  # what your model returned
 ]
 ```
 
+If an amount can be negative, add the policy `{"extra_checks": ["signed_currency"]}` (1.3.0). Then
+a positive value at `-$95` goes to review. Without it, the gate admits 95 there.
+
 If your reader gives a confidence for each word, as OCR does, give `admit` the doubt list too.
 It is the list of spans that the reader read with a low confidence, in UTF-8 byte offsets, in
 text order (SPEC §2.1). groundgate cannot make this list from the text: only your reader knows

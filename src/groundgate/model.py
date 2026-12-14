@@ -748,7 +748,7 @@ class Sources:
 
 
 # The extra checks that a policy can name (SPEC §2.4, #912), in code point order.
-EXTRA_CHECKS = ("signed_currency",)
+EXTRA_CHECKS = ("doubt_beside_value", "signed_currency")
 
 
 @dataclass(frozen=True)
