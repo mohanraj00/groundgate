@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Mohan Raj
     alias: mohanraj00
-version: 1.1.0
-date-released: 2026-12-02
+version: 1.2.0
+date-released: 2026-12-14
 license: Apache-2.0
 repository-code: https://github.com/mohanraj00/groundgate
 abstract: >-

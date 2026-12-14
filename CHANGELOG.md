@@ -5,6 +5,27 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+## 1.2.0 (2026-12-14)
+
+Spec 1.0 stays. Release 1.2.0 only adds optional inputs and outputs that 1.1.0 refuses or does not
+give, so the receipt of each packet that 1.1.0 accepts does not change (SPEC §5 and §8.1). It adds
+the recheck of an old packet on a new capture, the cause of a wrong value in a review answer, and
+two experimental parts: the Docling adapter and the second reader. `bench/readers` measures each
+reader on the same documents. `docs/stability.md` gives the upgrade steps from 1.1.0.
+
+**The gate trusts the text layer of a PDF.** It does not compare the text with the page image. So a
+wrong font map or hidden text can give a wrong value that the gate admits. On the planted faults of
+the reader bench (`faults`), the gate admits 33 such numbers: 23 wrong ones and 10 hidden ones. This
+is not new in 1.2.0. Release 1.2.0 is the first one that measures it. The check of the text layer is
+not in this release (#879). `docs/stability.md` says what you can do now.
+
+Two more limits stay from 1.1.0, because a change of a decision needs a new spec version:
+
+- The gate does not see a doubt on a scale word or a currency that no item of the candidate cites,
+  such as "million" beside a cited "$5". Cite that word in the value item (#911).
+- The gate does not read a minus sign before the currency sign. For `-$95`, it admits 95 and sends
+  -95 to review (#912).
+
 - `groundgate recheck` and `groundgate.store.recheck.recheck()` admit the candidates of an old packet
   again on a new capture of the source. The `recheck@1` report gives each old admitted fact one
   outcome: `same`, `moved`, `changed_decision`, `ambiguous`, `lost` or `not_checked`. No receipt and

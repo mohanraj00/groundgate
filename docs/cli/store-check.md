@@ -1,6 +1,6 @@
 # groundgate store check
 
-Release: 1.1.0 (spec 1.0).
+Release: 1.2.0 (spec 1.0).
 
 `groundgate store check` checks each object, each log chain and each packet of a store folder.
 With `--repair`, it also cuts a torn last line from a log.

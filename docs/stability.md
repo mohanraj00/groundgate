@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-Release: 1.1.0 (spec 1.0).
+Release: 1.2.0 (spec 1.0).
 
 This page says what a 1.x release keeps, what it can add, and what waits for 2.0.0. It covers
 the public API, the record formats, the reason codes and the receipts. [SPEC §8](../SPEC.md#8-versions)
@@ -8,7 +8,7 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0 and 1.1.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
+The 1.0.0, 1.1.0 and 1.2.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
 it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec
 0.13, which was on main only and has no release, with one change (#820, #822, #824).
 
@@ -82,7 +82,9 @@ These parts are outside the rule for the public API. A 1.x release can change or
 - the judgments: the `judgments` input of `admit` and `verify`, and `gg.Judgment`
   ([guide](guide.md#recorded-judgments));
 - `groundgate calibrate` and its 7 formats in SPEC §8.5 ([calibrate.md](calibrate.md));
-- the extract runner: `groundgate.extract` and its record `groundgate-run/6`;
+- the extract runner: `groundgate.extract` and its record `groundgate-run/6`, with the second reader
+  ([propose-second.md](api/propose-second.md));
+- the Docling adapter: `groundgate.adapters.docling` ([read-docling.md](api/read-docling.md));
 - the readers: `groundgate.read`, `groundgate.read.document` and the layout format
   `groundgate_layout` ([extensions.md §11](design/extensions.md#11-stability-for-10)).
 
@@ -212,6 +214,57 @@ These parts are new, and each is optional:
 
 The result of the measure of the release candidate is in
 `bench/release1/measure-1.1.0/RESULTS.md` (#843).
+
+## Upgrade from 1.1.0
+
+The 1.2.0 release keeps spec 1.0. It adds optional inputs and outputs that 1.1.0 refuses or does
+not give. So the receipt of each packet that 1.1.0 accepts does not change (SPEC §5 and §8.1), and
+each receipt of 1.1.0 verifies with 1.2.0. You do not need to do anything.
+
+These parts are new, and each is optional:
+
+- **The recheck (#874).** `groundgate recheck` admits the candidates of an old packet again on a
+  new capture of the source, and the `recheck@1` report gives each old admitted fact one outcome.
+- **The cause of a wrong value (#881).** A review answer can have the member `failure`. Version
+  1.1.0 refuses such an answer. If one of your programs stays on 1.1.0, do not send it this member.
+- **The Docling adapter (#878), experimental.** The extra `groundgate[docling]` reads a PDF with
+  Docling. It installs torch. You download the two models one time, and a read never downloads one.
+  Version 1.1.0 refuses a `document@1` object of the adapter, because it has the new option
+  `docling`.
+- **The second reader (#880), experimental.** `groundgate.extract.second` proposes the table
+  values of a second reading. On the bench it admits fewer right values and removes no escape.
+
+### The gate trusts the text layer of a PDF
+
+This limit is also in 1.0.0 and 1.1.0. The gate checks a value against the text that the PDF
+gives, and not against the page image. Two faults can then give a wrong admitted value:
+
+- A wrong font map gives other characters than the page shows.
+- Hidden text gives characters that a person cannot see.
+
+The bench has a set with these faults, `faults`. With the PDF reader, the gate admits 33 such
+numbers: 23 wrong numbers from a font map, and 10 hidden numbers. The Docling adapter has the same
+limit, and the second reader does not find the fault, because both readers read the same text layer.
+The check of the text layer is not in 1.2.0 (#879).
+
+If a PDF comes from a source that you do not control, do one of these:
+
+- **Compare each admitted value with the page** before you use it. A receipt shows the cited text of
+  the PDF, and not the image of the page.
+- **Read the page images with OCR. Almost each value then goes to a review.** Make a PDF that has
+  only the images of the pages, and read it with `--ocr`. The text then comes from what the page
+  shows. Give the `doubt` of the document to `admit`, because the engine can read a digit wrong.
+  With the default policy, each word below the confidence 1 is in doubt. On the bench, the gate
+  admits no value of a scan, and a person confirms each one.
+
+`--ocr` alone does not help here. It reads only a page that has no text layer.
+
+### Two more limits
+
+- The gate does not see a doubt on a scale word or a currency that no item cites, such as "million"
+  beside a cited "$5". Cite that word in the value item (#911).
+- The gate does not read a minus sign before the currency sign. For `-$95`, it admits 95 and sends
+  -95 to review (#912). Use a review for each value that can be negative in that form.
 
 ## See also
 
