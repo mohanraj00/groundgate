@@ -1227,6 +1227,32 @@ EXTRACTORS = {
 }
 
 
+SECOND = {
+    "right": "Right",
+    "escapes": "Escapes",
+    "needs_verification": "Reviews",
+    "rejected": "Rejected",
+    "none": "No candidate",
+    "empty_cell": "Candidates for an empty cell",
+}
+
+
+def render_second_reader(found: dict[str, Any]) -> list[str]:
+    """The decisions with and without the second reader. Each fact counts one time."""
+    first, second = found["first"], found["second"]
+    lines = ["## The second reader", "",
+             f"The text is of `{first}`, and the second reader is `{second}`. An extractor with no "
+             "model gives one candidate for each fact: `right cell` cites the gold place, and "
+             "`next column` cites the next column of the row. With the second reader, both "
+             "proposers are `corroborate`.", ""]  # fmt: skip
+    for name, groups in found["sets"].items():
+        rows = [[f"{group}: {run}", c["facts"], *(c.get(k, 0) for k in SECOND)]
+                for group, runs in groups.items() if ": " not in group
+                for run, c in runs.items()]  # fmt: skip
+        lines += [f"### `{name}`", "", *table(["Documents, run", "Facts", *SECOND.values()], rows)]
+    return lines
+
+
 def ratio(k: int, n: int) -> str:
     return f"{share(k, n)} ({k}/{n})" if n else "n/a"
 
@@ -1314,6 +1340,11 @@ def render_readers(results: dict[str, Any]) -> str:
                 [[g, *(ratio(*r["groups"][g]["reading"].get(k, (0, 0)))
                        for r in readers.values() for k, _ in keys)] for g in sorted(layouts)],
             )  # fmt: skip
+    if "second_reader" in results:
+        lines += [
+            *([] if lines[-1] == "" else [""]),
+            *render_second_reader(results["second_reader"]),
+        ]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 

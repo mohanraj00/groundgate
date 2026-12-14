@@ -67,6 +67,11 @@ def names() -> list[str]:
     return sorted(p.stem for p in SETS.glob("*.json"))
 
 
+def reading_file(name: str, reader: str, doc: str) -> Path:
+    """The file that keeps a reading of one document of the set ``name``."""
+    return CACHE / "readings" / name / reader / f"{doc}.json"
+
+
 def load(name: str) -> dict[str, Any]:
     path = SETS / f"{name}.json"
     found: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))

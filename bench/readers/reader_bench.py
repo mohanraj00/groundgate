@@ -228,7 +228,7 @@ def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False
             files.append(f"{doc['id']} {hashlib.sha256(data).hexdigest()}\n")
             for reader in readers:
                 raw = raws[reader][doc["id"]] = read(reader, doc, data)
-                _dump(goldset.CACHE / "readings" / name / reader / f"{doc['id']}.json", raw)
+                _dump(goldset.reading_file(name, reader, doc["id"]), raw)
         entry: dict[str, Any] = {
             "about": gold["about"],
             "gold_sha256": goldset.digest(gold),

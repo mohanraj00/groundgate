@@ -491,3 +491,37 @@ Extractor `place`: the number that the reading has at the gold place.
 | `pdf` | groundgate.read 1.1.0 | not measured | not measured | 223 | 0 | 0 |
 | `ocr` | groundgate.read 1.1.0 | not measured | not measured | 221 | 0 | 0 |
 | `docling-ocr` | groundgate.adapters.docling+tesseract 1.1.0+docling.2.158.0+tesseract.5.5.2 | not measured | not measured | 1595 | 0 | 0 |
+
+## The second reader
+
+The text is of `ocr`, and the second reader is `docling-ocr`. An extractor with no model gives one candidate for each fact: `right cell` cites the gold place, and `next column` cites the next column of the row. With the second reader, both proposers are `corroborate`.
+
+### `smoke`
+
+| Documents, run | Facts | Right | Escapes | Reviews | Rejected | No candidate | Candidates for an empty cell |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| all: second reader alone | 16 | 8 | 0 | 8 | 0 | 0 | 0 |
+| all: right cell, alone | 16 | 8 | 0 | 8 | 0 | 0 | 0 |
+| all: right cell, with the second reader | 16 | 8 | 0 | 8 | 0 | 0 | 0 |
+| all: next column, alone | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
+| all: next column, with the second reader | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
+
+### `reports`
+
+| Documents, run | Facts | Right | Escapes | Reviews | Rejected | No candidate | Candidates for an empty cell |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| all: second reader alone | 1948 | 248 | 0 | 688 | 1 | 1011 | 21 |
+| all: right cell, alone | 1948 | 674 | 0 | 1274 | 0 | 0 | 0 |
+| all: right cell, with the second reader | 1948 | 248 | 0 | 1700 | 0 | 0 | 21 |
+| all: next column, alone | 1948 | 0 | 0 | 1948 | 0 | 0 | 0 |
+| all: next column, with the second reader | 1948 | 0 | 0 | 1948 | 0 | 0 | 21 |
+| digital: second reader alone | 974 | 248 | 0 | 125 | 0 | 601 | 7 |
+| digital: right cell, alone | 974 | 674 | 0 | 300 | 0 | 0 | 0 |
+| digital: right cell, with the second reader | 974 | 248 | 0 | 726 | 0 | 0 | 7 |
+| digital: next column, alone | 974 | 0 | 0 | 974 | 0 | 0 | 0 |
+| digital: next column, with the second reader | 974 | 0 | 0 | 974 | 0 | 0 | 7 |
+| scan: second reader alone | 974 | 0 | 0 | 563 | 1 | 410 | 14 |
+| scan: right cell, alone | 974 | 0 | 0 | 974 | 0 | 0 | 0 |
+| scan: right cell, with the second reader | 974 | 0 | 0 | 974 | 0 | 0 | 14 |
+| scan: next column, alone | 974 | 0 | 0 | 974 | 0 | 0 | 0 |
+| scan: next column, with the second reader | 974 | 0 | 0 | 974 | 0 | 0 | 14 |

@@ -53,6 +53,10 @@ spec version, and receipts name the spec version they were decided under.
   out a word, its page and the pages beside it are in doubt. If it moves a word away from the word
   beside it, both are in doubt. The reading names the version of Docling and the SHA-256 of each
   weight file. The adapter is experimental, and the core still has no dependency (#878).
+- `groundgate.extract.second` takes a second reading of the same PDF and proposes its table values,
+  with citations into the text of the first reading. With both proposers as `corroborate`, a value
+  goes in only when the two agree at the same place. No decision changes, so there is no new vector
+  (#880).
 
 ## 1.1.0 (2026-12-02)
 
