@@ -23,6 +23,7 @@ import goldset  # noqa: E402
 import reader_bench as bench  # noqa: E402  (bench/readers/reader_bench.py)
 import reader_metrics as metrics  # noqa: E402
 import report  # noqa: E402  (bench/report.py)
+import second_reader  # noqa: E402
 
 TEXT = "Item\tLoans\nMaps\t1,180\nMusic\t(2,406)"
 
@@ -441,3 +442,25 @@ def test_a_joined_reader_keeps_its_run_and_needs_the_same_files() -> None:
     new["sets"]["smoke"]["files_sha256"] = "sha256:0"
     with pytest.raises(SystemExit, match="the set is not the same"):
         bench.join(results, new)
+
+
+def test_a_value_for_an_empty_cell_is_an_escape_when_the_gate_admits_it() -> None:
+    text = "Item 2025 2026\nLate fee 1.50 2.00"
+    fee = {"type": "number", "aliases": ["Late fee"], "keys": ["2025", "2026"]}
+    fact = {"field": "fee", "key": "2025", "value": "1.50", "unit": None}
+    doc = {"schema": {"fields": {"fee": fee}}, "facts": [fact]}
+    reading = metrics.Reading({**raw(text), "doubt": []})
+
+    def row(key: str, value: str) -> dict[str, Any]:
+        cited = [
+            {"text": value},
+            {"role": "field", "text": "Late fee"},
+            {"role": "key", "text": key},
+        ]
+        return {"id": key, "field": "fee", "key": key, "value": value, "evidence": cited}
+
+    found = second_reader.decide(doc, reading, [row("2025", "1.50")], {})
+    assert found == {"facts": 1, "right": 1}
+    rows = [row("2025", "1.50"), row("2026", "2.00")]
+    found = second_reader.decide(doc, reading, rows, {})
+    assert found == {"facts": 1, "right": 1, "empty_cell": 1, "escapes": 1}

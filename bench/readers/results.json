@@ -30814,5 +30814,683 @@
     }
    }
   }
+ },
+ "second_reader": {
+  "first": "ocr",
+  "second": "docling-ocr",
+  "sets": {
+   "smoke": {
+    "all": {
+     "second reader alone": {
+      "facts": 16,
+      "needs_verification": 8,
+      "right": 8
+     },
+     "right cell, alone": {
+      "facts": 16,
+      "needs_verification": 8,
+      "right": 8
+     },
+     "right cell, with the second reader": {
+      "facts": 16,
+      "needs_verification": 8,
+      "right": 8
+     },
+     "next column, alone": {
+      "facts": 16,
+      "needs_verification": 16
+     },
+     "next column, with the second reader": {
+      "facts": 16,
+      "needs_verification": 16
+     }
+    }
+   },
+   "reports": {
+    "all": {
+     "second reader alone": {
+      "empty_cell": 21,
+      "facts": 1948,
+      "needs_verification": 688,
+      "none": 1011,
+      "rejected": 1,
+      "right": 248
+     },
+     "right cell, alone": {
+      "facts": 1948,
+      "needs_verification": 1274,
+      "right": 674
+     },
+     "right cell, with the second reader": {
+      "empty_cell": 21,
+      "facts": 1948,
+      "needs_verification": 1700,
+      "right": 248
+     },
+     "next column, alone": {
+      "facts": 1948,
+      "needs_verification": 1948
+     },
+     "next column, with the second reader": {
+      "empty_cell": 21,
+      "facts": 1948,
+      "needs_verification": 1948
+     }
+    },
+    "digital": {
+     "second reader alone": {
+      "empty_cell": 7,
+      "facts": 974,
+      "needs_verification": 125,
+      "none": 601,
+      "right": 248
+     },
+     "right cell, alone": {
+      "facts": 974,
+      "needs_verification": 300,
+      "right": 674
+     },
+     "right cell, with the second reader": {
+      "empty_cell": 7,
+      "facts": 974,
+      "needs_verification": 726,
+      "right": 248
+     },
+     "next column, alone": {
+      "facts": 974,
+      "needs_verification": 974
+     },
+     "next column, with the second reader": {
+      "empty_cell": 7,
+      "facts": 974,
+      "needs_verification": 974
+     }
+    },
+    "digital: ruled": {
+     "second reader alone": {
+      "facts": 36,
+      "right": 36
+     },
+     "right cell, alone": {
+      "facts": 36,
+      "right": 36
+     },
+     "right cell, with the second reader": {
+      "facts": 36,
+      "right": 36
+     },
+     "next column, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     }
+    },
+    "scan": {
+     "second reader alone": {
+      "empty_cell": 14,
+      "facts": 974,
+      "needs_verification": 563,
+      "none": 410,
+      "rejected": 1
+     },
+     "right cell, alone": {
+      "facts": 974,
+      "needs_verification": 974
+     },
+     "right cell, with the second reader": {
+      "empty_cell": 14,
+      "facts": 974,
+      "needs_verification": 974
+     },
+     "next column, alone": {
+      "facts": 974,
+      "needs_verification": 974
+     },
+     "next column, with the second reader": {
+      "empty_cell": 14,
+      "facts": 974,
+      "needs_verification": 974
+     }
+    },
+    "scan: ruled": {
+     "second reader alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "right cell, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "right cell, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     }
+    },
+    "digital: open": {
+     "second reader alone": {
+      "facts": 48,
+      "right": 48
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "right": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "right": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "scan: open": {
+     "second reader alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "digital: heads": {
+     "second reader alone": {
+      "facts": 56,
+      "right": 56
+     },
+     "right cell, alone": {
+      "facts": 56,
+      "right": 56
+     },
+     "right cell, with the second reader": {
+      "facts": 56,
+      "right": 56
+     },
+     "next column, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, with the second reader": {
+      "facts": 56,
+      "needs_verification": 56
+     }
+    },
+    "scan: heads": {
+     "second reader alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "right cell, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "right cell, with the second reader": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, with the second reader": {
+      "facts": 56,
+      "needs_verification": 56
+     }
+    },
+    "digital: sections": {
+     "second reader alone": {
+      "facts": 48,
+      "none": 48
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "right": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "scan: sections": {
+     "second reader alone": {
+      "facts": 48,
+      "none": 48
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "digital: wrapped": {
+     "second reader alone": {
+      "facts": 36,
+      "none": 36
+     },
+     "right cell, alone": {
+      "facts": 36,
+      "needs_verification": 18,
+      "right": 18
+     },
+     "right cell, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     }
+    },
+    "scan: wrapped": {
+     "second reader alone": {
+      "facts": 36,
+      "needs_verification": 18,
+      "none": 18
+     },
+     "right cell, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "right cell, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, alone": {
+      "facts": 36,
+      "needs_verification": 36
+     },
+     "next column, with the second reader": {
+      "facts": 36,
+      "needs_verification": 36
+     }
+    },
+    "digital: signs": {
+     "second reader alone": {
+      "facts": 48,
+      "none": 14,
+      "right": 34
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 14,
+      "right": 34
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 14,
+      "right": 34
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "scan: signs": {
+     "second reader alone": {
+      "facts": 48,
+      "needs_verification": 33,
+      "none": 14,
+      "rejected": 1
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "digital: gaps": {
+     "second reader alone": {
+      "facts": 48,
+      "needs_verification": 4,
+      "none": 36,
+      "right": 8
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 24,
+      "right": 24
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 40,
+      "right": 8
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "scan: gaps": {
+     "second reader alone": {
+      "facts": 48,
+      "needs_verification": 12,
+      "none": 36
+     },
+     "right cell, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "right cell, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, alone": {
+      "facts": 48,
+      "needs_verification": 48
+     },
+     "next column, with the second reader": {
+      "facts": 48,
+      "needs_verification": 48
+     }
+    },
+    "digital: small": {
+     "second reader alone": {
+      "facts": 196,
+      "needs_verification": 98,
+      "none": 98
+     },
+     "right cell, alone": {
+      "facts": 196,
+      "needs_verification": 98,
+      "right": 98
+     },
+     "right cell, with the second reader": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "next column, alone": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "next column, with the second reader": {
+      "facts": 196,
+      "needs_verification": 196
+     }
+    },
+    "scan: small": {
+     "second reader alone": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "right cell, alone": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "right cell, with the second reader": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "next column, alone": {
+      "facts": 196,
+      "needs_verification": 196
+     },
+     "next column, with the second reader": {
+      "facts": 196,
+      "needs_verification": 196
+     }
+    },
+    "digital: pair": {
+     "second reader alone": {
+      "empty_cell": 7,
+      "facts": 56,
+      "needs_verification": 7,
+      "none": 49
+     },
+     "right cell, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "right cell, with the second reader": {
+      "empty_cell": 7,
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, with the second reader": {
+      "empty_cell": 7,
+      "facts": 56,
+      "needs_verification": 56
+     }
+    },
+    "scan: pair": {
+     "second reader alone": {
+      "empty_cell": 14,
+      "facts": 56,
+      "needs_verification": 14,
+      "none": 42
+     },
+     "right cell, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "right cell, with the second reader": {
+      "empty_cell": 14,
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, alone": {
+      "facts": 56,
+      "needs_verification": 56
+     },
+     "next column, with the second reader": {
+      "empty_cell": 14,
+      "facts": 56,
+      "needs_verification": 56
+     }
+    },
+    "digital: notes": {
+     "second reader alone": {
+      "facts": 42,
+      "needs_verification": 16,
+      "none": 14,
+      "right": 12
+     },
+     "right cell, alone": {
+      "facts": 42,
+      "needs_verification": 30,
+      "right": 12
+     },
+     "right cell, with the second reader": {
+      "facts": 42,
+      "needs_verification": 30,
+      "right": 12
+     },
+     "next column, alone": {
+      "facts": 42,
+      "needs_verification": 42
+     },
+     "next column, with the second reader": {
+      "facts": 42,
+      "needs_verification": 42
+     }
+    },
+    "scan: notes": {
+     "second reader alone": {
+      "facts": 42,
+      "needs_verification": 42
+     },
+     "right cell, alone": {
+      "facts": 42,
+      "needs_verification": 42
+     },
+     "right cell, with the second reader": {
+      "facts": 42,
+      "needs_verification": 42
+     },
+     "next column, alone": {
+      "facts": 42,
+      "needs_verification": 42
+     },
+     "next column, with the second reader": {
+      "facts": 42,
+      "needs_verification": 42
+     }
+    },
+    "digital: turned": {
+     "second reader alone": {
+      "facts": 108,
+      "none": 54,
+      "right": 54
+     },
+     "right cell, alone": {
+      "facts": 108,
+      "right": 108
+     },
+     "right cell, with the second reader": {
+      "facts": 108,
+      "needs_verification": 54,
+      "right": 54
+     },
+     "next column, alone": {
+      "facts": 108,
+      "needs_verification": 108
+     },
+     "next column, with the second reader": {
+      "facts": 108,
+      "needs_verification": 108
+     }
+    },
+    "scan: turned": {
+     "second reader alone": {
+      "facts": 108,
+      "needs_verification": 108
+     },
+     "right cell, alone": {
+      "facts": 108,
+      "needs_verification": 108
+     },
+     "right cell, with the second reader": {
+      "facts": 108,
+      "needs_verification": 108
+     },
+     "next column, alone": {
+      "facts": 108,
+      "needs_verification": 108
+     },
+     "next column, with the second reader": {
+      "facts": 108,
+      "needs_verification": 108
+     }
+    },
+    "digital: long": {
+     "second reader alone": {
+      "facts": 252,
+      "none": 252
+     },
+     "right cell, alone": {
+      "facts": 252,
+      "needs_verification": 60,
+      "right": 192
+     },
+     "right cell, with the second reader": {
+      "facts": 252,
+      "needs_verification": 252
+     },
+     "next column, alone": {
+      "facts": 252,
+      "needs_verification": 252
+     },
+     "next column, with the second reader": {
+      "facts": 252,
+      "needs_verification": 252
+     }
+    },
+    "scan: long": {
+     "second reader alone": {
+      "facts": 252,
+      "none": 252
+     },
+     "right cell, alone": {
+      "facts": 252,
+      "needs_verification": 252
+     },
+     "right cell, with the second reader": {
+      "facts": 252,
+      "needs_verification": 252
+     },
+     "next column, alone": {
+      "facts": 252,
+      "needs_verification": 252
+     },
+     "next column, with the second reader": {
+      "facts": 252,
+      "needs_verification": 252
+     }
+    }
+   }
+  }
  }
 }

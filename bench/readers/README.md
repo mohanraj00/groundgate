@@ -130,6 +130,12 @@ not name Docling.
   four of 54 documents. The adapter does not select one of them, so each value counts as not read.
 - **Docling gives the structure reader nothing on `forms`.** The scored fields are boxes with the
   label above the number, and not table cells.
+- **A second reader gives no gain here.** I used the OCR reader as the first reader and Docling as
+  the second one, with a rule that both must agree (#880). On `reports`, the gate admits 248 right
+  values with the rule and 674 without it. The second reader has no candidate for 601 of the 974
+  facts of the digital documents: Docling finds no table there, or the structure reader does not
+  take the table because of its empty cells. The gate stops each value of a wrong column also
+  without the second reader, so there is no escape to remove.
 
 ## Runs
 
