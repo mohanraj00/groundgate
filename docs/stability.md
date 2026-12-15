@@ -273,7 +273,7 @@ If a PDF comes from a source that you do not control, do one of these:
 
 `--ocr` alone does not help here. It reads only a page that has no text layer.
 
-### Two more limits
+### Three more limits
 
 - The gate does not see a doubt on a scale word or a currency that no item cites, such as "million"
   beside a cited "$5". Cite that word in the value item (#911). From 1.3.0, the policy member
@@ -281,6 +281,10 @@ If a PDF comes from a source that you do not control, do one of these:
 - The gate does not read a minus sign before the currency sign. For `-$95`, it admits 95 and sends
   -95 to review (#912). Use a review for each value that can be negative in that form. From 1.3.0,
   the policy member `"extra_checks": ["signed_currency"]` sends 95 to review too.
+- With `unit_heading`, a cell with no letter between the heading and the value does not stop the
+  heading cell, also when it is a form of another unit, as `%` under a `USD` heading (#935). From
+  1.4.0, the policy member `"extra_checks": ["heading_unit_between"]` sends that value to review.
+  The check is optional in 1.x, because it changes the receipt of a packet that 1.3.0 accepts.
 
 ## See also
 

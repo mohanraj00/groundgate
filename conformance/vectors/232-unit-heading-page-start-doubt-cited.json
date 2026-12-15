@@ -1,0 +1,63 @@
+{
+ "name": "232-unit-heading-page-start-doubt-cited",
+ "description": "A doubt span that counts on the cited heading of page 2 gives READ_DOUBT, and the unit item passes (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tRate (%)\nNorth\t0.5\n\fItem\tRate (%)\nSouth\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "doubt": [
+  {
+   "confidence": 0.5,
+   "start": 36,
+   "end": 37
+  }
+ ],
+ "candidates": [
+  {
+   "id": "d1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 30,
+     "end": 38,
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

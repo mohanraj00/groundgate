@@ -1744,6 +1744,82 @@ def test_heading_cell_reads_the_units_of_the_schema_and_only_a_lone_number() -> 
     assert _headed("Rate (%)", cell="about 95") == "needs_verification"
 
 
+@pytest.mark.parametrize(
+    ("cell", "own", "others", "foreign"),
+    [
+        ("C$5", ["$"], ["C$"], True),  # the $ of C$ covers only a part of it
+        ("US$ 5", ["US$"], ["$"], False),  # the $ lies within US$
+        ("5 %", ["$"], ["%"], True),
+        ("5", ["$"], ["%"], False),
+        ("", ["$"], ["%"], False),
+    ],
+)
+def test_foreign_heading_form(cell: str, own: list[str], others: list[str], foreign: bool) -> None:
+    """A form of another unit that lies within no form of the field's unit (#935)."""
+    from groundgate.text import foreign_heading_form
+
+    assert foreign_heading_form(cell, 0, len(cell), own, others) is foreign
+
+
+def test_foreign_heading_form_keeps_no_list_of_the_overlaps() -> None:
+    """A long cell of forms that overlap needs no memory for each span (#936 review)."""
+    import tracemalloc
+
+    from groundgate.text import foreign_heading_form
+
+    cell = "US$" * 300_000
+    tracemalloc.start()
+    try:
+        assert not foreign_heading_form(cell, 0, len(cell), ["US$"], ["$"])
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 2**20  # a list of 300,000 spans takes about 30 MB
+
+
+def test_heading_unit_between_scans_each_line_once() -> None:
+    """With a table that repeats on each page, the extra check reads each line of a page once:
+    the scan stops at the reach of the slot, not at the end of the text (#936 review)."""
+    import sys
+
+    module = sys.modules["groundgate.admit"]
+    real = module.foreign_heading_form
+    calls = 0
+
+    def counting(*args: Any) -> bool:
+        nonlocal calls
+        calls += 1
+        return real(*args)  # type: ignore[no-any-return]
+
+    def run(n: int) -> int:
+        nonlocal calls
+        calls = 0
+        page = "Item\tRate (%)\nSouth\t0.7\nLongerLabel\t0.6\n"
+        text = "\f".join([page] * n)
+        cands = []
+        for k in range(n):
+            v = text.index("0.7", k * (len(page) + 1))
+            h = text.index("Rate (%)", k * (len(page) + 1))
+            items = [{"start": v, "end": v + 3}, {"role": "field", "text": "South"},
+                     {"role": "unit", "start": h, "end": h + 8}]  # fmt: skip
+            cands.append(
+                {"id": f"c{k}", "field": "x", "value": "0.7", "unit": "%", "evidence": items}
+            )
+        field = {"type": "number", "unit": "%", "aliases": ["South"], "multiple": True,
+                 "unit_heading": True, "unit_heading_page_start": True}  # fmt: skip
+        policy = {"extra_checks": ["heading_unit_between"]}
+        r = gg.admit(text, {"fields": {"x": field}}, cands, policy)
+        assert {d.outcome for d in r.decisions} == {"admitted"}
+        return calls
+
+    module.foreign_heading_form = counting
+    try:
+        small, large = run(20), run(80)
+    finally:
+        module.foreign_heading_form = real
+    assert large < 5 * small  # a scan to the end of the text takes 16 times
+
+
 def test_unit_heading_false_keeps_the_digest_of_the_schema() -> None:
     """A packet of 1.0 keeps its receipt (SPEC §2.3, §5)."""
     spec = {"type": "number", "unit": "%"}

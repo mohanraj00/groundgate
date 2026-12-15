@@ -1,0 +1,54 @@
+{
+ "name": "219-unit-heading-page-start-refused",
+ "description": "The heading cell on a new page gives no unit with another heading on page 1 (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tRate (%)\nNorth\t0.5\n\fGroup\tRate (%)\nSouth\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "r1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 46,
+     "end": 49,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

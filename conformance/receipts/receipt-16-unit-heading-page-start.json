@@ -1,0 +1,110 @@
+{
+ "name": "receipt-16-unit-heading-page-start",
+ "description": "A field with `unit_heading_page_start` true, and a field with it false (#934). The schema after defaults holds the member only when it is true, so `schema_sha256` covers it. The unit item of the value on page 2 passes at the repeated heading.",
+ "document": "Item\tRate (%)\nNorth\t5\n\fItem\tRate (%)\nSouth\t7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "integer",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   },
+   "count": {
+    "type": "integer",
+    "unit": "%",
+    "unit_heading": true,
+    "unit_heading_page_start": false
+   }
+  }
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "rate",
+   "value": 7,
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 43,
+     "end": 44,
+     "text": "7"
+    },
+    {
+     "role": "field",
+     "start": 37,
+     "end": 42,
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 28,
+     "end": 36,
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:7a5e1ed79b660ad11bccc0e088f251c84acd7cccb325536daa604eb3625e5fd1",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:0c105d64782dda105d929d770927a936ccbf2aff6276434f295e0301c66649d0",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
+   "decisions": [
+    {
+     "candidate_id": "u1",
+     "candidate_sha256": "sha256:54fb42634d57ddc0e6ccc2c47efe85bfa94206175eb3cb02fce2884c378d2666",
+     "field": "rate",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "7",
+     "unit": "%",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 43,
+      "end": 44
+     },
+     "parts": [
+      {
+       "role": "unit",
+       "start": 28,
+       "end": 36,
+       "passed": true
+      },
+      {
+       "role": "field",
+       "start": 37,
+       "end": 42,
+       "passed": true
+      }
+     ],
+     "missing": [],
+     "packs": []
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 1,
+    "needs_verification": 0,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:df77fb94a21013f145fb29259bc5e8fcdd1db78117adea9aaa4e22e80c18c508"
+  }
+ }
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import bisect
 import contextlib
 import functools
+import heapq
 import itertools
 import re
 import unicodedata
@@ -1550,6 +1551,40 @@ def _heading_pattern(form: str) -> re.Pattern[str]:
     if form[-1].isalnum():
         pat += _NOT_ALNUM_AFTER
     return re.compile(pat)
+
+
+@functools.lru_cache(maxsize=1024)
+def _overlapping(form: str) -> re.Pattern[str]:
+    """The pattern of ``_heading_pattern`` in a lookahead, so that it also finds the overlaps."""
+    return re.compile(f"(?=({_heading_pattern(form).pattern}))")
+
+
+def _heading_matches(text: str, start: int, end: int, form: str) -> Iterator[tuple[int, int]]:
+    """Each span of the form in text[start:end] as a clear heading cell matches it, in the order
+    of its start, also the ones that overlap."""
+    for m in _overlapping(form).finditer(text, start, end):
+        if m.end(1) <= end:
+            yield m.start(1), m.end(1)
+
+
+def foreign_heading_form(
+    text: str, start: int, end: int, own: Iterable[str], others: Iterable[str]
+) -> bool:
+    """Whether text[start:end] holds a form of ``others``, as a clear heading cell matches it,
+    that lies within no form of ``own`` (SPEC §4.6, ``heading_unit_between``, #935).
+
+    The scan reads the spans in the order of their start and keeps one span of each form in
+    memory, so a long cell does not make a list of each overlap."""
+    mine = heapq.merge(*(_heading_matches(text, start, end, f) for f in own))
+    cover = -1  # the largest end of a form of own that starts at or before the current start
+    following = next(mine, None)
+    for c, d in heapq.merge(*(_heading_matches(text, start, end, f) for f in others)):
+        while following is not None and following[0] <= c:
+            cover = max(cover, following[1])
+            following = next(mine, None)
+        if cover < d:
+            return True
+    return False
 
 
 def _form_spans(text: str, start: int, end: int, forms: list[str]) -> list[tuple[int, int]]:

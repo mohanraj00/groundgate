@@ -1,0 +1,97 @@
+{
+ "name": "207-unit-heading-between-within",
+ "description": "With the extra check, a form of another unit that lies within a form of the field's unit does not count: the cell C$5 holds the $ of USD within the form C$ of CAD, so it does not stop a CAD heading. A $ alone is a form of USD, and it stops it (SPEC §4.6, #935).",
+ "document": "Item\tCAD\nNorth\t5\nOther\tC$5\nEast\t6\n\nItem\tCAD\nNorth\t5\nOther\t$\nWest\t7\n",
+ "schema": {
+  "fields": {
+   "price": {
+    "type": "number",
+    "unit": "CAD",
+    "aliases": [
+     "East",
+     "West"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  },
+  "units": {
+   "CAD": {
+    "prefix": [
+     "C$"
+    ],
+    "suffix": [
+     "CAD"
+    ]
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "heading_unit_between"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "v1",
+   "field": "price",
+   "value": "6",
+   "unit": "CAD",
+   "evidence": [
+    {
+     "start": 32,
+     "end": 33,
+     "text": "6"
+    },
+    {
+     "role": "field",
+     "text": "East"
+    },
+    {
+     "role": "unit",
+     "start": 5,
+     "end": 8,
+     "text": "CAD"
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "field": "price",
+   "value": "7",
+   "unit": "CAD",
+   "evidence": [
+    {
+     "start": 65,
+     "end": 66,
+     "text": "7"
+    },
+    {
+     "role": "field",
+     "text": "West"
+    },
+    {
+     "role": "unit",
+     "start": 40,
+     "end": 43,
+     "text": "CAD"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

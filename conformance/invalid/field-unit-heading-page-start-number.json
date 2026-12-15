@@ -1,0 +1,20 @@
+{
+ "name": "field-unit-heading-page-start-number",
+ "description": "A field's unit_heading_page_start is a number (SPEC §2.3, #934).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "number",
+    "unit": "%",
+    "unit_heading": true,
+    "unit_heading_page_start": 1
+   }
+  }
+ },
+ "policy": {},
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

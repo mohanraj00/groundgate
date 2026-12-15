@@ -275,7 +275,18 @@ clear: it holds only the unit, as `Percent` or `USD`, or it ends with the unit i
 `Rate (percent)` or `Price (USD)`. `Percent of change (points)` is not clear. The heading must be
 the first line of the table and in the column of the value, and each line down to the value must
 have the same number of cells (SPEC 4.6). It is off by default, because a table can mix units in
-one column: the gate believes the heading for each bare number below it.
+one column: the gate believes the heading for each bare number below it. The policy member
+`"extra_checks": ["heading_unit_between"]` (1.4.0) stops the heading at a cell of another unit, as
+a `%` cell under a `USD` heading.
+
+A long table often repeats its heading at the top of each page. The PDF reader starts each page
+with a page break (`\f`), and a page break stops the heading. Set `"unit_heading_page_start": true`
+on the field (1.4.0) to let a heading line start a page. If the line before the heading holds a tab,
+the table must continue: the rows before the heading on the page before are rows of numbers, and
+above them is the same heading. Each row between the heading and the value is a row of numbers too,
+and the field item is in the first cell of the value's row. Set the member only when your
+documents repeat the heading of the same table, because two tables with the same heading look the
+same to the gate.
 
 ## Comparators
 

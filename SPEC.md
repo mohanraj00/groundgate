@@ -3,7 +3,8 @@
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
 `groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8). groundgate 1.3.0 adds
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
-(§2.3).
+(§2.3). groundgate 1.4.0 adds the extra check `heading_unit_between` (§2.4) and the optional field
+member `unit_heading_page_start` (§2.3).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -147,6 +148,7 @@ boundaries. Heuristic windows in §4 are measured in Unicode code points.
   "columns": ["<words>"] | null,
   "markers": ["<words>"] | null,
   "unit_heading": false,
+  "unit_heading_page_start": false,
   "description": "<text>",
   "template": "<pack id>/<field name>"
 }},
@@ -214,6 +216,13 @@ the field also passes at the heading cell of the value's column (§4.6, unit pla
 `true` must have a `unit`. Set it only for a field whose values have the unit of their column
 heading. After defaults, a field has the member only when it is `true`, so the digest of a schema
 without it does not change.
+`unit_heading_page_start` (groundgate 1.4.0, #934) is a boolean, default `false`. With `true`, the
+heading line of a heading cell can also be the first line of a page (§4.6, the heading cell on a
+new page). A field with the member must have `unit_heading` `true`, also when the member is
+`false`. Set it only when the documents of the application continue a table on the next page under
+a repeated heading. Two tables with the same heading look the same to the gate, so the member is
+the statement of the application that a repeated heading continues the table above it. After
+defaults, a field has the member only when it is `true`.
 `units` extends and overrides the built-in table (§4.3). Each unit is an object with only
 `prefix` and `suffix`, each a list of non-blank strings (spec 0.11, #423); an absent list is
 empty.
@@ -316,7 +325,9 @@ this specification) rejects a model reply that has a `proposer`, so a model cann
 
 `extra_checks` (groundgate 1.3.0, #911, #912) is an optional list of the names of extra checks (§3.3).
 An extra check only adds a flag: it never admits or rejects a candidate, and it never changes the
-evidence. This release knows two names, `doubt_beside_value` (#911) and `signed_currency`. An
+evidence. One exception applies: `heading_unit_between` makes a unit item fail at one unit place
+(§4.6), so the candidate gets `UNIT_CITATION_INVALID`. This release knows three names,
+`doubt_beside_value` (#911), `heading_unit_between` (groundgate 1.4.0, #935) and `signed_currency`. An
 unknown name, a name that occurs two times and a value that is not a list make the packet invalid.
 An empty list is the same as no list. The policy object after defaults has the member only when the list has a name, with its names
 in code point order. So the digest and the receipt of a policy without extra checks do not change.
@@ -1407,6 +1418,51 @@ On a field with `unit_heading` (§2.3, #920), a unit item can also be at one mor
 So `Percent`, `Rate (%)`, `USD` and `Price (USD)` above the value give the unit, and
 `Percent of change (points)` and `Percent change ($)` do not. The heading cell does not make the
 unit present without a unit item (§3.1).
+
+**The extra check `heading_unit_between` (groundgate 1.4.0, #935).** The policy must name it in
+`extra_checks` (§2.4). Then the heading cell also needs this: slot n of each line between the
+heading line and the value's line holds no form of another unit of the unit table. A form there
+matches as a form of a clear cell does: a form of four or more letters matches by the fold of each
+letter, and a form that starts or ends with a letter or a digit has no letter or digit directly
+beside it at that end. A form of another unit that lies within a form of the field's unit does not
+count. So a row with `%` between a `USD` heading and the value stops the heading cell, and a row
+with `$` does not. Without the check, rule 5 of column items lets a cell with no letter
+stand between, as in spec 1.0, so a `%` row does not stop it. The check changes only the heading
+cell. It does not count in `Receipt.unset_checks`.
+
+**The heading cell on a new page (groundgate 1.4.0, #934).** On a field with
+`unit_heading_page_start` (§2.3), the heading line can start with one page break (`\f`): the page
+break is the start of the line. Then these rules apply in place of the page break rule and the rule
+of the line before the heading line, and each other rule of the heading cell stays:
+
+1. **The page break.** The `\f` at the start of the heading line does not stop the heading cell.
+   Each other page break stops it: a second `\f` on the heading line, a page break on a line
+   between, and a page break on the value's line before the token. So the value is on the page of
+   the heading line.
+2. **The line before.** The line directly before the heading line is the last line of the page
+   before. When the heading line starts the text, or the line before is blank or holds no tab,
+   this rule passes. When the line before holds a tab, the heading line must **continue a
+   table**:
+   - one or more **data rows** stand directly before the heading line;
+   - the first line before them that is not a data row is an **earlier heading**: its text is the
+     text of the heading line, character for character, with one difference only: either line, or
+     each of the two, can start with one `\f`;
+   - the earlier heading has no other page break, and it passes this rule as a heading line: it
+     starts the text, the line before it is blank or holds no tab, or the earlier heading starts
+     with `\f` and continues a table by this rule;
+   - no doubt span that counts (§2.4, `min_read_confidence`) shares a byte with an earlier heading.
+3. **The lines between.** Each line between the heading line and the value's line is a data row.
+   This rule is stricter than rules 3 and 5 of column items, which still apply.
+4. **The row label.** A field item of the candidate that passes lies wholly in slot 0 of the
+   value's line.
+
+A **data row** of a heading line is a line with the number of slots of the heading line, no page
+break and no mention of a column word of any field of the schema. Its slot 0 holds a character that
+is not whitespace, and each other slot holds one number token and whitespace only. So a row with an
+empty cell, a dash, a unit form or a word in a slot after slot 0 is not a data row. A heading line
+that starts with `\f` fails without the member, as in spec 1.0. A heading line with no page break
+keeps the rules above, also with the member. The rules apply when the gate finds the place of a
+unit item that is a quote with no offsets, and when it checks the unit item.
 
 So a `$` on the first row of a table applies to the same column in the rows below it, up to a
 blank line or a line with a number and no tab. It also applies to a row of counts in that column
