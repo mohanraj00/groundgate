@@ -1,0 +1,148 @@
+{
+ "name": "236-record-rejected-member-passed",
+ "description": "With the extra check, a member with one rejected candidate and one candidate that passed gives no code: two candidates for one member, one right and one wrong, are a normal case. The record of row 1 is admitted (SPEC §4.12, #906).",
+ "document": "Table 1. Tolls\nLock Toll\nSnell $12.50\nEisenhower n/a\nIroquois free\nBeauharnois\n",
+ "schema": {
+  "fields": {
+   "tolls": {
+    "type": "record",
+    "members": {
+     "lock": {
+      "type": "string",
+      "required": true
+     },
+     "toll": {
+      "type": "number",
+      "unit": "USD"
+     }
+    }
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "rejected_member"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "m1a",
+   "field": "tolls.lock",
+   "value": "Snell",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 30,
+     "text": "Snell"
+    }
+   ],
+   "record": "1",
+   "proposer": "model"
+  },
+  {
+   "id": "s1a",
+   "field": "tolls.lock",
+   "value": "Snell",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 30,
+     "text": "Snell"
+    }
+   ],
+   "record": "1",
+   "proposer": "structure"
+  },
+  {
+   "id": "m1b",
+   "field": "tolls.toll",
+   "value": "12.50",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 31,
+     "end": 37,
+     "text": "$12.50"
+    }
+   ],
+   "record": "1",
+   "proposer": "model"
+  },
+  {
+   "id": "s1b",
+   "field": "tolls.toll",
+   "value": "12.50",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 31,
+     "end": 37,
+     "text": "$12.50"
+    }
+   ],
+   "record": "1",
+   "proposer": "structure"
+  },
+  {
+   "id": "x1b",
+   "field": "tolls.toll",
+   "value": "Snell",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 30,
+     "text": "Snell"
+    }
+   ],
+   "record": "1"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "model"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "model"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "TYPE_INVALID"
+    ],
+    "proposer": null
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "tolls",
+    "record": "1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "lock": "Snell",
+     "toll": "12.5"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

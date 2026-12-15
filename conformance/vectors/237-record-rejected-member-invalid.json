@@ -1,0 +1,106 @@
+{
+ "name": "237-record-rejected-member-invalid",
+ "description": "With the extra check, a member candidate with no record is rejected with RECORD_INVALID and belongs to no record, so it gives no code. Row 4 has an empty toll cell and no rejected candidate, and its record is admitted with a null toll (SPEC §4.12, #906).",
+ "document": "Table 1. Tolls\nLock Toll\nSnell $12.50\nEisenhower n/a\nIroquois free\nBeauharnois\n",
+ "schema": {
+  "fields": {
+   "tolls": {
+    "type": "record",
+    "members": {
+     "lock": {
+      "type": "string",
+      "required": true
+     },
+     "toll": {
+      "type": "number",
+      "unit": "USD"
+     }
+    }
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "rejected_member"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "m4a",
+   "field": "tolls.lock",
+   "value": "Beauharnois",
+   "evidence": [
+    {
+     "start": 67,
+     "end": 78,
+     "text": "Beauharnois"
+    }
+   ],
+   "record": "4",
+   "proposer": "model"
+  },
+  {
+   "id": "s4a",
+   "field": "tolls.lock",
+   "value": "Beauharnois",
+   "evidence": [
+    {
+     "start": 67,
+     "end": 78,
+     "text": "Beauharnois"
+    }
+   ],
+   "record": "4",
+   "proposer": "structure"
+  },
+  {
+   "id": "x4b",
+   "field": "tolls.toll",
+   "value": "0",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 67,
+     "end": 78,
+     "text": "Beauharnois"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "model"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "RECORD_INVALID"
+    ]
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "tolls",
+    "record": "4",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "lock": "Beauharnois",
+     "toll": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   }
+  ]
+ }
+}

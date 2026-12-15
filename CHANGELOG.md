@@ -19,6 +19,12 @@ packet that 1.3.0 accepts does not change.
   the value sends the value to review with `UNIT_CITATION_INVALID`. Without the check, the gate
   admits it, as in 1.3.0. Spec 2.0 will make the check the default. The check does not count in
   `Receipt.unset_checks` (#935).
+- **A record can go to review when a proposed member value was rejected.** With
+  `"extra_checks": ["rejected_member"]` in the policy, a rejected candidate of each proposer gives
+  `RECORD_MEMBER_REJECTED` to its record when no candidate of that member passed. So an admitted
+  record has no null member that hides a rejected value. A member with a candidate that passed
+  gets no code. Without the check, only a `corroborate` proposer gives the code, as in 1.3.0. The
+  check does not count in `Receipt.unset_checks` (#906).
 
 ## 1.3.0 (2026-12-15)
 
