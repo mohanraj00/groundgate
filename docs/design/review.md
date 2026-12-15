@@ -542,8 +542,9 @@ These rules come from the bench label pages, where I measured what works.
   tasks itself. After an answer, the next task opens, and the page shows how many are left. A
   task that this reviewer answered, or a slot that is resolved, leaves the queue.
 
-  The order puts the attention where the wrong values are. `bench/review_order.py` counts the
-  review tasks of the saved `runner` arm of the four requested sets that have a clear label:
+  The order puts the attention where the wrong values are. `bench/review_order/results.json`
+  counts the review tasks of the saved `runner` arm of the four requested sets that have a clear
+  label. `bench/review_order/score.py` makes it from the runs and the sealed labels:
 
   | Tasks | Count | With a wrong value among the choices |
   |---|---:|---:|

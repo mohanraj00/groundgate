@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -123,14 +122,30 @@ def test_review_serve_refuses_an_unknown_order(tmp_path: Path, capsys: Any) -> N
     assert "--order" in capsys.readouterr().err
 
 
-def test_the_table_of_the_docs_is_the_output_of_its_script() -> None:
-    sys.path.insert(0, str(ROOT / "bench"))
-    try:
-        import review_order
-    finally:
-        sys.path.pop(0)
+def _score() -> Any:
+    """bench/review_order/score.py, by its path: bench/score.py has the same module name."""
+    import importlib.util
+
+    path = ROOT / "bench" / "review_order" / "score.py"
+    spec = importlib.util.spec_from_file_location("review_order_score", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_results_file_is_the_output_of_its_script() -> None:
+    score = _score()
+    saved = (ROOT / "bench" / "review_order" / "results.json").read_text(encoding="utf-8")
+    assert saved == score.encoded(score.results(ROOT / "bench"))
+
+
+def test_the_table_of_the_docs_comes_from_the_results_file() -> None:
+    import json
+
+    score = _score()
+    saved = json.loads((ROOT / "bench" / "review_order" / "results.json").read_text("utf-8"))
     doc = (ROOT / "docs" / "design" / "review.md").read_text(encoding="utf-8")
-    table = review_order.table(review_order.count(ROOT / "bench"))
     found = re.search(r"  \| Tasks \| Count \|.*?\n(?:  \|.*\n)+", doc)
     assert found is not None
-    assert "".join(line[2:] + "\n" for line in found.group(0).splitlines()) == table
+    assert "".join(line[2:] + "\n" for line in found.group(0).splitlines()) == score.table_of(saved)

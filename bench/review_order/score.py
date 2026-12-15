@@ -10,18 +10,29 @@ group of the review page: a conflict if a choice has ``CONFLICTING_CANDIDATES``,
 citation if a choice has ``SCALE_CITATION_INVALID`` or ``UNIT_CITATION_INVALID``, else the rest.
 A choice is wrong if its value and its unit are not one of the label values.
 
-    uv run python bench/review_order.py
+``results.json`` in this folder records the counts with the digest of each input file. The table
+of docs/design/review.md section 8 comes from it.
+
+    uv run python bench/review_order/score.py            # write results.json
+    uv run python bench/review_order/score.py --check    # stop if results.json differs
+    uv run python bench/review_order/score.py --table    # print the table from results.json
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
+import sys
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+BENCH = HERE.parent
+RESULTS = HERE / "results.json"
+FORMAT = "review-order-results/1"
 SETS = ("requested", "requested2", "requested3", "requested4")
 GROUPS = (
     "Conflicting candidates",
@@ -41,7 +52,7 @@ def _value(value: Any, unit: Any) -> tuple[Any, Any]:
     return value, unit
 
 
-def count(root: Path = HERE) -> list[tuple[str, int, int]]:
+def count(root: Path = BENCH) -> list[tuple[str, int, int]]:
     """Each group with its tasks and its tasks with a wrong value among the choices."""
     tasks = [0, 0, 0]
     wrong = [0, 0, 0]
@@ -71,6 +82,31 @@ def count(root: Path = HERE) -> list[tuple[str, int, int]]:
     return [(g, tasks[i], wrong[i]) for i, g in enumerate(GROUPS)]
 
 
+def inputs(root: Path = BENCH) -> dict[str, str]:
+    """The sha256 of each input file, by its path in bench/."""
+    out = {}
+    for name in SETS:
+        for part in ("runs/runner.json", "labels.json"):
+            data = (root / name / part).read_bytes()
+            out[f"{name}/{part}"] = "sha256:" + hashlib.sha256(data).hexdigest()
+    return out
+
+
+def results(root: Path = BENCH) -> dict[str, Any]:
+    """The results object: the counts of each group and the digests of the inputs."""
+    rows = [{"group": g, "tasks": n, "wrong": w} for g, n, w in count(root)]
+    return {"format": FORMAT, "inputs": inputs(root), "groups": rows}
+
+
+def encoded(obj: dict[str, Any]) -> str:
+    return json.dumps(obj, indent=2, sort_keys=True) + "\n"
+
+
+def table_of(saved: dict[str, Any]) -> str:
+    """The table of the docs from a results object."""
+    return table([(r["group"], r["tasks"], r["wrong"]) for r in saved["groups"]])
+
+
 def table(rows: list[tuple[str, int, int]]) -> str:
     lines = [
         "| Tasks | Count | With a wrong value among the choices |",
@@ -80,5 +116,24 @@ def table(rows: list[tuple[str, int, int]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="stop if results.json differs")
+    mode.add_argument("--table", action="store_true", help="print the table of results.json")
+    args = parser.parse_args()
+    if args.table:
+        print(table_of(json.loads(RESULTS.read_text(encoding="utf-8"))), end="")
+        return 0
+    body = encoded(results())
+    if args.check:
+        if RESULTS.read_text(encoding="utf-8") != body:
+            print("results.json differs from the inputs; run without --check", file=sys.stderr)
+            return 1
+        return 0
+    RESULTS.write_text(body, encoding="utf-8")
+    return 0
+
+
 if __name__ == "__main__":
-    print(table(count()), end="")
+    sys.exit(main())
