@@ -5,6 +5,21 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+Spec 1.0 stays. These inputs are optional, and 1.3.0 refuses each of them, so the receipt of each
+packet that 1.3.0 accepts does not change.
+
+- **A column heading on a new page can give the unit.** With `"unit_heading_page_start": true` on
+  a field with `unit_heading`, a heading line can start with the page break of the PDF reader. If
+  the line before it holds a tab, the heading must repeat the heading of the table on the page
+  before, with only rows of numbers between them, and each row down to the value must be a row of
+  numbers. A doubt on the earlier heading stops it. Without the member, the page break stops the
+  heading, as in 1.3.0 (#934).
+- **The gate can stop a column heading at a cell of another unit.** With
+  `"extra_checks": ["heading_unit_between"]` in the policy, a `%` cell between a `USD` heading and
+  the value sends the value to review with `UNIT_CITATION_INVALID`. Without the check, the gate
+  admits it, as in 1.3.0. Spec 2.0 will make the check the default. The check does not count in
+  `Receipt.unset_checks` (#935).
+
 ## 1.3.0 (2026-12-15)
 
 Spec 1.0 stays. Release 1.3.0 adds three optional inputs that 1.2.0 refuses, so the receipt of each

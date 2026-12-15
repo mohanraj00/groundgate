@@ -1552,6 +1552,16 @@ def _heading_pattern(form: str) -> re.Pattern[str]:
     return re.compile(pat)
 
 
+def heading_spans(text: str, start: int, end: int, forms: Iterable[str]) -> list[tuple[int, int]]:
+    """The spans of the unit forms in text[start:end] as a clear heading cell matches them (SPEC
+    §4.6, ``heading_unit_between``, #935), also the ones that overlap."""
+    out = []
+    for form in forms:
+        found = re.compile(f"(?=({_heading_pattern(form).pattern}))").finditer(text, start, end)
+        out += [(m.start(1), m.end(1)) for m in found if m.end(1) <= end]
+    return out
+
+
 def _form_spans(text: str, start: int, end: int, forms: list[str]) -> list[tuple[int, int]]:
     """The spans of the unit forms as a whole in text[start:end], as holds_form finds them, also
     the ones that overlap."""

@@ -1,0 +1,147 @@
+{
+ "name": "205-unit-heading-between",
+ "description": "With the extra check heading_unit_between, a cell of another unit in the column between the heading and the value stops the heading cell: % and € between a USD heading and the value, and kg in a cell with a number. A cell of the same unit, $, does not stop it (SPEC §2.4, §4.6, #935).",
+ "document": "Item\tUSD\nNorth\t5\nOther\t%\nEast\t6\n\nItem\tUSD\nNorth\t5\nOther\t$\nWest\t6.1\n\nItem\tUSD\nNorth\t5\nOther\t€\nCentral\t6.3\n\nItem\tUSD\nNorth\t5\nOther\t5 kg\nMid\t6.4\n",
+ "schema": {
+  "fields": {
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "East",
+     "West",
+     "Central",
+     "Mid"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "heading_unit_between"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "price",
+   "value": "6",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 30,
+     "end": 31,
+     "text": "6"
+    },
+    {
+     "role": "field",
+     "text": "East"
+    },
+    {
+     "role": "unit",
+     "start": 5,
+     "end": 8,
+     "text": "USD"
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "field": "price",
+   "value": "6.1",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 63,
+     "end": 66,
+     "text": "6.1"
+    },
+    {
+     "role": "field",
+     "text": "West"
+    },
+    {
+     "role": "unit",
+     "start": 38,
+     "end": 41,
+     "text": "USD"
+    }
+   ]
+  },
+  {
+   "id": "u4",
+   "field": "price",
+   "value": "6.3",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 103,
+     "end": 106,
+     "text": "6.3"
+    },
+    {
+     "role": "field",
+     "text": "Central"
+    },
+    {
+     "role": "unit",
+     "start": 73,
+     "end": 76,
+     "text": "USD"
+    }
+   ]
+  },
+  {
+   "id": "u5",
+   "field": "price",
+   "value": "6.4",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 140,
+     "end": 143,
+     "text": "6.4"
+    },
+    {
+     "role": "field",
+     "text": "Mid"
+    },
+    {
+     "role": "unit",
+     "start": 113,
+     "end": 116,
+     "text": "USD"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

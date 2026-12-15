@@ -1,0 +1,56 @@
+{
+ "name": "233-unit-heading-page-start-other-unit",
+ "description": "A form of another unit next to the token rejects the value, as before (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tRate (%)\nNorth\t0.5\n\fItem\tRate (%)\nSouth\t$0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "x1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 49,
+     "text": "$0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 30,
+     "end": 38,
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "rejected",
+    "codes": [
+     "UNIT_NOT_IN_EVIDENCE"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

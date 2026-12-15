@@ -11304,6 +11304,372 @@ vector(
     ],
 )  # fmt: skip
 
+# the extra check heading_unit_between (#935): a cell of another unit between the heading and
+# the value stops the heading cell
+BETWEEN_POLICY = {"extra_checks": ["heading_unit_between"]}
+
+
+def price_field(*labels: str, unit: str = "USD") -> dict[str, Any]:
+    return {"type": "number", "unit": unit, "aliases": list(labels), "multiple": True,
+            "unit_heading": True}  # fmt: skip
+
+
+BETWEEN_TEXT = (
+    "Item\tUSD\nNorth\t5\nOther\t%\nEast\t6\n\n"
+    "Item\tUSD\nNorth\t5\nOther\t$\nWest\t6.1\n\n"
+    "Item\tUSD\nNorth\t5\nOther\t€\nCentral\t6.3\n\n"
+    "Item\tUSD\nNorth\t5\nOther\t5 kg\nMid\t6.4\n"
+)
+BETWEEN_SCHEMA = {"fields": {"price": price_field("East", "West", "Central", "Mid")}}
+
+
+def between_rows(other: tuple[Any, ...]) -> list[dict[str, Any]]:
+    """The candidates of 205 and 206. ``other`` is the decision of a value with a cell of another
+    unit between it and the heading."""
+    return [
+        c("u1", "price", "6", "USD", [q("6"), row("East"), unit_item("USD", 1)], other),
+        c("u2", "price", "6.1", "USD", [q("6.1"), row("West"), unit_item("USD", 2)]),
+        c("u4", "price", "6.3", "USD", [q("6.3"), row("Central"), unit_item("USD", 3)], other),
+        c("u5", "price", "6.4", "USD", [q("6.4"), row("Mid"), unit_item("USD", 4)], other),
+    ]  # fmt: skip
+
+
+vector(
+    "205-unit-heading-between",
+    "With the extra check heading_unit_between, a cell of another unit in the column between the "
+    "heading and the value stops the heading cell: % and € between a USD heading and the value, "
+    "and kg in a cell with a number. A cell of the same unit, $, does not stop it (SPEC "
+    "§2.4, §4.6, #935).",
+    BETWEEN_TEXT,
+    BETWEEN_SCHEMA,
+    between_rows(UNIT_INVALID),
+    policy=BETWEEN_POLICY,
+)
+
+vector(
+    "206-unit-heading-between-absent",
+    "The packet of 205 without the extra check. Rule 5 of column items lets each of these cells "
+    "stand between, so each unit item passes, as in groundgate 1.3.0 (SPEC §4.6, #935).",
+    BETWEEN_TEXT,
+    BETWEEN_SCHEMA,
+    between_rows(ADMIT),
+)
+
+vector(
+    "207-unit-heading-between-within",
+    "With the extra check, a form of another unit that lies within a form of the field's unit "
+    "does not count: the cell C$5 holds the $ of USD within the form C$ of CAD, so it does not "
+    "stop a CAD heading. A $ alone is a form of USD, and it stops it (SPEC §4.6, #935).",
+    "Item\tCAD\nNorth\t5\nOther\tC$5\nEast\t6\n\nItem\tCAD\nNorth\t5\nOther\t$\nWest\t7\n",
+    {"fields": {"price": price_field("East", "West", unit="CAD")},
+     "units": {"CAD": {"prefix": ["C$"], "suffix": ["CAD"]}}},
+    [
+        c("v1", "price", "6", "CAD", [q("6"), row("East"), unit_item("CAD", 1)]),
+        c("v2", "price", "7", "CAD", [q("7"), row("West"), unit_item("CAD", 2)], UNIT_INVALID),
+    ],
+    policy=BETWEEN_POLICY,
+)  # fmt: skip
+
+# the heading cell on a new page (#934): a heading line can start with a page break
+PH = "Item\tRate (%)"  # the heading line
+PR = "North\t0.5"  # a data row of page 1
+PS = "East\t0.6"  # a data row of page 2
+PV = "South\t0.7"  # the value's line
+PAGE_TEXT = f"{PH}\n{PR}\n\f{PH}\n{PV}\n"  # the table continues on page 2
+INTRO_TEXT = f"Intro\n\f{PH}\n{PV}\n"  # the table starts on page 2
+
+
+def page_field(**member: Any) -> dict[str, Any]:
+    return {"fields": {"rate": {"type": "number", "unit": "%", "aliases": ["South"],
+                                "multiple": True, "unit_heading": True, **member}}}  # fmt: skip
+
+
+PAGE_START = page_field(unit_heading_page_start=True)
+
+
+def page_value(cid: str, unit: Any = None, expect: tuple[Any, ...] = ADMIT,
+               value: str = "0.7", label: bool = True) -> dict[str, Any]:  # fmt: skip
+    """A candidate for 0.7 at South, with the unit item ``unit`` (default: the last Rate (%))."""
+    evidence = [q(value)] + ([row("South")] if label else [])
+    if unit is not False:
+        evidence.append(unit if unit is not None else unit_item("Rate (%)", 2))
+    return c(cid, "rate", value, "%", evidence, expect)
+
+
+def page_vector(name: str, description: str, text: str, *cands: dict[str, Any],
+                schema: dict[str, Any] = PAGE_START, **extra: Any) -> None:  # fmt: skip
+    vector(name, description + " (SPEC §2.3, §4.6, #934).", text, schema, list(cands), **extra)
+
+
+page_vector(
+    "208-unit-heading-page-start",
+    "With unit_heading_page_start, a heading line can start a page. After a line with no tab, the "
+    "page break is the start of the line, so the heading gives the unit",
+    INTRO_TEXT,
+    page_value("p1", unit_item("Rate (%)")),
+)
+page_vector(
+    "209-unit-heading-page-start-absent",
+    "The packet of 208 without unit_heading_page_start, and with the member false. The page break "
+    "stops the heading cell, as in groundgate 1.3.0",
+    INTRO_TEXT,
+    page_value("p1", unit_item("Rate (%)"), UNIT_INVALID),
+    schema=page_field(),
+)
+page_vector(
+    "210-unit-heading-page-start-false",
+    "The member false is the member absent: the page break stops the heading cell",
+    INTRO_TEXT,
+    page_value("p1", unit_item("Rate (%)"), UNIT_INVALID),
+    schema=page_field(unit_heading_page_start=False),
+)
+page_vector(
+    "211-unit-heading-continued",
+    "A table continues on page 2 under a repeated heading: the line before the heading is a data "
+    "row of page 1, and the first line before the data rows that is not a data row is the same "
+    "heading. The repeated heading gives the unit. The unit item can cite the whole heading line, "
+    "and with offsets it can also cite the page break at its start. A quote with no offsets finds "
+    "the repeated heading",
+    PAGE_TEXT,
+    page_value("p1"),
+    page_value("p2", unit_item(PH, 2)),
+    page_value("p3", q(f"\f{PH}", role="unit")),
+    page_value("p4", {"role": "unit", "text": "Rate (%)"}),
+)
+page_vector(
+    "212-unit-heading-continued-absent",
+    "The packet of 211 without unit_heading_page_start. Each unit item fails, as in groundgate "
+    "1.3.0",
+    PAGE_TEXT,
+    page_value("p1", None, UNIT_INVALID),
+    page_value("p2", unit_item(PH, 2), UNIT_INVALID),
+    page_value("p3", q(f"\f{PH}", role="unit"), UNIT_INVALID),
+    page_value("p4", {"role": "unit", "text": "Rate (%)"}, UNIT_INVALID),
+    schema=page_field(),
+)
+page_vector(
+    "213-unit-heading-continued-refused",
+    "The heading cell of page 1 gives no unit to a value on page 2. An item with no form of the "
+    "cell above the value, an item that ends after the heading line, a missing unit item and a "
+    "missing field item fail as in groundgate 1.3.0",
+    PAGE_TEXT,
+    page_value("r1", unit_item("Rate (%)", 1), UNIT_INVALID),
+    page_value("r2", q("Item", 2, role="unit"), UNIT_INVALID),
+    page_value("r3", q(f"{PH}\n", 2, NO_TEXT, role="unit"), UNIT_INVALID),
+    page_value("r4", False, (REVIEW, ["PART_MISSING"], ["unit"])),
+    page_value("r5", None, UNIT_INVALID, label=False),
+)
+for n, (why, text) in enumerate(
+    (
+        (
+            "a page break inside the first word of the heading line",
+            f"{PH}\n{PR}\nI\ftem\tRate (%)\n{PV}\n",
+        ),
+        ("a page break at the end of the heading line", f"{PH}\n{PR}\n\f{PH}\f\n{PV}\n"),
+        ("two page breaks at the start of the heading line", f"{PH}\n{PR}\n\f\f{PH}\n{PV}\n"),
+        (
+            "a page break before the token on the value's line",
+            f"{PH}\n{PR}\n\f{PH}\nSouth\t\f0.7\n",
+        ),
+        ("a blank line between the heading line and the value", f"{PH}\n{PR}\n\f{PH}\n\n{PV}\n"),
+        ("another heading on page 1", f"{PH}\n{PR}\n\fGroup\tRate (%)\n{PV}\n"),
+        ("a note mark on the repeated heading", f"{PH}\n{PR}\n\fItem*\tRate (%)\n{PV}\n"),
+        ("another number of slots", f"{PH}\n{PR}\n\fItem\tRate (%)\tCount\nSouth\t0.7\t8\n"),
+        (
+            "a row that is not a data row before the heading",
+            f"{PH}\n{PR}\nOther\t2024 (%)\n{PS}\n\f{PH}\n{PV}\n",
+        ),
+        (
+            "a row that is not a data row after the heading",
+            f"{PH}\n{PR}\n\f{PH}\nOther\t%\n{PS}\n{PV}\n",
+        ),
+        ("a row with a word after the heading", f"{PH}\n{PR}\n\f{PH}\nEast\tNominal\n{PV}\n"),
+        (
+            "another heading on page 2 of three pages",
+            f"{PH}\n{PR}\n\fGroup\tRate (%)\n{PS}\n\f{PH}\n{PV}\n",
+        ),
+        ("a repeated heading after a data row with no page break", f"{PH}\n{PR}\n{PH}\n{PV}\n"),
+        ("a value cell that holds a note mark", f"{PH}\n{PR}\n\f{PH}\nSouth\t0.7*\n"),
+        ("no heading on page 2", f"{PH}\n{PR}\n\f{PV}\n"),
+    ),
+    start=214,
+):
+    page_vector(
+        f"{n}-unit-heading-page-start-refused",
+        f"The heading cell on a new page gives no unit with {why}",
+        text,
+        page_value("r1", {"role": "unit", "text": "Rate (%)"}, UNIT_INVALID),
+    )
+page_vector(
+    "229-unit-heading-page-start-passes",
+    "These layouts pass: a data row on page 2 between the heading and the value, two data rows on "
+    "page 1, three pages that each repeat the heading, a section line or a blank line before the "
+    "heading on page 2, and an earlier table of another heading in the same document",
+    f"Item\tCount\nWest\t2\n\n{PH}\n{PR}\n{PS}\n\f{PH}\nEast\t0.8\nSouth\t0.71\n"
+    f"\f{PH}\nEast\t0.9\n\f{PH}\nSouth\t0.72\n\n"
+    f"Section B\n\f{PH}\nSouth\t0.73\n\n\f{PH}\nSouth\t0.74\n",
+    *(
+        page_value(f"a{i}", {"role": "unit", "text": "Rate (%)"}, value=v)
+        for i, v in enumerate(("0.71", "0.72", "0.73", "0.74"), start=1)
+    ),
+)
+page_vector(
+    "230-unit-heading-page-start-symbol",
+    "A cell with only a unit form is not a data row. So a $ row between the earlier heading and "
+    "the repeated one stops the walk at the nearer line, and a $ row between the heading and the "
+    "value stops the heading cell. With no such row, the heading on page 2 gives the unit",
+    "Item\t$\nNorth\t5\nEast\t6\n\fItem\t$\nSouth\t7\n\n"
+    "Item\t$\nNorth\t5\nOther\t$\nEast\t6\n\fItem\t$\nSouth\t8\n\n"
+    "Item\t$\nNorth\t5\nEast\t6\n\fItem\t$\nOther\t$\nSouth\t9\n",
+    c("s1", "price", "7", "USD", [q("7"), row("South"), unit_item("$", 2)]),
+    c("s2", "price", "8", "USD", [q("8"), row("South"), unit_item("$", 5)], UNIT_INVALID),
+    c("s3", "price", "9", "USD", [q("9"), row("South"), unit_item("$", 7)], UNIT_INVALID),
+    schema={"fields": {"price": {**price_field("South"), "unit_heading_page_start": True}}},
+)
+page_vector(
+    "231-unit-heading-page-start-doubt",
+    "A doubt span that counts on the earlier heading stops the heading cell: the earlier heading "
+    "proves that the table continues. A doubt span on the cited heading gives READ_DOUBT, as "
+    "before",
+    PAGE_TEXT,
+    page_value("d1", None, UNIT_INVALID),
+    doubt=[doubt("%", 0.5, 1)],
+)
+page_vector(
+    "232-unit-heading-page-start-doubt-cited",
+    "A doubt span that counts on the cited heading of page 2 gives READ_DOUBT, and the unit item "
+    "passes",
+    PAGE_TEXT,
+    page_value("d1", None, (REVIEW, ["READ_DOUBT"])),
+    doubt=[doubt("%", 0.5, 2)],
+)
+page_vector(
+    "233-unit-heading-page-start-other-unit",
+    "A form of another unit next to the token rejects the value, as before",
+    PAGE_TEXT.replace(PV, "South\t$0.7"),
+    c(
+        "x1",
+        "rate",
+        "0.7",
+        "%",
+        [q("$0.7"), row("South"), unit_item("Rate (%)", 2)],
+        ("rejected", ["UNIT_NOT_IN_EVIDENCE"]),
+    ),
+)
+
+for name, why, spec in (
+    (
+        "page-start-without-heading",
+        "is true on a field without unit_heading",
+        {"type": "number", "unit": "%", "unit_heading_page_start": True},
+    ),
+    (
+        "page-start-false-without-heading",
+        "is false on a field without unit_heading",
+        {"type": "number", "unit": "%", "unit_heading_page_start": False},
+    ),
+    (
+        "page-start-heading-false",
+        "is true on a field with unit_heading false",
+        {"type": "number", "unit": "%", "unit_heading": False, "unit_heading_page_start": True},
+    ),
+    (
+        "page-start-string",
+        "is a string",
+        {"type": "number", "unit": "%", "unit_heading": True, "unit_heading_page_start": "true"},
+    ),
+    (
+        "page-start-number",
+        "is a number",
+        {"type": "number", "unit": "%", "unit_heading": True, "unit_heading_page_start": 1},
+    ),
+    (
+        "page-start-null",
+        "is null",
+        {"type": "number", "unit": "%", "unit_heading": True, "unit_heading_page_start": None},
+    ),
+    (
+        "page-start-passage",
+        "is on a passage field",
+        {"type": "passage", "unit_heading_page_start": False},
+    ),
+):
+    INVALID.append(
+        {
+            "name": f"field-unit-heading-{name}",
+            "description": f"A field's unit_heading_page_start {why} (SPEC §2.3, #934).",
+            "document": BAD_DOC,
+            "schema": {"fields": {"fee": spec}},
+            "policy": {},
+        }
+    )
+
+receipt_vector(
+    "receipt-16-unit-heading-page-start",
+    "A field with `unit_heading_page_start` true, and a field with it false (#934). The schema "
+    "after defaults holds the member only when it is true, so `schema_sha256` covers it. The unit "
+    "item of the value on page 2 passes at the repeated heading.",
+    {"document": "Item\tRate (%)\nNorth\t5\n\fItem\tRate (%)\nSouth\t7\n",
+     "schema": {"fields": {
+         "rate": {"type": "integer", "unit": "%", "aliases": ["South"], "unit_heading": True,
+                  "unit_heading_page_start": True},
+         "count": {"type": "integer", "unit": "%", "unit_heading": True,
+                   "unit_heading_page_start": False}}},
+     "candidates": [{"id": "u1", "field": "rate", "value": 7, "unit": "%",
+                     "evidence": [{"start": 43, "end": 44, "text": "7"},
+                                  {"role": "field", "start": 37, "end": 42, "text": "South"},
+                                  {"role": "unit", "start": 28, "end": 36, "text": "Rate (%)"}]}]},
+    [decided("u1", "rate", "admitted", [], "7", "%", "document", (43, 44),
+             parts=[part("unit", 28, 36), part("field", 37, 42)])],
+    (1, 0, 0),
+    {"fields": {"rate": {**after(type="integer", unit="%", aliases=["South"]),
+                         "unit_heading": True, "unit_heading_page_start": True},
+                "count": {**after(type="integer", unit="%"), "unit_heading": True}},
+     "units": {}},
+)  # fmt: skip
+
+receipt_vector(
+    "receipt-17-unit-heading-page-start-absent",
+    "The packet of receipt-16 without `unit_heading_page_start` (#934). This is the receipt of "
+    "groundgate 1.3.0: the unit item fails at the page break.",
+    {"document": "Item\tRate (%)\nNorth\t5\n\fItem\tRate (%)\nSouth\t7\n",
+     "schema": {"fields": {
+         "rate": {"type": "integer", "unit": "%", "aliases": ["South"], "unit_heading": True}}},
+     "candidates": [{"id": "u1", "field": "rate", "value": 7, "unit": "%",
+                     "evidence": [{"start": 43, "end": 44, "text": "7"},
+                                  {"role": "field", "start": 37, "end": 42, "text": "South"},
+                                  {"role": "unit", "start": 28, "end": 36, "text": "Rate (%)"}]}]},
+    [decided("u1", "rate", REVIEW, ["UNIT_CITATION_INVALID"], "7", "%", "document", (43, 44),
+             parts=[part("unit", 28, 36, False), part("field", 37, 42)],
+             evidence_units=units(43, 44))],
+    (0, 1, 0),
+    {"fields": {"rate": {**after(type="integer", unit="%", aliases=["South"]),
+                         "unit_heading": True}},
+     "units": {}},
+)  # fmt: skip
+
+receipt_vector(
+    "receipt-18-heading-unit-between",
+    "The policy names `heading_unit_between` (#935). The policy after defaults holds the name, so "
+    "the policy digest covers it. No cell of another unit is between the heading and the value, "
+    "so the unit item passes.",
+    {"document": "Item\tUSD\nNorth\t5\nEast\t6\n",
+     "schema": {"fields": {
+         "price": {"type": "integer", "unit": "USD", "aliases": ["East"], "unit_heading": True}}},
+     "policy": {"extra_checks": ["heading_unit_between"]},
+     "candidates": [{"id": "u1", "field": "price", "value": 6, "unit": "USD",
+                     "evidence": [{"start": 22, "end": 23, "text": "6"},
+                                  {"role": "field", "start": 17, "end": 21, "text": "East"},
+                                  {"role": "unit", "start": 5, "end": 8, "text": "USD"}]}]},
+    [decided("u1", "price", "admitted", [], "6", "USD", "document", (22, 23),
+             parts=[part("unit", 5, 8), part("field", 17, 21)])],
+    (1, 0, 0),
+    {"fields": {"price": {**after(type="integer", unit="USD", aliases=["East"]),
+                          "unit_heading": True}},
+     "units": {}},
+    policy_after={**PROFILE_POLICY, "extra_checks": ["heading_unit_between"]},
+)  # fmt: skip
+
 for name, why, spec in (
     ("not-a-boolean", "is not a boolean", {"type": "number", "unit": "%", "unit_heading": "yes"}),
     ("without-unit", "is true on a field without a unit", {"type": "number", "unit_heading": True}),

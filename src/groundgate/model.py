@@ -133,6 +133,8 @@ class Field:
     record: str | None = None  # the record field of a member field (SPEC §4.12, #613)
     options: tuple[str, ...] | None = None  # the options of a closed string field (#530)
     unit_heading: bool = False  # a unit item passes at the heading cell (SPEC §4.6, #920)
+    # the heading line of a heading cell can start a page (SPEC §4.6, #934)
+    unit_heading_page_start: bool = False
 
     @classmethod
     def from_dict(cls, name: str, d: object) -> Field:
@@ -155,6 +157,7 @@ class Field:
             "formats",
             "options",
             "unit_heading",
+            "unit_heading_page_start",
         }
         if unknown:
             raise PacketError(f"field {name!r} has unknown keys {sorted(unknown)}")
@@ -190,6 +193,7 @@ class Field:
             "template" in d
             or "formats" in d
             or "unit_heading" in d
+            or "unit_heading_page_start" in d
             or raw["comparator"] != "eq"
             or any(raw[m] is not None for m in _NOT_IN_PASSAGE)
         ):
@@ -220,6 +224,14 @@ class Field:
             )
         if heading:  # a schema without it keeps its digest (#920)
             raw["unit_heading"] = True
+        page_start = d.get("unit_heading_page_start", False)
+        if "unit_heading_page_start" in d and (not isinstance(page_start, bool) or not heading):
+            raise PacketError(
+                f"field {name!r} unit_heading_page_start must be a boolean, on a field with "
+                "unit_heading true"
+            )
+        if page_start:  # a schema without it keeps its digest (#934)
+            raw["unit_heading_page_start"] = True
         for flag in ("required", "multiple"):
             if not isinstance(raw[flag], bool):
                 raise PacketError(f"field {name!r} {flag} must be a boolean")
@@ -247,6 +259,7 @@ class Field:
             date_minimum=raw["minimum"] if is_date else None,
             date_maximum=raw["maximum"] if is_date else None,
             unit_heading=heading,
+            unit_heading_page_start=page_start,
             _raw=raw,
             template=raw.get("template"),
             options=None if options is None else tuple(options),
@@ -759,7 +772,7 @@ class Sources:
 
 
 # The extra checks that a policy can name (SPEC §2.4, #912), in code point order.
-EXTRA_CHECKS = ("doubt_beside_value", "signed_currency")
+EXTRA_CHECKS = ("doubt_beside_value", "heading_unit_between", "signed_currency")
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,127 @@
+{
+ "name": "229-unit-heading-page-start-passes",
+ "description": "These layouts pass: a data row on page 2 between the heading and the value, two data rows on page 1, three pages that each repeat the heading, a section line or a blank line before the heading on page 2, and an earlier table of another heading in the same document (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tCount\nWest\t2\n\nItem\tRate (%)\nNorth\t0.5\nEast\t0.6\n\fItem\tRate (%)\nEast\t0.8\nSouth\t0.71\n\fItem\tRate (%)\nEast\t0.9\n\fItem\tRate (%)\nSouth\t0.72\n\nSection B\n\fItem\tRate (%)\nSouth\t0.73\n\n\fItem\tRate (%)\nSouth\t0.74\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "a1",
+   "field": "rate",
+   "value": "0.71",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 82,
+     "end": 86,
+     "text": "0.71"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "field": "rate",
+   "value": "0.72",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 132,
+     "end": 136,
+     "text": "0.72"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "field": "rate",
+   "value": "0.73",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 169,
+     "end": 173,
+     "text": "0.73"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "field": "rate",
+   "value": "0.74",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 196,
+     "end": 200,
+     "text": "0.74"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

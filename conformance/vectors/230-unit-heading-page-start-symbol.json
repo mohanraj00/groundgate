@@ -1,0 +1,112 @@
+{
+ "name": "230-unit-heading-page-start-symbol",
+ "description": "A cell with only a unit form is not a data row. So a $ row between the earlier heading and the repeated one stops the walk at the nearer line, and a $ row between the heading and the value stops the heading cell. With no such row, the heading on page 2 gives the unit (SPEC §2.3, §4.6, #934).",
+ "document": "Item\t$\nNorth\t5\nEast\t6\n\fItem\t$\nSouth\t7\n\nItem\t$\nNorth\t5\nOther\t$\nEast\t6\n\fItem\t$\nSouth\t8\n\nItem\t$\nNorth\t5\nEast\t6\n\fItem\t$\nOther\t$\nSouth\t9\n",
+ "schema": {
+  "fields": {
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "s1",
+   "field": "price",
+   "value": "7",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 36,
+     "end": 37,
+     "text": "7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 28,
+     "end": 29,
+     "text": "$"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "field": "price",
+   "value": "8",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 83,
+     "end": 84,
+     "text": "8"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 75,
+     "end": 76,
+     "text": "$"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "field": "price",
+   "value": "9",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 130,
+     "end": 131,
+     "text": "9"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 114,
+     "end": 115,
+     "text": "$"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

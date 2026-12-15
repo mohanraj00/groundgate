@@ -1,0 +1,54 @@
+{
+ "name": "208-unit-heading-page-start",
+ "description": "With unit_heading_page_start, a heading line can start a page. After a line with no tab, the page break is the start of the line, so the heading gives the unit (SPEC §2.3, §4.6, #934).",
+ "document": "Intro\n\fItem\tRate (%)\nSouth\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "p1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 27,
+     "end": 30,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 12,
+     "end": 20,
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

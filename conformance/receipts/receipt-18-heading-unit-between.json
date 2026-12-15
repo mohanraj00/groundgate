@@ -1,0 +1,108 @@
+{
+ "name": "receipt-18-heading-unit-between",
+ "description": "The policy names `heading_unit_between` (#935). The policy after defaults holds the name, so the policy digest covers it. No cell of another unit is between the heading and the value, so the unit item passes.",
+ "document": "Item\tUSD\nNorth\t5\nEast\t6\n",
+ "schema": {
+  "fields": {
+   "price": {
+    "type": "integer",
+    "unit": "USD",
+    "aliases": [
+     "East"
+    ],
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "heading_unit_between"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "price",
+   "value": 6,
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 22,
+     "end": 23,
+     "text": "6"
+    },
+    {
+     "role": "field",
+     "start": 17,
+     "end": 21,
+     "text": "East"
+    },
+    {
+     "role": "unit",
+     "start": 5,
+     "end": 8,
+     "text": "USD"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:bedc889db4fdca2863ea8b9579cd04b360f1618b068274ad4d5831b4cf4b62fb",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:1168e524166cf318bd7eff6d4a1fab01d1e68b80b0e3fb5b79742b7bc32e0655",
+   "policy_sha256": "sha256:a5c2bc5dbfc8620d600923b0a72520221664373c6d56124e309f218ed039bb26",
+   "decisions": [
+    {
+     "candidate_id": "u1",
+     "candidate_sha256": "sha256:dbdbb48f82978980d43f200c4bb9aa1ce98a9d36fc82b627c8af3ad1299f15fa",
+     "field": "price",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "6",
+     "unit": "USD",
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 22,
+      "end": 23
+     },
+     "parts": [
+      {
+       "role": "unit",
+       "start": 5,
+       "end": 8,
+       "passed": true
+      },
+      {
+       "role": "field",
+       "start": 17,
+       "end": 21,
+       "passed": true
+      }
+     ],
+     "missing": [],
+     "packs": []
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 1,
+    "needs_verification": 0,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:2c8ade268cdfa8318c0569827a797a8c9c306399d32cac10870bf90c29510bb3"
+  }
+ }
+}

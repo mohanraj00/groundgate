@@ -1,0 +1,164 @@
+{
+ "name": "213-unit-heading-continued-refused",
+ "description": "The heading cell of page 1 gives no unit to a value on page 2. An item with no form of the cell above the value, an item that ends after the heading line, a missing unit item and a missing field item fail as in groundgate 1.3.0 (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tRate (%)\nNorth\t0.5\n\fItem\tRate (%)\nSouth\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "r1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 5,
+     "end": 13,
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 25,
+     "end": 29,
+     "text": "Item"
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 25,
+     "end": 39
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    }
+   ]
+  },
+  {
+   "id": "r5",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "unit",
+     "start": 30,
+     "end": 38,
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "unit"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

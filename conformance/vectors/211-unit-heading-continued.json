@@ -1,0 +1,133 @@
+{
+ "name": "211-unit-heading-continued",
+ "description": "A table continues on page 2 under a repeated heading: the line before the heading is a data row of page 1, and the first line before the data rows that is not a data row is the same heading. The repeated heading gives the unit. The unit item can cite the whole heading line, and with offsets it can also cite the page break at its start. A quote with no offsets finds the repeated heading (SPEC §2.3, §4.6, #934).",
+ "document": "Item\tRate (%)\nNorth\t0.5\n\fItem\tRate (%)\nSouth\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "South"
+    ],
+    "multiple": true,
+    "unit_heading": true,
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "p1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 30,
+     "end": 38,
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 25,
+     "end": 38,
+     "text": "Item\tRate (%)"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "start": 24,
+     "end": 38,
+     "text": "\fItem\tRate (%)"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 45,
+     "end": 48,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "South"
+    },
+    {
+     "role": "unit",
+     "text": "Rate (%)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

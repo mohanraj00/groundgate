@@ -68,6 +68,7 @@ from .text import (
     header_column,
     heading_form,
     heading_rows,
+    heading_spans,
     holds_form,
     host,
     item_scale,
@@ -201,6 +202,12 @@ class _Text:
     tabs: list[int] | None = None  # the places of the tabs, read once
     words: dict[int, list[int]] = field(default_factory=dict)  # word starts of each answer slot
     reach: dict[tuple[int, int], int] = field(default_factory=dict)  # of each header slot
+    # the first line after a heading line that is not a data row (SPEC §4.6, #934)
+    rows_end: dict[int, int] = field(default_factory=dict)
+    # whether a heading line that starts a page continues a table (SPEC §4.6, #934)
+    continued: dict[int, bool] = field(default_factory=dict)
+    # the first line after a heading slot that holds a form of another unit (#935)
+    between: dict[tuple[int, int, str], int] = field(default_factory=dict)
     cells: dict[int, list[tuple[int, int]]] = field(default_factory=dict)  # slots by line start
     ends: dict[tuple[str, ...], list[tuple[int, int]]] = field(default_factory=dict)  # by end
     bounds: dict[tuple[int, int, str | None], tuple[list[int], list[int]]] = field(
@@ -1287,9 +1294,18 @@ def _column_ok(ctx: _Ctx, t: _Text, f: Field, span: tuple[int, int], tok: Token)
     return v_start <= _reach(ctx, t, head, n)
 
 
-def _heading_cell(ctx: _Ctx, t: _Text, f: Field, a: int, b: int, tok: Token) -> bool:
+def _heading_cell(
+    ctx: _Ctx,
+    t: _Text,
+    f: Field,
+    a: int,
+    b: int,
+    tok: Token,
+    labels: Sequence[tuple[int, int]] = (),
+) -> bool:
     """Whether the unit item at text[a:b] holds the form of a clear heading cell above the token
-    (SPEC §4.6, unit places, the heading cell, #920)."""
+    (SPEC §4.6, unit places, the heading cell, #920). ``labels`` are the spans of the passing
+    field items of the candidate."""
     if not f.unit_heading or f.unit is None or b > tok.start:
         return False
     text = t.text
@@ -1303,12 +1319,17 @@ def _heading_cell(ctx: _Ctx, t: _Text, f: Field, a: int, b: int, tok: Token) -> 
     if not (_only(text, row[n][0], tok.start, ()) and _only(text, tok.end, row[n][1], ())):
         return False
     start, h_end, v_start = head[0][0], head[-1][1], row[0][0]
-    if h_end >= v_start or "\f" in text[start : tok.start]:
+    # with the member, a heading line can start a page: its page break is its start (#934)
+    page = f.unit_heading_page_start and text.startswith("\f", start)
+    if h_end >= v_start or "\f" in text[start + page : tok.start]:
         return False  # no page break on the heading line, between the lines or before the token
-    if start:
-        above = text[t.line(start - 1)[0] : start - 1]
-        if above.strip(" \t\r") and "\t" in above:
-            return False  # the heading is not the first line of its table
+    if start and _tab_above(t, start) and not (page and _continues(ctx, t, start)):
+        return False  # the heading is not the first line of its table
+    if page and (
+        v_start > _rows_end(ctx, t, start)  # each line between is a data row
+        or not any(row[0][0] <= x and y <= row[0][1] for x, y in labels)  # a row label
+    ):
+        return False
     x, y = head[n]
     units = ctx.schema.units
     others = [s for u, (pre, suf) in units.items() if u != f.unit for s in (*pre, *suf)]
@@ -1316,7 +1337,124 @@ def _heading_cell(ctx: _Ctx, t: _Text, f: Field, a: int, b: int, tok: Token) -> 
     form = heading_form(text[x:y], prefixes + suffixes, others)
     if form is None or not (a <= x + form[0] and x + form[1] <= b):
         return False
-    return v_start <= _reach(ctx, t, head, n)
+    if v_start > _reach(ctx, t, head, n):
+        return False
+    if "heading_unit_between" in ctx.policy.extra_checks:  # the extra check (#935)
+        return v_start <= _unit_between(t, f.unit, head, n, prefixes + suffixes, others)
+    return True
+
+
+def _tab_above(t: _Text, start: int) -> bool:
+    """Whether the line directly before the line at ``start`` is not blank and holds a tab."""
+    above = t.text[t.line(start - 1)[0] : start - 1]
+    return bool(above.strip(" \t\r")) and "\t" in above
+
+
+def _data_row(ctx: _Ctx, t: _Text, x: int, y: int, count: int) -> bool:
+    """Whether the line text[x:y] is a data row of a heading line with ``count`` slots (SPEC
+    §4.6, the heading cell on a new page, #934)."""
+    text = t.text
+    cells = t.slots(x)
+    if len(cells) != count or "\f" in text[x:y] or not text[cells[0][0] : cells[0][1]].strip():
+        return False
+    if ctx.columns and t.within(ctx.columns, x, y):
+        return False
+    for c0, c1 in cells[1:]:
+        found = tokens(text, c0, c1)
+        if len(found) != 1:
+            return False
+        if not (_only(text, c0, found[0].start, ()) and _only(text, found[0].end, c1, ())):
+            return False
+    return True
+
+
+def _rows_end(ctx: _Ctx, t: _Text, start: int) -> int:
+    """The start of the first line after the heading line at ``start`` that is not a data row,
+    read once for each heading line."""
+    if start not in t.rows_end:
+        count = len(t.slots(start))
+        pos = t.line(start)[1] + 1
+        while pos <= len(t.text):
+            x, y = t.line(pos)
+            if not _data_row(ctx, t, x, y, count):
+                break
+            pos = y + 1
+        t.rows_end[start] = pos
+    return t.rows_end[start]
+
+
+def _earlier_heading(ctx: _Ctx, t: _Text, start: int) -> int | None:
+    """The start of the earlier heading of the heading line at ``start``, which starts with a page
+    break: the first line before the data rows directly before it, when that line is the same
+    heading with no other page break and no counted doubt span. Else None."""
+    text = t.text
+    heading = text[start + 1 : t.line(start)[1]]
+    count = len(t.slots(start))
+    end, rows = start - 1, 0  # end is the line break before the line
+    while end >= 0:
+        x = t.line(end)[0]
+        if not _data_row(ctx, t, x, end, count):
+            line = text[x:end]
+            core = line[1:] if line.startswith("\f") else line
+            if rows == 0 or core != heading:
+                return None
+            if t is ctx.doc and _doubted(ctx.doubt, *_bytes(t, (x, end))):
+                return None  # a doubt on the earlier heading (#934)
+            return x
+        rows += 1
+        end = x - 1
+    return None
+
+
+def _continues(ctx: _Ctx, t: _Text, start: int) -> bool:
+    """Whether the heading line at ``start``, which starts with a page break, continues a table
+    (SPEC §4.6, the heading cell on a new page, #934). Each earlier heading of the chain passes
+    as a heading line, so the chain is read in a loop, not in a recursion."""
+    chain, pos, ok = [], start, False
+    while True:
+        if pos in t.continued:
+            ok = t.continued[pos]
+            break
+        chain.append(pos)
+        x = _earlier_heading(ctx, t, pos)
+        if x is None:
+            break
+        if not x or not _tab_above(t, x):
+            ok = True  # the earlier heading starts the text, or a blank line or no tab is above
+            break
+        if not t.text.startswith("\f", x):
+            break
+        pos = x
+    for p in chain:
+        t.continued[p] = ok
+    return ok
+
+
+def _unit_between(
+    t: _Text, unit: str, head: list[tuple[int, int]], n: int, own: list[str], others: list[str]
+) -> int:
+    """The start of the first line after the heading line whose slot n holds a form of another
+    unit that lies within no form of the field's unit (``heading_unit_between``, #935), or the
+    end of the text. The lines up to the reach of the slot have the slots of the heading line."""
+    key = (head[0][0], n, unit)
+    if key not in t.between:
+        text = t.text
+        pos = head[-1][1] + 1
+        while pos <= len(text):
+            x, y = t.line(pos)
+            cells = t.slots(x)
+            if len(cells) != len(head):
+                break  # past the reach of the slot
+            a, b = cells[n]
+            mine = heading_spans(text, a, b, own)
+            if any(
+                not any(p <= c and d <= q for p, q in mine)
+                for c, d in heading_spans(text, a, b, others)
+            ):
+                break
+            pos = y + 1
+        t.between[key] = pos
+    return t.between[key]
 
 
 def _reach(ctx: _Ctx, t: _Text, head: list[tuple[int, int]], n: int) -> int:
@@ -1416,12 +1554,18 @@ def _relief(
 
 
 def _unit_place(
-    ctx: _Ctx, t: _Text, f: Field, tok: Token, places: UnitPlaces
+    ctx: _Ctx,
+    t: _Text,
+    f: Field,
+    tok: Token,
+    places: UnitPlaces,
+    labels: Sequence[tuple[int, int]] = (),
 ) -> Callable[[int, int], bool]:
-    """Whether a unit item at a span is at a unit place of the value (SPEC §4.6)."""
+    """Whether a unit item at a span is at a unit place of the value (SPEC §4.6). ``labels`` are
+    the spans of the passing field items."""
     if not f.unit_heading:
         return places
-    return lambda a, b: places(a, b) or _heading_cell(ctx, t, f, a, b, tok)
+    return lambda a, b: places(a, b) or _heading_cell(ctx, t, f, a, b, tok, labels)
 
 
 def _unit_at_place(places: UnitPlaces, tok: Token) -> bool:
@@ -1494,12 +1638,13 @@ def _roles(
     row = False  # a passing field item is at the value's row: found["field"] is the first one
     column, marker = _relief(ctx, t, f, at, roles, region)  # before the field items read them
     in_column = False  # a passing field item holds a column word of the field (spec 0.12)
+    labels: list[tuple[int, int]] = []  # the spans of the passing field items (#934)
     checks: list[tuple[str, _Item]] = [(r, roles[r]) for r in ("column", "marker") if r in roles]
     checks += [("field", i) for i in fields] + [(r, roles[r]) for r in _CHECK_ORDER if r in roles]
     for role, item in checks:
         place = None
         if role == "unit" and tok is not None and places is not None:
-            place = _unit_place(ctx, t, f, tok, places)
+            place = _unit_place(ctx, t, f, tok, places, labels)
         span, located = _find(t, item, at, region, place) if _same(item, at.item) else (None, False)
         ok = False
         if span is not None and located:
@@ -1512,6 +1657,8 @@ def _roles(
                 )
             elif role == "field":
                 ok, at_row = _field_ok(ctx, t, f, span, pos, column, marker)
+                if ok:
+                    labels.append(span)
                 if ok and at_row and not row:
                     row = True
                     found["field"] = span
@@ -1566,7 +1713,7 @@ def _roles(
                     or (
                         passed.get("field", False)
                         and not ctx.any_unit_at(t, tok)
-                        and _heading_cell(ctx, t, f, a, b, tok)
+                        and _heading_cell(ctx, t, f, a, b, tok, labels)
                     )
                     or (
                         f.unit is not None

@@ -1,0 +1,19 @@
+{
+ "name": "field-unit-heading-page-start-without-heading",
+ "description": "A field's unit_heading_page_start is true on a field without unit_heading (SPEC §2.3, #934).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "number",
+    "unit": "%",
+    "unit_heading_page_start": true
+   }
+  }
+ },
+ "policy": {},
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}
