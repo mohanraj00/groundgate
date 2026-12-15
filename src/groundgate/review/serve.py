@@ -130,6 +130,12 @@ STATIC = {
 }
 _KEY = re.compile(r"sha256:[0-9a-f]{64}")
 ORDERS = ("conflicts", "page")  # the orders of the queue of the review page (#915)
+# the forms of a task with two or more choices (#916): the page of 1.3.0, each choice with its
+# place in the table, the choices only after a selection, and one of the three by a hash
+FORMS = ("today", "context", "place", "mixed")
+FORM_SEED = b"groundgate-review-form:916-forms:"
+_CONTEXT_LINES = 60  # the lines above a value that the context of a choice reads
+_CONTEXT_CHARS = 120  # the characters of each part of the context
 # the codes of a failed scale or unit citation: the second group of the order conflicts (#915)
 _CITATION_CODES = frozenset({"SCALE_CITATION_INVALID", "UNIT_CITATION_INVALID"})
 _ID = re.compile(r"task:[0-9a-f]{64}")  # a task ID
@@ -310,6 +316,51 @@ class _Gets:
         return getattr(self._store, name)
 
 
+def choice_context(text: str, at: int) -> dict[str, str | None]:
+    """The row name, the column heading and the group heading of the value at ``at``, as the
+    form ``context`` shows them beside a choice (#916). This is a view of the text, not a
+    decision. The table is the run of lines with a tab that ends at the line of the value, up to
+    ``_CONTEXT_LINES`` lines. The row name is the first cell of that line, when the value is in
+    another cell. The column heading is the cell of the column of the value in the top line of
+    the table. The group heading is the nearest line of the table above the value with one cell
+    that has text, else the line with no tab directly above the table. A value in a line with
+    no tab has no table, so it gets no context."""
+
+    def part(cell: str) -> str | None:
+        cell = cell.strip(" \t\f\r")
+        return cell[:_CONTEXT_CHARS] or None
+
+    start = text.rfind("\n", 0, at) + 1
+    end = text.find("\n", at)
+    line = text[start : len(text) if end < 0 else end]
+    if "\t" not in line:
+        return {"row": None, "column": None, "group": None}
+    col = text.count("\t", start, at)
+    row = part(line.split("\t")[0]) if col > 0 else None
+    lines: list[str] = []  # the lines of the table above the value, nearest first
+    above = None  # the line directly above the table
+    pos = start
+    while pos > 0 and len(lines) < _CONTEXT_LINES:
+        a = text.rfind("\n", 0, pos - 1) + 1
+        prev = text[a : pos - 1]
+        pos = a
+        if "\t" not in prev:
+            above = prev
+            break
+        lines.append(prev)
+    top = lines[-1].split("\t") if lines else []
+    column = part(top[col]) if col < len(top) else None
+    group = None
+    for prev in lines[:-1]:
+        filled = [c for c in prev.split("\t") if c.strip(" \f\r")]
+        if len(filled) == 1:
+            group = part(filled[0])
+            break
+    if group is None and above is not None:
+        group = part(above)
+    return {"row": row, "column": column, "group": group}
+
+
 def task_id(key: bytes, task_key: str) -> str:
     """The ID of a task: ``task:`` and HMAC-SHA-256 of the task key with the key of the
     service. Without the key of the service, the ID tells nothing of the task."""
@@ -348,9 +399,12 @@ class Review:
         page: bool = True,
         cache: ReviewCache | None = None,
         order: str = "conflicts",
+        form: str = "today",
     ) -> None:
         if order not in ORDERS:
             raise ValueError(f"the order must be one of {list(ORDERS)}")
+        if form not in FORMS:
+            raise ValueError(f"the form must be one of {list(FORMS)}")
         if not isinstance(reviewer, str) or not reviewer.strip():
             raise ValueError("a reviewer name must have a character that is not a space")
         from ..store import LISTING, need_calls, reviewer_key
@@ -368,6 +422,7 @@ class Review:
         self.crops: dict[str, tuple[str, int, tuple[float, ...]]] = {}  # -> source, page, box
         self._page = page  # False for the review API: it keeps each task and its groups
         self.order = order  # the order of the queue (#915)
+        self.form = form  # the form of a task with two or more choices (#916)
         self._only = None if only is None else frozenset(only)  # calibrate label: its tasks
         self._cache = ReviewCache() if cache is None else cache  # the review API keeps one
         self._load()
@@ -648,6 +703,20 @@ class Review:
                       for at_key, page, _, _ in rows],
         }  # fmt: skip
 
+    def form_of(self, doc: _Doc, tk: str, task: Mapping[str, Any]) -> str:
+        """The form of the task (#916). A blind task, a task with one choice and a task that is
+        not a review task keep the form ``today``. With ``mixed``, the hash of the task key and
+        ``FORM_SEED`` gives one of the three forms, so the form of a task is fixed before an
+        answer."""
+        if tk in doc.labels or task["mode"] != "review" or len(task["choices"]) < 2:
+            return "today"
+        if tk in doc.texts or task["item"] == "closed_set":
+            return "today"
+        if self.form != "mixed":
+            return self.form
+        h = int.from_bytes(hashlib.sha256(FORM_SEED + tk.encode("ascii")).digest()[:8], "big")
+        return FORMS[h % 3]
+
     def _group(self, pk: str, tk: str) -> int | None:
         """The group of a task in the order ``conflicts`` (#915): 0 for a conflict, 1 for a
         failed scale or unit citation, 2 for the rest. A blind task has no group: it keeps its
@@ -686,6 +755,7 @@ class Review:
         """The task and its source, with each offset in UTF-16 code units."""
         tk, doc, slot, task = self._task(tk)
         u = doc.units
+        form = self.form_of(doc, tk, task)
         places = []  # (start, end in code points, kind, choice numbers)
         for p in task["places"]:
             span = u.chars(p["start"], p["end"])
@@ -706,6 +776,11 @@ class Review:
                     break
             choices.append({"n": n, "decision": c["decision"], "shown": c["shown"],
                             "quote": quote})  # fmt: skip
+            if form == "context":  # the place of the choice in its table (#916)
+                span = None if c["evidence"] is None else u.chars(
+                    c["evidence"]["start"], c["evidence"]["end"])  # fmt: skip
+                choices[-1]["context"] = None if span is None else choice_context(u.text, span[0])
+                choices[-1]["unit"] = c.get("unit")
             if task["item"] == "closed_set":
                 choices[-1]["option_index"] = option_index(c["value"], task["options"])
         mine = [r for r in self._logs(doc.key).get(self.reviewer, []) if r.get("task") == tk]
@@ -719,6 +794,7 @@ class Review:
             "document": doc.document,
             "item": task["item"],
             "mode": task["mode"],
+            "form": form,
             "question": task["question"],
             # the question of a calibrate task holds the description already
             "definition": None
