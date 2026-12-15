@@ -5,6 +5,23 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+## 1.3.0 (2026-12-15)
+
+Spec 1.0 stays. Release 1.3.0 adds three optional inputs that 1.2.0 refuses, so the receipt of each
+packet that 1.2.0 accepts does not change (SPEC §5 and §8.1). Two of them are extra checks: they
+only send more values to review. The third one admits more values, so it is off by default.
+`docs/stability.md` gives the upgrade steps from 1.2.0.
+
+| Input | Where | What it does |
+|---|---|---|
+| `"extra_checks": ["signed_currency"]` | policy | a positive value at `-$95` or in a cell with only `($95)` goes to review (#912) |
+| `"extra_checks": ["doubt_beside_value"]` | policy | a doubt on a scale word, unit, bracket, qualifier or key that no item cites sends the value to review (#911) |
+| `"unit_heading": true` | field | a unit item on a clear column heading, such as `Rate (%)`, passes (#920) |
+
+Spec 2.0 will make the two extra checks the default. Until then, set them for money fields and for
+OCR text. `groundgate admit` writes one line to stderr when an extra check that is not set would
+send admitted values to review.
+
 - **The gate can send a dropped sign to review for `-$95` and for a cell with only `($95)`.** Set
   `"extra_checks": ["signed_currency"]` in the policy. The check gives `SIGN_DROPPED` to a positive
   amount at such a number. Without the check, the gate admits that amount, as in each 1.x release,

@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-Release: 1.2.0 (spec 1.0).
+Release: 1.3.0 (spec 1.0).
 
 This page says what a 1.x release keeps, what it can add, and what waits for 2.0.0. It covers
 the public API, the record formats, the reason codes and the receipts. [SPEC §8](../SPEC.md#8-versions)
@@ -8,7 +8,7 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0, 1.1.0 and 1.2.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
+The 1.0.0, 1.1.0, 1.2.0 and 1.3.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
 it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec
 0.13, which was on main only and has no release, with one change (#820, #822, #824).
 
@@ -214,6 +214,20 @@ These parts are new, and each is optional:
 
 The result of the measure of the release candidate is in
 `bench/release1/measure-1.1.0/RESULTS.md` (#843).
+
+## Upgrade from 1.2.0
+
+The 1.3.0 release keeps spec 1.0. It adds optional inputs that 1.2.0 refuses, so each receipt of
+1.2.0 verifies with 1.3.0. You do not need to do anything.
+
+To close two of the limits below, add the extra checks to your policy:
+
+```json
+{"extra_checks": ["doubt_beside_value", "signed_currency"]}
+```
+
+Each one only sends more values to review. A receipt with them is new, so 1.2.0 refuses the packet.
+If a table writes the unit only in the column heading, set `"unit_heading": true` on the field.
 
 ## Upgrade from 1.1.0
 
