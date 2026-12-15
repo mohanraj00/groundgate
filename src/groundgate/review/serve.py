@@ -129,6 +129,9 @@ STATIC = {
     "/review.css": ("review.css", "text/css"),
 }
 _KEY = re.compile(r"sha256:[0-9a-f]{64}")
+ORDERS = ("conflicts", "page")  # the orders of the queue of the review page (#915)
+# the codes of a failed scale or unit citation: the second group of the order conflicts (#915)
+_CITATION_CODES = frozenset({"SCALE_CITATION_INVALID", "UNIT_CITATION_INVALID"})
 _ID = re.compile(r"task:[0-9a-f]{64}")  # a task ID
 TASK_LABEL = b"groundgate-review-task/1:"
 ID_KEY_BYTES = 32
@@ -344,7 +347,10 @@ class Review:
         only: Collection[str] | None = None,
         page: bool = True,
         cache: ReviewCache | None = None,
+        order: str = "conflicts",
     ) -> None:
+        if order not in ORDERS:
+            raise ValueError(f"the order must be one of {list(ORDERS)}")
         if not isinstance(reviewer, str) or not reviewer.strip():
             raise ValueError("a reviewer name must have a character that is not a space")
         from ..store import LISTING, need_calls, reviewer_key
@@ -361,6 +367,7 @@ class Review:
         self.tickets: dict[str, tuple[str, str | None]] = {}  # frame ticket -> packet, value
         self.crops: dict[str, tuple[str, int, tuple[float, ...]]] = {}  # -> source, page, box
         self._page = page  # False for the review API: it keeps each task and its groups
+        self.order = order  # the order of the queue (#915)
         self._only = None if only is None else frozenset(only)  # calibrate label: its tasks
         self._cache = ReviewCache() if cache is None else cache  # the review API keeps one
         self._load()
@@ -614,16 +621,48 @@ class Review:
     def queue(self, name: Callable[[str], str] | None = None) -> dict[str, Any]:
         """The open tasks, grouped by document and in page order. With ``name``, a task has
         the name ``name(key)`` in place of its key, and the order reads the names of the
-        packet and of the task: an order by a key would tell a part of that key."""
-        places = (self.place(pk, tk) for pk, doc in self.docs.items() for tk in doc.open)
-        if name is None:
-            items = sorted(places)
-        else:
-            items = sorted((d, name(pk), at, name(tk), page) for d, pk, at, tk, page in places)
+        packet and of the task: an order by a key would tell a part of that key.
+
+        With the order ``conflicts`` (#915), the tasks of the page order go in three groups:
+        the conflicts, then the failed scale and unit citations, then the rest. A stable sort
+        keeps the documents together and in page order inside each group. A blind task keeps
+        its place of the page order, so the order tells nothing about it."""
+        rows = []
+        for pk, doc in self.docs.items():
+            for tk in doc.open:
+                d, _, at, _, page = self.place(pk, tk)
+                at_key = (d, pk, at, tk) if name is None else (d, name(pk), at, name(tk))
+                rows.append((at_key, page, pk, tk))
+        rows.sort(key=lambda r: r[0])
+        if self.order == "conflicts":
+            groups = {i: self._group(pk, tk) for i, (_, _, pk, tk) in enumerate(rows)}
+            places = [i for i, g in groups.items() if g is not None]
+            moved = sorted(places, key=lambda i: groups[i] or 0)  # a stable sort
+            ordered = list(rows)
+            for place, i in zip(places, moved, strict=True):
+                ordered[place] = rows[i]
+            rows = ordered
         return {
             "reviewer": self.reviewer,
-            "tasks": [{"task": tk, "document": d, "page": page} for d, _, _, tk, page in items],
-        }
+            "tasks": [{"task": at_key[3], "document": at_key[0], "page": page}
+                      for at_key, page, _, _ in rows],
+        }  # fmt: skip
+
+    def _group(self, pk: str, tk: str) -> int | None:
+        """The group of a task in the order ``conflicts`` (#915): 0 for a conflict, 1 for a
+        failed scale or unit citation, 2 for the rest. A blind task has no group: it keeps its
+        place."""
+        doc = self.docs[pk]
+        if tk in doc.labels:
+            return None
+        task = doc.by_key[tk][1]
+        if task["mode"] == "audit":
+            return None
+        decisions = doc.packet.receipt["decisions"]
+        codes = {c for ch in task["choices"] for c in decisions[ch["decision"]]["codes"]}
+        if "CONFLICTING_CANDIDATES" in codes:
+            return 0
+        return 1 if codes & _CITATION_CODES else 2
 
     def place(self, pk: str, tk: str) -> tuple[str, str, int, str, int | None]:
         """The queue order of a task (document, packet, first offset, task), and its page."""

@@ -8,7 +8,7 @@ each task in the browser, and the page writes each answer to the answer log of t
 ## Command
 
 ```text
-groundgate review serve --store DIR --reviewer NAME [--policy FILE] [--port N]
+groundgate review serve --store DIR --reviewer NAME [--policy FILE] [--port N] [--order ORDER]
 ```
 
 | Option | Default | Effect |
@@ -17,6 +17,7 @@ groundgate review serve --store DIR --reviewer NAME [--policy FILE] [--port N]
 | `--reviewer NAME` | required | The name of the reviewer. The name must be NFC text. |
 | `--policy FILE` | none | A `review-policy@1` JSON file for `agree` and `leads`. Without it, `agree` is 1 and there is no lead. |
 | `--port N` | 0 | The port, from 0 to 65535. With 0, the server takes a free port. |
+| `--order ORDER` | `conflicts` | The order of the tasks. `conflicts` shows the tasks with conflicting candidates first, then the tasks with a failed scale or unit citation, then the rest, each group by document and in page order. `page` shows the tasks by document and in page order. A blind task keeps its place of the page order in each order (#915). |
 
 The page shows each `task@1` object of the store whose packet matches its receipt. Write the
 tasks first with [review tasks](review-tasks.md).

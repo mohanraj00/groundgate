@@ -374,6 +374,14 @@ def _parser() -> argparse.ArgumentParser:
     sv.add_argument(
         "--port", type=int, default=0, help="the port; 0 (the default) takes a free one"
     )
+    sv.add_argument(
+        "--order",
+        choices=("conflicts", "page"),
+        default="conflicts",
+        help="the order of the tasks: conflicts (the default) puts the conflicts first, then the "
+        "failed scale and unit citations, then the rest; page keeps the page order. A blind task "
+        "keeps its place in each order",
+    )
     ra = steps.add_parser(
         "api",
         help="serve the review API of a store on 127.0.0.1 (SPEC section 4.20)",
@@ -999,7 +1007,7 @@ def _review_serve(args: argparse.Namespace) -> int:
     if not 0 <= args.port <= 65535:
         raise ValueError("the port must be from 0 to 65535")
     with _store(args.store, make=False) as store:
-        review = Review(store, args.reviewer, policy)
+        review = Review(store, args.reviewer, policy, order=args.order)
         for line in review.skipped:
             print(f"skipped: {line}", file=sys.stderr)
         httpd, url = server(review, args.port)
