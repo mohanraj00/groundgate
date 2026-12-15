@@ -1,6 +1,6 @@
 # groundgate.adapters.docling.read_docling()
 
-Release: 1.2.0 (spec 1.0).
+Release: 1.3.0 (spec 1.0).
 
 `read_docling` reads a PDF with [Docling](https://github.com/docling-project/docling), and gives the
 same two objects as [read_document()](read-document.md): the text with its places, and the
