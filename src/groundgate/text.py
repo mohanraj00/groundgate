@@ -1543,12 +1543,13 @@ def heading_form(cell: str, forms: list[str], others: Iterable[str]) -> tuple[in
 @functools.lru_cache(maxsize=1024)
 def _heading_pattern(form: str) -> re.Pattern[str]:
     """A unit form as a whole in a heading: one of four or more letters in any letter case."""
-    pat = re.escape(form)
+    # the fold of each letter (SPEC §4), and not re.IGNORECASE, which joins more letters
+    pat = folded_word(form) if len(form) >= 4 and form.isalpha() else re.escape(form)
     if form[0].isalnum():
         pat = _NOT_ALNUM_BEFORE + pat
     if form[-1].isalnum():
         pat += _NOT_ALNUM_AFTER
-    return re.compile(pat, re.IGNORECASE if len(form) >= 4 and form.isalpha() else 0)
+    return re.compile(pat)
 
 
 def _form_spans(text: str, start: int, end: int, forms: list[str]) -> list[tuple[int, int]]:

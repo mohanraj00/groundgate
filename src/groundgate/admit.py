@@ -1294,14 +1294,17 @@ def _heading_cell(ctx: _Ctx, t: _Text, f: Field, a: int, b: int, tok: Token) -> 
         return False
     text = t.text
     head, row = t.slots(a), t.slots(tok.start)
-    n = next((i for i, (x, y) in enumerate(head) if x <= a and b <= y), 0)
-    if n == 0 or len(row) != len(head) or not (row[n][0] <= tok.start and tok.end <= row[n][1]):
-        return False  # the same slot, not the first one, and the same slot count
+    if b > t.line(a)[1] or len(row) != len(head):
+        return False  # the item is on the heading line, and the two lines have the same slots
+    # the cell of the form that the item holds is the cell above the token, not the first one
+    n = next((i for i, (x, y) in enumerate(row) if x <= tok.start and tok.end <= y), 0)
+    if n == 0:
+        return False
     if not (_only(text, row[n][0], tok.start, ()) and _only(text, tok.end, row[n][1], ())):
         return False
     start, h_end, v_start = head[0][0], head[-1][1], row[0][0]
-    if h_end >= v_start or "\f" in text[b:h_end] or "\f" in text[v_start : tok.start]:
-        return False
+    if h_end >= v_start or "\f" in text[start : tok.start]:
+        return False  # no page break on the heading line, between the lines or before the token
     if start:
         above = text[t.line(start - 1)[0] : start - 1]
         if above.strip(" \t\r") and "\t" in above:

@@ -1401,7 +1401,8 @@ On a field with `unit_heading` (§2.3, #920), a unit item can also be at one mor
    between them follow rules 3 and 5 of column items. The cell is **clear** in two cases. It holds
    only the form and whitespace. Or it ends with the form in brackets, it has no other bracket, and
    the text before the brackets holds no form of another unit of the unit table. In a heading cell,
-   a form of four or more letters, such as `percent`, also matches with other letter cases.
+   a form of four or more letters, such as `percent`, also matches by the fold of each letter
+   (§4), so `Percent` is that form.
 
 So `Percent`, `Rate (%)`, `USD` and `Price (USD)` above the value give the unit, and
 `Percent of change (points)` and `Percent change ($)` do not. The heading cell does not make the

@@ -11258,6 +11258,52 @@ vector(
     ],
 )  # fmt: skip
 
+vector(
+    "202-unit-heading-held-form",
+    "The heading cell is the cell of the form that the unit item holds, and not of the whole item. "
+    "An item that also holds the cell before it passes, and an item that holds no form of the "
+    "heading cell above the value fails (SPEC §4.6, #920).",
+    "Product\tRate (%)\nGadget\t0.7\n\nProduct\tRate (%)\tCount\nGadget\t3\t0.8\n",
+    heading_fields(unit_heading=True),
+    [
+        c("k1", "rate", "0.7", "%", [q("0.7"), row("Gadget"), unit_item("Product\tRate (%)")],
+          ADMIT),
+        c("k2", "rate", "0.8", "%",
+          [q("0.8"), row("Gadget"), unit_item("Product\tRate (%)\tCount")], UNIT_INVALID),
+    ],
+)  # fmt: skip
+
+vector(
+    "203-unit-heading-page-break",
+    "A page break on the heading line stops the heading cell, also when the unit item holds it. "
+    "An item cited by offsets alone that ends after the page break fails as the item before it "
+    "does (SPEC §4.6, rule 3 of column items, #920).",
+    "Product\tRate (%)\f\nGadget\t0.7\n",
+    heading_fields(unit_heading=True),
+    [
+        c("b1", "rate", "0.7", "%", [q("0.7"), row("Gadget"), unit_item("Rate (%)")],
+          UNIT_INVALID),
+        c("b2", "rate", "0.7", "%",
+          [q("0.7"), row("Gadget"), q("Rate (%)\f", text=NO_TEXT, role="unit")], UNIT_INVALID),
+    ],
+)  # fmt: skip
+
+vector(
+    "204-unit-heading-fold",
+    "A form of four or more letters in a heading cell matches by the fold of each letter (SPEC "
+    "§4). So µABC is the form µabc, and the Greek \u039cABC is not, because the micro sign µ and the "
+    "Greek μ have other folds (SPEC §4.6, #920).",
+    "Item\tµABC\nGadget\t95\n\nItem\t\u039cABC\nGadget\t96\n",
+    {"fields": {"dose": {"type": "number", "unit": "uabc", "aliases": ["Gadget"],
+                         "multiple": True, "unit_heading": True}},
+     "units": {"uabc": {"suffix": ["µabc"]}}},
+    [
+        c("f1", "dose", "95", "uabc", [q("95"), row("Gadget"), unit_item("µABC")], ADMIT),
+        c("f2", "dose", "96", "uabc", [q("96"), row("Gadget"), unit_item("\u039cABC")],
+          UNIT_INVALID),
+    ],
+)  # fmt: skip
+
 for name, why, spec in (
     ("not-a-boolean", "is not a boolean", {"type": "number", "unit": "%", "unit_heading": "yes"}),
     ("without-unit", "is true on a field without a unit", {"type": "number", "unit_heading": True}),
