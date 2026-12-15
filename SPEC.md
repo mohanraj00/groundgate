@@ -307,11 +307,11 @@ party that can write candidates: that party can omit `proposer`, or add a candid
 party must set `proposer` itself. The runner in `src/groundgate/extract/runner.py` (not part of
 this specification) rejects a model reply that has a `proposer`, so a model cannot set one there.
 
-`extra_checks` (groundgate 1.3.0, #912) is an optional list of the names of extra checks (§3.3).
+`extra_checks` (groundgate 1.3.0, #911, #912) is an optional list of the names of extra checks (§3.3).
 An extra check only adds a flag: it never admits or rejects a candidate, and it never changes the
-evidence. This release knows one name, `signed_currency`. An unknown name, a name that occurs two
-times and a value that is not a list make the packet invalid. An empty list is the same as no
-list. The policy object after defaults has the member only when the list has a name, with its names
+evidence. This release knows two names, `doubt_beside_value` (#911) and `signed_currency`. An
+unknown name, a name that occurs two times and a value that is not a list make the packet invalid.
+An empty list is the same as no list. The policy object after defaults has the member only when the list has a name, with its names
 in code point order. So the digest and the receipt of a policy without extra checks do not change.
 
 `min_confidence` is null or a number in [0, 1], `unit_window` a non-negative integer, and
@@ -620,6 +620,26 @@ negative amount in one of these ways:
 The check also applies to a candidate with a sign item, because a positive value does not agree
 with that sign. It reads the token that steps 10 and 11 chose and changes no other member of the
 decision. Without the check, a positive value at such a token can be admitted.
+
+**The extra check `doubt_beside_value` (groundgate 1.3.0, #911).** The policy must name it in
+`extra_checks` (§2.4). The gate also reads texts that no item cites, for example the word "million"
+after a cited `$5`. With this check, a candidate also gets `READ_DOUBT` when a doubt span that
+counts for that flag shares at least one byte with one of these texts. The value item must be in
+the document.
+
+1. **The brackets**, when the value is negative and the token is not: the `(` and the `)` around
+   the token (§4.6). A minus sign is part of the token, so the value item always cites it.
+2. **The scale**: the scale word or the scale suffix of the token (§4.1).
+3. **The unit form** next to the token (§4.3): the longest prefix form of the field's unit there,
+   else the suffix form. When the unit is present only through a unit place (§4.6) and no unit item
+   passes: each form of the field's unit at a unit place of the value.
+4. **The qualifier** that gives the `comparator` of the field (§4.2), with the negation that inverts
+   it. For `range`: the word `between` or the text between the two numbers of the range, each one
+   that makes the range.
+5. **The key**: each mention of the candidate's key that puts the key at the value (§4.5).
+
+A doubt on another word flags nothing: the gate does not read it. The check changes no other
+member of the decision.
 
 **Agreement (spec 0.12, #509).** Two candidates have **another proposer** when their
 `proposer` values differ. A candidate with no `proposer` counts as one more proposer, with no

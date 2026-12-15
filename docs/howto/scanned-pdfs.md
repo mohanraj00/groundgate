@@ -167,6 +167,25 @@ deposit  admitted
 That limit is your choice. I have not measured one, and a word with a confidence of 0.96 can
 still be wrong. A recorded judgment never removes `READ_DOUBT`.
 
+By default only a doubt on the cited words counts. The gate also reads words that your model did
+not cite, such as "million" after a cited `$5`. From 1.3.0, the policy
+`{"extra_checks": ["doubt_beside_value"]}` also sends a value to review for a doubt on such a word
+(SPEC 3.3). I recommend it for each scan:
+
+```python
+beside = "Total: $5 million"
+million = [{"start": 10, "end": 17, "confidence": 0.41}]
+total = {"fields": {"total": {"type": "integer", "unit": "USD"}}}
+cited = [candidate("total", "total", "5000000", "$5", "Total")]
+show(gg.admit(beside, total, cited, doubt=million))
+show(gg.admit(beside, total, cited, {"extra_checks": ["doubt_beside_value"]}, doubt=million))
+```
+
+```text
+total    admitted
+total    needs_verification  READ_DOUBT
+```
+
 ## 4. Where the doubt goes
 
 - `admit` in Python takes `doubt=`. The receipt names the digest of the list in

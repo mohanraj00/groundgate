@@ -10976,6 +10976,123 @@ vector(
     policy=SIGNED,
 )
 
+# the check doubt_beside_value (#911): the doubt is on a text that no item cites
+BESIDE_TEXT = (
+    "The grant is $5 million.\n\n"
+    "The loan is $6M.\n\n"
+    "The fee is 7 USD.\n\n"
+    "The deposit is $8.\n\n"
+    "The net result is ($9).\n\n"
+    "The cap is up to $10.\n\n"
+    "The floor is not less than $11.\n\n"
+    "The total is now $12.\n\n"
+    "The dose is 13 mg.\n\n"
+    "The rate is 14%.\n\n"
+    "In 2025 the balance was $15.\n\n"
+    "The share is between $16 and $26.\n\n"
+    "The refund is $17.\n\n"
+    "Amounts in USD\n"
+    "Item\tAmount\n"
+    "Parts\t18\n"
+    "Labor\t19\n"
+)
+BESIDE_USD = {"type": "number", "unit": "USD"}
+BESIDE = {
+    "fields": {
+        **{n: BESIDE_USD for n in ("grant", "loan", "fee", "deposit", "net", "total", "refund")},
+        "cap": {**BESIDE_USD, "comparator": "le"},
+        "floor": {**BESIDE_USD, "comparator": "ge"},
+        "share": {**BESIDE_USD, "comparator": "range"},
+        "dose": {"type": "number", "unit": "mg"},
+        "rate": {"type": "number", "unit": "%"},
+        "balance": {**BESIDE_USD, "keys": ["2025", "2024"]},
+        "parts": {**BESIDE_USD, "aliases": ["Parts"]},
+    }
+}
+BESIDE_DOUBTS = [
+    doubt("million", 0.4),
+    doubt("M", 0.4),
+    doubt("USD", 0.4),
+    doubt("$", 0.4, 3),  # before 8
+    doubt(")", 0.4),
+    doubt("up", 0.4),
+    doubt("not", 0.4),  # the negation of "less than"
+    doubt("now", 0.4),  # a word that the gate does not read
+    doubt("mg", 0.4),
+    doubt("%", 0.4),
+    doubt("2025", 0.4),
+    doubt("between", 0.4),
+    doubt("refund", 0.4),  # an uncited label that the gate does not read
+    doubt("USD", 0.4, 2),  # the caption of the table
+]
+
+
+def beside_rows(expect: tuple[Any, ...]) -> list[dict[str, Any]]:
+    """The candidates of 195 and 196. ``expect`` is the decision of each value with a doubt on
+    a text that the gate reads for it."""
+    return [
+        c("b1", "grant", "5000000", "USD", [q("$5")], expect),
+        c("b2", "loan", "6000000", "USD", [q("$6")], expect),
+        c("b3", "fee", "7", "USD", [q("7")], expect),
+        c("b4", "deposit", "8", "USD", [q("8")], expect),
+        c("b5", "net", "-9", "USD", [q("$9")], (expect[0], [*expect[1], "VALUE_DERIVED"])),
+        c("b6", "cap", "10", "USD", [q("$10")], expect),
+        c("b7", "floor", "11", "USD", [q("$11")], expect),
+        # must not change: the gate does not read "now", nor the label of the refund
+        c("b8", "total", "12", "USD", [q("$12")]),
+        c("b9", "dose", "13", "mg", [q("13")], expect),
+        c("b10", "rate", "14", "%", [q("14")], expect),
+        c("b11", "balance", "15", "USD", [q("$15")], expect, key="2025"),
+        c("b12", "share", "16", "USD", [q("$16")], expect),
+        c("b13", "refund", "17", "USD", [q("$17")]),
+        c("b14", "parts", "18", "USD", [q("18"), row("Parts")], expect),
+    ]
+
+
+vector(
+    "195-doubt-beside-value",
+    "With the extra check doubt_beside_value, a doubt span also flags READ_DOUBT when it shares "
+    "a byte with a text that the gate read for the value and that no item cites: the scale word "
+    "or the scale suffix, the brackets of a negative value, the unit form, the qualifier of the "
+    "field's comparator with its negation, the range, the key mention, and the form at a unit "
+    "place. A doubt on another word flags nothing (SPEC §3.3, #911).",
+    BESIDE_TEXT,
+    BESIDE,
+    beside_rows(READ_DOUBT),
+    policy={"extra_checks": ["doubt_beside_value"]},
+    doubt=BESIDE_DOUBTS,
+)
+
+vector(
+    "196-doubt-beside-value-absent",
+    "The packet of 195 without the extra check. A doubt span flags only the cited texts, as in "
+    "spec 1.0 (SPEC §2.4, §3.3, #911).",
+    BESIDE_TEXT,
+    BESIDE,
+    beside_rows(ADMIT),
+    doubt=BESIDE_DOUBTS,
+)
+
+vector(
+    "197-doubt-beside-value-limit",
+    "The extra check doubt_beside_value counts the same doubt spans as READ_DOUBT: only those "
+    "with a confidence below policy.min_read_confidence. Both extra checks can be set (SPEC "
+    "§3.3, #911, #912).",
+    "The fee is 7 USD.\n\nThe grant is $5 million.\n\nThe tax is -$3.\n",
+    {"fields": {n: BESIDE_USD for n in ("fee", "grant", "tax")}},
+    [
+        c("l1", "fee", "7", "USD", [q("7")]),
+        c("l2", "grant", "5000000", "USD", [q("$5")], READ_DOUBT),
+        c("l3", "tax", "3", "USD", [q("$3")], (REVIEW, ["SIGN_DROPPED"])),
+    ],
+    policy={
+        "extra_checks": ["signed_currency", "doubt_beside_value"],
+        "min_read_confidence": 0.8,
+    },
+    doubt=[doubt("USD", 0.9), doubt("million", 0.7)],
+)
+
+
 for name, why, checks in (
     ("unknown", "holds an unknown name", ["signed_currency", "other_check"]),
     ("twice", "holds a name two times", ["signed_currency", "signed_currency"]),

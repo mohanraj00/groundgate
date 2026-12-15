@@ -155,7 +155,7 @@ def main() -> None:
     scan = [candidate("$500", None)]
     # Without a limit, each value on OCR text gets READ_DOUBT. With this limit, only a value
     # that cites a word below 0.9 gets it. The limit is a choice of the app, not a measure.
-    policy = {"min_read_confidence": 0.9}
+    policy = {"min_read_confidence": 0.9, "extra_checks": ["doubt_beside_value"]}
     got["scan"] = gg.admit(SCAN_TEXT, SCHEMA, scan, policy, doubt=SCAN_DOUBT)
     print("The decisions:\n")
     outcomes = {name: show(name, receipt) for name, receipt in got.items()}

@@ -124,7 +124,8 @@ layer, and an OCR word can be wrong.
 2. For a scan, `groundgate read scan.pdf --ocr -o doc.txt --document doc.json` gives the text
    and the confidence of each word. It needs the `ocr` extra and the `tesseract` program.
 3. `gg.admit` decides each candidate. For the scan, `admit` gets the word confidences as
-   `doubt=`, and the policy `{"min_read_confidence": 0.9}`.
+   `doubt=`, and the policy
+   `{"min_read_confidence": 0.9, "extra_checks": ["doubt_beside_value"]}`.
 
 **The output.** The value of the HTML, DOCX, XLSX and PDF files is admitted. The value of the
 scan needs verification with `READ_DOUBT`, because it cites a word below 0.9. Without

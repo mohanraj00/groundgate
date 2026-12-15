@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
@@ -1657,3 +1658,43 @@ def test_admit_says_which_check_is_not_set(tmp_path: Path, capsys: Any) -> None:
     assert main(["admit", doc, schema, cands, "--policy", policy]) == 0
     out, err = capsys.readouterr()
     assert (json.loads(out)["summary"]["admitted"], err) == (0, "")
+
+
+def _beside(text: str, doubt: str, n: int = 0, **cand: Any) -> gg.Receipt:
+    """Admit the number 95 of the text with a doubt on the n-th ``doubt``, and no extra check."""
+    at = [m.start() for m in re.finditer(re.escape(doubt), text)][n]
+    a = len(text[:at].encode())
+    spans = [{"start": a, "end": a + len(doubt.encode()), "confidence": 0.2}]
+    field = {"type": "number", "unit": "USD", **cand.pop("spec", {})}
+    v = len(text[: text.index("95")].encode())
+    c = {"id": "a", "field": "x", "value": "95", "unit": "USD",
+         "evidence": [{"start": v, "end": v + 2}], **cand}  # fmt: skip
+    return gg.admit(text, {"fields": {"x": field}}, [c], None, doubt=spans)
+
+
+KEYS = {"spec": {"keys": ["2025", "2024"]}, "key": "2025"}
+
+
+@pytest.mark.parametrize(
+    ("text", "doubt", "n", "cand", "read"),
+    [
+        ("Due US$95", "US", 0, {}, True),  # the longest prefix
+        ("Due $95 USD", "USD", 0, {}, False),  # the sign before the number decides
+        ("Due ($95)", "(", 0, {}, False),  # the brackets do not make the value 95
+        ("Due ($95)", "(", 0, {"value": "-95"}, True),
+        ("Due ($95)", ")", 0, {"value": "-95"}, True),
+        ("from $95 to $99", "to", 0, {"spec": {"comparator": "range"}}, True),
+        ("from $90 to $95", "to", 0, {"spec": {"comparator": "range"}}, True),
+        ("between $90 and $95", "between", 0, {"spec": {"comparator": "range"}}, True),
+        ("between about 90 and 95 USD", "between", 0, {"spec": {"comparator": "range"}}, True),
+        ("$95 or more", "more", 0, {"spec": {"comparator": "ge"}}, True),
+        ("$95 in 2025", "2025", 0, KEYS, True),
+        ("Year 2025. Due $95", "2025", 0, KEYS, True),  # the nearest mention before it
+        ("$95 in 2025, and $99 in 2024", "and", 0, KEYS, False),
+    ],
+)
+def test_doubt_beside_value(text: str, doubt: str, n: int, cand: Any, read: bool) -> None:
+    """The texts that the gate reads for a value, and no other (SPEC §3.3, #911)."""
+    receipt = _beside(text, doubt, n, **cand)
+    assert receipt.decisions[0].outcome == "admitted"
+    assert receipt.unset_checks == ((("doubt_beside_value", 1),) if read else ())

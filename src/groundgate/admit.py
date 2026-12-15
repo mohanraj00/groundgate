@@ -11,7 +11,7 @@ import re
 import unicodedata
 from array import array
 from collections import Counter, defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal, Inexact
 from typing import Any, cast
@@ -72,6 +72,7 @@ from .text import (
     item_scale,
     key_break,
     key_mentions,
+    key_spans,
     keys_at,
     loss_sign,
     minus_sign,
@@ -79,17 +80,20 @@ from .text import (
     normalize_ws,
     option_index,
     parse_value,
+    qualifier_spans,
     qualifiers,
     quote_pattern,
     scale_between,
     scale_by,
     scale_form,
+    scale_span,
     scale_word,
     scaled_value,
     sentence,
     sentence_index,
     tokens,
     unit_at,
+    unit_span,
     units_next,
     using,
     verbatim_equal,
@@ -885,7 +889,43 @@ def _check(ctx: _Ctx, cand: object) -> _Passed:
         spans = [_bytes(p.at.t, p.at.span)] + [x.span for x in p.parts if x.passed and x.span]
         if any(_doubted(ctx.doubt, a, b) for a, b in spans):
             p.flags.append("READ_DOUBT")
+        elif any(_doubted(ctx.doubt, *_bytes(p.at.t, x)) for x in _beside(ctx, p, value)):
+            if "doubt_beside_value" in ctx.policy.extra_checks:
+                p.flags.append("READ_DOUBT")
+            else:
+                p.unset.add("doubt_beside_value")
     return p
+
+
+def _beside(ctx: _Ctx, p: _Passed, value: Decimal | str) -> Iterator[tuple[int, int]]:
+    """The texts that the gate read for the value and that the value item does not cite (SPEC
+    §3.3, ``doubt_beside_value``, #911), as code point spans."""
+    at, f = p.at, p.field
+    assert at is not None
+    text, tok = at.t.text, at.token
+    if tok is not None and isinstance(value, Decimal):
+        prefixes, suffixes = ctx.schema.units.get(f.unit, ([], [])) if f.unit else ([], [])
+        if f.unit is not None and value < 0 and tok.value is not None and tok.value >= 0:
+            br = brackets_around(text, tok, prefixes)
+            if br is not None:
+                yield from ((br[0], br[0] + 1), (br[1] - 1, br[1]))
+        scale = scale_span(text, tok)
+        if scale is not None:
+            yield scale
+        if prefixes or suffixes:
+            window = ctx.policy.unit_window
+            unit = unit_span(text, tok, prefixes, suffixes, window, ctx.suffixes)
+            if unit is not None:
+                yield unit
+            elif "unit" not in p.missing and not any(
+                x.role == "unit" and x.passed for x in p.parts
+            ):
+                places = UnitPlaces(text, tok, prefixes, suffixes)
+                yield from places.forms(_places_start(places), tok.start)
+        yield from ((a, b) for c, a, b in qualifier_spans(text, tok) if c == f.comparator)
+    if f.keys is not None:
+        held = key_spans(text, at.t.key_mentions(f.keys), at.pos)
+        yield from ((a, b) for a, b, k in held if k == p.key)
 
 
 def _doubted(doubt: tuple[list[int], list[int]], a: int, b: int) -> bool:
@@ -1344,7 +1384,11 @@ def _relief(
 
 def _unit_at_place(places: UnitPlaces, tok: Token) -> bool:
     """Whether a form of the unit is at a unit place of the value, before it (#249)."""
-    return places(min(places.starts, default=places.line[0]), tok.start)
+    return places(_places_start(places), tok.start)
+
+
+def _places_start(places: UnitPlaces) -> int:
+    return min(places.starts, default=places.line[0])
 
 
 def _unit_relief(
