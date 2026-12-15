@@ -62,13 +62,13 @@ from .text import (
     currency_scale,
     currency_unit,
     first_token_end,
+    foreign_heading_form,
     form_next,
     gain_word,
     header,
     header_column,
     heading_form,
     heading_rows,
-    heading_spans,
     holds_form,
     host,
     item_scale,
@@ -1340,7 +1340,8 @@ def _heading_cell(
     if v_start > _reach(ctx, t, head, n):
         return False
     if "heading_unit_between" in ctx.policy.extra_checks:  # the extra check (#935)
-        return v_start <= _unit_between(t, f.unit, head, n, prefixes + suffixes, others)
+        reach = _reach(ctx, t, head, n)
+        return v_start <= _unit_between(t, f.unit, head, n, prefixes + suffixes, others, reach)
     return True
 
 
@@ -1431,26 +1432,30 @@ def _continues(ctx: _Ctx, t: _Text, start: int) -> bool:
 
 
 def _unit_between(
-    t: _Text, unit: str, head: list[tuple[int, int]], n: int, own: list[str], others: list[str]
+    t: _Text,
+    unit: str,
+    head: list[tuple[int, int]],
+    n: int,
+    own: list[str],
+    others: list[str],
+    reach: int,
 ) -> int:
     """The start of the first line after the heading line whose slot n holds a form of another
     unit that lies within no form of the field's unit (``heading_unit_between``, #935), or the
-    end of the text. The lines up to the reach of the slot have the slots of the heading line."""
+    first line after ``reach``, the reach of the slot. The lines up to the reach have the slots of
+    the heading line, and a line after it holds no value of the heading, so the scan stops
+    there."""
     key = (head[0][0], n, unit)
     if key not in t.between:
         text = t.text
         pos = head[-1][1] + 1
-        while pos <= len(text):
+        while pos <= min(len(text), reach):
             x, y = t.line(pos)
             cells = t.slots(x)
             if len(cells) != len(head):
                 break  # past the reach of the slot
             a, b = cells[n]
-            mine = heading_spans(text, a, b, own)
-            if any(
-                not any(p <= c and d <= q for p, q in mine)
-                for c, d in heading_spans(text, a, b, others)
-            ):
+            if foreign_heading_form(text, a, b, own, others):
                 break
             pos = y + 1
         t.between[key] = pos
