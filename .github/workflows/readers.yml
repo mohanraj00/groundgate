@@ -80,7 +80,7 @@ jobs:
       - name: Install docling with the torch build for a processor
         run: |
           uv venv --python 3.12
-          uv pip install --torch-backend cpu -e ".[docling]" docling-slim==2.158.0
+          uv pip install --torch-backend cpu -e ".[docling,ocr]" docling-slim==2.158.0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
