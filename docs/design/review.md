@@ -533,9 +533,29 @@ These rules come from the bench label pages, where I measured what works.
 - **The reason is closed.** The page shows no outcome and no code until the person presses `r`.
   This applies to each task, so a review task with one choice and an audit task look the same.
   The answer records `reason_seen`.
-- **Order.** Tasks are grouped by document and in page order. After an answer, the next task
-  opens, and the page shows how many are left. A task that this reviewer answered, or a slot
-  that is resolved, leaves the queue.
+- **Order.** The default order is `conflicts` (#915). The page shows the tasks with conflicting
+  candidates first, then the tasks with a failed scale or unit citation, then the rest. Inside
+  each group, the tasks are grouped by document and in page order. `review serve --order page`
+  gives the page order alone. A blind task, a label task or an audit task, keeps its place of the
+  page order in each order, so the order tells nothing about it. The order changes no decision
+  and drops no task. The review API keeps its fixed order, and an application can sort the
+  tasks itself. After an answer, the next task opens, and the page shows how many are left. A
+  task that this reviewer answered, or a slot that is resolved, leaves the queue.
+
+  The order puts the attention where the wrong values are. `bench/review_order/results.json`
+  counts the review tasks of the saved `runner` arm of the four requested sets that have a clear
+  label. `bench/review_order/score.py` makes it from the runs and the sealed labels:
+
+  | Tasks | Count | With a wrong value among the choices |
+  |---|---:|---:|
+  | Conflicting candidates | 73 | 73 |
+  | No conflict, a scale or unit citation failed | 164 | 14 |
+  | All other tasks | 414 | 1 |
+
+  A conflict has a wrong value by its definition: two readings of one field do not agree. In
+  page order, a person who stops early leaves conflicts open. The 1 of 414 is not a reason to
+  admit those values, because a right number can still have a wrong citation, and the sample is
+  small: the 95% upper bound is 1.1%.
 
 The bench measured the pdf.js page view, not the word-box view. Issue 5 measures the word-box
 view on a development split before I say that it is as good. The page loads no script from

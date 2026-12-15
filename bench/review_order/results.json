@@ -1,0 +1,30 @@
+{
+  "format": "review-order-results/1",
+  "groups": [
+    {
+      "group": "Conflicting candidates",
+      "tasks": 73,
+      "wrong": 73
+    },
+    {
+      "group": "No conflict, a scale or unit citation failed",
+      "tasks": 164,
+      "wrong": 14
+    },
+    {
+      "group": "All other tasks",
+      "tasks": 414,
+      "wrong": 1
+    }
+  ],
+  "inputs": {
+    "requested/labels.json": "sha256:30d07b5bd2dd98e0577b590a366b65b7491ac58a1be5be2c26b21912dfb4f3f4",
+    "requested/runs/runner.json": "sha256:6f69fdf7f15c92d23e8781c1f0fe33a0f34a4f0da12047b0087ea870c5fdf8ee",
+    "requested2/labels.json": "sha256:b4a75af302fae4ea1b9130378576f694c2bceadd9cf18d6fd763cb3a381c152d",
+    "requested2/runs/runner.json": "sha256:e54af9b7b8abcc3ebf726f586759074af0baa5bc1b127fca9912fca6864316ba",
+    "requested3/labels.json": "sha256:95632ebfa9530d518981f984c740a2345746db427d9a4a9ba6b4647af1f98376",
+    "requested3/runs/runner.json": "sha256:f6dd090bfda02f84aa9d465e80edd08eea6677925609cdcd830994800bf9707e",
+    "requested4/labels.json": "sha256:f67aa2e7cd790a292c6a96c14cfe6e57ab191579c66b255fbe3824eb902f0a68",
+    "requested4/runs/runner.json": "sha256:b0efb9eb21f5b017f4011a4bdcc6db795a1782cfeb7c0d50ba45cb96187ccb50"
+  }
+}
