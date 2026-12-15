@@ -243,6 +243,40 @@ u8  needs_verification  4000          PART_MISSING missing=unit
 `u7` is admitted only because `IU` has no forms. The text could say "400 tablets" and the check
 would still pass.
 
+### A unit in the column heading
+
+A table often writes its unit one time, above the column. Set `unit_heading` on the field (1.3.0),
+and ask your model for a unit item on that heading. Then the gate takes the unit from it:
+
+```python
+import groundgate as gg
+
+table = "Product\tRate (%)\nWidget\t0.5\nGadget\t0.7\n"
+rate = {"type": "number", "unit": "%", "aliases": ["Gadget"], "unit_heading": True}
+found = {
+    "field": "rate",
+    "value": "0.7",
+    "unit": "%",
+    "evidence": [
+        {"role": "value", "text": "0.7"},
+        {"role": "field", "text": "Gadget"},
+        {"role": "unit", "text": "Rate (%)"},
+    ],
+}
+print(gg.admit(table, {"fields": {"rate": rate}}, [found]).decisions[0].outcome)
+```
+
+```text
+admitted
+```
+
+Without `unit_heading`, this value goes to review with `UNIT_CITATION_INVALID`. The heading must be
+clear: it holds only the unit, as `Percent` or `USD`, or it ends with the unit in brackets, as
+`Rate (percent)` or `Price (USD)`. `Percent of change (points)` is not clear. The heading must be
+the first line of the table and in the column of the value, and each line down to the value must
+have the same number of cells (SPEC 4.6). It is off by default, because a table can mix units in
+one column: the gate believes the heading for each bare number below it.
+
 ## Comparators
 
 `comparator` says what the field means relative to the number in the text. The default is `eq`.

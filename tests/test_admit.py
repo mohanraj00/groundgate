@@ -1698,3 +1698,60 @@ def test_doubt_beside_value(text: str, doubt: str, n: int, cand: Any, read: bool
     receipt = _beside(text, doubt, n, **cand)
     assert receipt.decisions[0].outcome == "admitted"
     assert receipt.unset_checks == ((("doubt_beside_value", 1),) if read else ())
+
+
+def _headed(heading: str, unit: str = "%", cell: str = "95", **schema: Any) -> str:
+    """The outcome of a value under a column heading that its unit item cites (#920)."""
+    text = f"Item\t{heading}\nGadget\t{cell}\n"
+    v = text.rindex("95")
+    at = [len(text[:i].encode()) for i in (5, 5 + len(heading), v, v + 2)]
+    items = [{"start": at[2], "end": at[3]}, {"role": "field", "text": "Gadget"},
+             {"role": "unit", "start": at[0], "end": at[1]}]  # fmt: skip
+    field = {"type": "number", "unit": unit, "aliases": ["Gadget"], "unit_heading": True}
+    cand = {"field": "x", "value": "95", "unit": unit, "evidence": items}
+    return gg.admit(text, {"fields": {"x": field}, **schema}, [cand]).decisions[0].outcome
+
+
+@pytest.mark.parametrize(
+    ("heading", "unit", "outcome"),
+    [
+        (" PERCENT ", "%", "admitted"),
+        ("2025 ( % )", "%", "admitted"),
+        ("Change in percent (%)", "%", "admitted"),  # the same unit two times
+        ("US$", "USD", "admitted"),
+        ("Dollars", "USD", "admitted"),
+        ("Usd", "USD", "needs_verification"),  # a short form keeps its letter case
+        ("Price per mg ($)", "USD", "needs_verification"),
+        ("Dose (mg/kg)", "mg", "needs_verification"),
+        ("Rate (%) (net)", "%", "needs_verification"),
+        ("Rate ((%))", "%", "needs_verification"),
+        ("(%) Rate", "%", "needs_verification"),
+        ("Rate )%(", "%", "needs_verification"),
+        ("()", "%", "needs_verification"),
+    ],
+)
+def test_heading_cell(heading: str, unit: str, outcome: str) -> None:
+    """Which headings are clear (SPEC §4.6, the heading cell, #920)."""
+    assert _headed(heading, unit) == outcome
+
+
+def test_heading_cell_reads_the_units_of_the_schema_and_only_a_lone_number() -> None:
+    units = {"units": {"pt": {"prefix": [], "suffix": ["points"]}}}
+    assert _headed("Points", "pt", **units) == "admitted"
+    assert _headed("Change in points (%)", **units) == "needs_verification"
+    assert _headed("Change in points (%)") == "admitted"
+    assert _headed("Rate (%)", cell="(95)") == "needs_verification"
+    assert _headed("Rate (%)", cell="about 95") == "needs_verification"
+
+
+def test_unit_heading_false_keeps_the_digest_of_the_schema() -> None:
+    """A packet of 1.0 keeps its receipt (SPEC §2.3, §5)."""
+    spec = {"type": "number", "unit": "%"}
+    off = gg.Schema.from_dict({"fields": {"x": {**spec, "unit_heading": False}}})
+    assert off.to_dict() == gg.Schema.from_dict({"fields": {"x": spec}}).to_dict()
+    for bad in (
+        {"type": "passage", "unit_heading": False},
+        {"type": "string", "unit_heading": True},
+    ):
+        with pytest.raises(gg.PacketError):
+            gg.Schema.from_dict({"fields": {"x": bad}})

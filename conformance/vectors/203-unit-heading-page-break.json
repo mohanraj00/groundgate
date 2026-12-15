@@ -1,0 +1,101 @@
+{
+ "name": "203-unit-heading-page-break",
+ "description": "A page break on the heading line stops the heading cell, also when the unit item holds it. An item cited by offsets alone that ends after the page break fails as the item before it does (SPEC §4.6, rule 3 of column items, #920).",
+ "document": "Product\tRate (%)\f\nGadget\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "b1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 28,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 16,
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "b2",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 28,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 17
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

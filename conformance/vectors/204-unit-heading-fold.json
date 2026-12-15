@@ -1,0 +1,89 @@
+{
+ "name": "204-unit-heading-fold",
+ "description": "A form of four or more letters in a heading cell matches by the fold of each letter (SPEC §4). So µABC is the form µabc, and the Greek ΜABC is not, because the micro sign µ and the Greek μ have other folds (SPEC §4.6, #920).",
+ "document": "Item\tµABC\nGadget\t95\n\nItem\tΜABC\nGadget\t96\n",
+ "schema": {
+  "fields": {
+   "dose": {
+    "type": "number",
+    "unit": "uabc",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  },
+  "units": {
+   "uabc": {
+    "suffix": [
+     "µabc"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "f1",
+   "field": "dose",
+   "value": "95",
+   "unit": "uabc",
+   "evidence": [
+    {
+     "start": 18,
+     "end": 20,
+     "text": "95"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 5,
+     "end": 10,
+     "text": "µABC"
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "field": "dose",
+   "value": "96",
+   "unit": "uabc",
+   "evidence": [
+    {
+     "start": 40,
+     "end": 42,
+     "text": "96"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 27,
+     "end": 32,
+     "text": "ΜABC"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

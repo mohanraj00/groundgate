@@ -319,6 +319,8 @@ repeats it. The item is not necessary, but it passes, so both candidates are adm
 - Give the field its `unit`, its `keys` (the column headings) and its `aliases` (the row labels).
 - Ask for the value, scale, field and key items on every table value.
 - Ask for a unit item only when the unit is not next to the number.
+- If the unit is only in the column heading, such as `Rate (%)`, set
+  [`unit_heading`](../schema.md#a-unit-in-the-column-heading) on the field.
 - Ask for a sign item only when the value quote does not hold the brackets or the loss word.
 
 If a value still goes to review, the codes and `missing` say which part failed. The page

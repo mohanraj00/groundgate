@@ -2,7 +2,8 @@
 
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
 `groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8). groundgate 1.3.0 adds
-the optional policy member `extra_checks` (§2.4).
+the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
+(§2.3).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -145,6 +146,7 @@ boundaries. Heuristic windows in §4 are measured in Unicode code points.
   "aliases": ["<words>"] | null,
   "columns": ["<words>"] | null,
   "markers": ["<words>"] | null,
+  "unit_heading": false,
   "description": "<text>",
   "template": "<pack id>/<field name>"
 }},
@@ -207,6 +209,11 @@ such as "Typ." or "Max.". `markers` (spec 0.12, #540) are the words next to a va
 the field, such as "family" in "$800 family". Both follow the same rules as `keys`. A **column
 word** of a field is a member of its `columns`, and a **marker word** is a member of its
 `markers`. A mention of either is matched as a key mention is (§4.5). §4.6 reads them.
+`unit_heading` (groundgate 1.3.0, #920) is a boolean, default `false`. With `true`, a unit item of
+the field also passes at the heading cell of the value's column (§4.6, unit places). A field with
+`true` must have a `unit`. Set it only for a field whose values have the unit of their column
+heading. After defaults, a field has the member only when it is `true`, so the digest of a schema
+without it does not change.
 `units` extends and overrides the built-in table (§4.3). Each unit is an object with only
 `prefix` and `suffix`, each a list of non-blank strings (spec 0.11, #423); an absent list is
 empty.
@@ -1383,6 +1390,23 @@ of the unit (as a whole) at a **unit place** of the value, one of these (#164):
 
 The place is that of the form, not of the item: an item that starts on a caption and holds a `$`
 on a table line is at the place of that `$`.
+
+On a field with `unit_heading` (§2.3, #920), a unit item can also be at one more unit place:
+
+4. **Heading cell**: the item holds the form of a clear heading cell above the value. The
+   **heading line** holds a tab and comes before the value's line. The start of the text, a blank
+   line or a line with no tab is directly before it. The form and the token are in the same slot
+   (as column items count slots, below the field check), and not in the first slot. The slot of the
+   value holds only the token and whitespace. The heading line, the value's line and the lines
+   between them follow rules 3 and 5 of column items. The cell is **clear** in two cases. It holds
+   only the form and whitespace. Or it ends with the form in brackets, it has no other bracket, and
+   the text before the brackets holds no form of another unit of the unit table. In a heading cell,
+   a form of four or more letters, such as `percent`, also matches by the fold of each letter
+   (§4), so `Percent` is that form.
+
+So `Percent`, `Rate (%)`, `USD` and `Price (USD)` above the value give the unit, and
+`Percent of change (points)` and `Percent change ($)` do not. The heading cell does not make the
+unit present without a unit item (§3.1).
 
 So a `$` on the first row of a table applies to the same column in the rows below it, up to a
 blank line or a line with a number and no tab. It also applies to a row of counts in that column

@@ -132,6 +132,7 @@ class Field:
     template: str | None = None  # "<pack id>/<field name>" of a kind pack (SPEC §2.3, §4.9)
     record: str | None = None  # the record field of a member field (SPEC §4.12, #613)
     options: tuple[str, ...] | None = None  # the options of a closed string field (#530)
+    unit_heading: bool = False  # a unit item passes at the heading cell (SPEC §4.6, #920)
 
     @classmethod
     def from_dict(cls, name: str, d: object) -> Field:
@@ -153,6 +154,7 @@ class Field:
             "template",
             "formats",
             "options",
+            "unit_heading",
         }
         if unknown:
             raise PacketError(f"field {name!r} has unknown keys {sorted(unknown)}")
@@ -187,6 +189,7 @@ class Field:
         if raw["type"] == "passage" and (  # SPEC §4.17 (#638)
             "template" in d
             or "formats" in d
+            or "unit_heading" in d
             or raw["comparator"] != "eq"
             or any(raw[m] is not None for m in _NOT_IN_PASSAGE)
         ):
@@ -210,6 +213,13 @@ class Field:
         options = _options(name, d.get("options"), raw["type"])
         if options is not None:  # a schema with no options keeps its digest (#530)
             raw["options"] = options
+        heading = d.get("unit_heading", False)
+        if not isinstance(heading, bool) or (heading and raw["unit"] is None):
+            raise PacketError(
+                f"field {name!r} unit_heading must be a boolean, and true with a unit"
+            )
+        if heading:  # a schema without it keeps its digest (#920)
+            raw["unit_heading"] = True
         for flag in ("required", "multiple"):
             if not isinstance(raw[flag], bool):
                 raise PacketError(f"field {name!r} {flag} must be a boolean")
@@ -236,6 +246,7 @@ class Field:
             formats=tuple(raw["formats"]) if is_date else None,
             date_minimum=raw["minimum"] if is_date else None,
             date_maximum=raw["maximum"] if is_date else None,
+            unit_heading=heading,
             _raw=raw,
             template=raw.get("template"),
             options=None if options is None else tuple(options),

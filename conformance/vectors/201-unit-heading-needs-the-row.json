@@ -1,0 +1,122 @@
+{
+ "name": "201-unit-heading-needs-the-row",
+ "description": "The heading cell needs a unit item and a passing field check. Without a unit item the unit is missing, and without a field item the unit item fails (SPEC §4.6, #920).",
+ "document": "Product\tPercent\nGadget\t0.7\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "w1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 23,
+     "end": 26,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 15,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 23,
+     "end": 26,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    }
+   ]
+  },
+  {
+   "id": "w3",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 23,
+     "end": 26,
+     "text": "0.7"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 15,
+     "text": "Percent"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "PART_MISSING"
+    ],
+    "missing": [
+     "unit"
+    ]
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

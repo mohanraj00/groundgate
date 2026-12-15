@@ -1,0 +1,285 @@
+{
+ "name": "198-unit-heading",
+ "description": "On a field with unit_heading, a unit item also passes at the heading cell: the first line of the table, in the slot of the value, holds only a form of the unit, or ends with the form in brackets. A form of four or more letters also matches with other letter cases, so Percent is the form percent (SPEC §2.3, §4.6, #920).",
+ "document": "Product\tPercent\nWidget\t0.5\nGadget\t0.71\n\nProduct\t%\nWidget\t0.5\nGadget\t0.72\n\nProduct\tRate (%)\nWidget\t0.5\nGadget\t0.73\n\nProduct\tRate (percent)\nWidget\t0.5\nGadget\t0.74\n\nProduct\tUSD\nWidget\t5\nGadget\t7.5\n\nProduct\t$\nWidget\t5\nGadget\t7.6\n\nProduct\tPrice (USD)\nWidget\t5\nGadget\t7.7\n\nProduct\tPrice ($)\nWidget\t5\nGadget\t7.8\n\nProduct\tCount\tDose (mg)\nWidget\t3\t5\nGadget\t4\t7.9\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "h1",
+   "field": "rate",
+   "value": "0.71",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 34,
+     "end": 38,
+     "text": "0.71"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 8,
+     "end": 15,
+     "text": "Percent"
+    }
+   ]
+  },
+  {
+   "id": "h2",
+   "field": "rate",
+   "value": "0.72",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 68,
+     "end": 72,
+     "text": "0.72"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 48,
+     "end": 49,
+     "text": "%"
+    }
+   ]
+  },
+  {
+   "id": "h3",
+   "field": "rate",
+   "value": "0.73",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 109,
+     "end": 113,
+     "text": "0.73"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 82,
+     "end": 90,
+     "text": "Rate (%)"
+    }
+   ]
+  },
+  {
+   "id": "h4",
+   "field": "rate",
+   "value": "0.74",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 156,
+     "end": 160,
+     "text": "0.74"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "text": "(percent)"
+    }
+   ]
+  },
+  {
+   "id": "h5",
+   "field": "price",
+   "value": "7.5",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 190,
+     "end": 193,
+     "text": "7.5"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 170,
+     "end": 173,
+     "text": "USD"
+    }
+   ]
+  },
+  {
+   "id": "h6",
+   "field": "price",
+   "value": "7.6",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 221,
+     "end": 224,
+     "text": "7.6"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 203,
+     "end": 204,
+     "text": "$"
+    }
+   ]
+  },
+  {
+   "id": "h7",
+   "field": "price",
+   "value": "7.7",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 262,
+     "end": 265,
+     "text": "7.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 240,
+     "end": 245,
+     "text": "(USD)"
+    }
+   ]
+  },
+  {
+   "id": "h8",
+   "field": "price",
+   "value": "7.8",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 301,
+     "end": 304,
+     "text": "7.8"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 275,
+     "end": 284,
+     "text": "Price ($)"
+    }
+   ]
+  },
+  {
+   "id": "h9",
+   "field": "dose",
+   "value": "7.9",
+   "unit": "mg",
+   "evidence": [
+    {
+     "start": 350,
+     "end": 353,
+     "text": "7.9"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 320,
+     "end": 329,
+     "text": "Dose (mg)"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

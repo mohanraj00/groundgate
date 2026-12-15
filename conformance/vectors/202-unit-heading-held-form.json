@@ -1,0 +1,100 @@
+{
+ "name": "202-unit-heading-held-form",
+ "description": "The heading cell is the cell of the form that the unit item holds, and not of the whole item. An item that also holds the cell before it passes, and an item that holds no form of the heading cell above the value fails (SPEC §4.6, #920).",
+ "document": "Product\tRate (%)\nGadget\t0.7\n\nProduct\tRate (%)\tCount\nGadget\t3\t0.8\n",
+ "schema": {
+  "fields": {
+   "rate": {
+    "type": "number",
+    "unit": "%",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "price": {
+    "type": "number",
+    "unit": "USD",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   },
+   "dose": {
+    "type": "number",
+    "unit": "mg",
+    "aliases": [
+     "Gadget"
+    ],
+    "multiple": true,
+    "unit_heading": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "k1",
+   "field": "rate",
+   "value": "0.7",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 24,
+     "end": 27,
+     "text": "0.7"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 0,
+     "end": 16,
+     "text": "Product\tRate (%)"
+    }
+   ]
+  },
+  {
+   "id": "k2",
+   "field": "rate",
+   "value": "0.8",
+   "unit": "%",
+   "evidence": [
+    {
+     "start": 61,
+     "end": 64,
+     "text": "0.8"
+    },
+    {
+     "role": "field",
+     "text": "Gadget"
+    },
+    {
+     "role": "unit",
+     "start": 29,
+     "end": 51,
+     "text": "Product\tRate (%)\tCount"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "UNIT_CITATION_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

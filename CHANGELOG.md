@@ -16,6 +16,11 @@ spec version, and receipts name the spec version they were decided under.
   the value and no item cites: the scale word, the unit, the brackets, the qualifier of the
   comparator or the key. Before, the gate admitted 5000000 for a cited `$5` with a doubt on the
   word "million" after it, and it still does so without the check (#911).
+- **A column heading can give the unit of the numbers below it.** With `"unit_heading": true` on a
+  field, a unit item also passes at a heading such as `Percent`, `Rate (%)`, `Rate (percent)`,
+  `USD` or `Price (USD)`. Before, each such value went to review with `UNIT_CITATION_INVALID`, and
+  it still does so without the member. The heading must be the first line of the table, above the
+  value, and hold no other text about a unit (#920).
 - The XML reader marks the raised and lowered signs of the US Government Publishing Office: `SU`,
   and `E` with `T="51"` or `T="52"`. Before, a note sign became a digit of the number before it, so
   `950<SU>1</SU>` read `9501`, and the gate admitted 9501. It now reads `950^1`. The text of such a
