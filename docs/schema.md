@@ -763,6 +763,10 @@ review with `RECORD_MEMBER_REJECTED` (spec 0.13). An example is `n/a` in a cell 
 structure reader proposes. The record line then names the codes in `rejected`. Each value of a
 record that is not admitted gets `RECORD_NOT_ADMITTED`, so it does not go to the export alone.
 
+From 1.4.0, the policy member `"extra_checks": ["rejected_member"]` applies this rule to each
+proposer (#906). A rejected value of a member then sends its record to review when no other
+value of that member passed. An example is a model reply that gives `n/a` for a member.
+
 A null member can also send its record to review (spec 1.0, #820). If the gate finds the row of
 the record and the column of the member in the text, and the cell there has text, the record gets
 `RECORD_MEMBER_UNREAD`. The record line then gives the span of the cell in `unread`. The gate

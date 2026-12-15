@@ -7303,6 +7303,78 @@ vector(
 )  # fmt: skip
 
 
+# ------------------------------------------- the extra check rejected_member (groundgate 1.4.0, #906)
+REJECTED_MEMBER = {"extra_checks": ["rejected_member"]}
+REJECTED_ROWS = [
+    *toll_row("1", "Snell", "$12.50", "12.50"),
+    *toll_row("2", "Eisenhower", None, expect=RNA),
+    toll("m2b", "toll", "2", "n/a", "n/a", "model", ("rejected", ["NULL_STRING_LITERAL"])),
+    *toll_row("3", "Iroquois", None, expect=RNA),
+    toll("x3b", "toll", "3", "free", "free", None, ("rejected", ["TYPE_INVALID"])),
+]
+
+vector(
+    "234-record-rejected-member",
+    "With the extra check rejected_member, a rejected candidate of each proposer sends its record "
+    "to review when no candidate of that member passed. In row 2 the model gives n/a as the toll, "
+    "and in row 3 a candidate with no proposer gives free. Both records get "
+    "RECORD_MEMBER_REJECTED, their member rejected gives the code, and each value of them that "
+    "passed gets RECORD_NOT_ADMITTED. Row 1, with a supported toll, is admitted (SPEC §2.4, "
+    "§4.12, #906).",
+    TOLL_DOC,
+    TOLLS,
+    REJECTED_ROWS,
+    policy=REJECTED_MEMBER,
+    records=[
+        toll_line("1", "Snell", "12.5"),
+        toll_line("2", "Eisenhower", None, REVIEW, {"toll": ["NULL_STRING_LITERAL"]}),
+        toll_line("3", "Iroquois", None, REVIEW, {"toll": ["TYPE_INVALID"]}),
+    ],
+)  # fmt: skip
+
+vector(
+    "235-record-rejected-member-absent",
+    "The packet of 234 without the extra check. A rejected candidate of a proposer that is not "
+    "corroborate gives no code, so each record is admitted with a null toll, as in groundgate "
+    "1.3.0 (SPEC §4.12, #906).",
+    TOLL_DOC,
+    TOLLS,
+    [*toll_row("1", "Snell", "$12.50", "12.50"),
+     *toll_row("2", "Eisenhower", None),
+     toll("m2b", "toll", "2", "n/a", "n/a", "model", ("rejected", ["NULL_STRING_LITERAL"])),
+     *toll_row("3", "Iroquois", None),
+     toll("x3b", "toll", "3", "free", "free", None, ("rejected", ["TYPE_INVALID"]))],
+    records=[toll_line("1", "Snell", "12.5"), toll_line("2", "Eisenhower", None),
+             toll_line("3", "Iroquois", None)],
+)  # fmt: skip
+
+vector(
+    "236-record-rejected-member-passed",
+    "With the extra check, a member with one rejected candidate and one candidate that passed "
+    "gives no code: two candidates for one member, one right and one wrong, are a normal case. "
+    "The record of row 1 is admitted (SPEC §4.12, #906).",
+    TOLL_DOC,
+    TOLLS,
+    [*toll_row("1", "Snell", "$12.50", "12.50"),
+     toll("x1b", "toll", "1", "Snell", "Snell", None, ("rejected", ["TYPE_INVALID"]))],
+    policy=REJECTED_MEMBER,
+    records=[toll_line("1", "Snell", "12.5")],
+)  # fmt: skip
+
+vector(
+    "237-record-rejected-member-invalid",
+    "With the extra check, a member candidate with no record is rejected with RECORD_INVALID and "
+    "belongs to no record, so it gives no code. Row 4 has an empty toll cell and no rejected "
+    "candidate, and its record is admitted with a null toll (SPEC §4.12, #906).",
+    TOLL_DOC,
+    TOLLS,
+    [*toll_row("4", "Beauharnois", None),
+     c("x4b", "tolls.toll", "0", "USD", [q("Beauharnois")], ("rejected", ["RECORD_INVALID"]))],
+    policy=REJECTED_MEMBER,
+    records=[toll_line("4", "Beauharnois", None)],
+)  # fmt: skip
+
+
 # ------------------------------------------------- a null member at a cell with text (spec 1.0, #820)
 STATS_TAB = "Item\t2024\t2025\nProduction, mine\t1,200\t1,300\nConsumption, apparent\t900\t1,100\n"
 STATS_TEXT = "Item  2024  2025\nProduction, mine  1,200  1,300\nConsumption, apparent  900  1,100\n"

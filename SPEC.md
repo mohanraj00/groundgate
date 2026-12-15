@@ -3,8 +3,8 @@
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
 `groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8). groundgate 1.3.0 adds
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
-(§2.3). groundgate 1.4.0 adds the extra check `heading_unit_between` (§2.4) and the optional field
-member `unit_heading_page_start` (§2.3).
+(§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member` (§2.4)
+and the optional field member `unit_heading_page_start` (§2.3).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -325,9 +325,10 @@ this specification) rejects a model reply that has a `proposer`, so a model cann
 
 `extra_checks` (groundgate 1.3.0, #911, #912) is an optional list of the names of extra checks (§3.3).
 An extra check only adds a flag: it never admits or rejects a candidate, and it never changes the
-evidence. One exception applies: `heading_unit_between` makes a unit item fail at one unit place
-(§4.6), so the candidate gets `UNIT_CITATION_INVALID`. This release knows three names,
-`doubt_beside_value` (#911), `heading_unit_between` (groundgate 1.4.0, #935) and `signed_currency`. An
+evidence. Two exceptions apply: `heading_unit_between` makes a unit item fail at one unit place
+(§4.6), so the candidate gets `UNIT_CITATION_INVALID`, and `rejected_member` adds a code to a record
+line (§4.12). This release knows four names, `doubt_beside_value` (#911), `heading_unit_between`
+(groundgate 1.4.0, #935), `rejected_member` (groundgate 1.4.0, #906) and `signed_currency`. An
 unknown name, a name that occurs two times and a value that is not a list make the packet invalid.
 An empty list is the same as no list. The policy object after defaults has the member only when the list has a name, with its names
 in code point order. So the digest and the receipt of a policy without extra checks do not change.
@@ -1843,7 +1844,7 @@ are, in this order:
 | `RECORD_MEMBER_MISSING` | A required member has no decision that passed, or the record has no decision that passed. |
 | `RECORD_MEMBER_CONFLICT` | Two decisions of one member passed with two canonical values. |
 | `RECORD_SOURCE_MIXED` | The decisions that passed are in two or more texts. |
-| `RECORD_MEMBER_REJECTED` | A decision of a member is rejected, and its candidate has a `proposer` that the policy maps to `corroborate` (§2.4). Spec 0.13, #736. |
+| `RECORD_MEMBER_REJECTED` | A decision of a member is rejected, and its candidate has a `proposer` that the policy maps to `corroborate` (§2.4). Spec 0.13, #736. With the extra check `rejected_member` (below), also when a decision of a member is rejected and no decision of that member passed, for each proposer. |
 | `RECORD_MEMBER_UNREAD` | A member of the record is null, and the text shows a character that is not whitespace at its place in the row of the record (below). Spec 1.0, #820. |
 
 `RECORD_MEMBER_REJECTED` reads the rejected decisions of the record also, the decisions with
@@ -1854,6 +1855,16 @@ member. So the record goes to review. The `rejected` member of the record line (
 code of each such decision. A cell with no candidate gives no code: its member stays null. A
 rejected candidate of an `admit` proposer, or with no `proposer`, gives no code either. The rule
 below reads such cells.
+
+**The extra check `rejected_member` (groundgate 1.4.0, #906).** The policy must name it in
+`extra_checks` (§2.4). Then a rejected decision of a member also gives `RECORD_MEMBER_REJECTED`
+when no decision of that member passed, for each proposer and for a candidate with no `proposer`.
+So a reader of an admitted record never sees a null member that hides a proposed value that the
+gate rejected. A member with a decision that passed gets no code from this check, because two
+candidates for one member, one right and one wrong, are a normal case. The `rejected` member of
+the record line gives the codes of these decisions too. A decision with `RECORD_INVALID` has no
+record, so it gives no code. The check does not change which member is open in the rule below. It
+does not count in `Receipt.unset_checks`.
 
 **A null member at a cell with text (spec 1.0, #820).** Step 14 checks each record that has no
 `RECORD_MEMBER_MISSING` and no `RECORD_SOURCE_MIXED`, and whose text is the document or a
@@ -1912,7 +1923,7 @@ The checks of the document set (§4.13, step 15) can add `SET_REPLACES_NOTHING`,
 
 So a record is admitted only when each required member has an admitted value, each value
 that passed is admitted, no candidate of a `corroborate` proposer at a member is rejected, and no
-null member is unread. After step 15, each decision that passed, of a record that is not
+null member is unread. With `rejected_member`, also no null member has a rejected candidate. After step 15, each decision that passed, of a record that is not
 admitted, gets the flag `RECORD_NOT_ADMITTED` (§3.3). So a value of an incomplete or doubtful
 record never stays admitted alone.
 

@@ -1,0 +1,294 @@
+{
+ "name": "234-record-rejected-member",
+ "description": "With the extra check rejected_member, a rejected candidate of each proposer sends its record to review when no candidate of that member passed. In row 2 the model gives n/a as the toll, and in row 3 a candidate with no proposer gives free. Both records get RECORD_MEMBER_REJECTED, their member rejected gives the code, and each value of them that passed gets RECORD_NOT_ADMITTED. Row 1, with a supported toll, is admitted (SPEC §2.4, §4.12, #906).",
+ "document": "Table 1. Tolls\nLock Toll\nSnell $12.50\nEisenhower n/a\nIroquois free\nBeauharnois\n",
+ "schema": {
+  "fields": {
+   "tolls": {
+    "type": "record",
+    "members": {
+     "lock": {
+      "type": "string",
+      "required": true
+     },
+     "toll": {
+      "type": "number",
+      "unit": "USD"
+     }
+    }
+   }
+  }
+ },
+ "policy": {
+  "extra_checks": [
+   "rejected_member"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "m1a",
+   "field": "tolls.lock",
+   "value": "Snell",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 30,
+     "text": "Snell"
+    }
+   ],
+   "record": "1",
+   "proposer": "model"
+  },
+  {
+   "id": "s1a",
+   "field": "tolls.lock",
+   "value": "Snell",
+   "evidence": [
+    {
+     "start": 25,
+     "end": 30,
+     "text": "Snell"
+    }
+   ],
+   "record": "1",
+   "proposer": "structure"
+  },
+  {
+   "id": "m1b",
+   "field": "tolls.toll",
+   "value": "12.50",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 31,
+     "end": 37,
+     "text": "$12.50"
+    }
+   ],
+   "record": "1",
+   "proposer": "model"
+  },
+  {
+   "id": "s1b",
+   "field": "tolls.toll",
+   "value": "12.50",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 31,
+     "end": 37,
+     "text": "$12.50"
+    }
+   ],
+   "record": "1",
+   "proposer": "structure"
+  },
+  {
+   "id": "m2a",
+   "field": "tolls.lock",
+   "value": "Eisenhower",
+   "evidence": [
+    {
+     "start": 38,
+     "end": 48,
+     "text": "Eisenhower"
+    }
+   ],
+   "record": "2",
+   "proposer": "model"
+  },
+  {
+   "id": "s2a",
+   "field": "tolls.lock",
+   "value": "Eisenhower",
+   "evidence": [
+    {
+     "start": 38,
+     "end": 48,
+     "text": "Eisenhower"
+    }
+   ],
+   "record": "2",
+   "proposer": "structure"
+  },
+  {
+   "id": "m2b",
+   "field": "tolls.toll",
+   "value": "n/a",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 49,
+     "end": 52,
+     "text": "n/a"
+    }
+   ],
+   "record": "2",
+   "proposer": "model"
+  },
+  {
+   "id": "m3a",
+   "field": "tolls.lock",
+   "value": "Iroquois",
+   "evidence": [
+    {
+     "start": 53,
+     "end": 61,
+     "text": "Iroquois"
+    }
+   ],
+   "record": "3",
+   "proposer": "model"
+  },
+  {
+   "id": "s3a",
+   "field": "tolls.lock",
+   "value": "Iroquois",
+   "evidence": [
+    {
+     "start": 53,
+     "end": 61,
+     "text": "Iroquois"
+    }
+   ],
+   "record": "3",
+   "proposer": "structure"
+  },
+  {
+   "id": "x3b",
+   "field": "tolls.toll",
+   "value": "free",
+   "unit": "USD",
+   "evidence": [
+    {
+     "start": 62,
+     "end": 66,
+     "text": "free"
+    }
+   ],
+   "record": "3"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "model"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "model"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ],
+    "proposer": "model"
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ],
+    "proposer": "model"
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ],
+    "proposer": "model"
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_NOT_ADMITTED"
+    ],
+    "proposer": "structure"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "TYPE_INVALID"
+    ],
+    "proposer": null
+   }
+  ],
+  "coverage": [],
+  "records": [
+   {
+    "field": "tolls",
+    "record": "1",
+    "outcome": "admitted",
+    "codes": [],
+    "members": {
+     "lock": "Snell",
+     "toll": "12.5"
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false
+   },
+   {
+    "field": "tolls",
+    "record": "2",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_REJECTED"
+    ],
+    "members": {
+     "lock": "Eisenhower",
+     "toll": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false,
+    "rejected": {
+     "toll": [
+      "NULL_STRING_LITERAL"
+     ]
+    }
+   },
+   {
+    "field": "tolls",
+    "record": "3",
+    "outcome": "needs_verification",
+    "codes": [
+     "RECORD_MEMBER_REJECTED"
+    ],
+    "members": {
+     "lock": "Iroquois",
+     "toll": null
+    },
+    "source": "document",
+    "ref": null,
+    "replaced": false,
+    "rejected": {
+     "toll": [
+      "TYPE_INVALID"
+     ]
+    }
+   }
+  ]
+ }
+}
