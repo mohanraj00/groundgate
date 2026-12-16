@@ -495,6 +495,23 @@ def test_a_prefix_before_a_long_whitespace_run_is_compared() -> None:
     assert decision["outcome"] == "needs_verification"
 
 
+def test_a_between_far_before_a_number_in_its_sentence_is_compared() -> None:
+    # the gate reads "between" six words before "5 and 10" with no limit of characters (SPEC
+    # §4.2). Here the six words take 426 characters, and only the page shows "between".
+    long = ["a" * 70] * 6
+    page = [at("Between", 0, 40), *(at(w, 50 + 10 * i, 58 + 10 * i) for i, w in enumerate(long))]
+    page += [at("5", 120, 126), at("and", 130, 150), at("10", 154, 166)]
+    gaps = ["", *[" "] * 9]
+    assert audit(page[1:], gaps[1:], page) == [True] * 6 + [False, True, False]
+    assert audit(page, gaps, page) == [True] * 10
+    text = " ".join(["Between", *long, "5", "and", "10"])
+    schema = {"fields": {"fee": {"type": "number"}}}
+    five = text.index(" 5 ") + 1
+    candidate = {"id": "c", "field": "fee", "value": 5,
+                 "evidence": [{"start": five, "end": five + 1}]}  # fmt: skip
+    assert admit(text, schema, [candidate]).to_dict()["decisions"][0]["outcome"] != "admitted"
+
+
 def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
     # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
     doubt = [

@@ -39,7 +39,9 @@ $5``, or a hidden word in ``$5 million``, gives this doubt. A leader dot or an O
 word does not. The vocabulary is the base pack, and the units are the built-in units. The first
 unit after the number, up to the end of its sentence, must have the same place, the same form and
 the same per-unit word in each reading, so each ``unit_window`` of a policy gives the same unit. A
-minus before a currency sign (``signed_currency``, SPEC §3.3) must be the same too. ``audit_pages``
+minus before a currency sign (``signed_currency``, SPEC §3.3) must be the same too. Each check reads
+the whole text, as the gate does, and the qualifiers read the whole sentence of the number, such as
+a ``between`` six long words before it. ``audit_pages``
 reads the pages of a document in one text, because the gate reads the words around a number
 across a page break.
 
@@ -62,11 +64,13 @@ from ..text import (
     _SENTENCE_END,
     _VOCAB,
     Token,
+    _ends_sentence,
     brackets_around,
     builtin_units,
     currency_unit,
     negative_amount,
     qualifiers,
+    sentence_index,
     token_scale,
     tokens,
     units_next,
@@ -76,7 +80,7 @@ from .layout import Box
 SHARE = 0.5  # of the smaller height, and of the smaller width for two words that are the same
 TOUCH = 0.3  # of the smaller width: two words are in one group
 MOST = 64  # OCR words at the place of one word. More is a false box, and the word is in doubt.
-AROUND = 400  # characters on each side of a number, more than the gate reads in a usual text
+AROUND = 400  # the unit window of a prefix, and the characters on each side of a qualifier sentence
 # The units by the form before a number, and by the form after it
 _PREFIXES: dict[str, tuple[list[str], list[str]]] = {
     unit: (prefixes, []) for unit, (prefixes, _) in builtin_units().items()
@@ -206,9 +210,24 @@ def _numbers(
     others = [_text(rest, lead, gaps)]
     if None in hidden:
         others.append(_text(hidden, {}, gaps))
-    starts, ends = [a for a, _ in places], [b for _, b in places]
     numbers = [{t.start: t for t in tokens(other)} for other, _ in others]
     agrees = list(out)
+    with sentence_index():  # one read of the number tokens of each sentence (#346)
+        _doubt_numbers(text, places, others, numbers, out, agrees)
+    return agrees
+
+
+def _doubt_numbers(
+    text: str,
+    places: list[tuple[int, int]],
+    others: list[tuple[str, list[tuple[int, int]]]],
+    numbers: list[dict[int, Token]],
+    out: Sequence[bool],
+    agrees: list[bool],
+) -> None:
+    """Set ``agrees`` to False for each word of a number of ``text`` that ``others`` read in a
+    different way."""
+    starts, ends = [a for a, _ in places], [b for _, b in places]
     for token in tokens(text):
         mine = range(bisect_right(ends, token.start), bisect_left(starts, token.end))
         if not any(out[i] for i in mine):
@@ -218,7 +237,6 @@ def _numbers(
             if same is None or not _same_reading(text, token, other, same):
                 for i in mine:
                     agrees[i] = False
-    return agrees
 
 
 def _compare(
@@ -420,43 +438,61 @@ def _text(
     return "".join(parts), places
 
 
-def _read_span(text: str, token: Token) -> tuple[int, int]:
-    """The span of the text that the audit reads around a number: ``AROUND`` characters on each
-    side of it, and of the whitespace runs beside it. The gate reads a prefix, a bracket and a
-    minus across a whitespace run of any length, so a run must not cut them off."""
-    start = token.start
-    while start and text[start - 1].isspace():
-        start -= 1
-    end = token.end
-    while end < len(text) and text[end].isspace():
-        end += 1
-    return max(0, start - AROUND), end + AROUND
+@lru_cache(maxsize=4)
+def _qualifier_ends(text: str) -> tuple[list[int], list[int]]:
+    """The starts and the ends of the sentence ends of ``text`` that end the sentence of the
+    qualifier window (SPEC §4.2, ``sentence`` with ``qualifiers``), in order."""
+    found = [m.span() for m in _SENTENCE_END.finditer(text) if _ends_sentence(text, m)]
+    return [a for a, _ in found], [b for _, b in found]
+
+
+@lru_cache(maxsize=64)
+def _cut(text: str, start: int, end: int) -> str:
+    """``text[start:end]``, one object for each span, so that the index of ``sentence_index``
+    reads the number tokens of one sentence once."""
+    return text[start:end]
+
+
+def _qualifier_text(text: str, token: Token) -> tuple[str, Token]:
+    """The sentence of the qualifier window of ``token``, with ``AROUND`` characters on each
+    side, and the token in it. The gate reads the qualifiers of a number only in that sentence,
+    so it reads the same qualifiers there as in all of ``text``. The characters on each side
+    keep each sentence end at its edge as the gate reads it."""
+    starts, ends = _qualifier_ends(text)
+    i = bisect_right(ends, token.start)
+    left = ends[i - 1] if i else 0
+    j = bisect_left(starts, token.start)
+    right = starts[j] if j < len(starts) else len(text)
+    start = max(0, left - AROUND)
+    return _cut(text, start, right + AROUND), Token(
+        token.start - start, token.end - start, token.value
+    )
+
+
+@lru_cache(maxsize=8)
+def _qualifiers(cut: str, token: Token) -> frozenset[str]:
+    """``qualifiers`` of ``token`` in ``cut``. A sentence that is the same in the two texts, with
+    the number at the same place, is read once."""
+    return frozenset(qualifiers(cut, token))
 
 
 def _same_reading(text: str, token: Token, other: str, same: Token) -> bool:
-    a, b = _read_span(text, token)
-    c, d = _read_span(other, same)
-    if text[a:b] == other[c:d] and token.start - a == same.start - c:
-        if token.value != same.value or token.end - token.start != same.end - same.start:
-            return False
-        return _first_unit(text, token) == _first_unit(other, same)
+    if token.value != same.value or text[token.start : token.end] != other[same.start : same.end]:
+        return False
     return _reading(text, token) == _reading(other, same)
 
 
 def _reading(text: str, token: Token) -> tuple[object, ...]:
-    """What the gate reads from the text around a number (SPEC §4.1 to §4.3, and §4.6)."""
-    start, end = _read_span(text, token)
-    near = text[start:end]
-    at = Token(token.start - start, token.end - start, token.value)
+    """What the gate reads from the text around a number (SPEC §4.1 to §4.3, and §4.6). Each
+    check reads all of ``text``, as the gate does. Only the qualifiers read the sentence of
+    ``_qualifier_text``, which gives the same result in less time."""
     return (
-        text[token.start : token.end],
-        token.value,
-        qualifiers(near, at),
-        token_scale(near, at),
-        units_next(near, at, _PREFIXES, AROUND),
+        _qualifiers(*_qualifier_text(text, token)),
+        token_scale(text, token),
+        units_next(text, token, _PREFIXES, AROUND),
         _first_unit(text, token),
-        [u for u, (p, _) in _PREFIXES.items() if brackets_around(near, at, p)],
-        [u for u, forms in _CURRENCIES if negative_amount(near, at, u, forms)],
+        [u for u, (p, _) in _PREFIXES.items() if brackets_around(text, token, p)],
+        [u for u, forms in _CURRENCIES if negative_amount(text, token, u, forms)],
     )
 
 

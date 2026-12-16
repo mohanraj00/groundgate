@@ -246,7 +246,8 @@ such a word goes to review at each `min_read_confidence` above 0.
   unit after the number, up to the end of its sentence, must have the same place, the same form
   and the same per-unit word, such as `/kg`, in both readings. So each `unit_window` of a policy
   gives the same unit. A minus before a currency sign, which the extra check `signed_currency`
-  reads, must be the same too.
+  reads, must be the same too. The audit reads the qualifier in the whole sentence, as the gate
+  does, so a `between` six long words before the number counts too.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
