@@ -90,9 +90,13 @@ in an evidence item and a chunk plan entry (runner.md §8).
 - `reader` and `options` are the members of the reading. The object holds them too, so a
   `document@1` file is complete without a store.
 - `options` has `pages`. A reading of the Docling adapter has `docling` too, an object with
-  `pipeline`, `ocr` and `models`, the name and the SHA-256 of each weight file (#878).
-- `doubt` is a list of spans that OCR read with low confidence (section 5.2). It is empty for a
-  file with a text layer, except in a reading of the Docling adapter.
+  `pipeline`, `ocr` and `models`, the name and the SHA-256 of each weight file (#878). A read
+  with the audit of the text layer has `"audit": true` and `ocr`, the OCR option of the read
+  (#879). A reading has `docling` or `audit`, not both.
+- `doubt` is a list of spans that OCR read with low confidence (section 5.2). The audit of the
+  text layer gives each word that does not agree with the page image, with the confidence 0.
+  Without the audit, the list is empty for a file with a text layer, except in a reading of the
+  Docling adapter.
 
 ### 4.2 The node rules
 
@@ -378,12 +382,12 @@ nodes, not to their square.
 
 A fresh read can propose from its tables and its lines. A loaded `document@1` gives no
 structure proposal by default (#628). The host can give `source=(path, data)` to
-`Document.from_dict` to check the reading. The path suffix selects the source format. The
-bytes must match the `source` key. I read them with the recorded reader and options and
-compare the text, all nodes and the doubt. If the object names the OCR reader, I skip the read
-unless the host also gives `ocr=True`. An OCR source check costs the same as a fresh
-`read_document(..., ocr=True)` with its page and time limits. If the source is missing, the
-read is skipped or unavailable, or the result differs, I treat the reading as unverified.
+`Document.from_dict` to check the reading. The path suffix selects the source format. The bytes must
+match the `source` key. I read them with the recorded reader and options and compare the text, all
+nodes and the doubt. If the object names the OCR reader or the audit, I skip the read unless the
+host also gives `ocr=True`. An OCR source check costs the same as a fresh `read_document(...,
+ocr=True)` with its page and time limits. If the source is missing, the read is skipped or
+unavailable, or the result differs, I treat the reading as unverified.
 
 If the reading of a loaded document is not verified, the structure reader proposes nothing for
 that document. This includes its lines. The line reader skips each table span, so the nodes

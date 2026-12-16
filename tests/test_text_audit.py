@@ -15,8 +15,9 @@ import pytest
 from test_read_ocr import HEADER, _fake, _gray, _row
 from text_audit_search import LINES, SMALL, gaps, given, numbers, placed, search, search_lines
 
-from groundgate import admit
+from groundgate import PacketError, admit
 from groundgate.cli import main
+from groundgate.completeness import check_completeness, completeness_of
 from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
@@ -197,6 +198,18 @@ def test_the_order_of_the_ocr_words_makes_no_difference() -> None:
     assert agreement(words, words[::-1]) == [True] * 40
 
 
+def test_completeness_takes_the_audited_pages() -> None:
+    found = completeness_of("text", [(2, "ocr_off")], [3, 1])
+    assert found == {"status": "partial", "missing": [{"page": 2, "reason": "ocr_off"}],
+                     "audited": [1, 3]}  # fmt: skip
+    assert check_completeness(found, "text") == found
+    assert "audited" not in completeness_of("text")
+    with pytest.raises(PacketError, match="page 2 is missing and audited"):
+        check_completeness({**found, "audited": [2]}, "text")
+    with pytest.raises(PacketError, match="must be a list"):
+        check_completeness({**found, "audited": "1"}, "text")
+
+
 # "Fee: $500" at the place where make_pdf writes it, and then one wrong digit. The numbers are
 # pixels at 300 dpi.
 RIGHT = (
@@ -225,7 +238,7 @@ def test_a_word_that_does_not_agree_is_doubt(
     assert extracted.text == plain.text == "Fee: $500"
     # a low confidence of the engine is not a difference
     assert document.doubt == [] and extracted.warnings == ()
-    assert extracted.completeness == {"status": "complete", "missing": []}
+    assert extracted.completeness == {"status": "complete", "missing": [], "audited": [1]}
     assert document.options == {"pages": None, "ocr": False, "audit": True}
     assert document.reader["name"] == "groundgate.read+tesseract"
     assert before.options == {"pages": None} and before.reader["name"] == "groundgate.read"
@@ -278,19 +291,20 @@ def test_a_scan_is_not_audited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     path.write_bytes(make_scan([_gray()]))
     extracted, document = read_document(path, audit=True)
     assert extracted.completeness == {
-        "status": "no_text", "missing": [{"page": 1, "reason": "ocr_off"}],
+        "status": "no_text", "missing": [{"page": 1, "reason": "ocr_off"}], "audited": [],
     }  # fmt: skip
     assert document.reader["name"] == "groundgate.read"  # no page went to the engine
     extracted, document = read_document(path, ocr=True, audit=True)
-    assert extracted.completeness == {"status": "complete", "missing": []}
+    assert extracted.completeness == {"status": "complete", "missing": [], "audited": []}
     assert [d["confidence"] for d in document.doubt] == [0.96, 0.3]  # of the engine
 
 
 def test_the_audit_is_only_for_a_pdf(tmp_path: Path) -> None:
     path = tmp_path / "a.txt"
     path.write_text("Fee: $500\n", encoding="utf-8")
-    _, document = read_document(path, audit=True)
+    extracted, document = read_document(path, audit=True)
     assert document.options == {"pages": None}
+    assert "audited" not in (extracted.completeness or {})
 
 
 def test_a_box_with_too_many_ocr_words_is_in_doubt() -> None:

@@ -1103,6 +1103,11 @@ class Receipt:
                     "completeness": {
                         "status": self.completeness["status"],
                         "missing": [dict(m) for m in self.completeness["missing"]],
+                        **(
+                            {"audited": list(self.completeness["audited"])}
+                            if "audited" in self.completeness
+                            else {}
+                        ),
                     }
                 }
             ),

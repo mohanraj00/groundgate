@@ -249,6 +249,9 @@ such a word goes to review at each `min_read_confidence` above 0.
   tell the two apart, so a small or pale word can go to review too.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
   audit looks only for a change in the reading of a number beside it.
+- The completeness of the reading gets `audited`, the list of the pages that the audit compared.
+  The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran. Give it to the gate
+  with `--completeness completeness.json`.
 - Give the doubt of the document model to the gate: `groundgate admit --doubt doc.json`, or the
   `doubt` of the `Document` to `admit` in Python. The store does not take an audited reading yet,
   so `groundgate read --audit` refuses `--store`.
@@ -268,7 +271,7 @@ such a word goes to review at each `min_read_confidence` above 0.
     or a dash. An engine does not read these reliably, so the audit does not compare them.
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read.
-- The audit is for a PDF. Another format ignores `--audit`.
+- The audit is for a PDF. Another format ignores `--audit`, and its completeness has no `audited`.
 - `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.
 
 ## Checklist
