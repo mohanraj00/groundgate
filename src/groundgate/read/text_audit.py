@@ -53,9 +53,11 @@ import re
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
+from functools import lru_cache
 from itertools import islice
 
 from ..text import (
+    _SENTENCE_END,
     Token,
     _first_suffix,
     brackets_around,
@@ -416,7 +418,13 @@ def _text(
 def _same_reading(text: str, token: Token, other: str, same: Token) -> bool:
     around = text[max(0, token.start - AROUND) : token.end + AROUND]
     if around == other[max(0, same.start - AROUND) : same.end + AROUND]:
-        return token.value == same.value and token.end - token.start == same.end - same.start
+        if token.value != same.value or token.end - token.start != same.end - same.start:
+            return False
+        near = text[token.start : token.end + AROUND]
+        at = Token(0, token.end - token.start, token.value)
+        if _suffix_start(near, at) is not None:  # the first unit is near, so no far one counts
+            return True
+        return _far_suffix(text, token) == _far_suffix(other, same)
     return _reading(text, token) == _reading(other, same)
 
 
@@ -434,6 +442,7 @@ def _reading(text: str, token: Token) -> tuple[object, ...]:
         units_next(near, at, _SUFFIXES, AROUND),
         _suffix_start(near, at),
         [u for u, (p, _) in _PREFIXES.items() if brackets_around(near, at, p)],
+        None if _suffix_start(near, at) is not None else _far_suffix(text, token),
     )
 
 
@@ -442,6 +451,67 @@ def _suffix_start(text: str, token: Token) -> int | None:
     ``unit_window`` of a policy finds the unit in both of them, or in neither."""
     first = _first_suffix(text, token, (s for _, s in _SUFFIX_FORMS), AROUND)
     return None if first is None else first[0]
+
+
+def _suffix_re(suffix: str) -> re.Pattern[str]:
+    """A suffix as the gate finds it (SPEC §4.3, ``_first_suffix``), in a lookahead, so that
+    ``finditer`` gives each place where it starts."""
+    pat = re.escape(suffix)
+    if suffix[-1].isalnum():
+        pat += r"(?![A-Za-z0-9])"
+    if suffix[0].isalnum():
+        pat = r"(?<![A-Za-z0-9])" + pat
+    return re.compile(f"(?=({pat}))")
+
+
+_SUFFIX_RES = [_suffix_re(s) for s in sorted({s for _, s in _SUFFIX_FORMS})]
+
+
+@lru_cache(maxsize=8)
+def _sentence_marks(text: str) -> tuple[list[int], list[int]]:
+    """The starts and the ends of the sentence ends of ``text`` (SPEC §4.2), in order."""
+    found = [m.span() for m in _SENTENCE_END.finditer(text)]
+    return [a for a, _ in found], [b for _, b in found]
+
+
+def _sentence_span(text: str, pos: int) -> tuple[int, int]:
+    """Where the search for a sentence end starts before ``pos``, and the end of the sentence of
+    ``pos``: the first sentence end that starts at ``pos`` or later, as ``sentence`` finds it."""
+    starts, ends = _sentence_marks(text)
+    i = bisect_left(starts, pos)
+    left = ends[i - 1] if i else 0
+    if left > pos:  # a sentence end holds pos, so a search from pos can find another one
+        m = _SENTENCE_END.search(text, pos)
+        return pos, len(text) if m is None else m.start()
+    return left, starts[i] if i < len(starts) else len(text)
+
+
+@lru_cache(maxsize=256)
+def _suffix_places(text: str, left: int, right: int) -> list[tuple[int, int, str]]:
+    """Each unit suffix that starts in ``text[left:right]`` and ends there, as (start, minus
+    the length, suffix), in order: the earliest first, and the longest first at a tie."""
+    found = [
+        (m.start(), -len(m.group(1)), m.group(1))
+        for pattern in _SUFFIX_RES
+        for m in pattern.finditer(text, left, right)
+    ]
+    return sorted(found)
+
+
+def _far_suffix(text: str, token: Token) -> tuple[int, str] | None:
+    """The first unit after ``token`` that starts more than ``AROUND`` characters after it, in
+    its sentence: its place after the token end, and its form. A policy can give a
+    ``unit_window`` over ``AROUND``, so the place of a far unit must agree too (#879)."""
+    left, right = _sentence_span(text, token.start)
+    pos = token.end + AROUND + 1
+    if right <= pos:
+        return None
+    places = _suffix_places(text, left, right)
+    i = bisect_left(places, (pos, -len(text) - 1, ""))
+    if i == len(places):
+        return None
+    start, _, suffix = places[i]
+    return start - token.end, suffix
 
 
 def _between(tops: Sequence[float], low: float, high: float) -> range:

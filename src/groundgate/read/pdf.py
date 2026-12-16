@@ -487,13 +487,13 @@ def _read_pages(
     warnings = layout_warnings(page_list, wanted, dropped, scan.pages, ocr)
     apart: dict[int, int] = {}  # the words of each page that the audit did not find
     found = audit_pages([(page_words, gaps, seen) for _, _, page_words, gaps, seen in audited])
+    out_of_line: list[tuple[int, int]] = []
     for (number, first, _, _, _), agrees in zip(audited, found, strict=True):
         for word, agree in zip(words[first : first + len(agrees)], agrees, strict=True):
             if not agree:
-                scan.doubt.append({"start": word.start, "end": word.end, "confidence": 0})
+                out_of_line.append((word.start, word.end))
                 apart[number] = apart.get(number, 0) + 1
-    if apart:  # a document model has its doubt spans in text order
-        scan.doubt.sort(key=lambda d: d["start"])
+    add_audit_doubt(scan.doubt, out_of_line)
     for number, n in apart.items():
         warnings.append(
             f"page {number}: {n} of the words of the text layer do not agree with the page image"
@@ -965,6 +965,22 @@ def _fill_empty_cells(row: Row, columns: list[tuple[float, float]]) -> Row:
         placed[previous] = cell
     cells = [placed.get(n, []) for n in range(len(columns))]
     return [labels, *cells]
+
+
+def add_audit_doubt(doubt: list[dict[str, Any]], spans: Sequence[tuple[int, int]]) -> None:
+    """Give each span of a word that the audit did not find the confidence 0 in ``doubt``, in
+    text order (#879). A scanned word can have an OCR doubt already: that entry gets the
+    confidence 0, because a second entry for the same span is not in text order."""
+    if not spans:
+        return
+    held = {(d["start"], d["end"]): d for d in doubt}
+    for start, end in spans:
+        if (start, end) in held:
+            held[start, end]["confidence"] = 0
+        else:
+            held[start, end] = {"start": start, "end": end, "confidence": 0}
+            doubt.append(held[start, end])
+    doubt.sort(key=lambda d: d["start"])
 
 
 def _side_by_side(row: list[Key], span: dict[Key, Box]) -> bool:

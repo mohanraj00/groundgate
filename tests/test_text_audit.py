@@ -21,6 +21,7 @@ from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
+from groundgate.read.pdf import add_audit_doubt
 from groundgate.read.text_audit import MOST, agreement, audit, audit_pages
 
 from pdfgen import make_pdf, make_scan
@@ -458,11 +459,47 @@ def test_a_scale_word_on_the_next_page_is_read_with_the_number() -> None:
     ]
 
 
+def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
+    # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
+    doubt = [
+        {"start": 6, "end": 8, "confidence": 0.96},
+        {"start": 20, "end": 23, "confidence": 0.5},
+    ]
+    add_audit_doubt(doubt, [(6, 8), (10, 17)])
+    assert doubt == [
+        {"start": 6, "end": 8, "confidence": 0},
+        {"start": 10, "end": 17, "confidence": 0},
+        {"start": 20, "end": 23, "confidence": 0.5},
+    ]
+    kept = [{"start": 1, "end": 2, "confidence": 0.9}]
+    add_audit_doubt(kept, [])
+    assert kept == [{"start": 1, "end": 2, "confidence": 0.9}]
+
+
 def test_a_unit_after_a_long_word_is_compared_for_each_unit_window() -> None:
     # a policy can read a unit farther away than the default unit_window of 24 characters
     words = [at("5", 0, 8), at("x" * 30, 12, 200), at("USD", 204, 230)]
     assert audit(words, ["", " ", " "], words[:2]) == [False, True, False]
     assert audit(words, ["", " ", " "], words) == [True, True, True]
+
+
+def test_a_unit_farther_than_the_audit_window_is_compared_in_its_sentence() -> None:
+    # a policy can have a unit_window over 400: "USD" is 412 characters after the end of "5"
+    words = [at("Fee:", 0, 30), at("5", 34, 42), at("x" * 410, 46, 400), at("USD", 404, 430)]
+    gaps = ["", " ", " ", " "]
+    assert audit(words, gaps, words[:3]) == [True, False, True, False]
+    assert audit(words, gaps, words) == [True, True, True, True]
+    text = "Fee: 5 " + "x" * 410 + " USD"
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 5, "end": 6}]}  # fmt: skip
+    policy = {"unit_window": 500, "min_read_confidence": 1}
+    doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 418, "end": 421, "confidence": 0}]
+    decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+    # a near unit is the first unit for each unit_window, so a far word does not count
+    near = [at("5", 0, 8), at("USD", 12, 38), at("x" * 410, 42, 400), at("EUR", 404, 430)]
+    assert audit(near, ["", " ", " ", " "], near[:3]) == [True, True, True, False]
 
 
 @pytest.mark.parametrize(
