@@ -9,7 +9,8 @@ these measures for each item kind, and for each field in that kind:
 - ``one_key``: the answers given with one key, from ``keys``, and ``answers``.
 - ``agreement``: the pairs that agree, and the pairs. A pair is an answer and a blind label of
   another reviewer on the same task, and two blind labels on one task make one pair. A blind
-  label is an answer to an audit task with ``reason_seen`` false (§10 point 1). Two answers
+  label of this measure is an answer to an audit task with ``reason_seen`` false. It sets no
+  bound, because the person saw the proposed value (§10 point 1, SPEC §4.18). Two answers
   agree under §6.1 rule 4. An ``unsure`` answer, and a correction that does not count, are in
   no pair.
 - ``escapes``: the audit slots that resolve to a value other than the admitted value, or to

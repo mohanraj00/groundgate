@@ -594,12 +594,14 @@ def _tables(
     overlap exactly one column, and each later text cell must be inside exactly one column, in
     increasing order. Skipped columns get empty cells (#266). A row with a label and only text cells
     after it, such as "n/a", is placed the same way. Above the first table row, such a row is placed
-    only when it fits, because it can be a column heading. A full row of only number cells, such as
-    a row of year headings, starts with an empty label slot, so each cell keeps its column position,
-    and it must fit the columns too. A table with no label column gets no label slot in any row. If
-    the grid or a cell is ambiguous, the row is written without tabs. An ambiguous row of only
-    number cells and currency signs also has two blank lines on either side, a key-scope barrier in
-    spec 0.9, so it cannot reuse a prior field label as a column hint (#278).
+    only when it fits, because it can be a column heading. A row of text cells with no label, such
+    as the column headings of a table whose first heading cell is blank, gets an empty label slot
+    when each cell overlaps exactly one column, in increasing order (#895). A full row of only
+    number cells, such as a row of year headings, starts with an empty label slot, so each cell
+    keeps its column position, and it must fit the columns too. A table with no label column gets no
+    label slot in any row. If the grid or a cell is ambiguous, the row is written without tabs. An
+    ambiguous row of only number cells and currency signs also has two blank lines on either side, a
+    key-scope barrier in spec 0.9, so it cannot reuse a prior field label as a column hint (#278).
     """
     rows, span, plan = _plan(blocks)
 
@@ -699,6 +701,8 @@ def _tables(
                     placed = _fill_empty_cells(cells, columns)
                     if ri > group[0] or len(placed) > 1:  # a heading that does not fit stays
                         lines = placed
+                elif with_label and _span(cells[0]).x0 >= right:  # a blank label cell (#895)
+                    lines = _heading_cells(cells, columns) or lines
             if not with_label and len(lines) > 1 and not lines[0]:
                 lines = lines[1:]  # a table with no label column gets no label slot
             if isolated:
@@ -981,6 +985,25 @@ def add_audit_doubt(doubt: list[dict[str, Any]], spans: Sequence[tuple[int, int]
             held[start, end] = {"start": start, "end": end, "confidence": 0}
             doubt.append(held[start, end])
     doubt.sort(key=lambda d: d["start"])
+
+
+def _heading_cells(row: Row, columns: list[tuple[float, float]]) -> Row | None:
+    """A row of text cells with no label, such as the column headings of a table whose first
+    heading cell is blank, with an empty label slot (#895). Each cell must overlap exactly one
+    column, in increasing order, and its column gets the cell. A heading can be wider than the
+    numbers of its column, so overlap is enough. Give None when a cell has no single column."""
+    placed: dict[int, Line] = {}
+    previous = -1
+    for cell in row:
+        if _number_cell(cell):
+            return None
+        box = _span(cell)
+        hits = [n for n, (x0, x1) in enumerate(columns) if box.x0 < x1 and box.x1 > x0]
+        if len(hits) != 1 or hits[0] <= previous:
+            return None
+        previous = hits[0]
+        placed[previous] = cell
+    return [[], *(placed.get(n, []) for n in range(len(columns)))]
 
 
 def _side_by_side(row: list[Key], span: dict[Key, Box]) -> bool:
