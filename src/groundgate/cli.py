@@ -382,6 +382,15 @@ def _parser() -> argparse.ArgumentParser:
         "failed scale and unit citations, then the rest; page keeps the page order. A blind task "
         "keeps its place in each order",
     )
+    sv.add_argument(
+        "--form",
+        choices=("today", "context", "place", "mixed"),
+        default="today",
+        help="the form of a review task with two or more choices: today (the default); context "
+        "shows the row name, the column heading, the group heading and the unit of each choice; "
+        "place shows the choices only after a selection on the page; mixed gives each task one "
+        "of the three by a keyed hash of its key, for a measure (#916)",
+    )
     ra = steps.add_parser(
         "api",
         help="serve the review API of a store on 127.0.0.1 (SPEC section 4.20)",
@@ -1007,7 +1016,7 @@ def _review_serve(args: argparse.Namespace) -> int:
     if not 0 <= args.port <= 65535:
         raise ValueError("the port must be from 0 to 65535")
     with _store(args.store, make=False) as store:
-        review = Review(store, args.reviewer, policy, order=args.order)
+        review = Review(store, args.reviewer, policy, order=args.order, form=args.form)
         for line in review.skipped:
             print(f"skipped: {line}", file=sys.stderr)
         httpd, url = server(review, args.port)

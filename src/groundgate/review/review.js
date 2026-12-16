@@ -81,7 +81,10 @@ function next() {
   if (k === null) {
     task = null;
     $("source").replaceChildren(el("p", "note", "No task is left in the queue."));
-    for (const id of ["question", "definition", "parts", "choices", "doc", "answered"]) $(id).replaceChildren();
+    for (const id of ["question", "definition", "parts", "choices", "doc", "answered",
+      "form-note"]) $(id).replaceChildren();
+    $("choices").hidden = false;
+    $("source").classList.remove("hide-marks");
     $("correct").hidden = true;
     $("reason").hidden = true;
     progress();
@@ -122,9 +125,21 @@ async function open(k) {
   for (const c of task.choices) {
     const li = el("li");
     li.append(el("span", "", c.shown));
+    if (c.context) { // the form context (#916): the place of the choice in its table
+      for (const [name, text] of [["Row", c.context.row], ["Column", c.context.column],
+        ["Group", c.context.group], ["Unit", c.unit]]) {
+        if (text) li.append(el("span", "context", name + ": " + text));
+      }
+    }
     if (c.quote !== null) li.append(el("span", "quote", "In the text: " + c.quote));
     list.append(li);
   }
+  // the form place (#916): the field and the page first, the choices after a selection
+  st.hidden = task.form === "place";
+  list.hidden = st.hidden;
+  $("source").classList.toggle("hide-marks", st.hidden);
+  $("form-note").textContent = st.hidden ? "Find the value on the page and select it. " +
+    "The choices show after the selection." : "";
   if (task.label) drawLabel();
   if (task.statements) drawStatements();
   if (task.options) drawOptions();
@@ -295,7 +310,7 @@ function draw(view) {
   }
   box.append(text);
   const first = box.querySelector("mark.value") || box.querySelector("mark");
-  if (first) first.scrollIntoView({ block: "center" });
+  if (first && !st.hidden) first.scrollIntoView({ block: "center" });
 }
 
 // One block as text nodes. Each element holds one text node and its offset in data-c, so a
@@ -362,7 +377,7 @@ function drawPage(box, p) {
   }
   box.append(page);
   const first = page.querySelector(".box.value") || page.querySelector(".box");
-  if (first) first.scrollIntoView({ block: "center" });
+  if (first && !st.hidden) first.scrollIntoView({ block: "center" });
 }
 
 // The selection
@@ -580,6 +595,10 @@ document.addEventListener("keydown", (ev) => {
   if (!KEYS.test(k)) return;
   ev.preventDefault();
   st.keys += 1; // before the answer, so that the answer counts its own key
+  if (st.hidden && /^([1-9]|y|s|r)$/.test(k)) { // the form place: no choice before a selection
+    status("Select the place of the value on the page first.");
+    return;
+  }
   if (task.statements && !/^(ArrowLeft|ArrowRight)$/.test(k)) statementKey(k);
   else if (task.label && !/^(r|ArrowLeft|ArrowRight)$/.test(k)) labelKey(k);
   else if (k === "y" && n === 1) save("confirm", {});
@@ -622,6 +641,16 @@ document.addEventListener("keydown", (ev) => {
       }
     }
   }
+});
+
+// the form place (#916): a selection on the page shows the choices and the marks
+document.addEventListener("selectionchange", () => {
+  if (!task || !st || !st.hidden || !selection()) return;
+  st.hidden = false;
+  $("choices").hidden = false;
+  $("source").classList.remove("hide-marks");
+  $("form-note").textContent = "";
+  status("");
 });
 
 load();
