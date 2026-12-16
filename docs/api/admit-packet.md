@@ -20,6 +20,8 @@ admit_packet(store, text, schema, candidates, policy=None, document_id=None, jud
 - `packs`: the packs of your app. The store keeps each one as a `pack@1` object.
 - `reading`: the key of a reading of the same text, from `groundgate read --store`.
   `admit_packet` does not take the completeness from the reading. Give it as `completeness`.
+  If the reading has an audit (`read --audit`) and you give no `doubt`, `admit_packet` takes the
+  doubt of its document model. If you give a `doubt`, it must have each of these spans.
 
 ## Example
 

@@ -252,9 +252,12 @@ such a word goes to review at each `min_read_confidence` above 0.
 - The completeness of the reading gets `audited`, the list of the pages that the audit compared.
   The receipt keeps it (SPEC §4.16), so a receipt shows that the audit ran. Give it to the gate
   with `--completeness completeness.json`.
-- Give the doubt of the document model to the gate: `groundgate admit --doubt doc.json`, or the
-  `doubt` of the `Document` to `admit` in Python. The store does not take an audited reading yet,
-  so `groundgate read --audit` refuses `--store`.
+- `groundgate admit --store DIR --reading KEY` and `admit_packet(..., reading=KEY)` take the doubt
+  of an audited reading from the store. If you give a doubt too, it must have each of these spans.
+  The command also takes the completeness of the reading. `admit_packet` does not, so give it the
+  `completeness`, or the receipt does not show that the audit ran.
+  Without a store, give `--doubt doc.json --completeness completeness.json`. In Python, give the
+  `doubt` of the `Document` and the `completeness` of the reading to `admit`.
 - The gate compares the doubt with the words that the candidate cites (SPEC §3.3). If the value
   needs a word beside the number, such as "million" or "USD", cite this word too. The gate does
   not see a doubt on a word that no item cites (#911).
