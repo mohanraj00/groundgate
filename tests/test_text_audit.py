@@ -459,6 +459,23 @@ def test_a_scale_word_on_the_next_page_is_read_with_the_number() -> None:
     ]
 
 
+def test_a_minus_before_the_currency_sign_on_the_page_puts_the_amount_in_doubt() -> None:
+    # signed_currency (SPEC §3.3): "-$ 5" on the page, "$ 5" in the text layer. OCR reads the
+    # minus in the word of the currency sign, so the number itself must be in doubt too.
+    layer = [at("Fee:", 0, 30), at("$", 40, 46), at("5", 52, 60)]
+    page = [at("Fee:", 0, 30), at("-$", 34, 46), at("5", 52, 60)]
+    assert audit(layer, ["", " ", " "], page) == [True, False, False]
+    assert audit(page, ["", " ", " "], page) == [True, True, True]
+    text = "Fee: $ 5"
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 7, "end": 8}]}  # fmt: skip
+    policy = {"extra_checks": ["signed_currency"]}
+    doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 7, "end": 8, "confidence": 0}]
+    decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+
+
 def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
     # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
     doubt = [
@@ -497,7 +514,21 @@ def test_a_unit_farther_than_the_audit_window_is_compared_in_its_sentence() -> N
     doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 418, "end": 421, "confidence": 0}]
     decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
     assert decision["outcome"] == "needs_verification"
-    # a near unit is the first unit for each unit_window, so a far word does not count
+    # the unit that starts exactly 400 characters after the number, at the edge of a near slice
+    edge = [at("5", 0, 8), at("x" * 398, 12, 400), at("USD", 404, 430)]
+    assert audit(edge, ["", " ", " "], edge[:2]) == [False, True, False]
+    text = "5 " + "x" * 398 + " USD"
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 0, "end": 1}]}  # fmt: skip
+    doubt = [{"start": 0, "end": 1, "confidence": 0}, {"start": 401, "end": 404, "confidence": 0}]
+    edge_policy = {"unit_window": 400, "min_read_confidence": 1}
+    decision = admit(text, schema, [candidate], edge_policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+    # a far unit with a per-unit on the page only: USD in the text layer, USD/kg on the page
+    per = [at("5", 0, 8), at("x" * 410, 12, 400), at("USD", 404, 430)]
+    page = [*per, at("/kg", 432, 450)]
+    assert audit(per, ["", " ", " "], page) == [False, True, True]
+    assert audit(page, ["", " ", " ", ""], page) == [True, True, True, True]
     near = [at("5", 0, 8), at("USD", 12, 38), at("x" * 410, 42, 400), at("EUR", 404, 430)]
     assert audit(near, ["", " ", " ", " "], near[:3]) == [True, True, True, False]
 

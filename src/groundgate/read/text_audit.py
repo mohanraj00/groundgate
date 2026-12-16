@@ -36,10 +36,12 @@ scale, its sign and the unit beside it. It reads them from the text layer, from 
 page shows at the same places, and from the text layer without the words that are not on the page.
 If one of these readings is not the same, the number is in doubt. A hidden mark in ``no more than
 $5``, or a hidden word in ``$5 million``, gives this doubt. A leader dot or an OCR error in another
-word does not. The vocabulary is the base pack, and the units are the built-in units. A unit after
-the number must be at the same distance in each reading, so each ``unit_window`` of a policy gives
-the same unit. ``audit_pages`` reads the pages of a document in one text, because the gate reads
-the words around a number across a page break.
+word does not. The vocabulary is the base pack, and the units are the built-in units. The first
+unit after the number, up to the end of its sentence, must have the same place, the same form and
+the same per-unit word in each reading, so each ``unit_window`` of a policy gives the same unit. A
+minus before a currency sign (``signed_currency``, SPEC §3.3) must be the same too. ``audit_pages``
+reads the pages of a document in one text, because the gate reads the words around a number
+across a page break.
 
 The audit lowers the risk, and it does not prove that a text layer is correct. It can miss a word
 beside a number if the engine misreads this word, and it does not compare how a label, a heading or
@@ -58,10 +60,12 @@ from itertools import islice
 
 from ..text import (
     _SENTENCE_END,
+    _VOCAB,
     Token,
-    _first_suffix,
     brackets_around,
     builtin_units,
+    currency_unit,
+    negative_amount,
     qualifiers,
     token_scale,
     tokens,
@@ -80,7 +84,8 @@ _PREFIXES: dict[str, tuple[list[str], list[str]]] = {
 _SUFFIXES: dict[str, tuple[list[str], list[str]]] = {
     unit: ([], suffixes) for unit, (_, suffixes) in builtin_units().items()
 }
-_SUFFIX_FORMS = [(u, s) for u, (_, suffixes) in builtin_units().items() for s in suffixes]
+# the currency units, with their forms, for the sign of an amount (SPEC §3.3, ``signed_currency``)
+_CURRENCIES = [(u, [*p, *s]) for u, (p, s) in builtin_units().items() if currency_unit(u, p)]
 # the forms of a quote and of a dash that an engine does not tell apart
 _FORMS = str.maketrans(
     {c: "'" for c in "\u2018\u2019\u201a\u201b\u2032`"}
@@ -420,11 +425,7 @@ def _same_reading(text: str, token: Token, other: str, same: Token) -> bool:
     if around == other[max(0, same.start - AROUND) : same.end + AROUND]:
         if token.value != same.value or token.end - token.start != same.end - same.start:
             return False
-        near = text[token.start : token.end + AROUND]
-        at = Token(0, token.end - token.start, token.value)
-        if _suffix_start(near, at) is not None:  # the first unit is near, so no far one counts
-            return True
-        return _far_suffix(text, token) == _far_suffix(other, same)
+        return _first_unit(text, token) == _first_unit(other, same)
     return _reading(text, token) == _reading(other, same)
 
 
@@ -439,32 +440,31 @@ def _reading(text: str, token: Token) -> tuple[object, ...]:
         qualifiers(near, at),
         token_scale(near, at),
         units_next(near, at, _PREFIXES, AROUND),
-        units_next(near, at, _SUFFIXES, AROUND),
-        _suffix_start(near, at),
+        _first_unit(text, token),
         [u for u, (p, _) in _PREFIXES.items() if brackets_around(near, at, p)],
-        None if _suffix_start(near, at) is not None else _far_suffix(text, token),
+        [u for u, forms in _CURRENCIES if negative_amount(near, at, u, forms)],
     )
 
 
-def _suffix_start(text: str, token: Token) -> int | None:
-    """Where the first unit after ``token`` starts. With the same place in two readings, each
-    ``unit_window`` of a policy finds the unit in both of them, or in neither."""
-    first = _first_suffix(text, token, (s for _, s in _SUFFIX_FORMS), AROUND)
-    return None if first is None else first[0]
-
-
-def _suffix_re(suffix: str) -> re.Pattern[str]:
-    """A suffix as the gate finds it (SPEC §4.3, ``_first_suffix``), in a lookahead, so that
-    ``finditer`` gives each place where it starts."""
+def _suffix_re(suffix: str, *, after_token: bool = False) -> re.Pattern[str]:
+    """A suffix as the gate finds it (SPEC §4.3, ``_first_suffix``). The gate searches from the
+    end of the token, so a suffix there has no check of the character before it
+    (``after_token``). Each other suffix is in a lookahead, so that ``finditer`` gives each place
+    where one starts."""
     pat = re.escape(suffix)
     if suffix[-1].isalnum():
         pat += r"(?![A-Za-z0-9])"
+    if after_token:
+        return re.compile(pat)
     if suffix[0].isalnum():
         pat = r"(?<![A-Za-z0-9])" + pat
     return re.compile(f"(?=({pat}))")
 
 
-_SUFFIX_RES = [_suffix_re(s) for s in sorted({s for _, s in _SUFFIX_FORMS})]
+_SUFFIX_FORMS = sorted({s for _, forms in _SUFFIXES.values() for s in forms})
+_SUFFIX_RES = [_suffix_re(s) for s in _SUFFIX_FORMS]
+# the suffixes at the end of a token, the longest first
+_AT_TOKEN = [_suffix_re(s, after_token=True) for s in sorted(_SUFFIX_FORMS, key=len, reverse=True)]
 
 
 @lru_cache(maxsize=8)
@@ -498,20 +498,29 @@ def _suffix_places(text: str, left: int, right: int) -> list[tuple[int, int, str
     return sorted(found)
 
 
-def _far_suffix(text: str, token: Token) -> tuple[int, str] | None:
-    """The first unit after ``token`` that starts more than ``AROUND`` characters after it, in
-    its sentence: its place after the token end, and its form. A policy can give a
-    ``unit_window`` over ``AROUND``, so the place of a far unit must agree too (#879)."""
+def _first_unit(text: str, token: Token) -> tuple[int, str, bool] | None:
+    """The first unit after ``token`` in its sentence, as the gate finds it with a window of each
+    size (SPEC §4.3, #879): its place after the end of the token, its form, and whether a per-unit
+    follows it, as in ``USD/kg``. A policy can give any ``unit_window``, so the audit has no
+    window here. None when the sentence has no unit after the token."""
     left, right = _sentence_span(text, token.start)
-    pos = token.end + AROUND + 1
-    if right <= pos:
+    if right <= token.end:
         return None
+    for pattern in _AT_TOKEN:  # the earliest place, and the longest form there
+        m = pattern.match(text, token.end, right)
+        if m is not None:
+            return 0, m.group(), _per_unit(text, m.end())
     places = _suffix_places(text, left, right)
-    i = bisect_left(places, (pos, -len(text) - 1, ""))
+    i = bisect_left(places, (token.end + 1, -len(text) - 1, ""))
     if i == len(places):
         return None
     start, _, suffix = places[i]
-    return start - token.end, suffix
+    return start - token.end, suffix, _per_unit(text, start + len(suffix))
+
+
+def _per_unit(text: str, end: int) -> bool:
+    """Whether a per-unit follows the unit that ends at ``end``, as ``units_next`` reads it."""
+    return _VOCAB.get()._PER_UNIT.match(text, end) is not None
 
 
 def _between(tops: Sequence[float], low: float, high: float) -> range:

@@ -242,9 +242,11 @@ such a word goes to review at each `min_read_confidence` above 0.
 - A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
   and its unit from the text layer and from the page. If they are not the same, the number is in
   doubt. So 5 goes to review if the text layer has a hidden mark in `no more than $5`, or a hidden
-  word between `$5` and `million`. The audit reads these words across a page break too. A unit
-  after the number must be at the same place in both readings, so each `unit_window` of a policy
-  gives the same unit.
+  word between `$5` and `million`. The audit reads these words across a page break too. The first
+  unit after the number, up to the end of its sentence, must have the same place, the same form
+  and the same per-unit word, such as `/kg`, in both readings. So each `unit_window` of a policy
+  gives the same unit. A minus before a currency sign, which the extra check `signed_currency`
+  reads, must be the same too.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
