@@ -194,8 +194,8 @@ total    needs_verification  READ_DOUBT
   the run. See [Read documents](documents.md).
 - `admit_packet` takes `doubt=` too. The packet in the store keeps the list, so `verify` from the
   store decides again with it (#573).
-- The `admit` command takes no doubt. A receipt from `groundgate admit` on OCR text has no
-  `READ_DOUBT`. Use Python or `extract` for scanned documents.
+- The `admit` command takes the doubt with `--doubt doc.json`. With no `--doubt`, a receipt on
+  OCR text has no `READ_DOUBT`.
 
 ## 5. Check a value against the scan
 
@@ -216,10 +216,66 @@ The packet must name the reading, so give `admit_packet` the reading key that
 `read --store --ocr` prints. [Review flagged facts](review.md) shows how to make the tasks and
 start the page.
 
+## 6. Audit a text layer
+
+A PDF with a text layer needs no OCR, but the layer can be wrong. A font map can give `6,006.31`
+where the page shows `5,995.20`. Hidden text can give a number that a person cannot see. The gate
+reads the text layer, so it admits both. The audit finds them (#879):
+
+```bash
+groundgate read price-list.pdf --audit -o doc.txt --document doc.json \
+  --completeness completeness.json
+```
+
+groundgate renders each page that has a text layer, gives the image to `tesseract`, and compares
+the words at the same place. Each word that does not agree goes into the `doubt` of `doc.json`
+with the confidence 0, and a warning gives the number of the words for each page. So a value on
+such a word goes to review at each `min_read_confidence` above 0.
+
+- In a word with no digit, the letters, each mark before or between them and a full stop at the
+  end count. So `ABCD` and `AB-CD` do not agree. The case, a space and the form of a quote or a
+  dash make no difference.
+- A word with a digit, a currency sign or `%` must have the same text as the page. The permitted
+  differences are a no-break space for a space, and a space after the currency sign of an amount. So
+  `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
+- A word of only leader dots or bullets always agrees, because it holds no value.
+- A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
+  and its unit from the text layer and from the page. If they are not the same, the number is in
+  doubt. So 5 goes to review if the text layer has a hidden mark in `no more than $5`, or a hidden
+  word between `$5` and `million`. The audit reads these words across a page break too. A unit
+  after the number must be at the same place in both readings, so each `unit_window` of a policy
+  gives the same unit.
+- A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
+  tell the two apart, so a small or pale word can go to review too.
+- The audit does not correct a word. If the page shows text that the text layer does not have, the
+  audit looks only for a change in the reading of a number beside it.
+- Give the doubt of the document model to the gate: `groundgate admit --doubt doc.json`, or the
+  `doubt` of the `Document` to `admit` in Python. The store does not take an audited reading yet,
+  so `groundgate read --audit` refuses `--store`.
+- The gate compares the doubt with the words that the candidate cites (SPEC §3.3). If the value
+  needs a word beside the number, such as "million" or "USD", cite this word too. The gate does
+  not see a doubt on a word that no item cites (#911).
+- The audit lowers the risk of a wrong text layer. It does not prove that the text layer is
+  correct, and it can miss a difference in these cases:
+  - The engine misreads a word beside a number, and the text layer has another word at that place.
+  - The engine makes the same mistake as the text layer.
+  - The difference is in the label of a field, a heading or a table header, such as
+    `(in thousands)` above a table. The audit does not compare how these change a value. A doubt on
+    such a word counts only if the candidate cites the word.
+  - The qualifier, the scale word or the unit is not in the base pack. The audit does not know the
+    units of your schema or the words of another pack.
+  - A string value differs from the page only in its case, in a space, or in the form of a quote
+    or a dash. An engine does not read these reliably, so the audit does not compare them.
+- The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
+  read.
+- The audit is for a PDF. Another format ignores `--audit`.
+- `--audit` reads no scan. Give `--ocr` too for a PDF that also has scanned pages.
+
 ## Checklist
 
 - Install `groundgate[ocr]` and `tesseract`.
 - Read the scan with `groundgate read FILE --ocr -o doc.txt --document doc.json`.
 - Give the `doubt` of `doc.json` to `admit`, or give the `Document` to `extract`.
+- For a PDF from a source that you do not control, read the text layer with `--audit`.
 - Keep `min_read_confidence` at 1 unless you have measured a lower limit on your scans.
 - Store the packet with the reading key, so the review page shows the crop of the scan.
