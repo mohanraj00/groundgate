@@ -55,3 +55,4 @@ img.crop { max-width: 100%; border: 1px solid var(--line); }
 .choices .context { display: block; font-size: 13px; }
 .hide-marks mark { background: none; border: 0; }
 .hide-marks .page .box { display: none; }
+.hide-marks .crops { display: none; }

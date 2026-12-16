@@ -145,3 +145,4 @@ def test_the_page_shows_no_choice_of_the_form_place_before_a_selection() -> None
     assert 'document.addEventListener("selectionchange"' in page
     css = (ROOT / "src" / "groundgate" / "review" / "review.css").read_text("utf-8")
     assert ".hide-marks mark" in css and ".hide-marks .page .box" in css
+    assert ".hide-marks .crops { display: none; }" in css  # the OCR crop of each place

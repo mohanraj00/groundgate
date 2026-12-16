@@ -556,16 +556,16 @@ These rules come from the bench label pages, where I measured what works.
   page order, a person who stops early leaves conflicts open. The 1 of 414 is not a reason to
   admit those values, because a right number can still have a wrong citation, and the sample is
   small: the 95% upper bound is 1.1%.
-- **Forms (#916).** A review task with two or more choices has one of three forms.
-  `review serve --form` selects it. The default is `today`, the page of 1.3.0. `context` shows
-  each choice with its row name, its column heading, its group heading and its unit, from the
-  table around its value. `place` shows the field and the page first. The choices and their marks
-  show only after the person selects a place on the page, and the frame of an HTML source has no
-  mark. `mixed` gives each task one of the three forms by HMAC-SHA-256 of its task key, for the
-  measure of #916. The key is new for each `Review`, so a reviewer cannot get the form of a task
-  from the proposals of its packet. A blind task, a task with one
-  choice, a closed set task and a model text task always have the form `today`. A form changes
-  no answer format, and an answer in each form stays a suggestion: it sets no bound.
+- **Forms (#916).** A review task with two or more choices has one of three forms. `review serve
+  --form` selects it. The default is `today`, the page of 1.3.0. `context` shows each choice with
+  its row name, its column heading, its group heading and its unit, from the table around its value.
+  `place` shows the field and the page first. The choices and their marks show only after the person
+  selects a place on the page. Before that, the OCR crops of the places do not show, and the frame
+  of an HTML source has no mark. `mixed` gives each task one of the three forms by HMAC-SHA-256 of
+  its task key, for the measure of #916. The key is new for each `Review`, so a reviewer cannot get
+  the form of a task from the proposals of its packet. A blind task, a task with one choice, a
+  closed set task and a model text task always have the form `today`. A form changes no answer
+  format, and an answer in each form stays a suggestion: it sets no bound.
 
 The bench measured the pdf.js page view, not the word-box view. Issue 5 measures the word-box
 view on a development split before I say that it is as good. The page loads no script from
