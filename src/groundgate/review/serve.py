@@ -133,7 +133,7 @@ ORDERS = ("conflicts", "page")  # the orders of the queue of the review page (#9
 # the forms of a task with two or more choices (#916): the page of 1.3.0, each choice with its
 # place in the table, the choices only after a selection, and one of the three by a hash
 FORMS = ("today", "context", "place", "mixed")
-FORM_SEED = b"groundgate-review-form:916-forms:"
+FORM_LABEL = b"groundgate-review-form:916-forms:"
 _CONTEXT_LINES = 60  # the lines above a value that the context of a choice reads
 _CONTEXT_CHARS = 120  # the characters of each part of the context
 # the codes of a failed scale or unit citation: the second group of the order conflicts (#915)
@@ -400,11 +400,14 @@ class Review:
         cache: ReviewCache | None = None,
         order: str = "conflicts",
         form: str = "today",
+        form_key: bytes | None = None,
     ) -> None:
         if order not in ORDERS:
             raise ValueError(f"the order must be one of {list(ORDERS)}")
         if form not in FORMS:
             raise ValueError(f"the form must be one of {list(FORMS)}")
+        if form_key is not None and (not isinstance(form_key, bytes) or len(form_key) < 16):
+            raise ValueError("a form key must have 16 bytes or more")
         if not isinstance(reviewer, str) or not reviewer.strip():
             raise ValueError("a reviewer name must have a character that is not a space")
         from ..store import LISTING, need_calls, reviewer_key
@@ -423,6 +426,9 @@ class Review:
         self._page = page  # False for the review API: it keeps each task and its groups
         self.order = order  # the order of the queue (#915)
         self.form = form  # the form of a task with two or more choices (#916)
+        # the key of the form mixed: with no key, a new one for each Review, so that a reviewer
+        # cannot get the form of a task from the proposals of its packet
+        self._form_key = secrets.token_bytes(32) if form_key is None else form_key
         self._only = None if only is None else frozenset(only)  # calibrate label: its tasks
         self._cache = ReviewCache() if cache is None else cache  # the review API keeps one
         self._load()
@@ -705,16 +711,18 @@ class Review:
 
     def form_of(self, doc: _Doc, tk: str, task: Mapping[str, Any]) -> str:
         """The form of the task (#916). A blind task, a task with one choice and a task that is
-        not a review task keep the form ``today``. With ``mixed``, the hash of the task key and
-        ``FORM_SEED`` gives one of the three forms, so the form of a task is fixed before an
-        answer."""
+        not a review task keep the form ``today``. With ``mixed``, HMAC-SHA-256 of the task key
+        with the form key gives one of the three forms, so the form of a task is fixed before an
+        answer. The task key comes from the proposals, and the form key is secret, so the form
+        tells nothing of the proposals."""
         if tk in doc.labels or task["mode"] != "review" or len(task["choices"]) < 2:
             return "today"
         if tk in doc.texts or task["item"] == "closed_set":
             return "today"
         if self.form != "mixed":
             return self.form
-        h = int.from_bytes(hashlib.sha256(FORM_SEED + tk.encode("ascii")).digest()[:8], "big")
+        digest = hmac.new(self._form_key, FORM_LABEL + tk.encode("ascii"), hashlib.sha256)
+        h = int.from_bytes(digest.digest()[:8], "big")
         return FORMS[h % 3]
 
     def _group(self, pk: str, tk: str) -> int | None:
@@ -808,10 +816,13 @@ class Review:
             "statements": statement_views(doc.texts[tk], u.text) if tk in doc.texts else None,
             # a closed_set task (§7): each option of the field
             "options": task.get("options"),
-            "view": self._source(doc, task, places),
+            # the form place marks no value in the frame of an HTML source (#916)
+            "view": self._source(doc, task, places, frame_mark=form != "place"),
         }
 
-    def _source(self, doc: _Doc, task: Mapping[str, Any], places: list[Any]) -> dict[str, Any]:
+    def _source(
+        self, doc: _Doc, task: Mapping[str, Any], places: list[Any], *, frame_mark: bool = True
+    ) -> dict[str, Any]:
         u = doc.units
         marks = [(span, "value" if ns else "part", ns) for span, _, ns in places]
         if doc.kind == "pdf" and doc.layout is not None:
@@ -851,6 +862,8 @@ class Review:
         if doc.kind == "html" and doc.html is not None:
             value = next((u.text[s[0] : s[1]] for s, kind, _ in marks if kind == "value"), None)
             value = value or next((u.text[s[0] : s[1]] for s, _, _ in marks), None)
+            if not frame_mark:
+                value = None
             _, marked, count = _marked(doc.html, value)
             ticket = secrets.token_urlsafe(16)
             self.tickets[ticket] = (doc.key, value)
@@ -859,6 +872,8 @@ class Review:
             out["frame"] = f"/frame/{ticket}"
             if marked:
                 out["note"] = "The box in the original page marks the value."
+            elif not frame_mark:
+                out["note"] = "The original page has no mark in this form."
             elif value is None:
                 out["note"] = "The task has no value to mark in the original page."
             else:

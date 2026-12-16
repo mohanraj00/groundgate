@@ -389,7 +389,7 @@ def _parser() -> argparse.ArgumentParser:
         help="the form of a review task with two or more choices: today (the default); context "
         "shows the row name, the column heading, the group heading and the unit of each choice; "
         "place shows the choices only after a selection on the page; mixed gives each task one "
-        "of the three by a hash of its key, for a measure (#916)",
+        "of the three by a keyed hash of its key, for a measure (#916)",
     )
     ra = steps.add_parser(
         "api",

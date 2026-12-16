@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from groundgate.cli import main
-from groundgate.review.serve import FORM_SEED, FORMS, Review, choice_context
+from groundgate.review.serve import FORM_LABEL, FORMS, Review, choice_context
 from groundgate.review.tasks import write_tasks
 from groundgate.store import FolderStore
-from groundgate.store.packets import admit_packet
+from groundgate.store.packets import admit_packet, put_reading
 
 TEXT = (
     "Statement of lending\n"
@@ -88,12 +89,41 @@ def test_a_task_with_one_choice_keeps_the_form_today(tmp_path: Path) -> None:
             assert Review(store, "ana", form=form).view(tasks["fees"])["form"] == "today"
 
 
-def test_the_form_mixed_comes_from_the_hash_of_the_task_key(tmp_path: Path) -> None:
+def test_the_form_mixed_comes_from_a_keyed_hash_of_the_task_key(tmp_path: Path) -> None:
     store, tasks = store_with_tasks(tmp_path / "store")
-    tk = tasks["loans"]
-    h = int.from_bytes(hashlib.sha256(FORM_SEED + tk.encode("ascii")).digest()[:8], "big")
+    tk, key = tasks["loans"], b"k" * 16
+    digest = hmac.new(key, FORM_LABEL + tk.encode("ascii"), hashlib.sha256).digest()
     with store:
-        assert Review(store, "ana", form="mixed").view(tk)["form"] == FORMS[h % 3]
+        mixed = Review(store, "ana", form="mixed", form_key=key)
+        assert mixed.view(tk)["form"] == FORMS[int.from_bytes(digest[:8], "big") % 3]
+        # with no key, each Review has a new secret key: the proposals do not give the form
+        one, two = (Review(store, "ana", form="mixed") for _ in range(2))
+        assert one._form_key != two._form_key and len(one._form_key) == 32
+        with pytest.raises(ValueError, match="16 bytes"):
+            Review(store, "ana", form="mixed", form_key=b"short")
+
+
+def test_the_form_place_marks_no_value_in_the_frame_of_an_html_source(tmp_path: Path) -> None:
+    page = tmp_path / "lease.html"
+    page.write_text("<p>Rent 2,450</p><p>Deposit 4,900</p>", "utf-8")
+    store = FolderStore(tmp_path / "store")
+    with store:
+        reading, doc = put_reading(store, page)
+        schema = {"fields": {"rent": {"type": "integer", "unit": "USD"}}}
+        cands = []
+        for n, text in enumerate(("2,450", "4,900")):
+            i = doc.text.index(text)
+            cands.append({"id": f"c{n}", "field": "rent", "value": text.replace(",", ""),
+                          "unit": "USD", "evidence": {"start": i, "end": i + 5}})  # fmt: skip
+        k, _ = admit_packet(store, doc.text, schema, cands, None, "lease", reading=reading)
+        (tk,) = [t for t, _ in write_tasks(store, k, POLICY).tasks]
+        for form, note in (("place", "The original page has no mark in this form."),
+                           ("today", "The box in the original page marks the value.")):  # fmt: skip
+            review = Review(store, "ana", form=form)
+            view = review.view(tk)
+            assert view["form"] == form and view["view"]["note"] == note
+            html = review.frame(view["view"]["frame"].removeprefix("/frame/"))
+            assert html is not None and ("<mark" in html) == (form == "today")
 
 
 def test_an_unknown_form_is_refused(tmp_path: Path, capsys: Any) -> None:
