@@ -420,9 +420,23 @@ def _text(
     return "".join(parts), places
 
 
+def _read_span(text: str, token: Token) -> tuple[int, int]:
+    """The span of the text that the audit reads around a number: ``AROUND`` characters on each
+    side of it, and of the whitespace runs beside it. The gate reads a prefix, a bracket and a
+    minus across a whitespace run of any length, so a run must not cut them off."""
+    start = token.start
+    while start and text[start - 1].isspace():
+        start -= 1
+    end = token.end
+    while end < len(text) and text[end].isspace():
+        end += 1
+    return max(0, start - AROUND), end + AROUND
+
+
 def _same_reading(text: str, token: Token, other: str, same: Token) -> bool:
-    around = text[max(0, token.start - AROUND) : token.end + AROUND]
-    if around == other[max(0, same.start - AROUND) : same.end + AROUND]:
+    a, b = _read_span(text, token)
+    c, d = _read_span(other, same)
+    if text[a:b] == other[c:d] and token.start - a == same.start - c:
         if token.value != same.value or token.end - token.start != same.end - same.start:
             return False
         return _first_unit(text, token) == _first_unit(other, same)
@@ -431,8 +445,8 @@ def _same_reading(text: str, token: Token, other: str, same: Token) -> bool:
 
 def _reading(text: str, token: Token) -> tuple[object, ...]:
     """What the gate reads from the text around a number (SPEC §4.1 to §4.3, and §4.6)."""
-    start = max(0, token.start - AROUND)
-    near = text[start : token.end + AROUND]
+    start, end = _read_span(text, token)
+    near = text[start:end]
     at = Token(token.start - start, token.end - start, token.value)
     return (
         text[token.start : token.end],

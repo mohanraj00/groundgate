@@ -476,6 +476,25 @@ def test_a_minus_before_the_currency_sign_on_the_page_puts_the_amount_in_doubt()
     assert decision["outcome"] == "needs_verification"
 
 
+def test_a_prefix_before_a_long_whitespace_run_is_compared() -> None:
+    # the gate reads "Rs." before "5" across a run of 398 characters of page breaks
+    gap = "\n\f" * 199
+    words = [at("Fee:", 0, 30), at("Rs.", 34, 52), at("5", 0, 8, top=116)]
+    gaps = ["", " ", gap + " "]
+    assert audit(words, gaps, [words[0], words[2]]) == [True, False, False]
+    assert audit(words, gaps, words) == [True, True, True]
+    text = "Fee: Rs." + gap + " 5"
+    schema = {"fields": {"fee": {"type": "number", "unit": "INR"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "INR",
+                 "evidence": [{"start": len(text) - 1, "end": len(text)}]}  # fmt: skip
+    doubt = [
+        {"start": 5, "end": 8, "confidence": 0},
+        {"start": len(text) - 1, "end": len(text), "confidence": 0},
+    ]
+    decision = admit(text, schema, [candidate], doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+
+
 def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
     # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
     doubt = [
