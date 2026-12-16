@@ -190,6 +190,39 @@ def test_pdf_table_rows_are_lines_with_tabs(tmp_path: Path) -> None:
     assert [raw[w.start : w.end].decode() for w in doc.layout.words] == doc.text.split()
 
 
+LENDING_ROWS = [
+    (72, 670, "North Gate"), (200, 670, "8,833"), (300, 670, "70,220"),
+    (72, 650, "South Gate"), (200, 650, "1,204"), (300, 650, "9,310"),
+]  # fmt: skip
+
+
+def test_pdf_heading_row_with_a_blank_first_cell_keeps_its_columns(tmp_path: Path) -> None:
+    """A heading row with no text in the label column gets an empty label slot, so each heading
+    is in the column of its numbers (#895)."""
+    path = tmp_path / "lending.pdf"
+    path.write_bytes(make_pdf([[(72, 720, "Lending"), (200, 690, "Loans"), (300, 690, "Returns"),
+                                *LENDING_ROWS]]))  # fmt: skip
+    extracted, document = read_document(path)
+    assert extracted.text == (
+        "Lending\n\n\tLoans\tReturns\nNorth Gate\t8,833\t70,220\nSouth Gate\t1,204\t9,310"
+    )
+    (table,) = [n.id for n in document.nodes if n.kind == "table"]
+    for column, heading, number in ((1, "Loans", "8,833"), (2, "Returns", "70,220")):
+        top, row = document.cell(table, 0, column), document.cell(table, 1, column)
+        assert top is not None and row is not None
+        assert extracted.text[top.start : top.end] == heading
+        assert extracted.text[row.start : row.end] == number
+
+
+def test_pdf_heading_cell_over_two_columns_keeps_its_line(tmp_path: Path) -> None:
+    """A heading cell that overlaps two columns has no single column, so the row keeps its cells
+    as they are (#895)."""
+    path = tmp_path / "lending.pdf"
+    heading = [(200, 690, "Loans of the year and Returns"), (450, 690, "Note")]
+    path.write_bytes(make_pdf([[(72, 720, "Lending"), *heading, *LENDING_ROWS]]))
+    assert read(path).text.startswith("Lending\n\nLoans of the year and Returns\tNote\n")
+
+
 def test_pdf_prose_side_by_side_is_no_table(tmp_path: Path) -> None:
     """Two columns of prose keep their lines: no part of a row holds only numbers."""
     path = tmp_path / "prose.pdf"
