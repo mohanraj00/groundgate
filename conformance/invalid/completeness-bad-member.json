@@ -1,6 +1,6 @@
 {
  "name": "completeness-bad-member",
- "description": "A completeness with a member that is not status or missing is invalid (SPEC §4.16).",
+ "description": "A completeness with a member that is not status, missing or audited is invalid (SPEC §4.16).",
  "document": "Annual fee: $90\n",
  "schema": {
   "fields": {

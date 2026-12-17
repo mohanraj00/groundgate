@@ -484,8 +484,9 @@ def read_document(
     ``reader``. OCR is off by default: an OCR word can be wrong, and ``admit`` does not read
     ``doubt``. With ``audit=True``, each PDF page with a text layer gets OCR too, and each word of
     the text layer that does not agree with the page image gives a ``doubt`` entry with the
-    confidence 0 (``read/text_audit.py``). The ``options`` then have ``audit`` and ``ocr``.
-    ``read`` has no such option, because it gives no ``doubt``. If ``data`` is given, it is the
+    confidence 0 (``read/text_audit.py``). The ``options`` then have ``audit`` and ``ocr``, and
+    the completeness lists the compared pages in ``audited`` (SPEC §4.16). ``read`` has no such
+    option, because it gives no ``doubt``. If ``data`` is given, it is the
     bytes of the file, and ``read_document`` does not read the file again.
 
     A PDF, HTML, XML, DOCX or XLSX file is read in a child process with the limits of ``read``
@@ -539,7 +540,7 @@ def _read_document_here(
         if not is_nfc(text):  # pragma: no cover - words are normalised one by one
             raise ReadError(f"{path}: extracted text is not NFC")
         layout = Layout(digest("document", {"text": text}), tuple(page_list), tuple(words))
-        complete = completeness_of(text, scan.missing.items())
+        complete = completeness_of(text, scan.missing.items(), scan.audited)
         extracted = Extracted(text, layout, tuple(warnings), scan.version, complete)
         doubt = scan.doubt
         data = text.encode("utf-8")

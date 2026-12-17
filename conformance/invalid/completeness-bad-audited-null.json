@@ -1,0 +1,26 @@
+{
+ "name": "completeness-bad-audited-null",
+ "description": "A completeness with audited that is null is invalid (SPEC §4.16).",
+ "document": "Annual fee: $90\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "aliases": [
+     "Annual fee"
+    ]
+   }
+  }
+ },
+ "policy": null,
+ "completeness": {
+  "status": "complete",
+  "missing": [],
+  "audited": null
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}
