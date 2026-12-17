@@ -1,6 +1,6 @@
 # groundgate.extract.second.propose_second()
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 `propose_second` takes a second reading of the same PDF and gives the table values of that reading as
 candidates, with citations into the text of the first reading. This module is experimental.

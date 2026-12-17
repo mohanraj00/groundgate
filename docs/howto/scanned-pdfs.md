@@ -1,6 +1,6 @@
 # Read scanned PDFs
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 A scanned page is an image. It has no text layer, so `groundgate read` gives no text for it
 until OCR reads the image. An OCR word can be wrong, and the text is then the reader's text, not
@@ -62,7 +62,7 @@ sends at most 200 pages to OCR. For a longer scan, read fewer pages with `--page
 The reader in `doc.json` names both versions, for example:
 
 ```json
-{"name": "groundgate.read+tesseract", "version": "1.3.0+tesseract.5.5.2"}
+{"name": "groundgate.read+tesseract", "version": "1.4.0+tesseract.5.5.2"}
 ```
 
 So a new tesseract version gives a new reading key in a store. `read --store --ocr` does not use

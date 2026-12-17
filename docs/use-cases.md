@@ -1,6 +1,6 @@
 # Use cases
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 Each section starts from a task, and ends with an example that you can run. Each example runs
 from a clean checkout after `uv sync`, with no API key and no network. Where a step needs a

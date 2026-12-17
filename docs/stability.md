@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 This page says what a 1.x release keeps, what it can add, and what waits for 2.0.0. It covers
 the public API, the record formats, the reason codes and the receipts. [SPEC §8](../SPEC.md#8-versions)
@@ -8,9 +8,9 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0, 1.1.0, 1.2.0 and 1.3.0 releases implement spec 1.0. Each release 1.y.z implements spec 1.0, and
-it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions of spec
-0.13, which was on main only and has no release, with one change (#820, #822, #824).
+The 1.0.0, 1.1.0, 1.2.0, 1.3.0 and 1.4.0 releases implement spec 1.0. Each release 1.y.z implements
+spec 1.0, and it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions
+of spec 0.13, which was on main only and has no release, with one change (#820, #822, #824).
 
 This page is the promise of 1.x. An open issue for a later 1.x release, such as #829, is a plan,
 not a promise. Such an issue can change a decision only with a new spec version and new vectors,
@@ -214,6 +214,33 @@ These parts are new, and each is optional:
 
 The result of the measure of the release candidate is in
 `bench/release1/measure-1.1.0/RESULTS.md` (#843).
+
+## Upgrade from 1.3.0
+
+The 1.4.0 release keeps spec 1.0. It adds optional inputs that 1.3.0 refuses, so each receipt of
+1.3.0 verifies with 1.4.0. You do not need to do anything.
+
+To close two more of the limits below, add the new extra checks to your policy:
+
+```json
+{"extra_checks": ["doubt_beside_value", "heading_unit_between", "rejected_member", "signed_currency"]}
+```
+
+Each one only sends more values to review. A receipt with them is new, so 1.3.0 refuses the packet.
+If a table repeats its column heading on a new page, set `"unit_heading_page_start": true` on a
+field with `unit_heading`.
+
+These parts are new, and each is optional:
+
+- **The audit of a PDF text layer (#879).** `groundgate read --audit` compares the text layer of
+  each PDF page with OCR of the page image. Each word that does not agree is in doubt. Give the
+  doubt and the completeness of the reading to the gate. `docs/howto/scanned-pdfs.md` has the steps
+  and the limits.
+- **The forms of a review task (#916).** `review serve --form` selects how the page shows a task
+  with two or more choices. The default is the page of 1.3.0.
+
+One change is not optional. The PDF reader gives a heading row with a blank first cell its right
+columns (#895). The text of such a table changes, so do a recheck of an old packet of it.
 
 ## Upgrade from 1.2.0
 

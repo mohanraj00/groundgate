@@ -1,6 +1,6 @@
 # Concepts
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 This page explains how a value goes from a document to your data. One made-up document, the hire
 rates of a hall, goes through the full page. Each code block runs, in order, with no API key and

@@ -5,8 +5,20 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
-Spec 1.0 stays. These inputs are optional, and 1.3.0 refuses each of them, so the receipt of each
-packet that 1.3.0 accepts does not change.
+## 1.4.0 (2026-12-17)
+
+Spec 1.0 stays. Release 1.4.0 adds optional inputs that 1.3.0 refuses, so the receipt of each
+packet that 1.3.0 accepts does not change (SPEC §5 and §8.1). Two of them are extra checks: they
+only send more values to review. The audit of a PDF text layer is new, and it is off by default.
+One fix of the PDF reader changes the text of some tables (#895). `docs/stability.md` gives the
+upgrade steps from 1.3.0.
+
+| Input | Where | What it does |
+|---|---|---|
+| `"extra_checks": ["heading_unit_between"]` | policy | a cell of another unit between a column heading and the value sends the value to review (#935) |
+| `"extra_checks": ["rejected_member"]` | policy | a record with a null member and a rejected value for that member goes to review (#906) |
+| `"unit_heading_page_start": true` | field | a column heading on the first line of a page can give the unit (#934) |
+| `"audited"` | completeness | the pages that the audit of the text layer compared, kept in the receipt (#879) |
 
 - **A column heading on a new page can give the unit.** With `"unit_heading_page_start": true` on
   a field with `unit_heading`, a heading line can start with the page break of the PDF reader. If
@@ -25,6 +37,24 @@ packet that 1.3.0 accepts does not change.
   record has no null member that hides a rejected value. A member with a candidate that passed
   gets no code. Without the check, only a `corroborate` proposer gives the code, as in 1.3.0. The
   check does not count in `Receipt.unset_checks` (#906).
+- **The audit of a PDF text layer.** `groundgate read FILE --audit --document doc.json` and
+  `read_document(path, audit=True)` also give each PDF page with a text layer to OCR. Each word of
+  the text layer that does not agree with the page image gets a doubt span with the confidence 0,
+  so a value that cites it goes to review with `READ_DOUBT`. The completeness of the reading lists
+  the compared pages in `audited` (SPEC §4.16), and the receipt keeps it. `groundgate read --audit
+  --store` keeps the doubt in the store, and `groundgate admit --store DIR --reading KEY` takes it.
+  The audit needs `groundgate[ocr]` and the `tesseract` program. A read without `--audit` does not
+  change. `docs/howto/scanned-pdfs.md` gives the limits of the audit (#879).
+- **A heading row of a PDF table with a blank first cell keeps its columns.** Before, each heading
+  moved one column to the left, so a column item could not cite the right heading. Only the tabs
+  of such a row change. The text of such a document changes, so do a recheck of an old packet of
+  it (#895).
+- `review serve` shows the conflicts first, then the failed scale and unit citations, then the
+  rest (#915). `--order page` keeps the page order. A blind task keeps its place, and the review
+  API keeps its fixed order. The order changes no decision and no receipt.
+- `review serve --form` selects how the page shows a task with two or more choices: `today`, the
+  page of 1.3.0 and the default, `context`, `place` or `mixed` (#916). A blind task keeps the form
+  `today`. The form changes no decision, no receipt and no review answer.
 
 ## 1.3.0 (2026-12-15)
 

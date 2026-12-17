@@ -1,6 +1,6 @@
 # groundgate recheck
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 `groundgate recheck` checks the admitted facts of an old packet on a new capture of the same source.
 It admits the old candidates again on the new reading, and it gives each old fact one outcome. It

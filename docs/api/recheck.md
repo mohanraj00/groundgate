@@ -1,6 +1,6 @@
 # groundgate.store.recheck.recheck()
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 `recheck` admits the candidates of a stored packet again on a new capture of the same source, and
 gives each old admitted fact one outcome. [groundgate recheck](../cli/recheck.md) is the same call on
