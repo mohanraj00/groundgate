@@ -19,6 +19,7 @@ The OCR reader needs the `tesseract` program.
 |---|---|
 | `pdf` | `read_document` of this checkout, with OCR off |
 | `ocr` | `read_document` with OCR on: a page with an image and no text layer goes to `tesseract` |
+| `audit` | `read_document` with the audit of the text layer, and OCR off: each word that does not agree with OCR of the page image is in doubt (#879). It needs the `tesseract` program, and it is not in the default run or the nightly job |
 | `docling-ocr` | [read_docling()](../../docs/api/read-docling.md) with OCR on: Docling finds the layout and the tables, and starts `tesseract` for a part with no text layer (#878) |
 
 A reader is one function in [reading.py](reading.py). It gives the `Extracted` and the `Document`
