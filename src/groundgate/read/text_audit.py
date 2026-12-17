@@ -36,14 +36,14 @@ scale, its sign and the unit beside it. It reads them from the text layer, from 
 page shows at the same places, and from the text layer without the words that are not on the page.
 If one of these readings is not the same, the number is in doubt. A hidden mark in ``no more than
 $5``, or a hidden word in ``$5 million``, gives this doubt. A leader dot or an OCR error in another
-word does not. The vocabulary is the base pack, and the units are the built-in units. The first
-unit after the number, up to the end of its sentence, must have the same place, the same form and
-the same per-unit word in each reading, so each ``unit_window`` of a policy gives the same unit. A
+word does not. The vocabulary is the base pack, and the units are the built-in units. The first unit
+after the number, up to the end of its sentence, must have the same place, the same form and the
+same per-unit word in each reading, so each ``unit_window`` of a policy gives the same unit. So must
+each form that the gate reads where it cuts its search, such as ``percent`` in ``percentile``. A
 minus before a currency sign (``signed_currency``, SPEC §3.3) must be the same too. Each check reads
 the whole text, as the gate does, and the qualifiers read the whole sentence of the number, such as
-a ``between`` six long words before it. ``audit_pages``
-reads the pages of a document in one text, because the gate reads the words around a number
-across a page break.
+a ``between`` six long words before it. ``audit_pages`` reads the pages of a document in one text,
+because the gate reads the words around a number across a page break.
 
 The audit lowers the risk, and it does not prove that a text layer is correct. It can miss a word
 beside a number if the engine misreads this word, and it does not compare how a label, a heading or
@@ -490,7 +490,7 @@ def _reading(text: str, token: Token) -> tuple[object, ...]:
         _qualifiers(*_qualifier_text(text, token)),
         token_scale(text, token),
         units_next(text, token, _PREFIXES, AROUND),
-        _first_unit(text, token),
+        _unit_reading(text, token),
         [u for u, (p, _) in _PREFIXES.items() if brackets_around(text, token, p)],
         [u for u, forms in _CURRENCIES if negative_amount(text, token, u, forms)],
     )
@@ -513,6 +513,16 @@ def _suffix_re(suffix: str, *, after_token: bool = False) -> re.Pattern[str]:
 
 _SUFFIX_FORMS = sorted({s for _, forms in _SUFFIXES.values() for s in forms})
 _SUFFIX_RES = [_suffix_re(s) for s in _SUFFIX_FORMS]
+# A suffix that ends with a letter or a digit, with a letter or a digit after it. The gate cuts
+# its search after the window and the longest form (``_first_suffix``), so it reads such a
+# suffix as a unit when the cut is directly after it. First with the check of the character
+# before it, then at the end of a token, where the gate has no such check.
+_CUT_FORMS = [s for s in _SUFFIX_FORMS if s[-1].isalnum()]
+_CUT_RES = [
+    re.compile(("(?<![A-Za-z0-9])" if s[0].isalnum() else "") + f"(?=({re.escape(s)})[A-Za-z0-9])")
+    for s in _CUT_FORMS
+]
+_CUT_AT_TOKEN = [re.compile(f"{re.escape(s)}(?=[A-Za-z0-9])") for s in _CUT_FORMS]
 # the suffixes at the end of a token, the longest first
 _AT_TOKEN = [_suffix_re(s, after_token=True) for s in sorted(_SUFFIX_FORMS, key=len, reverse=True)]
 
@@ -546,6 +556,42 @@ def _suffix_places(text: str, left: int, right: int) -> list[tuple[int, int, str
         for m in pattern.finditer(text, left, right)
     ]
     return sorted(found)
+
+
+@lru_cache(maxsize=256)
+def _cut_places(text: str, left: int, right: int) -> list[tuple[int, int, str]]:
+    """Each suffix of ``_CUT_RES`` that starts in ``text[left:right]``, as (start, minus the
+    length, suffix), in order."""
+    found = [
+        (m.start(), -len(m.group(1)), m.group(1))
+        for pattern in _CUT_RES
+        for m in pattern.finditer(text, left, right)
+    ]
+    return sorted(found)
+
+
+def _unit_reading(text: str, token: Token) -> tuple[object, ...]:
+    """The first unit after ``token`` (``_first_unit``), and each suffix that the gate reads as a
+    unit after it when its search is cut directly after the suffix (``_CUT_RES``), up to the place
+    of the first unit. Each one has its place after the token, its form and whether a per-unit
+    follows it. So each ``unit_window`` of a policy, and each set of units, gives the same unit
+    in two texts with the same reading."""
+    first = _first_unit(text, token)
+    left, right = _sentence_span(text, token.start)
+    limit = right if first is None else token.end + first[0]
+    cuts = [
+        (0, m.group(), _per_unit(text, m.end()))
+        for pattern in _CUT_AT_TOKEN
+        if (m := pattern.match(text, token.end, right)) is not None
+    ]
+    if right > token.end:
+        places = _cut_places(text, left, right)
+        i = bisect_left(places, (token.end + 1, -len(text) - 1, ""))
+        for start, _, suffix in islice(places, i, None):
+            if start > limit:
+                break
+            cuts.append((start - token.end, suffix, _per_unit(text, start + len(suffix))))
+    return first, tuple(sorted(cuts))
 
 
 def _first_unit(text: str, token: Token) -> tuple[int, str, bool] | None:

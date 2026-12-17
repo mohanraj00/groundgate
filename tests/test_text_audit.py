@@ -512,6 +512,23 @@ def test_a_between_far_before_a_number_in_its_sentence_is_compared() -> None:
     assert admit(text, schema, [candidate]).to_dict()["decisions"][0]["outcome"] != "admitted"
 
 
+def test_a_unit_form_at_the_end_of_the_unit_search_is_compared() -> None:
+    # the gate cuts its unit search after the window and the longest form, so "percent" of
+    # "percentile" is a unit when the cut is directly after it. One more "x" on the page moves it.
+    layer = [at("Fee:", 0, 30), at("5", 34, 40), at("x" * 22, 44, 150), at("percentile", 154, 200)]
+    page = [*layer[:2], at("x", 44, 48), at("x" * 22, 52, 150), layer[3]]
+    gaps = ["", " ", " ", " "]
+    assert audit(layer, gaps, page) == [True, False, False, True]  # "x" is not one word on the page
+    assert audit(layer, gaps, layer) == [True] * 4
+    schema = {"fields": {"fee": {"type": "number", "unit": "%"}}}
+    outcomes = []
+    for text in ("Fee: 5 " + "x" * 22 + " percentile", "Fee: 5 x " + "x" * 22 + " percentile"):
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "%",
+                     "evidence": [{"start": 5, "end": 6}]}  # fmt: skip
+        outcomes.append(admit(text, schema, [candidate]).to_dict()["decisions"][0]["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
+
+
 def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
     # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
     doubt = [
