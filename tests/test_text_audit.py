@@ -20,8 +20,10 @@ from groundgate.cli import main
 from groundgate.completeness import check_completeness, completeness_of
 from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
+from groundgate.read import pdf as pdf_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
+from groundgate.read.pdf import add_audit_doubt
 from groundgate.read.text_audit import MOST, agreement, audit, audit_pages
 
 from pdfgen import make_pdf, make_scan
@@ -109,8 +111,11 @@ def line(words: list[Found]) -> str:
             [at("$1", 0, 20), at("million", 25, 60)],
             [False, True],
         ),
-        # a leader dot or a bullet holds no value, and a sign does
-        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [True, True, True]),
+        # a leader dot or a bullet with no OCR word can be a hidden string value, and a sign too
+        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [False, False, False]),
+        # a row of leader dots that OCR reads with another count of dots
+        ([at("........", 0, 40)], [at("......", 2, 38)], [True]),
+        ([at("...", 0, 40)], [at("N/A", 2, 38)], [False]),
         ([at("-", 0, 2), at("$", 5, 9), at("(", 9, 12)], [], [False, False, False]),
         # a box with no width does not divide by zero
         ([at("x", 5, 5)], [at("x", 0, 10)], [True]),
@@ -250,6 +255,34 @@ def test_a_word_that_does_not_agree_is_doubt(
     assert extracted.warnings == (
         "page 1: 1 of the words of the text layer do not agree with the page image",
     )
+
+
+@POSIX
+def test_the_audit_reads_each_character_of_the_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the gaps and the end that the reader gives the audit, with the words of the text layer, are
+    # the text that the gate reads: before the first word, between the words, across an empty
+    # page and a page break, in the cells of a table with empty cells, and after the last word
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    table = [(300, 700, "Rate"), (400, 700, "Fee"), (72, 686, "Cash"), (300, 686, "1")]
+    table += [(400, 686, "2"), (72, 672, "Debt"), (300, 672, "5")]
+    path.write_bytes(make_pdf([table, [], [(72, 720, "Fee: $500")], table]))
+    given: list[str] = []
+    real = pdf_module.audit_pages
+
+    def spy(pages: Any, end: str = "") -> list[list[bool]]:
+        for words, between, _ in pages:
+            given.extend(g + w for (w, _), g in zip(words, between, strict=True))
+        given.append(end)
+        return real(pages, end)
+
+    monkeypatch.setattr(pdf_module, "audit_pages", spy)
+    extracted, _ = read_document(path, audit=True)
+    assert extracted.text.startswith("\tRate\tFee\n") and extracted.text.endswith("Debt\t5\t")
+    assert "\n\f\n\f" in extracted.text  # the empty page
+    assert "".join(given) == extracted.text
+    assert given[-1] == "\t"  # the empty last cell
 
 
 @POSIX
@@ -446,7 +479,7 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
     for word in ("\u2022", "x" * 60):
         layer = [*page[:3], at(word, 69, 70), page[3]]
         agrees = audit(layer, ["\n\n", " ", " ", " ", "\n"], page)
-        assert agrees == [True, True, True, word == "\u2022", False]
+        assert agrees == [True, True, True, False, False]
     assert reads("no more than " + "x" * 60 + "\n$5") - reads("no more than\n$5")
     # a qualifier that only the page has, after the number and before it
     assert audit(page[3:], [""], [page[3], at("million", 16, 50, top=130)]) == [False]
@@ -462,7 +495,7 @@ def test_a_scale_word_on_the_next_page_is_read_with_the_number() -> None:
     # the gate reads "$5" across the page break, and a hidden dot stops the scale word
     pages = [(one, ["", " "], one), ([dot, million], ["\n\f", " "], [million])]
     assert audit(*pages[0]) == [True, True]  # one page alone shows no difference
-    assert audit_pages(pages) == [[True, False], [True, True]]  # a dot alone holds no value
+    assert audit_pages(pages) == [[True, False], [False, True]]  # the hidden dot is in doubt too
     shown = [(one, ["", " "], one), ([dot, million], ["\n\f", " "], [dot, million])]
     assert audit_pages(shown) == [[True, True], [True, True]]
     # a page with no audit keeps its words as they are
@@ -472,11 +505,170 @@ def test_a_scale_word_on_the_next_page_is_read_with_the_number() -> None:
     ]
 
 
+def test_a_minus_before_the_currency_sign_on_the_page_puts_the_amount_in_doubt() -> None:
+    # signed_currency (SPEC §3.3): "-$ 5" on the page, "$ 5" in the text layer. OCR reads the
+    # minus in the word of the currency sign, so the number itself must be in doubt too.
+    layer = [at("Fee:", 0, 30), at("$", 40, 46), at("5", 52, 60)]
+    page = [at("Fee:", 0, 30), at("-$", 34, 46), at("5", 52, 60)]
+    assert audit(layer, ["", " ", " "], page) == [True, False, False]
+    assert audit(page, ["", " ", " "], page) == [True, True, True]
+    text = "Fee: $ 5"
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 7, "end": 8}]}  # fmt: skip
+    policy = {"extra_checks": ["signed_currency"]}
+    doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 7, "end": 8, "confidence": 0}]
+    decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+
+
+def test_a_tab_before_the_first_word_is_compared() -> None:
+    # an empty first cell puts a tab at the start of the text. With signed_currency, the gate
+    # reads "\t( 5 USD )" as negative and "( 5 USD )" as positive (SPEC §3.3)
+    layer = [at("5", 10, 16), at("USD", 20, 40)]
+    page = [at("(", 0, 6), *layer, at(")", 44, 50)]
+    gaps = ["\t", " "]
+    assert audit(layer, gaps, page) == [False, True]
+    assert audit(layer, gaps, layer) == [True, True]
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    policy = {"extra_checks": ["signed_currency"]}
+    outcomes = []
+    for text in ("\t5 USD", "\t( 5 USD )"):
+        start = text.index("5")
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                     "evidence": [{"start": start, "end": start + 1}]}  # fmt: skip
+        decision = admit(text, schema, [candidate], policy).to_dict()["decisions"][0]
+        outcomes.append(decision["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
+
+
+def test_a_tab_after_the_last_word_is_compared() -> None:
+    # empty cells after the last word put a tab at the end of the text. With signed_currency,
+    # the gate reads "( 5 USD )\t" as negative and "( 5 USD )" as positive (SPEC §3.3)
+    layer = [at("5", 10, 16), at("USD", 20, 40)]
+    page = [at("(", 0, 6), *layer, at(")", 44, 50)]
+    assert audit(layer, ["", " "], page, "\t") == [False, True]
+    assert audit(layer, ["", " "], layer, "\t") == [True, True]
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    policy = {"extra_checks": ["signed_currency"]}
+    outcomes = []
+    for text in ("5 USD\t", "( 5 USD )\t"):
+        start = text.index("5")
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                     "evidence": [{"start": start, "end": start + 1}]}  # fmt: skip
+        decision = admit(text, schema, [candidate], policy).to_dict()["decisions"][0]
+        outcomes.append(decision["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
+
+
+def test_a_prefix_before_a_long_whitespace_run_is_compared() -> None:
+    # the gate reads "Rs." before "5" across a run of 398 characters of page breaks
+    gap = "\n\f" * 199
+    words = [at("Fee:", 0, 30), at("Rs.", 34, 52), at("5", 0, 8, top=116)]
+    gaps = ["", " ", gap + " "]
+    assert audit(words, gaps, [words[0], words[2]]) == [True, False, False]
+    assert audit(words, gaps, words) == [True, True, True]
+    text = "Fee: Rs." + gap + " 5"
+    schema = {"fields": {"fee": {"type": "number", "unit": "INR"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "INR",
+                 "evidence": [{"start": len(text) - 1, "end": len(text)}]}  # fmt: skip
+    doubt = [
+        {"start": 5, "end": 8, "confidence": 0},
+        {"start": len(text) - 1, "end": len(text), "confidence": 0},
+    ]
+    decision = admit(text, schema, [candidate], doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+
+
+def test_a_between_far_before_a_number_in_its_sentence_is_compared() -> None:
+    # the gate reads "between" six words before "5 and 10" with no limit of characters (SPEC
+    # §4.2). Here the six words take 426 characters, and only the page shows "between".
+    long = ["a" * 70] * 6
+    page = [at("Between", 0, 40), *(at(w, 50 + 10 * i, 58 + 10 * i) for i, w in enumerate(long))]
+    page += [at("5", 120, 126), at("and", 130, 150), at("10", 154, 166)]
+    gaps = ["", *[" "] * 9]
+    assert audit(page[1:], gaps[1:], page) == [True] * 6 + [False, True, False]
+    assert audit(page, gaps, page) == [True] * 10
+    text = " ".join(["Between", *long, "5", "and", "10"])
+    schema = {"fields": {"fee": {"type": "number"}}}
+    five = text.index(" 5 ") + 1
+    candidate = {"id": "c", "field": "fee", "value": 5,
+                 "evidence": [{"start": five, "end": five + 1}]}  # fmt: skip
+    assert admit(text, schema, [candidate]).to_dict()["decisions"][0]["outcome"] != "admitted"
+
+
+def test_a_unit_form_at_the_end_of_the_unit_search_is_compared() -> None:
+    # the gate cuts its unit search after the window and the longest form, so "percent" of
+    # "percentile" is a unit when the cut is directly after it. One more "x" on the page moves it.
+    layer = [at("Fee:", 0, 30), at("5", 34, 40), at("x" * 22, 44, 150), at("percentile", 154, 200)]
+    page = [*layer[:2], at("x", 44, 48), at("x" * 22, 52, 150), layer[3]]
+    gaps = ["", " ", " ", " "]
+    assert audit(layer, gaps, page) == [True, False, False, True]  # "x" is not one word on the page
+    assert audit(layer, gaps, layer) == [True] * 4
+    schema = {"fields": {"fee": {"type": "number", "unit": "%"}}}
+    outcomes = []
+    for text in ("Fee: 5 " + "x" * 22 + " percentile", "Fee: 5 x " + "x" * 22 + " percentile"):
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "%",
+                     "evidence": [{"start": 5, "end": 6}]}  # fmt: skip
+        outcomes.append(admit(text, schema, [candidate]).to_dict()["decisions"][0]["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
+
+
+def test_the_audit_doubt_of_a_scanned_word_with_an_ocr_doubt_is_one_entry() -> None:
+    # OCR read "$5" of a scanned page at 0.96; the audit across the page break doubts it too
+    doubt = [
+        {"start": 6, "end": 8, "confidence": 0.96},
+        {"start": 20, "end": 23, "confidence": 0.5},
+    ]
+    add_audit_doubt(doubt, [(6, 8), (10, 17)])
+    assert doubt == [
+        {"start": 6, "end": 8, "confidence": 0},
+        {"start": 10, "end": 17, "confidence": 0},
+        {"start": 20, "end": 23, "confidence": 0.5},
+    ]
+    kept = [{"start": 1, "end": 2, "confidence": 0.9}]
+    add_audit_doubt(kept, [])
+    assert kept == [{"start": 1, "end": 2, "confidence": 0.9}]
+
+
 def test_a_unit_after_a_long_word_is_compared_for_each_unit_window() -> None:
     # a policy can read a unit farther away than the default unit_window of 24 characters
     words = [at("5", 0, 8), at("x" * 30, 12, 200), at("USD", 204, 230)]
     assert audit(words, ["", " ", " "], words[:2]) == [False, True, False]
     assert audit(words, ["", " ", " "], words) == [True, True, True]
+
+
+def test_a_unit_farther_than_the_audit_window_is_compared_in_its_sentence() -> None:
+    # a policy can have a unit_window over 400: "USD" is 412 characters after the end of "5"
+    words = [at("Fee:", 0, 30), at("5", 34, 42), at("x" * 410, 46, 400), at("USD", 404, 430)]
+    gaps = ["", " ", " ", " "]
+    assert audit(words, gaps, words[:3]) == [True, False, True, False]
+    assert audit(words, gaps, words) == [True, True, True, True]
+    text = "Fee: 5 " + "x" * 410 + " USD"
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 5, "end": 6}]}  # fmt: skip
+    policy = {"unit_window": 500, "min_read_confidence": 1}
+    doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 418, "end": 421, "confidence": 0}]
+    decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+    # the unit that starts exactly 400 characters after the number, at the edge of a near slice
+    edge = [at("5", 0, 8), at("x" * 398, 12, 400), at("USD", 404, 430)]
+    assert audit(edge, ["", " ", " "], edge[:2]) == [False, True, False]
+    text = "5 " + "x" * 398 + " USD"
+    candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                 "evidence": [{"start": 0, "end": 1}]}  # fmt: skip
+    doubt = [{"start": 0, "end": 1, "confidence": 0}, {"start": 401, "end": 404, "confidence": 0}]
+    edge_policy = {"unit_window": 400, "min_read_confidence": 1}
+    decision = admit(text, schema, [candidate], edge_policy, doubt=doubt).to_dict()["decisions"][0]
+    assert decision["outcome"] == "needs_verification"
+    # a far unit with a per-unit on the page only: USD in the text layer, USD/kg on the page
+    per = [at("5", 0, 8), at("x" * 410, 12, 400), at("USD", 404, 430)]
+    page = [*per, at("/kg", 432, 450)]
+    assert audit(per, ["", " ", " "], page) == [False, True, True]
+    assert audit(page, ["", " ", " ", ""], page) == [True, True, True, True]
+    near = [at("5", 0, 8), at("USD", 12, 38), at("x" * 410, 42, 400), at("EUR", 404, 430)]
+    assert audit(near, ["", " ", " ", " "], near[:3]) == [True, True, True, False]
 
 
 @pytest.mark.parametrize(

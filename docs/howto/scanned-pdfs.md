@@ -238,13 +238,18 @@ such a word goes to review at each `min_read_confidence` above 0.
 - A word with a digit, a currency sign or `%` must have the same text as the page. The permitted
   differences are a no-break space for a space, and a space after the currency sign of an amount. So
   `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
-- A word of only leader dots or bullets always agrees, because it holds no value.
+- A word of only leader dots or bullets agrees if OCR sees such a word at its place, with any
+  count of dots. With no such word, it can be a hidden string value, so it is in doubt.
 - A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
   and its unit from the text layer and from the page. If they are not the same, the number is in
   doubt. So 5 goes to review if the text layer has a hidden mark in `no more than $5`, or a hidden
-  word between `$5` and `million`. The audit reads these words across a page break too. A unit
-  after the number must be at the same place in both readings, so each `unit_window` of a policy
-  gives the same unit.
+  word between `$5` and `million`. The audit reads these words across a page break too. The first
+  unit after the number, up to the end of its sentence, must have the same place, the same form
+  and the same per-unit word, such as `/kg`, in both readings. So must each form that the gate
+  can read where it cuts its search, such as `percent` in `percentile`. So each `unit_window` of
+  a policy gives the same unit. A minus before a currency sign, which the extra check
+  `signed_currency` reads, must be the same too. The audit reads the qualifier in the whole
+  sentence, as the gate does, so a `between` six long words before the number counts too.
 - A word with no OCR word at its place is hidden, or the engine did not see it. The audit cannot
   tell the two apart, so a small or pale word can go to review too.
 - The audit does not correct a word. If the page shows text that the text layer does not have, the
@@ -269,6 +274,9 @@ such a word goes to review at each `min_read_confidence` above 0.
     units of your schema or the words of another pack.
   - A string value differs from the page only in its case, in a space, or in the form of a quote
     or a dash. An engine does not read these reliably, so the audit does not compare them.
+  - A hidden word makes a column, so the text layer has a tab that the page does not show. The
+    audit compares the words, not the breaks between them. So `12 345` before a tab in the text
+    layer reads as 12345, also if the page shows no column there (#948).
 - The audit costs an OCR run for each page, and it has the limits of `--ocr`: 200 pages for each
   read.
 - The audit is for a PDF. Another format ignores `--audit`, and its completeness has no `audited`.
