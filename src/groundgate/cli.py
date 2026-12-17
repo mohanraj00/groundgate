@@ -1443,10 +1443,6 @@ def _read_file(args: argparse.Namespace) -> int:
 
     if args.audit and not args.document:
         raise ValueError("--audit needs --document FILE: the doubt of the audit goes there")
-    if args.audit and args.store is not None:
-        raise ValueError(
-            "--audit does not take --store: the store does not keep the audit doubt yet"
-        )
 
     if args.store is not None:
         if args.layout and Path(args.file).suffix.lower() != ".pdf":  # before a store write
@@ -1456,7 +1452,9 @@ def _read_file(args: argparse.Namespace) -> int:
 
         with _store(args.store, make=True) as store:
             want = bool(args.document)
-            reading, doc = put_reading(store, args.file, args.pages, ocr=args.ocr, document=want)
+            reading, doc = put_reading(
+                store, args.file, args.pages, ocr=args.ocr, audit=args.audit, document=want
+            )
             if args.document:
                 model = store.get("document@1", load_reading(store, reading)["document"])
                 Path(args.document).write_bytes(model)

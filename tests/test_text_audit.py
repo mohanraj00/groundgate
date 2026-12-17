@@ -16,6 +16,7 @@ from test_read_ocr import HEADER, _fake, _gray, _row
 from text_audit_search import LINES, SMALL, gaps, given, numbers, placed, search, search_lines
 
 from groundgate import PacketError, admit
+from groundgate.canonical import jcs
 from groundgate.cli import main
 from groundgate.completeness import check_completeness, completeness_of
 from groundgate.read import ReadError, read
@@ -25,6 +26,8 @@ from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
 from groundgate.read.pdf import add_audit_doubt
 from groundgate.read.text_audit import MOST, agreement, audit, audit_pages
+from groundgate.store import FolderStore
+from groundgate.store.packets import admit_packet, load_reading
 
 from pdfgen import make_pdf, make_scan
 
@@ -349,7 +352,7 @@ def test_a_box_with_too_many_ocr_words_is_in_doubt() -> None:
 
 
 @POSIX
-def test_the_audit_needs_a_document_and_no_store(
+def test_the_store_admit_takes_the_doubt_of_an_audited_reading(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     path = fake(tmp_path, monkeypatch, RIGHT.replace("$500", "$600"))
@@ -357,20 +360,57 @@ def test_the_audit_needs_a_document_and_no_store(
     assert "--audit needs --document" in capsys.readouterr().err
     store, text, model = (str(tmp_path / n) for n in ("store", "doc.txt", "doc.json"))
     command = ["read", "--audit", "--store", store, str(path), "-o", text, "--document", model]
-    assert main(command) == 2
-    assert "--audit does not take --store" in capsys.readouterr().err
-    assert not Path(store).exists()
-    assert main(["read", "--audit", str(path), "-o", text, "--document", model]) == 0
+    assert main(command) == 0
+    reading = capsys.readouterr().out.strip()
     schema, candidates, out = (tmp_path / n for n in ("schema.json", "c.json", "receipt.json"))
     fee = {"type": "integer", "unit": "USD", "aliases": ["Fee"]}
     schema.write_text(json.dumps({"fields": {"fee": fee}}), encoding="utf-8")
     evidence = [{"text": "$500"}, {"role": "field", "text": "Fee"}]
     row = {"id": "c1", "field": "fee", "value": 500, "unit": "USD", "evidence": evidence}
     candidates.write_text(json.dumps([row]), encoding="utf-8")
-    command = ["admit", text, str(schema), str(candidates), "-o", str(out), "--doubt", model]
+    command = ["admit", "--store", store, "--reading", reading, text, str(schema),
+               str(candidates), "-o", str(out)]  # fmt: skip
     assert main(command) == 0
-    (decision,) = json.loads(out.read_text(encoding="utf-8"))["decisions"]
+    packet = capsys.readouterr().out.strip()
+    receipt = json.loads(out.read_text(encoding="utf-8"))
+    (decision,) = receipt["decisions"]
     assert (decision["outcome"], decision["codes"]) == ("needs_verification", ["READ_DOUBT"])
+    assert receipt["completeness"] == {"status": "complete", "missing": [], "audited": [1]}
+    assert receipt["document"]["doubt_sha256"] is not None
+    given = tmp_path / "completeness.json"
+    given.write_text(json.dumps(receipt["completeness"]), encoding="utf-8")
+    assert main([*command, "--completeness", str(given)]) == 0
+    assert capsys.readouterr().out.strip() == packet
+    # the doubt of the caller cannot drop a span of the audit
+    given.write_text("[]", encoding="utf-8")
+    assert main([*command, "--doubt", str(given)]) == 2
+    assert "each doubt span of the audited reading" in capsys.readouterr().err
+    assert main([*command, "--doubt", model]) == 0
+    assert capsys.readouterr().out.strip() == packet
+    assert main(["verify", "--store", store, packet]) == 0
+    assert main(["report", "--store", store, packet, "-o", str(tmp_path / "r.html")]) == 0
+    page = (tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "text layer compared with OCR on 1 page" in page
+
+    doc = Path(text).read_text(encoding="utf-8")
+    schema_, rows = {"fields": {"fee": fee}}, [row]
+    with FolderStore(Path(store)) as objects:  # the Python call has the same rule (#879)
+        assert admit(doc, schema_, rows).decisions[0].outcome == "admitted"
+        _, made = admit_packet(objects, doc, schema_, rows, reading=reading)
+        assert made.decisions[0].codes == ("READ_DOUBT",)
+        with pytest.raises(PacketError, match="each doubt span of the audited reading"):
+            admit_packet(objects, doc, schema_, rows, reading=reading, doubt=[])
+        with pytest.raises(PacketError, match="text"):
+            admit_packet(objects, doc.encode(), schema_, rows, reading=reading)  # type: ignore[arg-type]
+        unaudited = {"doubt": [], "options": {"pages": None}}
+        for bad in ({"doubt": None}, {}, unaudited):  # a document model that another program wrote
+            broken = json.loads(Path(model).read_text(encoding="utf-8"))
+            del broken["doubt"]
+            found = load_reading(objects, reading)
+            found["document"] = objects.put("document@1", jcs({**broken, **bad}).encode())
+            other = objects.put("reading@2", jcs(found).encode())
+            with pytest.raises(PacketError, match="document model of the audited reading"):
+                admit_packet(objects, doc, schema_, rows, reading=other)
 
 
 @NEEDS_TESSERACT
