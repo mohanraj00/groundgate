@@ -27,8 +27,9 @@ characters. Each OCR word counts for one word only, and no other OCR word can be
 A word with no OCR word at its place is not on the page image, so it is hidden text or the engine
 did not see it. The audit cannot tell the two apart, and each one goes to a person.
 
-A word of only dots, bullets or private-use characters always agrees: it is a leader or a list mark,
-and the engine gives a row of leader dots in another form.
+A word of only dots, bullets or private-use characters agrees if the engine sees such a word at
+its place: it is a leader or a list mark, and the engine gives a row of leader dots in another
+form. With no such word, it can be a hidden string value, so it is in doubt.
 
 The gate also reads the words around a number that no item cites, and a doubt on such a word does
 not count (#911). So ``audit`` reads each number with the functions of the gate: its qualifiers, its
@@ -300,7 +301,8 @@ def _compare(
                     break
         for i in mine:
             alone = shown[i] is not None and all(j in pairs for j in near[i])
-            out[i] = same or alone or _mark(words[i][0])
+            leader = _mark(words[i][0]) and any(_mark(seen[j][0]) for j in near[i])
+            out[i] = same or alone or leader
         # the other OCR words of the group, in their order between the words with a pair
         in_line = sorted(theirs, key=lambda j: (seen[j][1].x0, seen[j][1].x1))
         free = [i for i in mine if shown[i] is None] if len(pairs) < len(theirs) else []
@@ -418,7 +420,8 @@ def _text(
     words: Sequence[str | None], lead: Mapping[int, str], gaps: Sequence[str]
 ) -> tuple[str, list[tuple[int, int]]]:
     """The text of the words, and the place of each word. ``lead`` has the text before a word. An
-    absent word has no length, and of the gaps beside it only the widest stays."""
+    absent word has no length, and of the gaps beside it only the widest stays. The text before
+    the first word stays too, such as the tab of an empty first cell."""
     parts: list[str] = []
     places: list[tuple[int, int]] = []
     size, gap = 0, ""
@@ -426,9 +429,8 @@ def _text(
         gap = max(gap, space, key=lambda s: (s.count("\n"), "\t" in s, len(s)))
         for part, is_word in ((lead.get(i), False), (word, True)):
             if part:
-                before = gap if parts else ""
-                parts += [before, part]
-                size += len(before)
+                parts += [gap, part]
+                size += len(gap)
                 gap = " "
             if is_word:
                 places.append((size, size + len(part or "")))

@@ -238,7 +238,8 @@ such a word goes to review at each `min_read_confidence` above 0.
 - A word with a digit, a currency sign or `%` must have the same text as the page. The permitted
   differences are a no-break space for a space, and a space after the currency sign of an amount. So
   `$12 345` and `$12345` do not agree, and `95²` and `952` do not agree.
-- A word of only leader dots or bullets always agrees, because it holds no value.
+- A word of only leader dots or bullets agrees if OCR sees such a word at its place, with any
+  count of dots. With no such word, it can be a hidden string value, so it is in doubt.
 - A number also needs the same words around it. The audit reads its qualifier, its scale, its sign
   and its unit from the text layer and from the page. If they are not the same, the number is in
   doubt. So 5 goes to review if the text layer has a hidden mark in `no more than $5`, or a hidden

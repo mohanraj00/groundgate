@@ -109,8 +109,11 @@ def line(words: list[Found]) -> str:
             [at("$1", 0, 20), at("million", 25, 60)],
             [False, True],
         ),
-        # a leader dot or a bullet holds no value, and a sign does
-        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [True, True, True]),
+        # a leader dot or a bullet with no OCR word can be a hidden string value, and a sign too
+        ([at(".", 0, 2), at("\u2022", 5, 9), at("\uf0a7", 9, 12)], [], [False, False, False]),
+        # a row of leader dots that OCR reads with another count of dots
+        ([at("........", 0, 40)], [at("......", 2, 38)], [True]),
+        ([at("...", 0, 40)], [at("N/A", 2, 38)], [False]),
         ([at("-", 0, 2), at("$", 5, 9), at("(", 9, 12)], [], [False, False, False]),
         # a box with no width does not divide by zero
         ([at("x", 5, 5)], [at("x", 0, 10)], [True]),
@@ -433,7 +436,7 @@ def test_the_text_around_a_number_keeps_its_lines() -> None:
     for word in ("\u2022", "x" * 60):
         layer = [*page[:3], at(word, 69, 70), page[3]]
         agrees = audit(layer, ["\n\n", " ", " ", " ", "\n"], page)
-        assert agrees == [True, True, True, word == "\u2022", False]
+        assert agrees == [True, True, True, False, False]
     assert reads("no more than " + "x" * 60 + "\n$5") - reads("no more than\n$5")
     # a qualifier that only the page has, after the number and before it
     assert audit(page[3:], [""], [page[3], at("million", 16, 50, top=130)]) == [False]
@@ -449,7 +452,7 @@ def test_a_scale_word_on_the_next_page_is_read_with_the_number() -> None:
     # the gate reads "$5" across the page break, and a hidden dot stops the scale word
     pages = [(one, ["", " "], one), ([dot, million], ["\n\f", " "], [million])]
     assert audit(*pages[0]) == [True, True]  # one page alone shows no difference
-    assert audit_pages(pages) == [[True, False], [True, True]]  # a dot alone holds no value
+    assert audit_pages(pages) == [[True, False], [False, True]]  # the hidden dot is in doubt too
     shown = [(one, ["", " "], one), ([dot, million], ["\n\f", " "], [dot, million])]
     assert audit_pages(shown) == [[True, True], [True, True]]
     # a page with no audit keeps its words as they are
@@ -474,6 +477,26 @@ def test_a_minus_before_the_currency_sign_on_the_page_puts_the_amount_in_doubt()
     doubt = [{"start": 5, "end": 6, "confidence": 0}, {"start": 7, "end": 8, "confidence": 0}]
     decision = admit(text, schema, [candidate], policy, doubt=doubt).to_dict()["decisions"][0]
     assert decision["outcome"] == "needs_verification"
+
+
+def test_a_tab_before_the_first_word_is_compared() -> None:
+    # an empty first cell puts a tab at the start of the text. With signed_currency, the gate
+    # reads "\t( 5 USD )" as negative and "( 5 USD )" as positive (SPEC §3.3)
+    layer = [at("5", 10, 16), at("USD", 20, 40)]
+    page = [at("(", 0, 6), *layer, at(")", 44, 50)]
+    gaps = ["\t", " "]
+    assert audit(layer, gaps, page) == [False, True]
+    assert audit(layer, gaps, layer) == [True, True]
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    policy = {"extra_checks": ["signed_currency"]}
+    outcomes = []
+    for text in ("\t5 USD", "\t( 5 USD )"):
+        start = text.index("5")
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                     "evidence": [{"start": start, "end": start + 1}]}  # fmt: skip
+        decision = admit(text, schema, [candidate], policy).to_dict()["decisions"][0]
+        outcomes.append(decision["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
 
 
 def test_a_prefix_before_a_long_whitespace_run_is_compared() -> None:
