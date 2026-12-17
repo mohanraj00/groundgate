@@ -486,14 +486,15 @@ def _read_pages(
         dropped[number] = hidden
     warnings = layout_warnings(page_list, wanted, dropped, scan.pages, ocr)
     apart: dict[int, int] = {}  # the words of each page that the audit did not find
-    found = audit_pages([(page_words, gaps, seen) for _, _, page_words, gaps, seen in audited])
+    end = "".join(out.parts[upto:])  # the text after the last word, such as empty cells
+    found = audit_pages([(page_words, gaps, seen) for _, _, page_words, gaps, seen in audited], end)
+    out_of_line: list[tuple[int, int]] = []
     for (number, first, _, _, _), agrees in zip(audited, found, strict=True):
         for word, agree in zip(words[first : first + len(agrees)], agrees, strict=True):
             if not agree:
-                scan.doubt.append({"start": word.start, "end": word.end, "confidence": 0})
+                out_of_line.append((word.start, word.end))
                 apart[number] = apart.get(number, 0) + 1
-    if apart:  # a document model has its doubt spans in text order
-        scan.doubt.sort(key=lambda d: d["start"])
+    add_audit_doubt(scan.doubt, out_of_line)
     for number, n in apart.items():
         warnings.append(
             f"page {number}: {n} of the words of the text layer do not agree with the page image"
@@ -594,12 +595,14 @@ def _tables(
     overlap exactly one column, and each later text cell must be inside exactly one column, in
     increasing order. Skipped columns get empty cells (#266). A row with a label and only text cells
     after it, such as "n/a", is placed the same way. Above the first table row, such a row is placed
-    only when it fits, because it can be a column heading. A full row of only number cells, such as
-    a row of year headings, starts with an empty label slot, so each cell keeps its column position,
-    and it must fit the columns too. A table with no label column gets no label slot in any row. If
-    the grid or a cell is ambiguous, the row is written without tabs. An ambiguous row of only
-    number cells and currency signs also has two blank lines on either side, a key-scope barrier in
-    spec 0.9, so it cannot reuse a prior field label as a column hint (#278).
+    only when it fits, because it can be a column heading. A row of text cells with no label, such
+    as the column headings of a table whose first heading cell is blank, gets an empty label slot
+    when each cell overlaps exactly one column, in increasing order (#895). A full row of only
+    number cells, such as a row of year headings, starts with an empty label slot, so each cell
+    keeps its column position, and it must fit the columns too. A table with no label column gets no
+    label slot in any row. If the grid or a cell is ambiguous, the row is written without tabs. An
+    ambiguous row of only number cells and currency signs also has two blank lines on either side, a
+    key-scope barrier in spec 0.9, so it cannot reuse a prior field label as a column hint (#278).
     """
     rows, span, plan = _plan(blocks)
 
@@ -699,6 +702,8 @@ def _tables(
                     placed = _fill_empty_cells(cells, columns)
                     if ri > group[0] or len(placed) > 1:  # a heading that does not fit stays
                         lines = placed
+                elif with_label and _span(cells[0]).x0 >= right:  # a blank label cell (#895)
+                    lines = _heading_cells(cells, columns) or lines
             if not with_label and len(lines) > 1 and not lines[0]:
                 lines = lines[1:]  # a table with no label column gets no label slot
             if isolated:
@@ -965,6 +970,41 @@ def _fill_empty_cells(row: Row, columns: list[tuple[float, float]]) -> Row:
         placed[previous] = cell
     cells = [placed.get(n, []) for n in range(len(columns))]
     return [labels, *cells]
+
+
+def add_audit_doubt(doubt: list[dict[str, Any]], spans: Sequence[tuple[int, int]]) -> None:
+    """Give each span of a word that the audit did not find the confidence 0 in ``doubt``, in
+    text order (#879). A scanned word can have an OCR doubt already: that entry gets the
+    confidence 0, because a second entry for the same span is not in text order."""
+    if not spans:
+        return
+    held = {(d["start"], d["end"]): d for d in doubt}
+    for start, end in spans:
+        if (start, end) in held:
+            held[start, end]["confidence"] = 0
+        else:
+            held[start, end] = {"start": start, "end": end, "confidence": 0}
+            doubt.append(held[start, end])
+    doubt.sort(key=lambda d: d["start"])
+
+
+def _heading_cells(row: Row, columns: list[tuple[float, float]]) -> Row | None:
+    """A row of text cells with no label, such as the column headings of a table whose first
+    heading cell is blank, with an empty label slot (#895). Each cell must overlap exactly one
+    column, in increasing order, and its column gets the cell. A heading can be wider than the
+    numbers of its column, so overlap is enough. Give None when a cell has no single column."""
+    placed: dict[int, Line] = {}
+    previous = -1
+    for cell in row:
+        if _number_cell(cell):
+            return None
+        box = _span(cell)
+        hits = [n for n, (x0, x1) in enumerate(columns) if box.x0 < x1 and box.x1 > x0]
+        if len(hits) != 1 or hits[0] <= previous:
+            return None
+        previous = hits[0]
+        placed[previous] = cell
+    return [[], *(placed.get(n, []) for n in range(len(columns)))]
 
 
 def _side_by_side(row: list[Key], span: dict[Key, Box]) -> bool:

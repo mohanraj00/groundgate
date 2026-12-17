@@ -20,7 +20,7 @@ notes go together. The last section lists the code issues.
 | Two reviewers who disagree | The slot is `disputed`, and the app gets no value. Only a reviewer that the review policy names as a lead settles it. | 6.1 |
 | The six item kinds | One question template and one view for each. Format 1 builds number, text and long span. Model text has its input since 0.15 (#531). Closed set and structure wait for their inputs. | 7 |
 | The UI | A local server, `groundgate review serve`, with the standard library only and no script from another host. | 8, 9 |
-| Answers as labels | An audit answer is a blind label. A review answer is not blind. It counts as a label for a measure only after #234 shows agreement for its kind. | 10 |
+| Answers as labels | A review answer and an audit answer are not labels for a bound, because the person saw the proposed value (SPEC §4.18). A review answer counts for a measure only after #234 shows agreement for its kind. | 10 |
 
 ## 2. Three options
 
@@ -556,6 +556,16 @@ These rules come from the bench label pages, where I measured what works.
   page order, a person who stops early leaves conflicts open. The 1 of 414 is not a reason to
   admit those values, because a right number can still have a wrong citation, and the sample is
   small: the 95% upper bound is 1.1%.
+- **Forms (#916).** A review task with two or more choices has one of three forms. `review serve
+  --form` selects it. The default is `today`, the page of 1.3.0. `context` shows each choice with
+  its row name, its column heading, its group heading and its unit, from the table around its value.
+  `place` shows the field and the page first. The choices and their marks show only after the person
+  selects a place on the page. Before that, the OCR crops of the places do not show, and the frame
+  of an HTML source has no mark. `mixed` gives each task one of the three forms by HMAC-SHA-256 of
+  its task key, for the measure of #916. The key is new for each `Review`, so a reviewer cannot get
+  the form of a task from the proposals of its packet. A blind task, a task with one choice, a
+  closed set task and a model text task always have the form `today`. A form changes no answer
+  format, and an answer in each form stays a suggestion: it sets no bound.
 
 The bench measured the pdf.js page view, not the word-box view. Issue 5 measures the word-box
 view on a development split before I say that it is as good. The page loads no script from
@@ -626,13 +636,15 @@ server, so the calibrate label page follows the same rules (issue 6, section 11)
 
 ## 10. Answers as labels, and the measures
 
-Each answer is also a label (#287, rule 4). But a review answer is not blind, because the person
-sees the proposed value. #234 measures whether review answers agree with blind labels on items
-that the reviewer did not label.
+An answer is not blind when the person sees the proposed value. This applies to a review answer
+and to an audit answer, also with `reason_seen` false (SPEC §4.18). #234 measures whether review
+answers agree with blind labels on items that the reviewer did not label.
 
-1. An audit answer with `reason_seen` false is a blind label.
-2. A review answer is a label for a measure of its kind only after #234 shows agreement for that
-   kind.
+1. Only a blind audit label, the answer to a label task that never shows the proposed value, and
+   a gold set label count for the bound of a route (SPEC §4.18). A review answer and an audit
+   answer never count for a bound (#916).
+2. A review answer counts for a measure of its kind only after #234 shows agreement for that
+   kind. It still sets no bound.
 3. An answer on a document in the development split can go into the learning loop of #383. No
    answer on a document in the held-out split goes into it. The split comes from the `splits`
    log (store.md §10).

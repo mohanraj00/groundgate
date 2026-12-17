@@ -52,3 +52,7 @@ kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-si
 mark.differs { background: #ffc9c9; }
 .crops { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 img.crop { max-width: 100%; border: 1px solid var(--line); }
+.choices .context { display: block; font-size: 13px; }
+.hide-marks mark { background: none; border: 0; }
+.hide-marks .page .box { display: none; }
+.hide-marks .crops { display: none; }
