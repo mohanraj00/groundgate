@@ -19,6 +19,7 @@ from groundgate import admit
 from groundgate.cli import main
 from groundgate.read import ReadError, read
 from groundgate.read import ocr as ocr_module
+from groundgate.read import pdf as pdf_module
 from groundgate.read.document import Document, DocumentError, read_document
 from groundgate.read.layout import Box
 from groundgate.read.pdf import add_audit_doubt
@@ -241,6 +242,34 @@ def test_a_word_that_does_not_agree_is_doubt(
     assert extracted.warnings == (
         "page 1: 1 of the words of the text layer do not agree with the page image",
     )
+
+
+@POSIX
+def test_the_audit_reads_each_character_of_the_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the gaps and the end that the reader gives the audit, with the words of the text layer, are
+    # the text that the gate reads: before the first word, between the words, across an empty
+    # page and a page break, in the cells of a table with empty cells, and after the last word
+    path = fake(tmp_path, monkeypatch, RIGHT)
+    table = [(300, 700, "Rate"), (400, 700, "Fee"), (72, 686, "Cash"), (300, 686, "1")]
+    table += [(400, 686, "2"), (72, 672, "Debt"), (300, 672, "5")]
+    path.write_bytes(make_pdf([table, [], [(72, 720, "Fee: $500")], table]))
+    given: list[str] = []
+    real = pdf_module.audit_pages
+
+    def spy(pages: Any, end: str = "") -> list[list[bool]]:
+        for words, between, _ in pages:
+            given.extend(g + w for (w, _), g in zip(words, between, strict=True))
+        given.append(end)
+        return real(pages, end)
+
+    monkeypatch.setattr(pdf_module, "audit_pages", spy)
+    extracted, _ = read_document(path, audit=True)
+    assert extracted.text.startswith("\tRate\tFee\n") and extracted.text.endswith("Debt\t5\t")
+    assert "\n\f\n\f" in extracted.text  # the empty page
+    assert "".join(given) == extracted.text
+    assert given[-1] == "\t"  # the empty last cell
 
 
 @POSIX
@@ -491,6 +520,25 @@ def test_a_tab_before_the_first_word_is_compared() -> None:
     policy = {"extra_checks": ["signed_currency"]}
     outcomes = []
     for text in ("\t5 USD", "\t( 5 USD )"):
+        start = text.index("5")
+        candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
+                     "evidence": [{"start": start, "end": start + 1}]}  # fmt: skip
+        decision = admit(text, schema, [candidate], policy).to_dict()["decisions"][0]
+        outcomes.append(decision["outcome"])
+    assert outcomes[0] != outcomes[1]  # the gate reads the two texts in different ways
+
+
+def test_a_tab_after_the_last_word_is_compared() -> None:
+    # empty cells after the last word put a tab at the end of the text. With signed_currency,
+    # the gate reads "( 5 USD )\t" as negative and "( 5 USD )" as positive (SPEC §3.3)
+    layer = [at("5", 10, 16), at("USD", 20, 40)]
+    page = [at("(", 0, 6), *layer, at(")", 44, 50)]
+    assert audit(layer, ["", " "], page, "\t") == [False, True]
+    assert audit(layer, ["", " "], layer, "\t") == [True, True]
+    schema = {"fields": {"fee": {"type": "number", "unit": "USD"}}}
+    policy = {"extra_checks": ["signed_currency"]}
+    outcomes = []
+    for text in ("5 USD\t", "( 5 USD )\t"):
         start = text.index("5")
         candidate = {"id": "c", "field": "fee", "value": 5, "unit": "USD",
                      "evidence": [{"start": start, "end": start + 1}]}  # fmt: skip

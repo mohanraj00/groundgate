@@ -153,18 +153,23 @@ def agreement(words: Sequence[Found], seen: Sequence[Found]) -> list[bool]:
     return _compare(words, seen)[0]
 
 
-def audit(words: Sequence[Found], gaps: Sequence[str], seen: Sequence[Found]) -> list[bool]:
+def audit(
+    words: Sequence[Found], gaps: Sequence[str], seen: Sequence[Found], end: str = ""
+) -> list[bool]:
     """``agreement``, and a number agrees only if the text around it gives it the same reading on
-    the page (module docstring). ``gaps`` has the text between each word and the word before it."""
-    return audit_pages([(words, gaps, seen)])[0]
+    the page (module docstring). ``gaps`` has the text between each word and the word before it,
+    and ``end`` the text after the last word."""
+    return audit_pages([(words, gaps, seen)], end)[0]
 
 
 def audit_pages(
     pages: Sequence[tuple[Sequence[Found], Sequence[str], Sequence[Found] | None]],
+    end: str = "",
 ) -> list[list[bool]]:
     """``audit`` for the pages of one document, in their order. The reading of a number takes the
     words of each page, so a page break between a number and its scale word is no gap. A page with
-    None for its OCR words is not compared: each of its words agrees, as it is."""
+    None for its OCR words is not compared: each of its words agrees, as it is. ``end`` is the
+    text after the last word of the document, such as the tabs of empty cells."""
     words: list[Found] = []
     gaps: list[str] = []
     out: list[bool] = []
@@ -188,7 +193,7 @@ def audit_pages(
         shown += here
         rest += with_rest
         lead |= {base + i: t for i, t in first.items()}
-    agrees = _numbers(words, gaps, out, shown, rest, lead)
+    agrees = _numbers(words, gaps, end, out, shown, rest, lead)
     split, at = [], 0
     for page, _, _ in pages:
         split.append(agrees[at : at + len(page)])
@@ -199,6 +204,7 @@ def audit_pages(
 def _numbers(
     words: Sequence[Found],
     gaps: Sequence[str],
+    end: str,
     out: Sequence[bool],
     shown: Sequence[str | None],
     rest: Sequence[str | None],
@@ -206,11 +212,11 @@ def _numbers(
 ) -> list[bool]:
     """``out``, and each word of a number is in doubt if the text around the number does not give
     it the same reading on the page (module docstring)."""
-    text, places = _text([t for t, _ in words], {}, gaps)
+    text, places = _text([t for t, _ in words], {}, gaps, end)
     hidden = [None if s is None else t for (t, _), s in zip(words, shown, strict=True)]
-    others = [_text(rest, lead, gaps)]
+    others = [_text(rest, lead, gaps, end)]
     if None in hidden:
-        others.append(_text(hidden, {}, gaps))
+        others.append(_text(hidden, {}, gaps, end))
     numbers = [{t.start: t for t in tokens(other)} for other, _ in others]
     agrees = list(out)
     with sentence_index():  # one read of the number tokens of each sentence (#346)
@@ -417,16 +423,16 @@ def _distance(a: Box, b: Box) -> tuple[float, float]:
 
 
 def _text(
-    words: Sequence[str | None], lead: Mapping[int, str], gaps: Sequence[str]
+    words: Sequence[str | None], lead: Mapping[int, str], gaps: Sequence[str], end: str
 ) -> tuple[str, list[tuple[int, int]]]:
     """The text of the words, and the place of each word. ``lead`` has the text before a word. An
     absent word has no length, and of the gaps beside it only the widest stays. The text before
-    the first word stays too, such as the tab of an empty first cell."""
+    the first word and ``end`` after the last word stay too, such as the tab of an empty cell."""
     parts: list[str] = []
     places: list[tuple[int, int]] = []
     size, gap = 0, ""
     for i, (word, space) in enumerate(zip(words, gaps, strict=True)):
-        gap = max(gap, space, key=lambda s: (s.count("\n"), "\t" in s, len(s)))
+        gap = max(gap, space, key=_width)
         for part, is_word in ((lead.get(i), False), (word, True)):
             if part:
                 parts += [gap, part]
@@ -437,7 +443,12 @@ def _text(
             size += len(part or "")
         if word:
             gap = ""
-    return "".join(parts), places
+    return "".join([*parts, max(gap, end, key=_width)]), places
+
+
+def _width(gap: str) -> tuple[int, bool, int]:
+    """The order of two gaps beside an absent word: the line breaks, a tab, then the length."""
+    return gap.count("\n"), "\t" in gap, len(gap)
 
 
 @lru_cache(maxsize=4)

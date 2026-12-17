@@ -486,7 +486,8 @@ def _read_pages(
         dropped[number] = hidden
     warnings = layout_warnings(page_list, wanted, dropped, scan.pages, ocr)
     apart: dict[int, int] = {}  # the words of each page that the audit did not find
-    found = audit_pages([(page_words, gaps, seen) for _, _, page_words, gaps, seen in audited])
+    end = "".join(out.parts[upto:])  # the text after the last word, such as empty cells
+    found = audit_pages([(page_words, gaps, seen) for _, _, page_words, gaps, seen in audited], end)
     out_of_line: list[tuple[int, int]] = []
     for (number, first, _, _, _), agrees in zip(audited, found, strict=True):
         for word, agree in zip(words[first : first + len(agrees)], agrees, strict=True):
