@@ -152,6 +152,13 @@ def _parser() -> argparse.ArgumentParser:
         help="OCR a PDF page with no text layer (needs groundgate[ocr] and tesseract)",
     )
     x.add_argument(
+        "--audit",
+        action="store_true",
+        help="compare the text layer of each PDF page with OCR of the page image, and put each "
+        "word that does not agree in the doubt of --document (needs --document, groundgate[ocr] "
+        "and tesseract)",
+    )
+    x.add_argument(
         "--document",
         metavar="FILE",
         help="also write document@1: the text key and the nodes (headings, tables...) as JSON",
@@ -1434,6 +1441,13 @@ def _read(args: argparse.Namespace) -> int:
 def _read_file(args: argparse.Namespace) -> int:
     from .read import read
 
+    if args.audit and not args.document:
+        raise ValueError("--audit needs --document FILE: the doubt of the audit goes there")
+    if args.audit and args.store is not None:
+        raise ValueError(
+            "--audit does not take --store: the store does not keep the audit doubt yet"
+        )
+
     if args.store is not None:
         if args.layout and Path(args.file).suffix.lower() != ".pdf":  # before a store write
             print("groundgate: --layout needs a PDF", file=sys.stderr)
@@ -1449,7 +1463,7 @@ def _read_file(args: argparse.Namespace) -> int:
     elif args.document:
         from .read.document import read_document
 
-        doc, document = read_document(args.file, pages=args.pages, ocr=args.ocr)
+        doc, document = read_document(args.file, pages=args.pages, ocr=args.ocr, audit=args.audit)
         Path(args.document).write_bytes(document.to_json())
     else:
         doc = read(args.file, pages=args.pages, ocr=args.ocr)

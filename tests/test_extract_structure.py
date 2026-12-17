@@ -670,7 +670,7 @@ def test_a_loaded_document_only_checks_an_ocr_source_with_opt_in(
     assert run(loaded, policy=ADMIT).candidates == []
 
     loaded = Document.from_dict(obj, doc.text, source=(path, data), ocr=True)
-    read.assert_called_once_with(path, None, ocr=True, data=data)
+    read.assert_called_once_with(path, None, ocr=True, audit=False, data=data)
     assert [c["value"] for c in run(loaded, policy=ADMIT).candidates] == ["5", "4"]
 
 
@@ -689,7 +689,7 @@ def test_a_loaded_ocr_document_without_its_doubt_skips_its_tables(
 
     obj["doubt"] = []  # the object drops the doubt of the fresh reading
     loaded = Document.from_dict(obj, doc.text, source=(path, data), ocr=True)
-    read.assert_called_once_with(path, None, ocr=True, data=data)
+    read.assert_called_once_with(path, None, ocr=True, audit=False, data=data)
     assert not loaded._tables_verified()
     assert run(loaded, policy=ADMIT).candidates == []
 

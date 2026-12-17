@@ -299,6 +299,7 @@ def run(
     *,
     source: bytes,
     ocr: bool,
+    audit: bool = False,
     document: bool,
     docling: Path | None = None,
 ) -> tuple[Extracted, Any]:
@@ -306,6 +307,10 @@ def run(
     and, with ``document=True``, the ``Document``. Raise ``ReadLimitError`` above a limit.
     ``docling`` is the model folder of ``adapters/docling.py``, which then reads the source."""
     options = {"pages": pages, "ocr": ocr, "document": document}
+    if audit:  # a refusal of a read with no audit keeps its options
+        if docling is not None:
+            raise ValueError("the audit reads the PDF reader, not docling")
+        options["audit"] = True
     address = MAX_ADDRESS
     if docling is not None:
         options["docling"] = True
@@ -444,7 +449,10 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         artifacts = request.get("artifacts")
         if artifacts is not None and (not isinstance(artifacts, str) or not document):
             raise ValueError("the request is not valid")
-        if not isinstance(request["name"], str) or type(ocr) is not bool:
+        audit = request.get("audit", False)
+        if not isinstance(request["name"], str) or type(ocr) is not bool or type(audit) is not bool:
+            raise ValueError("the request is not valid")
+        if audit and (document is not True or artifacts is not None):  # the doubt of a PDF read
             raise ValueError("the request is not valid")
         if type(document) is not bool or not (pages is None or isinstance(pages, list)):
             raise ValueError("the request is not valid")
@@ -461,7 +469,7 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         elif document:
             from .document import _read_document_here
 
-            extracted, model = _read_document_here(path, pages, ocr=ocr, data=source)
+            extracted, model = _read_document_here(path, pages, ocr=ocr, audit=audit, data=source)
         else:
             from . import _read_here
 
