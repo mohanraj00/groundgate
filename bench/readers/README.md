@@ -75,9 +75,9 @@ escape. The candidates of each reading stay in `.cache/candidates`, with the dig
 
 ## What the runs show
 
-The runs measure the two readers of groundgate, and Docling as the first outside reader.
-[RESULTS.md](RESULTS.md) has each number. A point below is about the readers of groundgate if it does
-not name Docling.
+The runs measure the two readers of groundgate, the audit of the text layer, and Docling as the
+first outside reader. [RESULTS.md](RESULTS.md) has each number. A point below is about the readers
+of groundgate if it does not name Docling or the audit.
 
 - **No silent error and no escape on a page with no planted fault.** Both readers give the exact text at the place of each value
   of a digital page. The OCR reader also does so on each scan of `reports`. These scans are clean
@@ -87,6 +87,19 @@ not name Docling.
   characters than the page shows. Both readers trust a text layer, and neither one looks at the page.
 - **The gate admits hidden text.** 10 of the 12 hidden numbers are in the text with no doubt, and the
   gate admits each one. Only the text outside the page is not in the text.
+- **The audit stops these text layer faults.** On `faults`, the reader `audit` puts each of the 47
+  wrong values of a wrong font map in doubt, and each doubt span at a value holds a wrong value (59
+  of 59). The gate admits no wrong value, and 23 with the PDF reader. These 23 go to review. The
+  audit also flags 12 of 12 hidden numbers, so the gate admits none of them, and 10 go to review.
+  The gate admits the same 355 right values as with the PDF reader (#879).
+- **The audit costs reviews on a clean page.** OCR of the page does not always agree with a right
+  text layer. On `fields`, `forms`, `reports` and `statements`, each doubt span at a value holds a
+  right value. So the gate admits fewer right values than with the PDF reader: 93 and 106 of 122 on
+  `fields`, 694 and 720 on the digital forms, 1002 and 1026 on `reports`, and 10 and 12 of 13 on
+  `statements`. On `smoke` the audit changes no admitted value.
+- **The audit reads no page with no text.** OCR is off, so its reach is the reach of the PDF
+  reader: 1026 of 5238 values on `forms`. I did not measure its seconds, because the machine did
+  other work during the run.
 - **Each page with no text is told.** The PDF reader gives 25 of 25 such pages with the right reason,
   and the OCR reader gives 12 of 12. No blank page is told as missing.
 - **Damage costs reach, and not safety.** On `forms`, the OCR reader reaches 82.8% of the values of a
@@ -98,14 +111,14 @@ not name Docling.
 - **The OCR reader sends each value to a person.** The engine gave each value a confidence below
   1, and the default policy counts each one as doubt. So the gate admits no value of a scan, and
   the doubt precision is 0.
-- **The headings of most tables in `reports` do not match their columns.** Their heading row has no
-  text above the row labels. The PDF reader then starts that row at column 0, so each heading is one
-  column to the left of its numbers. The text of the row is right, and no decision reads the
-  column number (#895).
+- **Most tables in `reports` now have the right headings.** A heading row with no text above the
+  row labels now gets an empty label cell, so each heading stays above its numbers (#895). On
+  `reports`, the PDF reader puts 946 of the 1022 values of a digital page in a cell with the right
+  row label and the right heading.
 - **The structure reader proposes nothing.** It needs a heading mark on the cells, and an untagged
   PDF gives none (#823).
 - **Docling gives the tables that the structure reader needs.** On `reports`, 1253 of 2044 values are
-  in a cell with the right row label and the right heading, and 7 with the PDF reader. The
+  in a cell with the right row label and the right heading, and 946 with the PDF reader. The
   structure reader then proposes 958 of 1948 facts with no model. The gate admits 350 of them, each
   one right, and 608 go to review. 578 of these are on a scan, where each OCR word is in doubt.
 - **Docling has the same text layer faults.** On `faults`, the gate admits 23 wrong values, as
@@ -146,6 +159,8 @@ not name Docling.
 - **CI** reads `smoke` with both readers on each change (`tests/test_reader_bench.py`).
 - **Docling** is one run of the six sets by hand, on one machine. The limit of the run was 4 GB of
   memory, and 5 GB for the document `annual-c02` of `fields`, which I read alone. It used 3.5 GB.
+- **The audit** is one run of the six sets by hand, with the PDF reader and the OCR reader, on one
+  machine that did other work. So the run has no seconds.
 - **Each night** [readers.yml](../../.github/workflows/readers.yml) reads all sets two times:
   with the pinned packages, and with the PDF reader on the main branch of pdfminer.six.
   `reader_bench.py compare` lists each count that is not the same. The job blocks nothing. It fails
