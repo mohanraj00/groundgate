@@ -3,8 +3,9 @@
 Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Version string:
 `groundgate/1.0`. groundgate 1.1.0 adds the `mass` vocabulary pack (§4.8). groundgate 1.3.0 adds
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
-(§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member` (§2.4)
-and the optional field member `unit_heading_page_start` (§2.3).
+(§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
+(§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
+member `audited` (§4.16).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose

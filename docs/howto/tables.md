@@ -1,6 +1,6 @@
 # Check values in financial tables
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 A financial table puts many similar numbers close together. A right value needs its row, its
 column, its scale and often its sign. Each of these parts is at a different place in the table.

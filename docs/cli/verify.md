@@ -1,6 +1,6 @@
 # groundgate verify
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 `groundgate verify` decides the candidates again from the inputs and compares the result with a
 receipt. Use it to prove that a stored receipt still matches its document, schema and candidates.

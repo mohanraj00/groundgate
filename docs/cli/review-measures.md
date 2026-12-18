@@ -1,6 +1,6 @@
 # groundgate review measures
 
-Release: 1.3.0 (spec 1.0).
+Release: 1.4.0 (spec 1.0).
 
 `groundgate review measures` reads each answer log of a store and prints the measures of the
 review: for each item kind, and for each field in that kind. It writes nothing to the store.
