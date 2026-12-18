@@ -45,6 +45,10 @@ upgrade steps from 1.3.0.
   --store` keeps the doubt in the store, and `groundgate admit --store DIR --reading KEY` takes it.
   The audit needs `groundgate[ocr]` and the `tesseract` program. A read without `--audit` does not
   change. `docs/howto/scanned-pdfs.md` gives the limits of the audit (#879).
+- **The reader bench measures the audit.** On `faults`, the gate admits no wrong value with the
+  audit, and 23 with the PDF reader. The audit flags 12 of 12 hidden numbers. The cost is reviews
+  on a clean page: on `reports`, the gate admits 1002 right values with the audit, and 1026 with the
+  PDF reader. `bench/readers/RESULTS.md` has each number (#879).
 - **A heading row of a PDF table with a blank first cell keeps its columns.** Before, each heading
   moved one column to the left, so a column item could not cite the right heading. Only the tabs
   of such a row change. The text of such a document changes, so do a recheck of an old packet of
