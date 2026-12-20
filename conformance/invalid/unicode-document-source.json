@@ -1,0 +1,29 @@
+{
+ "name": "unicode-document-source",
+ "description": "The policy has `unicode`, and the document source has a letter of Unicode 15.0 (SPEC §2.4, #953).",
+ "document": "Sites: 7\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "text": "7"
+   }
+  }
+ ],
+ "document_source": "https://a.example/𑼂",
+ "expected": {
+  "error": true
+ }
+}

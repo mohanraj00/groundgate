@@ -1,0 +1,34 @@
+{
+ "name": "unicode-reference",
+ "description": "The policy has `unicode`, and a reference has a letter of Unicode 15.0 (SPEC §2.4, #953).",
+ "document": "Sites: 7\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "text": "7"
+   }
+  }
+ ],
+ "references": [
+  {
+   "id": "r",
+   "text": "𑼂7"
+  }
+ ],
+ "expected": {
+  "error": true
+ }
+}

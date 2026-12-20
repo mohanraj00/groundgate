@@ -11232,6 +11232,109 @@ receipt_vector(
 )  # fmt: skip
 
 
+# the Unicode version (#953): only characters that Unicode 13.0 settles
+UNICODE = {"unicode": "13.0"}
+COUNT = {"fields": {"n": {"type": "integer"}}}
+NEW_LETTER = "\U00011f02"  # KAWI SIGN REPHA, a letter of Unicode 15.0
+NEW_DIGIT = "\U00010d41"  # GARAY DIGIT ONE, a digit of Unicode 16.0
+CHANGED = ("\u10fc", "\uab69")  # Unicode 13.0 assigns them, and a later version changed them
+
+vector(
+    "238-unicode-settled",
+    "With the policy member `unicode`, a document of settled characters is decided as without it "
+    "(SPEC §2.4, #953). The document has letters and digits outside ASCII. `é7` is no number "
+    "token, because a letter is before the digit.",
+    "Café sites: 7\nMasse: é8\nसंख्या: २\n",
+    COUNT,
+    [
+        c("u1", "n", 7, evidence=q("7")),
+        c("u2", "n", 8, evidence=q("8"), expect=("rejected", ["VALUE_NOT_IN_EVIDENCE"])),
+        c("u3", "n", "२", evidence=q("२"), expect=("rejected", ["TYPE_INVALID"])),
+    ],
+    policy=UNICODE,
+)
+
+vector(
+    "239-unicode-candidate-not-settled",
+    "With the policy member `unicode`, a candidate with a character that Unicode 13.0 does not "
+    "settle is malformed (SPEC §3, step 1, #953). The character can be in each string of the "
+    "candidate: the id, the value, the text of an item, an outside item, the proposer, or the "
+    "name and the value of a member that no rule reads. The candidate beside them is admitted.",
+    "Sites: 7\n",
+    COUNT,
+    [
+        c("ok", "n", 7, evidence=q("7")),
+        c(f"a{NEW_LETTER}", "n", 7, evidence=q("7"), expect=("rejected", ["CANDIDATE_INVALID"])),
+        c("value", "n", f"7{NEW_DIGIT}", evidence=q("7"), expect=("rejected", ["CANDIDATE_INVALID"])),
+        c("text", "n", 7, evidence=q("7", text=f"7{NEW_LETTER}"), expect=("rejected", ["CANDIDATE_INVALID"])),
+        c("outside", "n", 7, evidence=[q("7"), {"source": "knowledge", "text": CHANGED[0]}],
+          expect=("rejected", ["CANDIDATE_INVALID"])),
+        c("proposer", "n", 7, evidence=q("7"), proposer=CHANGED[1], expect=("rejected", ["CANDIDATE_INVALID"])),
+        c("name", "n", 7, evidence=q("7"), expect=("rejected", ["CANDIDATE_INVALID"]), **{NEW_LETTER: 1}),
+        c("note", "n", 7, evidence=q("7"), expect=("rejected", ["CANDIDATE_INVALID"]), note=[NEW_LETTER]),
+    ],
+    policy=UNICODE,
+)  # fmt: skip
+
+UNICODE_JUDGE = {"candidate_id": "u1", "question": "field_match",
+                 "judge": {"id": f"j{NEW_LETTER}", "digest": "1"}, "p": 0.9}  # fmt: skip
+for name, why, packet in (
+    ("document", "the document has a letter of Unicode 15.0", {"document": f"{NEW_LETTER}7"}),
+    ("document-digit", "the document has a digit of Unicode 16.0", {"document": f"7 {NEW_DIGIT}"}),
+    ("document-noncharacter", "the document has a noncharacter", {"document": "7 \ufdd0"}),
+    ("document-10fc", "the document has U+10FC", {"document": f"7 {CHANGED[0]}"}),
+    ("document-ab69", "the document has U+AB69", {"document": f"7 {CHANGED[1]}"}),
+    ("document-source", "the document source has a letter of Unicode 15.0",
+     {"document_source": f"https://a.example/{NEW_LETTER}"}),
+    ("reference", "a reference has a letter of Unicode 15.0",
+     {"references": [{"id": "r", "text": f"{NEW_LETTER}7"}]}),
+    ("judgment", "a judgment has a letter of Unicode 15.0", {"judgments": [UNICODE_JUDGE]}),
+    ("schema", "an alias of a field has a letter of Unicode 15.0",
+     {"schema": {"fields": {"n": {"type": "integer", "aliases": [f"Sites {NEW_LETTER}"]}}}}),
+    ("policy", "a proposer of the policy has a letter of Unicode 15.0",
+     {"policy": {**UNICODE, "proposers": {NEW_LETTER: "admit"}}}),
+):  # fmt: skip
+    INVALID.append(
+        {
+            "name": f"unicode-{name}",
+            "description": f"The policy has `unicode`, and {why} (SPEC §2.4, #953).",
+            "document": "Sites: 7\n",
+            "schema": COUNT,
+            "policy": UNICODE,
+            "candidates": [{"id": "u1", "field": "n", "value": 7, "evidence": {"text": "7"}}],
+            **packet,
+        }
+    )
+
+for name, why, value in (
+    ("other-version", "names another version", "14.0"),
+    ("number", "is a number", 13.0),
+    ("null", "is null", None),
+):
+    INVALID.append(
+        {
+            "name": f"policy-unicode-{name}",
+            "description": f"policy.unicode {why} (SPEC §2.4, #953).",
+            "document": BAD_DOC,
+            "schema": {"fields": {"fee": USD}},
+            "policy": {"unicode": value},
+        }
+    )
+
+receipt_vector(
+    "receipt-19-unicode",
+    "A policy with `unicode` (#953). The policy object after defaults holds the member, so "
+    "`policy_sha256` covers it. The receipt has no other new member.",
+    {"document": FEE_LINE, "schema": {"fields": {"fee": USD}}, "policy": UNICODE,
+     "candidates": [{"id": "c1", "field": "fee", "value": 90, "unit": "USD",
+                     "evidence": {"start": 4, "end": 7, "text": "$90"}}]},
+    [decided("c1", "fee", "admitted", [], "90", "USD", "document", (4, 7))],
+    (1, 0, 0),
+    {"fields": {"fee": after(type="integer", unit="USD")}, "units": {}},
+    policy_after={**PROFILE_POLICY, **UNICODE},
+)  # fmt: skip
+
+
 # the heading cell (#920): a column heading gives the unit of the cells below it
 HEADING_TEXT = (
     "Product\tPercent\nWidget\t0.5\nGadget\t0.71\n\n"

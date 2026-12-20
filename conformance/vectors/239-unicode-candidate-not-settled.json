@@ -1,0 +1,159 @@
+{
+ "name": "239-unicode-candidate-not-settled",
+ "description": "With the policy member `unicode`, a candidate with a character that Unicode 13.0 does not settle is malformed (SPEC §3, step 1, #953). The character can be in each string of the candidate: the id, the value, the text of an item, an outside item, the proposer, or the name and the value of a member that no rule reads. The candidate beside them is admitted.",
+ "document": "Sites: 7\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "ok",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   }
+  },
+  {
+   "id": "a𑼂",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   }
+  },
+  {
+   "id": "value",
+   "field": "n",
+   "value": "7𐵁",
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   }
+  },
+  {
+   "id": "text",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7𑼂"
+   }
+  },
+  {
+   "id": "outside",
+   "field": "n",
+   "value": 7,
+   "evidence": [
+    {
+     "start": 7,
+     "end": 8,
+     "text": "7"
+    },
+    {
+     "source": "knowledge",
+     "text": "ჼ"
+    }
+   ]
+  },
+  {
+   "id": "proposer",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   },
+   "proposer": "ꭩ"
+  },
+  {
+   "id": "name",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   },
+   "𑼂": 1
+  },
+  {
+   "id": "note",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "7"
+   },
+   "note": [
+    "𑼂"
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

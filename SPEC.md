@@ -5,7 +5,7 @@ Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Versi
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
 (§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
 (§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
-member `audited` (§4.16).
+member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -334,6 +334,27 @@ unknown name, a name that occurs two times and a value that is not a list make t
 An empty list is the same as no list. The policy object after defaults has the member only when the list has a name, with its names
 in code point order. So the digest and the receipt of a policy without extra checks do not change.
 
+`unicode` (groundgate 1.5.0, #953) is optional, and its only value is the string `"13.0"`. The rules
+of this document read Unicode properties: the general category, the lowercase mapping and NFC. Each
+Unicode version adds characters, so an implementation with a later version can read one packet
+in another way. With `unicode`, the gate refuses each character that Unicode 13.0 does not settle,
+so each implementation with Unicode 13.0 or a later version gives the same receipt. A character
+is **settled** when Unicode 13.0 assigns it (its general category there is not Cn) and it is not
+U+10FC or U+AB69. A later version changed the Lowercase property of these two, and the sentence rule
+of §4.2 reads it. Each property of a settled character is its property in Unicode 13.0.
+
+- The packet is invalid when a character that is not settled is in the document, the document
+  source, a reference, a judgment, the schema, a pack that the packet gives, or the policy. This
+  also applies to the schema, the packs and the policy of a profile (§4.10).
+- A candidate is malformed (§3, step 1) when such a character is in one of its strings, also in the
+  name of a member or in an evidence item. The other candidates keep their decisions.
+- The document id, the pin, the places and the completeness are not checked. No rule reads the
+  properties of their characters.
+
+Without `unicode`, no character is refused, and the Unicode version of the implementation applies. Each
+other value, also null, makes the packet invalid. The policy object after defaults has the member only
+when the policy gives it, so the digest and the receipt of each other policy do not change.
+
 `min_confidence` is null or a number in [0, 1], `unit_window` a non-negative integer, and
 `reanchor` a boolean. Defaults fill in each member of the policy and of `sources` that is absent;
 other keys or values make the packet invalid.
@@ -466,7 +487,8 @@ later check runs. `value` means the candidate's value parsed per its field type.
 Step 1 rejects when the candidate is not an object, `field` is not a string, `value` is missing or
 not a string/integer, `unit`, `key` or `proposer` is not a string, `proposer` is blank (§4.4), `confidence` is not a number in [0, 1],
 `search_region` is present but not an object with integer `start` and `end`, or `evidence` is
-present but not an object or a list of objects. It also rejects when an evidence item:
+present but not an object or a list of objects. With the policy member `unicode` (§2.4), it also
+rejects a candidate with a character that is not settled. It also rejects when an evidence item:
 
 - has a `source` other than the four kinds, or a `role` other than the eight;
 - is an outside item with a `role`, `start` or `end`, or a document or reference item with a `url`

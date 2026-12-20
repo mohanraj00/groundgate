@@ -1,0 +1,28 @@
+{
+ "name": "unicode-document-digit",
+ "description": "The policy has `unicode`, and the document has a digit of Unicode 16.0 (SPEC §2.4, #953).",
+ "document": "7 𐵁",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "text": "7"
+   }
+  }
+ ],
+ "expected": {
+  "error": true
+ }
+}
