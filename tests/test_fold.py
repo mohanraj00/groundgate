@@ -49,3 +49,14 @@ def test_a_folded_word_matches_each_spelling_with_the_same_fold(word: str) -> No
 def test_a_letter_with_no_case_matches_only_itself() -> None:
     assert folded_word("5 $") == re.escape("5 $")
     assert set(LOOK_ALIKE.values()) == {"s", "i", "k"}
+
+
+def test_mark_fold_matches_one_character_at_a_time() -> None:
+    def plain(text: str) -> str:
+        return " ".join("".join(LOOK_ALIKE.get(c, c) for c in text).casefold().split())
+
+    for start in range(0, 0x110000, 0x1000):
+        text = "".join(map(chr, range(start, start + 0x1000)))
+        assert mark_fold(text) == plain(text)
+    for text in ("", " A\u2003B\t", "".join(LOOK_ALIKE) * 2, "\u017f\u0130 \u212aK\u0307 \u00df"):
+        assert mark_fold(text) == plain(text)

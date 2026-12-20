@@ -2116,16 +2116,17 @@ def admit(
     ):
         raise PacketError("document source must be a non-blank string or null")
     pinned = None if pin is None else pin_entry(pin, document_source)
-    placed = None if places is None else check_places(places, Offsets(text))
+    offsets = Offsets(text)
+    placed = None if places is None else check_places(places, offsets)
     read = None if completeness is None else check_completeness(completeness, text)
-    headings = None if outline is None else check_outline(outline, Offsets(text))
+    headings = None if outline is None else check_outline(outline, offsets)
     refs = _references(references)
     positions = _set_positions(references)
-    spans = _doubt(doubt, Offsets(text))
+    spans = _doubt(doubt, offsets)
     by_cand = _judgments(judgments, candidates)
     with using(schema.vocabulary):
         receipt = _admit(
-            text, schema, candidates, policy, document_id, refs, by_cand, document_source, spans,
+            offsets, schema, candidates, policy, document_id, refs, by_cand, document_source, spans,
             positions, read is not None and read["status"] != "complete", headings,
             () if read is None else tuple(m["page"] for m in read["missing"]),
             None if placed is None else Places(placed),
@@ -2182,7 +2183,7 @@ def admit(
 
 
 def _admit(
-    text: str,
+    offsets: Offsets,
     schema: Schema,
     candidates: Sequence[object],
     policy: Policy,
@@ -2197,9 +2198,10 @@ def _admit(
     missing: tuple[int, ...] = (),
     places: Places | None = None,
 ) -> Receipt:
+    text = offsets.text
     table = frozenset(x for _, suffixes in schema.units.values() for x in suffixes)
     ctx = _Ctx(
-        _Text(text, Offsets(text)),
+        _Text(text, offsets),
         {rid: t for rid, (t, _) in refs.items()},
         schema,
         policy,
@@ -2212,7 +2214,7 @@ def _admit(
         unread=unread,
         missing=missing,
         places=places,
-        outline=None if outline is None else Outline(text, Offsets(text), outline),
+        outline=None if outline is None else Outline(text, offsets, outline),
         doubt=(
             [d["start"] for d in doubt if d["confidence"] < policy.min_read_confidence],
             [d["end"] for d in doubt if d["confidence"] < policy.min_read_confidence],
@@ -2574,13 +2576,14 @@ class _PackMarks:
     change the outcome. That error is safe: a report then marks one value too many."""
 
     def __init__(self, schema: Schema, texts: list[str]) -> None:
-        self.marks = schema.marks
+        # With no words to find, the texts need no fold.
+        self.marks = schema.marks if any(words for _, words in schema.marks) else ()
         self.fields = schema.fields
-        folded = "\n".join(_fold(t) for t in texts)
+        folded = "\n".join(_fold(t) for t in texts) if self.marks else ""
         self.found = {pid for pid, words in self.marks if any(w in folded for w in words)}
 
     def packs(self, cand: object) -> tuple[str, ...]:
-        folded = "\n".join(_fold(s) for s in _strings(cand))
+        folded = "\n".join(_fold(s) for s in _strings(cand)) if self.marks else ""
         more = {
             pid
             for pid, words in self.marks
