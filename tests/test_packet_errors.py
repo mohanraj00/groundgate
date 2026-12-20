@@ -71,6 +71,12 @@ def test_a_value_with_no_canonical_form_is_named(value: Any, message: str) -> No
         gg.admit("7", SCHEMA, [{**CAND, "x": [0, value]}])
 
 
+def test_a_lone_surrogate_in_the_document_does_not_stop_a_passage_field() -> None:
+    cand = {"id": "a", "field": "p", "value": "x", "evidence": {"text": "x"}}
+    receipt = gg.admit("a\udfffb x", {"fields": {"p": {"type": "passage"}}}, [cand])
+    assert receipt.decisions[0].codes == ("PASSAGE_NOT_AT_HEADING",)
+
+
 def test_canonical_json_does_not_use_the_stack() -> None:
     assert jcs(nested(512)) == "[" * 512 + "0" + "]" * 512
     for depth in (513, 100_000):
