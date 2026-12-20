@@ -119,8 +119,8 @@ character.
 
 Set `"unicode": "13.0"` in the policy when two machines with different Python versions must give the
 same receipt, for example a device and a server. The gate then refuses each character that
-Unicode 13.0 does not assign, and the two characters U+10FC and U+AB69, which a later version
-changed. In the document, the schema or a reference, such a character raises `PacketError` with the
+Unicode 13.0 does not assign, and the four characters U+10FC, U+1734, U+AB69 and U+1171E, which a
+later version changed. In the document, the schema or a reference, such a character raises `PacketError` with the
 code point. In one candidate, it gives `CANDIDATE_INVALID` to that candidate only. If you must read
 such a document, replace the character before you run the extractor, or leave the member out.
 

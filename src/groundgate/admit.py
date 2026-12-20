@@ -2285,7 +2285,8 @@ def _admit(
 
     decisions: list[Decision] = []
     unset: Counter[str] = Counter()
-    read = _PackMarks(schema, [text, *(t.text for t, _ in refs.values())])
+    texts = [text, *(t.text for t, _ in refs.values())]
+    read = _PackMarks(schema, texts, settled_only=policy.unicode is not None)
     for sha, _, cand, p in results:
         cid = cand.get("id") if isinstance(cand, Mapping) else None
         d = dataclasses.replace(_decision(ctx, sha, cand, cid, p), record=_record_id(ctx, cand))
@@ -2606,7 +2607,8 @@ class _PackMarks:
     document, in a reference or in the candidate. A pack can be named when its word did not
     change the outcome. That error is safe: a report then marks one value too many."""
 
-    def __init__(self, schema: Schema, texts: list[str]) -> None:
+    def __init__(self, schema: Schema, texts: list[str], settled_only: bool) -> None:
+        self.settled_only = settled_only
         # With no words to find, the texts need no fold.
         self.marks = schema.marks if any(words for _, words in schema.marks) else ()
         self.fields = schema.fields
@@ -2614,7 +2616,9 @@ class _PackMarks:
         self.found = {pid for pid, words in self.marks if any(w in folded for w in words)}
 
     def packs(self, cand: object) -> tuple[str, ...]:
-        folded = "\n".join(_fold(s) for s in _strings(cand)) if self.marks else ""
+        # The fold of a refused character is another one in a later Unicode version (SPEC §2.4).
+        skip = not self.marks or (self.settled_only and unsettled_in(cand) is not None)
+        folded = "" if skip else "\n".join(_fold(s) for s in _strings(cand))
         more = {
             pid
             for pid, words in self.marks

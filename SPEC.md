@@ -340,14 +340,17 @@ Unicode version adds characters, so an implementation with a later version can r
 in another way. With `unicode`, the gate refuses each character that Unicode 13.0 does not settle,
 so each implementation with Unicode 13.0 or a later version gives the same receipt. A character
 is **settled** when Unicode 13.0 assigns it (its general category there is not Cn) and it is not
-U+10FC or U+AB69. A later version changed the Lowercase property of these two, and the sentence rule
-of §4.2 reads it. Each property of a settled character is its property in Unicode 13.0.
+U+10FC, U+1734, U+AB69 or U+1171E. A later version changed these four: the Lowercase property of
+U+10FC and U+AB69, which the sentence rule of §4.2 reads, and the general category of U+1734 and
+U+1171E, which the lowercase mapping of a `Σ` before them reads. Each property of a settled character
+is its property in Unicode 13.0.
 
 - The packet is invalid when a character that is not settled is in the document, the document
   source, a reference, a judgment, the schema, a pack that the packet gives, or the policy. This
   also applies to the schema, the packs and the policy of a profile (§4.10).
 - A candidate is malformed (§3, step 1) when such a character is in one of its strings, also in the
-  name of a member or in an evidence item. The other candidates keep their decisions.
+  name of a member or in an evidence item. The decision list `packs` (§5) then does not read the
+  strings of that candidate. The other candidates keep their decisions.
 - The document id, the pin, the places and the completeness are not checked. No rule reads the
   properties of their characters.
 
@@ -3031,7 +3034,8 @@ field has `keys` and the key is a string.
   with the fold of `ſ`, `ı`, `İ` and `K` from §4 and then casefolded, with each whitespace run as
   one space. A word that the base pack gives in the same
   list is not an added word. The list can name a pack that did not change the outcome; it never
-  leaves out a pack that changed it.
+  leaves out a pack that changed it. With the policy member `unicode` (§2.4), the strings of a
+  candidate with a character that is not settled are not read for the list.
 - `evidence_units` names the units that groundgate finds for the value's token when the unit
   check does not pass (spec 0.10, #362). A decision has this member only when it has a number
   token and one of these holds: its `codes` hold `UNIT_NOT_IN_EVIDENCE`, its `codes` hold

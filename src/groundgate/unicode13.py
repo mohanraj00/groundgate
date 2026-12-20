@@ -79,8 +79,9 @@ FEFD-FEFE FF00 FFBF-FFC1 FFC8-FFC9 FFD0-FFD1 FFD8-FFD9 FFDD-FFDF FFE7 FFEF-FFF8 
 2CEA2-2CEAF 2EBE1-2F7FF 2FA1E-2FFFF 3134B-E0000 E0002-E001F E0080-E00FF E01F0-EFFFF FFFFE-FFFFF
 10FFFE-10FFFF
 """
-# Unicode 13.0 assigns these two, and a later version changed their Lowercase property
-_CHANGED = frozenset("\u10fc\uab69")
+# Unicode 13.0 assigns these four, and a later version changed them: the Lowercase property of the
+# first two, and the general category of the others, which the lowercase mapping of sigma reads
+_CHANGED = frozenset("\u10fc\uab69\u1734\U0001171e")
 
 _RANGES = [
     (int(a, 16), int(b or a, 16)) for a, _, b in (r.partition("-") for r in _UNASSIGNED.split())

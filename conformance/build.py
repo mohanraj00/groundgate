@@ -11237,7 +11237,12 @@ UNICODE = {"unicode": "13.0"}
 COUNT = {"fields": {"n": {"type": "integer"}}}
 NEW_LETTER = "\U00011f02"  # KAWI SIGN REPHA, a letter of Unicode 15.0
 NEW_DIGIT = "\U00010d41"  # GARAY DIGIT ONE, a digit of Unicode 16.0
-CHANGED = ("\u10fc", "\uab69")  # Unicode 13.0 assigns them, and a later version changed them
+CHANGED = (
+    "\u10fc",
+    "\uab69",
+    "\u1734",
+    "\U0001171e",
+)  # Unicode 13.0 assigns them, and a later version changed them
 
 vector(
     "238-unicode-settled",
@@ -11284,6 +11289,8 @@ for name, why, packet in (
     ("document-noncharacter", "the document has a noncharacter", {"document": "7 \ufdd0"}),
     ("document-10fc", "the document has U+10FC", {"document": f"7 {CHANGED[0]}"}),
     ("document-ab69", "the document has U+AB69", {"document": f"7 {CHANGED[1]}"}),
+    ("document-1734", "the document has U+1734", {"document": f"7 {CHANGED[2]}"}),
+    ("document-1171e", "the document has U+1171E", {"document": f"7 {CHANGED[3]}"}),
     ("document-source", "the document source has a letter of Unicode 15.0",
      {"document_source": f"https://a.example/{NEW_LETTER}"}),
     ("reference", "a reference has a letter of Unicode 15.0",

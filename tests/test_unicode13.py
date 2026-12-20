@@ -19,7 +19,7 @@ POLICY = {"unicode": "13.0"}
 CANDIDATE = {"id": "a", "field": "n", "value": 7, "evidence": {"text": "7"}}
 SETTLED = [ch for ch in map(chr, range(0x110000)) if settled(ch)]
 # over each settled character, the same on Python 3.10 to 3.14 (Unicode 13.0 to 16.0)
-PROPERTIES = "dfbab60e402c57f6522b84b3af36a889b68d78ec0422204111eea89c5f6bb74c"
+PROPERTIES = "014c6ffb9d084341a7dd524dd110b86f689e495a48e1bada3572a8d84cfbc71c"
 
 
 def _cases(ch: str) -> list[int]:
@@ -42,6 +42,8 @@ def test_each_python_reads_a_settled_character_in_the_same_way() -> None:
             bool(word.match(ch)), bool(digit.match(ch)), bool(space.match(ch)),
             ch.isspace(), ch.isalnum(), ch.isalpha(), ch.isdigit(), ch.islower(),
             _cases(ch), ch.lower(), ch.casefold(),
+            # the lowercase of a sigma reads the characters beside it
+            f"A{ch}\u03a3".lower(), f"A\u03a3{ch}A".lower(),
         )  # fmt: skip
         sha.update(repr(row).encode())
     assert sha.hexdigest() == PROPERTIES
@@ -49,14 +51,15 @@ def test_each_python_reads_a_settled_character_in_the_same_way() -> None:
 
 def test_the_table_is_unicode_13() -> None:
     """Python 3.10 has Unicode 13.0. A later version assigns more characters, and no fewer."""
-    changed = {"\u10fc", "\uab69"}
+    changed = {"\u10fc", "\uab69", "\u1734", "\U0001171e"}
     refused = {ch for ch in map(chr, range(0x110000)) if not settled(ch)}
     assert changed < refused
     unassigned = {ch for ch in map(chr, range(0x110000)) if unicodedata.category(ch) == "Cn"}
     assert unassigned <= refused - changed
+    assert not any(ch.isspace() for ch in refused)  # a blank check reads a refused candidate
     if unicodedata.unidata_version == "13.0.0":
         assert unassigned == refused - changed
-    assert len(refused) == 830_674
+    assert len(refused) == 830_676
 
 
 def test_the_search_gives_the_first_character() -> None:
@@ -68,7 +71,7 @@ def test_the_search_gives_the_first_character() -> None:
 
 
 def test_the_search_reads_a_text_one_time() -> None:
-    """830,674 different refused characters: a search for each one takes many minutes."""
+    """830,676 different refused characters: a search for each one takes many minutes."""
     refused = "".join(ch for ch in map(chr, range(0x110000)) if not settled(ch))
     start = time.process_time()
     assert first_unsettled(refused) == 0
@@ -102,6 +105,21 @@ def test_the_error_names_the_member(name: str, extra: dict[str, Any]) -> None:
     with pytest.raises(gg.PacketError, match=rf"^{name}: a string has U\+11F02"):
         gg.admit("7", policy=POLICY, **packet)
     assert gg.admit("7", **packet).decisions[0].outcome == "admitted"
+
+
+def test_the_packs_of_a_refused_candidate_do_not_read_its_strings() -> None:
+    """Unicode 16.0 gives U+0264 the capital U+A7CB, so its fold found the word on Python 3.14
+    only."""
+    pack = PACK | {"sign": {"loss": ["\u0264oss"]}}
+    for cid, codes, packs in (
+        ("\u0264oss", (), ("own-x-test",)),
+        ("\ua7cboss", ("CANDIDATE_INVALID",), ()),
+        (f"\u0264oss {NEW}", ("CANDIDATE_INVALID",), ()),
+    ):
+        got = gg.admit("7", PACKED, [CANDIDATE | {"id": cid}], POLICY, packs=[pack]).decisions[0]
+        assert (got.codes, got.packs) == (codes, packs)
+    plain = gg.admit("7", PACKED, [CANDIDATE | {"id": f"\u0264oss {NEW}"}], packs=[pack])
+    assert plain.decisions[0].packs == ("own-x-test",)
 
 
 @pytest.mark.parametrize("form", ["dict", "objects", "profile"])
