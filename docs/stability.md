@@ -300,7 +300,7 @@ If a PDF comes from a source that you do not control, do one of these:
 
 `--ocr` alone does not help here. It reads only a page that has no text layer.
 
-### Four more limits
+### Five more limits
 
 - The gate does not see a doubt on a scale word or a currency that no item cites, such as "million"
   beside a cited "$5". Cite that word in the value item (#911). From 1.3.0, the policy member
@@ -315,6 +315,9 @@ If a PDF comes from a source that you do not control, do one of these:
 - A rejected value of a member gives no code when the proposer is not `corroborate`. If no
   other value of that member passes, the gate admits the record with a null member (#906). From
   1.4.0, the policy member `"extra_checks": ["rejected_member"]` sends that record to review.
+- Two Python versions can give two receipts for one packet, when a text has a character that Unicode
+  added after version 13.0 (#953). From 1.5.0, the policy member `"unicode": "13.0"` refuses such a
+  character, so each supported Python gives the same receipt.
 
 ## See also
 

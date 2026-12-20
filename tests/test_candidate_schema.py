@@ -20,6 +20,10 @@ NOT_IN_SCHEMA = {
     ("19-evidence-list", "bad9"),  # a ref that names no reference in the packet
     *(("59-several-field-items", f"x{n}") for n in range(1, 7)),  # two items of a role not field
     ("59-several-field-items", "p14"),  # more than 8 field items
+    *(  # a character that the policy member unicode refuses
+        ("239-unicode-candidate-not-settled", label)
+        for label in ("a\U00011f02", "value", "text", "outside", "proposer", "name", "note")
+    ),
 }
 
 

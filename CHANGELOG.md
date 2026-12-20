@@ -5,6 +5,19 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, so the receipt of each packet that
+1.4.0 accepts does not change (SPEC §5 and §8.1).
+
+- **Each Python can give the same receipt.** The rules read Unicode properties, and each Python has
+  its own Unicode version. So the gate could admit a value on Python 3.10 and reject it on Python
+  3.14, when a letter that Unicode added after version 13.0 is before the number. With
+  `"unicode": "13.0"` in the policy, the gate refuses each character that Unicode 13.0 does not
+  settle. In the document, the schema, a pack, a reference, a judgment or the policy, such a
+  character makes the packet invalid. In one candidate, it gives `CANDIDATE_INVALID`. Without the
+  member, nothing changes (#953).
+- CI runs the tests on Python 3.14 too. A test compares the properties of each settled character
+  with a fixed digest, so a Python whose Unicode version changes an older character fails it (#953).
+
 ## 1.4.0 (2026-12-17)
 
 Spec 1.0 stays. Release 1.4.0 adds optional inputs that 1.3.0 refuses, so the receipt of each

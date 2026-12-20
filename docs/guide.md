@@ -110,6 +110,20 @@ its column. If the rules are irregular, a word crosses a rule, or two cells look
 by side with no rule between their rows, the text stays as it was. A table with numbers keeps the
 rows above.
 
+### The Unicode version
+
+Each Python has its own Unicode version: 13.0 in Python 3.10, and 16.0 in Python 3.14. A number does
+not start after a letter. So `7` after a letter that Unicode added in 2022 is a number for Python
+3.10, and not for Python 3.14, and the two receipts are different. No text of `bench/` has such a
+character.
+
+Set `"unicode": "13.0"` in the policy when two machines with different Python versions must give the
+same receipt, for example a device and a server. The gate then refuses each character that
+Unicode 13.0 does not assign, and the two characters U+10FC and U+AB69, which a later version
+changed. In the document, the schema or a reference, such a character raises `PacketError` with the
+code point. In one candidate, it gives `CANDIDATE_INVALID` to that candidate only. If you must read
+such a document, replace the character before you run the extractor, or leave the member out.
+
 ## Schema
 
 [schema.md](schema.md) explains how to write a schema, with examples. This section is the
@@ -202,9 +216,10 @@ line, goes to review. A table with one number column under a title such as "As o
 [`candidate.schema.json`](../src/groundgate/candidate.schema.json) in the package. It describes
 every candidate that step 1 accepts. For a model's structured output, use
 [`gg.extractor_schema`](#the-extractors-output) instead. groundgate does not validate with
-either schema: step 1 is the definition. The schema does not check four things: a
+either schema: step 1 is the definition. The schema does not check five things: a
 `ref` that names no reference, two document or reference items with the same role other than
-`field`, more than 8 field items, and an integer written with a fraction (`2.0`).
+`field`, more than 8 field items, a character that the policy member
+[`unicode`](#the-unicode-version) refuses, and an integer written with a fraction (`2.0`).
 
 ### Evidence items
 
@@ -306,9 +321,9 @@ receipt = gg.admit(text, schema, candidates, references=references)
 - The schema has no `$schema` member, because the Claude CLI refuses a schema that names draft
   2020-12. Each `$ref` is a JSON pointer into the schema, so a client that loads an older draft
   reads it the same way.
-- Three step 1 rules stay outside the schema: two items with the same role other than `field`,
-  more than 8 field items, and a blank `text`, `url` or `retrieved`. Step 1 rejects such a
-  candidate with `CANDIDATE_INVALID`.
+- Four step 1 rules stay outside the schema: two items with the same role other than `field`,
+  more than 8 field items, a character that the policy member `unicode` refuses, and a blank
+  `text`, `url` or `retrieved`. Step 1 rejects such a candidate with `CANDIDATE_INVALID`.
 
 The schema gives the shape. These instructions tell the model what to put in it:
 
@@ -364,6 +379,7 @@ and `KEY_CITED`:
 | `min_confidence` | `null` | Below this, a candidate is flagged `LOW_CONFIDENCE`. |
 | `unit_window` | `24` | How far after a number a unit suffix may start, in code points. |
 | `extra_checks` | no check | The names of extra checks, each of which only sends more values to review. `signed_currency` (1.3.0) sends a positive amount to review at `-$95`, and in a table cell that holds only `($95)`. Set it for each field that can be a negative amount. `doubt_beside_value` (1.3.0) also gives `READ_DOUBT` when a reader doubts a text that the gate reads for the value and no item cites: its scale word, its unit, its brackets, its qualifier or its key. Set it with the `doubt` list of OCR text. `heading_unit_between` (1.4.0) stops a column heading of `unit_heading` at a cell of another unit between the heading and the value, as `%` under `USD`. `rejected_member` (1.4.0) sends a record to review when a candidate of a member was rejected and no candidate of that member passed, for each proposer. |
+| `unicode` | no check | The value `"13.0"` (1.5.0) refuses each character that Unicode 13.0 does not settle, so each Python gives the same receipt. See [The Unicode version](#the-unicode-version). |
 | `reanchor` | `true` | When the value item's span misses the value, and exactly one other occurrence of its `text` holds the value with its unit, move the evidence there (`EVIDENCE_REANCHORED`). Only an item with offsets and `text` re-anchors. |
 | `judge` | `null` | The one judge whose recorded judgments apply, and its thresholds. See [Recorded judgments](#recorded-judgments). |
 | `sources` | review | What happens to a value that only external or knowledge evidence supports. See below. |
