@@ -107,20 +107,21 @@ def first_unsettled(text: str) -> int | None:
 
 
 def strings(value: object) -> Iterator[str]:
-    """Each string in a JSON value, also the name of each member."""
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, Mapping):
-        for key, member in value.items():
-            yield from strings(key)
-            yield from strings(member)
-    elif isinstance(value, Sequence) and not isinstance(value, (bytes, bytearray)):
-        for member in value:
-            yield from strings(member)
+    """Each string in a JSON value, also the name of each member. A loop, not recursion (#955)."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, Mapping):
+            stack.extend(item)
+            stack.extend(item.values())
+        elif isinstance(item, Sequence) and not isinstance(item, (bytes, bytearray)):
+            stack.extend(item)
 
 
 def unsettled_in(value: object) -> str | None:
-    """The first character that is not settled in the strings of a JSON value, or None."""
+    """A character that is not settled in the strings of a JSON value, or None."""
     for text in strings(value):
         if (at := first_unsettled(text)) is not None:
             return text[at]

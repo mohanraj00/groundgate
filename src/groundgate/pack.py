@@ -17,7 +17,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from .canonical import jcs
+from .canonical import SAFE_INT, jcs
 from .fold import fold_text, folded_word, mark_fold
 
 
@@ -65,7 +65,6 @@ MAX_CANONICAL = 256 << 10  # bytes of a pack as canonical JSON (L4)
 MAX_DEPTH = 8  # the JSON nesting depth: the pack object is depth 1 (L4)
 MAX_ENTRIES = 2000  # the entries of one list or object (L4)
 MAX_WORD = 64  # the code points of one word (L3)
-MAX_INT = 2**53  # an integer of a pack is at most this, as in JSON (L2)
 POWERS = frozenset({3, 5, 6, 7, 9, 12})  # the powers of ten of a scale (L6)
 COMPARATORS = ("approx", "gt", "lt", "ge", "le", "range")
 
@@ -196,7 +195,7 @@ def _check_data(pack: object) -> None:
             stack.extend((v, depth + 1) for v in obj)
         elif not (obj is None or kind is str or kind is int):
             raise _fail(pack, f"a value of type {kind.__name__} is not data (L2)")
-        elif kind is int and abs(obj) > MAX_INT:  # type: ignore[arg-type]
+        elif kind is int and abs(obj) > SAFE_INT:  # type: ignore[arg-type]
             raise _fail(pack, "an integer is out of the range of JSON (L2)")
 
 

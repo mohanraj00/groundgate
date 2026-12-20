@@ -1552,6 +1552,12 @@ other than the base pack cannot give `qualifiers.negations`, `ranges.pair`, `cha
 `changes.determiners`, `sentence.join_always` or `sentence.join_before_code`: a word there
 cancels a flag for every field.
 
+A scale suffix matches in three forms: as given, with a first capital, and in capitals, as `bn`,
+`Bn` and `BN`. A matched form has the power of the scale suffix or the currency scale that is equal
+to its lowercase mapping. If there is none, it has the power of the suffix that gives the form, as
+`SS` of the suffix `ß`. If two suffixes give it, the first one in code point order counts
+(groundgate 1.5.0, #955).
+
 A word is plain text, never a pattern. The rules of §4 escape it and read it with their fixed
 rules: whole words, the same case rules and the same windows. A list with no word matches
 nothing.
@@ -1561,7 +1567,7 @@ The packet is invalid when a given pack fails one of these checks:
 | Check | The packet is invalid with |
 |---|---|
 | L1 closed format | a member that the format does not list, a `groundgate_pack` other than `1`, or a `type` other than `vocabulary` or `kind` (§4.9) |
-| L2 data only | a value that is not a string, an integer in [-(2^53), 2^53], null, a list or an object; a boolean or a number with a fraction is not data |
+| L2 data only | a value that is not a string, an integer in [-(2^53-1), 2^53-1] (§6), null, a list or an object; a boolean or a number with a fraction is not data |
 | L3 words | a word that is not NFC, is blank, has whitespace at an end, holds a line break or a tab, or has more than 64 code points; a scale word, a null literal or an abbreviation that is not in lowercase; an abbreviation with no dot at its end; a currency sign that is not one code point other than a letter, a number, a separator or a control character |
 | L4 size | a pack file of more than 1 MiB, before it is parsed; a JSON nesting depth of more than 8, where the pack object has depth 1; more than 256 KiB as canonical JSON; a list or an object of more than 2,000 entries |
 | L5 add only | a list that only the base pack can give |
@@ -1713,7 +1719,7 @@ its profile fails one of these checks:
 | P3 description | a description that is not a string |
 | P4 terms | a `packs` that is not a list, a `policy` that is not an object, or a schema, a policy or a pack that breaks a rule of §2.3, §2.4, §4.8 or §4.9 |
 | P5 kind | a `kind` that is not null or an object with only `id` and `version`, or that names no kind pack that the schema names |
-| P6 routes | a `routes` that is not a list; a row that is not an object or has another member; a `field` that the schema does not have; a `route` other than `checked` or `cleared`; a `status` other than `draft` or `measured`; two rows for one field and route; a `date` that is not a real day as `YYYY-MM-DD`; a `documents` that is not an integer in [1, 2^53]; a `bound` that is not a decimal string in [0, 1]; a `measured` row with no `date`, `documents` or `bound` |
+| P6 routes | a `routes` that is not a list; a row that is not an object or has another member; a `field` that the schema does not have; a `route` other than `checked` or `cleared`; a `status` other than `draft` or `measured`; two rows for one field and route; a `date` that is not a real day as `YYYY-MM-DD`; a `documents` that is not an integer in [1, 2^53-1]; a `bound` that is not a decimal string in [0, 1]; a `measured` row with no `date`, `documents` or `bound` |
 | P7 gold set | a `gold_sha256` that is not null or `sha256:` and 64 lowercase hex digits, or a `measured` row with a null `gold_sha256` |
 | P8 size | a profile file of more than 4 MiB, before it is parsed; a JSON nesting depth of more than 32, where the profile object has depth 1; more than 4 MiB as canonical JSON; more than 2,000 route rows |
 
@@ -3306,6 +3312,14 @@ Canonical JSON is RFC 8785 (JCS): keys sorted by UTF-16 code units, no insignifi
 strings escaped as ECMAScript `JSON.stringify` does, numbers serialised as ECMAScript
 `Number.prototype.toString`. NaN and infinities are not permitted. Integers outside
 [-(2^53-1), 2^53-1] are not permitted (they are not exactly representable).
+
+A packet is invalid when an input holds a value that canonical JSON does not permit. It is also
+invalid when an input holds a list or an object at a depth of more than 500, where the input itself
+has depth 1. The inputs are the members of the packet, so the list of candidates has depth 1 and a
+candidate has depth 2. A pack and a profile have a lower limit (§4.8, §4.10). An earlier release
+gives no receipt for such a packet either, but it stops with another error: with the default
+recursion limit of Python, the deepest candidate that 1.4.0 accepts has depth 497 (groundgate 1.5.0,
+#955).
 
 `digest(kind, obj) = "sha256:" + hex(SHA-256("groundgate/1.0:" + kind + "\0" + JCS(obj)))`, where
 the prefix is ASCII and `JCS(obj)` is UTF-8.

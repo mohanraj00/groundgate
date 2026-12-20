@@ -1,0 +1,92 @@
+{
+ "name": "240-suffix-sharp-s",
+ "description": "A pack gives the scale suffixes `ß`, `µ` and `ŉ`. The capitals of each one have a lowercase that is not the suffix, and the form still has its power (SPEC §4.8, #955).",
+ "document": "Fee: $1SS now.",
+ "schema": {
+  "packs": [
+   {
+    "id": "cased-x-test",
+    "version": "1.0.0"
+   }
+  ],
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true
+   }
+  }
+ },
+ "policy": null,
+ "packs": [
+  {
+   "groundgate_pack": 1,
+   "type": "vocabulary",
+   "id": "cased-x-test",
+   "version": "1.0.0",
+   "scale": {
+    "suffixes": {
+     "ß": 3,
+     "µ": 6,
+     "ŉ": 9
+    }
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "id": "scaled",
+   "field": "fee",
+   "value": 1000,
+   "unit": "USD",
+   "evidence": {
+    "start": 5,
+    "end": 9,
+    "text": "$1SS"
+   }
+  },
+  {
+   "id": "written",
+   "field": "fee",
+   "value": 1,
+   "unit": "USD",
+   "evidence": {
+    "start": 5,
+    "end": 9,
+    "text": "$1SS"
+   }
+  },
+  {
+   "id": "other",
+   "field": "fee",
+   "value": 10000,
+   "unit": "USD",
+   "evidence": {
+    "start": 5,
+    "end": 9,
+    "text": "$1SS"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "SCALE_WORD"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "VALUE_NOT_IN_EVIDENCE"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

@@ -5,8 +5,9 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
-Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, so the receipt of each packet that
-1.4.0 accepts does not change (SPEC §5 and §8.1).
+Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, and it corrects packets that
+stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change (SPEC
+§5 and §8.1).
 
 - **Each Python can give the same receipt.** The rules read Unicode properties, and each Python has
   its own Unicode version. So the gate could admit a value on Python 3.10 and reject it on Python
@@ -17,6 +18,14 @@ Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, so the receipt 
   member, nothing changes (#953).
 - CI runs the tests on Python 3.14 too. A test compares the properties of each settled character
   with a fixed digest, so a Python whose Unicode version changes an older character fails it (#953).
+- **`admit` gives a result or `PacketError`, not another error.** Three kinds of packet stopped it
+  with `KeyError`, `ValueError` or `RecursionError`, so they had no receipt. A matched capital form of
+  a pack's scale suffix now has the power of that suffix, also when its lowercase is another text, as
+  `SS` of `ß`. The integer 2^53 in a pack or a profile is now invalid, as in each other input. An
+  input can hold lists and objects to a depth of 500, and a deeper one is invalid. NaN and an
+  infinity are invalid too. 1.4.0 stops at depth 498 with the default recursion limit of Python, so
+  no packet with a receipt changes. `groundgate admit` reports JSON that is nested too deep in one
+  line, with no traceback (#955).
 
 ## 1.4.0 (2026-12-17)
 

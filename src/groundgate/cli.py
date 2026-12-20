@@ -77,7 +77,10 @@ def _nfc(option: str, name: str | None) -> None:
 
 def _json(path: str) -> Any:
     text = Path(path).read_text(encoding="utf-8")
-    return json.loads(text, object_pairs_hook=_unique, parse_constant=_constant)
+    try:
+        return json.loads(text, object_pairs_hook=_unique, parse_constant=_constant)
+    except RecursionError:
+        raise ValueError(f"{path}: the JSON is nested too deep") from None
 
 
 def _text(path: str) -> str:

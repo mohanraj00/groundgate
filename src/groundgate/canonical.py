@@ -8,11 +8,14 @@ import math
 import re
 import unicodedata
 from bisect import bisect_right
+from collections.abc import Iterator
 from decimal import Decimal
 from typing import Any
 
 SPEC_VERSION = "1.0"
-_SAFE_INT = 2**53 - 1
+SAFE_INT = 2**53 - 1
+MAX_DEPTH = 500  # the nesting depth of an input: the input itself is depth 1 (SPEC §6, #955)
+MAX_NESTING = MAX_DEPTH + 12  # a digest and a stored object hold an input some levels lower
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 _NOT_ASCII = re.compile(r"[^\x00-\x7f]")
 
@@ -54,8 +57,7 @@ def _string(s: str) -> str:
     return _SURROGATE.sub(lambda m: f"\\u{ord(m[0]):04x}", quoted)
 
 
-def jcs(obj: Any) -> str:
-    """Serialise ``obj`` as RFC 8785 canonical JSON."""
+def _scalar(obj: Any) -> str:
     if obj is None:
         return "null"
     if obj is True:
@@ -63,22 +65,59 @@ def jcs(obj: Any) -> str:
     if obj is False:
         return "false"
     if isinstance(obj, int):
-        if abs(obj) > _SAFE_INT:
+        if abs(obj) > SAFE_INT:
             raise ValueError(f"integer {obj} is outside the exactly representable range")
         return str(obj)
     if isinstance(obj, float):
         return _number(obj)
-    if isinstance(obj, str):
-        return _string(obj)
-    if isinstance(obj, (list, tuple)):
-        return "[" + ",".join(jcs(v) for v in obj) + "]"
-    if isinstance(obj, dict):
-        for k in obj:
-            if not isinstance(k, str):
-                raise TypeError("object keys must be strings")
-        keys = sorted(obj, key=lambda k: k.encode("utf-16-be", "surrogatepass"))
-        return "{" + ",".join(_string(k) + ":" + jcs(obj[k]) for k in keys) + "}"
     raise TypeError(f"{type(obj).__name__} is not JSON-serialisable")
+
+
+def _members(obj: dict[Any, Any]) -> Iterator[tuple[str, Any]]:
+    for k in obj:
+        if not isinstance(k, str):
+            raise TypeError("object keys must be strings")
+    comma = ""
+    for k in sorted(obj, key=lambda k: k.encode("utf-16-be", "surrogatepass")):
+        yield comma + _string(k) + ":", obj[k]
+        comma = ","
+
+
+def _items(obj: list[Any] | tuple[Any, ...]) -> Iterator[tuple[str, Any]]:
+    comma = ""
+    for v in obj:
+        yield comma, v
+        comma = ","
+
+
+def jcs(obj: Any) -> str:
+    """Serialise ``obj`` as RFC 8785 canonical JSON. A loop, not recursion, so the result does not
+    depend on the stack of the caller (#955). ValueError for more than ``MAX_NESTING`` levels."""
+    out: list[str] = []
+    # each open list or object: its other members, with the text before each, and its end
+    stack: list[tuple[Iterator[tuple[str, Any]], str]] = [(iter((("", obj),)), "")]
+    while stack:
+        rest, end = stack[-1]
+        if len(stack) > MAX_NESTING + 1:
+            raise ValueError(f"nested deeper than {MAX_NESTING}, so no canonical JSON")
+        for before, value in rest:
+            out.append(before)
+            if isinstance(value, str):
+                out.append(_string(value))
+            elif isinstance(value, dict):
+                out.append("{")
+                stack.append((_members(value), "}"))
+                break
+            elif isinstance(value, (list, tuple)):
+                out.append("[")
+                stack.append((_items(value), "]"))
+                break
+            else:
+                out.append(_scalar(value))
+        else:
+            out.append(end)
+            stack.pop()
+    return "".join(out)
 
 
 def digest(kind: str, obj: Any) -> str:

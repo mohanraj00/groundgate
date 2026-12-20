@@ -1,0 +1,40 @@
+{
+ "name": "pack-l2-integer",
+ "description": "L2: the integer 2^53, which canonical JSON does not permit (SPEC §6, #955).",
+ "document": "The fee is 5 dollars.",
+ "schema": {
+  "packs": [
+   {
+    "id": "words-x-test",
+    "version": "1.0.0"
+   }
+  ],
+  "fields": {
+   "fee": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": null,
+ "packs": [
+  {
+   "groundgate_pack": 1,
+   "type": "vocabulary",
+   "id": "words-x-test",
+   "version": "1.0.0",
+   "status": [
+    {
+     "kind": "labels",
+     "field": "fee",
+     "code": "SCALE_WORD",
+     "status": "draft",
+     "documents": 9007199254740992
+    }
+   ]
+  }
+ ],
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

@@ -89,7 +89,8 @@ Send a large integer as a string too. A JSON integer must be in [-(2^53-1), 2^53
 ([SPEC §6](../SPEC.md)). An integer outside this range anywhere in a candidate makes the packet
 invalid. `PacketError` names the path of the value, before any digest is computed. The same check
 covers the document id, references, judgments, the policy and a schema bound. A string such as
-`"12500000000000000"` has no limit.
+`"12500000000000000"` has no limit. The packet is also invalid if an input holds NaN or an
+infinity, or a list or an object at a depth of more than 500.
 
 `minimum` and `maximum` are bounds, each a decimal string or a JSON integer. Both are inclusive.
 A value outside them is rejected `RANGE_INVALID`, before groundgate reads the evidence. Use bounds

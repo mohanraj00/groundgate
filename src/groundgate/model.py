@@ -13,7 +13,7 @@ from decimal import Decimal
 from importlib import resources
 from typing import Any, Literal
 
-from .canonical import _SAFE_INT, SPEC_VERSION
+from .canonical import SAFE_INT, SPEC_VERSION
 from .fold import fold_text
 from .pack import (
     BASE,
@@ -94,7 +94,7 @@ def _bound(name: str, raw: object, what: str = "field bound") -> Decimal | None:
         return None
     if isinstance(raw, bool) or not isinstance(raw, (int, str)):
         raise PacketError(f"{what} {name} must be a decimal string or integer")
-    if isinstance(raw, int) and abs(raw) > _SAFE_INT:
+    if isinstance(raw, int) and abs(raw) > SAFE_INT:
         raise PacketError(f"{what} {name}: integer is outside [-(2^53-1), 2^53-1]")
     value = parse_value(str(raw))
     if value is None:

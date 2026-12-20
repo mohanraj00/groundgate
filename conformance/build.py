@@ -5028,6 +5028,76 @@ vector(
         c("g4", "amount", "-71000", "USD", [q("$71,000")], (REVIEW, ["PART_MISSING"], ["sign"])),
     ],
 )  # fmt: skip
+bad_pack(
+    "pack-l2-integer",
+    "L2: the integer 2^53, which canonical JSON does not permit (SPEC §6, #955).",
+    pack(status=[{"kind": "labels", "field": "fee", "code": "SCALE_WORD", "status": "draft",
+                  "documents": 2**53}]),
+)  # fmt: skip
+bad_pack(
+    "pack-l2-integer-negative",
+    "L2: the integer -(2^53) as a power of ten (SPEC §6, #955).",
+    pack(scale={"words": {"lac": -(2**53)}}),
+)
+
+# a scale suffix whose capitals have another lowercase (#955): the power is the power of the suffix
+CASED_SUFFIX = pack("cased-x-test", scale={"suffixes": {"ß": 3, "µ": 6, "ŉ": 9}})
+for number, (name, document, quote, value) in enumerate(
+    (
+        ("sharp-s", "Fee: $1SS now.", "$1SS", 1000),
+        ("sharp-s-lower", "Fee: $2ß now.", "$2ß", 2000),
+        ("micro", "Fee: $3\u039c now.", "$3\u039c", 3000000),
+        ("n-apostrophe", "Fee: $4\u02bcN now.", "$4\u02bcN", 4000000000),
+    ),
+    240,
+):
+    vector(
+        f"{number}-suffix-{name}",
+        "A pack gives the scale suffixes `ß`, `µ` and `ŉ`. The capitals of each one have a "
+        "lowercase that is not the suffix, and the form still has its power (SPEC §4.8, #955).",
+        document,
+        uses(CASED_SUFFIX, fee={"type": "integer", "unit": "USD", "multiple": True}),
+        [
+            c("scaled", "fee", value, "USD", evidence=q(quote)),
+            c("written", "fee", int(quote[1]), "USD", evidence=q(quote),
+              expect=("needs_verification", ["SCALE_WORD"])),
+            c("other", "fee", value * 10, "USD", evidence=q(quote),
+              expect=("rejected", ["VALUE_NOT_IN_EVIDENCE"])),
+        ],
+        packs=[CASED_SUFFIX],
+    )  # fmt: skip
+
+
+def nested(depth: int) -> list[Any]:
+    """A list at ``depth`` lists, so ``nested(1)`` is an empty list."""
+    out: list[Any] = []
+    for _ in range(depth - 1):
+        out = [out]
+    return out
+
+
+# the list of candidates has depth 1 and a candidate has depth 2 (SPEC §6, #955)
+vector(
+    "244-candidate-depth",
+    "A candidate with a list at depth 500, the largest depth of an input (SPEC §6, #955).",
+    "The fee is 5 dollars.",
+    {"fields": {"fee": {"type": "integer"}}},
+    [c("deep", "fee", 5, evidence=q("5"), note=nested(498))],
+)
+INVALID.append(
+    {
+        "name": "candidate-depth",
+        "description": "A candidate with a list at depth 501 makes the packet invalid (SPEC §6, "
+        "#955).",
+        "document": "The fee is 5 dollars.",
+        "schema": {"fields": {"fee": {"type": "integer"}}},
+        "policy": None,
+        "candidates": [{"id": "deep", "field": "fee", "value": 5, "note": nested(499)}],
+    }
+)
+# one line: an indent for each level makes a file of 250 KB
+ONE_LINE = {"244-candidate-depth", "candidate-depth"}
+
 OWN_LOSS = pack("shortfall-x-test", sign={"loss": ["shortfall"]})
 vector(
     "103-sign-own-loss-word",
@@ -7980,6 +8050,8 @@ bad_profile("profile-bad-date", "the date 2026-02-30 (P6)",
             profile(routes=[{**MEASURED, "date": "2026-02-30"}], gold_sha256=GOLD))  # fmt: skip
 bad_profile("profile-bad-documents", "documents 0 (P6)",
             profile(routes=[{**MEASURED, "documents": 0}], gold_sha256=GOLD))  # fmt: skip
+bad_profile("profile-bad-documents-integer", "documents 2^53, above the limit of SPEC 6 (P6)",
+            profile(routes=[{**MEASURED, "documents": 2**53}], gold_sha256=GOLD))  # fmt: skip
 bad_profile("profile-bad-no-gold", "a measured row and no gold set digest (P7)",
             profile(routes=[MEASURED]))  # fmt: skip
 bad_profile("profile-bad-gold", "a gold set digest that is not a digest (P7)",
@@ -11970,7 +12042,7 @@ def main() -> None:
             },
         }
         (out_dir / f"{v['name']}.json").write_text(
-            json.dumps(body, indent=1, ensure_ascii=False) + "\n"
+            json.dumps(body, indent=None if v["name"] in ONE_LINE else 1, ensure_ascii=False) + "\n"
         )
     inv_dir = HERE / "invalid"
     inv_dir.mkdir(exist_ok=True)
@@ -11978,7 +12050,7 @@ def main() -> None:
         (inv_dir / f"{inv['name']}.json").write_text(
             json.dumps(
                 {**inv, "candidates": inv.get("candidates", []), "expected": {"error": True}},
-                indent=1,
+                indent=None if inv["name"] in ONE_LINE else 1,
                 ensure_ascii=False,
             )
             + "\n"
