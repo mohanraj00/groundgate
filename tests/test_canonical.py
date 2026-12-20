@@ -79,3 +79,46 @@ def test_offsets_reject_mid_character() -> None:
     off = Offsets("é")
     assert off.to_char(1) is None
     assert json.dumps(off.to_bytes(1)) == "2"
+
+
+# Each code point that is not a surrogate, and lone surrogates too.
+any_text = st.text(st.characters() | st.characters(categories=["Cs"]))
+
+
+@given(any_text)
+def test_offsets_match_a_plain_table(text: str) -> None:
+    off = Offsets(text)
+    byte_at = [0]
+    for ch in text:
+        byte_at.append(byte_at[-1] + len(ch.encode("utf-8", "surrogatepass")))
+    assert off.byte_length == byte_at[-1]
+    n = len(text) + 1
+    assert [off.to_bytes(i) for i in range(-n, n)] == byte_at * 2
+    for bad in (-n - 1, n):
+        with pytest.raises(IndexError):
+            off.to_bytes(bad)
+    char_at = {b: i for i, b in enumerate(byte_at)}
+    for b in range(-2, byte_at[-1] + 3):
+        assert off.to_char(b) == char_at.get(b)
+
+
+def _plain_string(text: str) -> str:
+    """The string rule of RFC 8785, one character at a time. A lone surrogate is escaped."""
+    short = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f"}
+    short |= {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
+    out = []
+    for ch in text:
+        escape = ch < " " or "\ud800" <= ch <= "\udfff"
+        out.append(short.get(ch, f"\\u{ord(ch):04x}" if escape else ch))
+    return '"' + "".join(out) + '"'
+
+
+@given(any_text)
+def test_strings_match_a_plain_writer(text: str) -> None:
+    assert jcs(text) == _plain_string(text)
+
+
+def test_each_code_point_in_a_string() -> None:
+    for start in range(0, 0x110000, 0x1000):
+        for text in ("".join(map(chr, range(start, start + 0x1000))), chr(start)):
+            assert jcs(text) == _plain_string(text)

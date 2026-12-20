@@ -3,22 +3,18 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import re
 import unicodedata
+from bisect import bisect_right
 from decimal import Decimal
 from typing import Any
 
 SPEC_VERSION = "1.0"
 _SAFE_INT = 2**53 - 1
-_ESCAPES = {
-    '"': '\\"',
-    "\\": "\\\\",
-    "\b": "\\b",
-    "\f": "\\f",
-    "\n": "\\n",
-    "\r": "\\r",
-    "\t": "\\t",
-}
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
+_NOT_ASCII = re.compile(r"[^\x00-\x7f]")
 
 
 def is_nfc(text: str) -> bool:
@@ -51,17 +47,11 @@ def _number(x: float) -> str:
 
 
 def _string(s: str) -> str:
-    out = ['"']
-    for ch in s:
-        o = ord(ch)
-        if ch in _ESCAPES:
-            out.append(_ESCAPES[ch])
-        elif o < 0x20 or 0xD800 <= o <= 0xDFFF:
-            out.append(f"\\u{o:04x}")
-        else:
-            out.append(ch)
-    out.append('"')
-    return "".join(out)
+    # json escapes the quote, the backslash and the control characters, but not a lone surrogate.
+    quoted = json.dumps(s, ensure_ascii=False)
+    if quoted.isascii():
+        return quoted
+    return _SURROGATE.sub(lambda m: f"\\u{ord(m[0]):04x}", quoted)
 
 
 def jcs(obj: Any) -> str:
@@ -103,18 +93,32 @@ class Offsets:
 
     def __init__(self, text: str) -> None:
         self.text = text
-        self._byte_at: list[int] = [0]
-        for ch in text:
-            self._byte_at.append(self._byte_at[-1] + len(ch.encode("utf-8", "surrogatepass")))
-        self._char_at = {b: i for i, b in enumerate(self._byte_at)}
+        # The two offsets grow together except at a multibyte character, so one entry for the
+        # start of the text and one for the end of each multibyte character are enough.
+        self._chars = [0]
+        self._bytes = [0]
+        extra = 0
+        if not text.isascii():
+            for match in _NOT_ASCII.finditer(text):
+                extra += len(match[0].encode("utf-8", "surrogatepass")) - 1
+                self._chars.append(match.end())
+                self._bytes.append(match.end() + extra)
 
     @property
     def byte_length(self) -> int:
-        return self._byte_at[-1]
+        return len(self.text) + self._bytes[-1] - self._chars[-1]
 
     def to_bytes(self, char_offset: int) -> int:
-        return self._byte_at[char_offset]
+        at = range(len(self.text) + 1)[char_offset]  # a negative offset counts from the end
+        i = bisect_right(self._chars, at) - 1
+        return at + self._bytes[i] - self._chars[i]
 
     def to_char(self, byte_offset: int) -> int | None:
         """Code-point offset for a byte offset, or None if it is not on a character boundary."""
-        return self._char_at.get(byte_offset)
+        if not 0 <= byte_offset <= self.byte_length:
+            return None
+        i = bisect_right(self._bytes, byte_offset) - 1
+        at = byte_offset + self._chars[i] - self._bytes[i]
+        if i + 1 < len(self._chars) and at >= self._chars[i + 1]:
+            return None  # inside the next multibyte character
+        return at

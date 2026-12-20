@@ -67,4 +67,7 @@ def folded_word(word: str) -> str:
 def mark_fold(text: str) -> str:
     """A text as the receipt list ``packs`` compares it (SPEC §5): the four look-alikes folded,
     then casefolded, each whitespace run as one space. It joins each pair that ``fold`` joins."""
-    return " ".join("".join(LOOK_ALIKE.get(c, c) for c in text).casefold().split())
+    if not text.isascii():
+        for letter, plain in LOOK_ALIKE.items():
+            text = text.replace(letter, plain)
+    return " ".join(text.casefold().split())
