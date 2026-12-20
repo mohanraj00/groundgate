@@ -1,0 +1,39 @@
+{
+ "name": "unicode-judgment",
+ "description": "The policy has `unicode`, and a judgment has a letter of Unicode 15.0 (SPEC §2.4, #953).",
+ "document": "Sites: 7\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "text": "7"
+   }
+  }
+ ],
+ "judgments": [
+  {
+   "candidate_id": "u1",
+   "question": "field_match",
+   "judge": {
+    "id": "j𑼂",
+    "digest": "1"
+   },
+   "p": 0.9
+  }
+ ],
+ "expected": {
+  "error": true
+ }
+}

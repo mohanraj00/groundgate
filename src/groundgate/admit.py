@@ -101,6 +101,7 @@ from .text import (
     verbatim_equal,
     vocabulary,
 )
+from .unicode13 import first_unsettled, unsettled_in
 
 NULL_LITERALS = frozenset(BASE["null_literals"])  # the null literals of the base pack (SPEC §4.7)
 FLAG_ORDER = (  # SPEC §3.3 table order; it is part of every receipt hash
@@ -806,6 +807,8 @@ def _check(ctx: _Ctx, cand: object) -> _Passed:
     """Steps 1-11, the outside path and per-candidate flags. Raises _Reject."""
     # 1. structure
     if not isinstance(cand, Mapping):
+        raise _Reject("CANDIDATE_INVALID")
+    if ctx.policy.unicode is not None and unsettled_in(cand) is not None:
         raise _Reject("CANDIDATE_INVALID")
     name, raw, unit = cand.get("field"), cand.get("value"), cand.get("unit")
     conf, region = cand.get("confidence"), cand.get("search_region")
@@ -2035,6 +2038,32 @@ def _check_integers(value: object, path: str) -> None:
             _check_integers(member, f"{path}[{i}]")
 
 
+def _check_settled(
+    text: str,
+    document_source: str | None,
+    references: object,
+    judgments: object,
+    schema: Schema,
+    policy: Policy,
+) -> None:
+    """Refuse a packet with a character that the Unicode version of the policy does not settle
+    (SPEC §2.4, #953). ``_check`` reads the candidates."""
+    why = f"Unicode {policy.unicode} does not settle it (SPEC 2.4)"
+    if (at := first_unsettled(text)) is not None:
+        byte = len(text[:at].encode("utf-8", "surrogatepass"))
+        raise PacketError(f"document text has U+{ord(text[at]):04X} at byte {byte}: {why}")
+    for name, value in (
+        ("document source", document_source),
+        ("references", references),
+        ("judgments", judgments),
+        ("schema", schema.to_dict()),
+        ("packs", schema.given),
+        ("policy", policy.to_dict()),
+    ):
+        if (ch := unsettled_in(value)) is not None:
+            raise PacketError(f"{name}: a string has U+{ord(ch):04X}: {why}")
+
+
 def admit(
     text: str,
     schema: Schema | Mapping[str, Any] | None,
@@ -2116,6 +2145,8 @@ def admit(
     ):
         raise PacketError("document source must be a non-blank string or null")
     pinned = None if pin is None else pin_entry(pin, document_source)
+    if policy.unicode is not None:
+        _check_settled(text, document_source, references, judgments, schema, policy)
     offsets = Offsets(text)
     placed = None if places is None else check_places(places, offsets)
     read = None if completeness is None else check_completeness(completeness, text)
@@ -2254,7 +2285,8 @@ def _admit(
 
     decisions: list[Decision] = []
     unset: Counter[str] = Counter()
-    read = _PackMarks(schema, [text, *(t.text for t, _ in refs.values())])
+    texts = [text, *(t.text for t, _ in refs.values())]
+    read = _PackMarks(schema, texts, settled_only=policy.unicode is not None)
     for sha, _, cand, p in results:
         cid = cand.get("id") if isinstance(cand, Mapping) else None
         d = dataclasses.replace(_decision(ctx, sha, cand, cid, p), record=_record_id(ctx, cand))
@@ -2575,7 +2607,8 @@ class _PackMarks:
     document, in a reference or in the candidate. A pack can be named when its word did not
     change the outcome. That error is safe: a report then marks one value too many."""
 
-    def __init__(self, schema: Schema, texts: list[str]) -> None:
+    def __init__(self, schema: Schema, texts: list[str], settled_only: bool) -> None:
+        self.settled_only = settled_only
         # With no words to find, the texts need no fold.
         self.marks = schema.marks if any(words for _, words in schema.marks) else ()
         self.fields = schema.fields
@@ -2583,7 +2616,9 @@ class _PackMarks:
         self.found = {pid for pid, words in self.marks if any(w in folded for w in words)}
 
     def packs(self, cand: object) -> tuple[str, ...]:
-        folded = "\n".join(_fold(s) for s in _strings(cand)) if self.marks else ""
+        # The fold of a refused character is another one in a later Unicode version (SPEC §2.4).
+        skip = not self.marks or (self.settled_only and unsettled_in(cand) is not None)
+        folded = "" if skip else "\n".join(_fold(s) for s in _strings(cand))
         more = {
             pid
             for pid, words in self.marks

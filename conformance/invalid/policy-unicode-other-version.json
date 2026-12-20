@@ -1,0 +1,20 @@
+{
+ "name": "policy-unicode-other-version",
+ "description": "policy.unicode names another version (SPEC §2.4, #953).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "14.0"
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

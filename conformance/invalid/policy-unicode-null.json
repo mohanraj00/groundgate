@@ -1,0 +1,20 @@
+{
+ "name": "policy-unicode-null",
+ "description": "policy.unicode is null (SPEC §2.4, #953).",
+ "document": "Fee\t$90 é\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD"
+   }
+  }
+ },
+ "policy": {
+  "unicode": null
+ },
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

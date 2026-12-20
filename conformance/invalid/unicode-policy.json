@@ -1,0 +1,31 @@
+{
+ "name": "unicode-policy",
+ "description": "The policy has `unicode`, and a proposer of the policy has a letter of Unicode 15.0 (SPEC §2.4, #953).",
+ "document": "Sites: 7\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0",
+  "proposers": {
+   "𑼂": "admit"
+  }
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "text": "7"
+   }
+  }
+ ],
+ "expected": {
+  "error": true
+ }
+}

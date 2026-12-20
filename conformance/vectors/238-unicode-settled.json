@@ -1,0 +1,68 @@
+{
+ "name": "238-unicode-settled",
+ "description": "With the policy member `unicode`, a document of settled characters is decided as without it (SPEC §2.4, #953). The document has letters and digits outside ASCII. `é7` is no number token, because a letter is before the digit.",
+ "document": "Café sites: 7\nMasse: é8\nसंख्या: २\n",
+ "schema": {
+  "fields": {
+   "n": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": {
+  "unicode": "13.0"
+ },
+ "candidates": [
+  {
+   "id": "u1",
+   "field": "n",
+   "value": 7,
+   "evidence": {
+    "start": 13,
+    "end": 14,
+    "text": "7"
+   }
+  },
+  {
+   "id": "u2",
+   "field": "n",
+   "value": 8,
+   "evidence": {
+    "start": 24,
+    "end": 25,
+    "text": "8"
+   }
+  },
+  {
+   "id": "u3",
+   "field": "n",
+   "value": "२",
+   "evidence": {
+    "start": 46,
+    "end": 49,
+    "text": "२"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "VALUE_NOT_IN_EVIDENCE"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "TYPE_INVALID"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

@@ -29,6 +29,7 @@ from .pack import (
 )
 from .pack import PacketError as PacketError
 from .text import BASE_VOCABULARY, SCALED_DIGITS, Vocabulary, normalize_ws, parse_value
+from .unicode13 import VERSION as UNICODE_VERSION
 
 FieldType = Literal["number", "integer", "string", "date", "passage"]
 Comparator = Literal["eq", "gt", "ge", "lt", "le", "approx", "range"]
@@ -785,6 +786,7 @@ class Policy:
     min_read_confidence: float = 1  # last, so the order of the other members stays (#535)
     proposers: dict[str, str] = field(default_factory=dict, hash=False)  # SPEC §2.4, #509
     extra_checks: tuple[str, ...] = ()  # names of EXTRA_CHECKS, sorted (SPEC §2.4, #912)
+    unicode: str | None = None  # "13.0": only settled characters (SPEC §2.4, #953)
 
     @classmethod
     def from_dict(cls, d: object) -> Policy:
@@ -799,6 +801,7 @@ class Policy:
             "sources",
             "proposers",
             "extra_checks",
+            "unicode",
         }
         if unknown:
             raise PacketError(f"policy has unknown keys {sorted(unknown)}")
@@ -836,6 +839,8 @@ class Policy:
             raise PacketError(
                 f"policy extra_checks must be a list of different names of {list(EXTRA_CHECKS)}"
             )
+        if "unicode" in d and d["unicode"] != UNICODE_VERSION:
+            raise PacketError(f'policy unicode must be "{UNICODE_VERSION}"')
         return cls(
             min_confidence=mc,
             min_read_confidence=mr,
@@ -845,6 +850,7 @@ class Policy:
             sources=sources,
             proposers=dict(proposers),
             extra_checks=tuple(sorted(extra)),
+            unicode=d.get("unicode"),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -858,6 +864,7 @@ class Policy:
             "proposers": dict(self.proposers),
             # absent without a name, so the digest of each earlier policy stays (SPEC §2.4)
             **({"extra_checks": sorted(self.extra_checks)} if self.extra_checks else {}),
+            **({"unicode": self.unicode} if self.unicode is not None else {}),
         }
 
 
