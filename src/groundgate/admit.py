@@ -6,6 +6,7 @@ import bisect
 import dataclasses
 import heapq
 import itertools
+import math
 import os
 import re
 import unicodedata
@@ -16,7 +17,7 @@ from dataclasses import dataclass, field
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal, Inexact
 from typing import Any, cast
 
-from .canonical import SPEC_VERSION, Offsets, digest, is_nfc
+from .canonical import MAX_DEPTH, SAFE_INT, SPEC_VERSION, Offsets, digest, is_nfc
 from .completeness import check_completeness
 from .fold import fold_text, mark_fold
 from .model import (
@@ -2025,17 +2026,45 @@ def _doubt(raw: object, offsets: Offsets) -> list[dict[str, Any]]:
     return out
 
 
-def _check_integers(value: object, path: str) -> None:
-    """Reject integers without a canonical JSON form before any digest (SPEC §6)."""
-    if isinstance(value, int):
-        if not -(2**53 - 1) <= value <= 2**53 - 1:
-            raise PacketError(f"{path}: integer is outside [-(2^53-1), 2^53-1]")
-    elif isinstance(value, Mapping):
-        for key, member in value.items():
-            _check_integers(member, f"{path}.{key}")
-    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
-        for i, member in enumerate(value):
-            _check_integers(member, f"{path}[{i}]")
+def _at(place: tuple[Any, object]) -> str:
+    """The name of a place in an input: the place of the parent, and a member name or a position."""
+    steps: list[str] = []
+    while place[0] is not None:
+        parent, step = place
+        steps.append(f"[{step}]" if isinstance(step, int) else f".{step}")
+        place = parent
+    return str(place[1]) + "".join(reversed(steps))
+
+
+def _check_data(value: object, name: str) -> None:
+    """Refuse a value without a canonical JSON form before any digest (SPEC §6): an integer out of
+    range, NaN, an infinity, a name that is not a string, or a list or an object that is too deep.
+    A loop, not recursion, so the result does not depend on the stack of the caller."""
+    # a place holds its parent and no text: a text for each member of a deep list is too large
+    stack: list[tuple[object, tuple[Any, object], int]] = [(value, (None, name), 1)]
+    while stack:
+        item, place, depth = stack.pop()
+        if item is None or isinstance(item, str):
+            continue
+        if isinstance(item, int):
+            if not -SAFE_INT <= item <= SAFE_INT:
+                raise PacketError(f"{_at(place)}: integer is outside [-(2^53-1), 2^53-1]")
+        elif isinstance(item, float):
+            if not math.isfinite(item):
+                raise PacketError(f"{_at(place)}: NaN and infinities are not permitted")
+        elif isinstance(item, (Mapping, Sequence)) and not isinstance(item, (bytes, bytearray)):
+            if depth > MAX_DEPTH:
+                raise PacketError(f"{name}: nested deeper than {MAX_DEPTH} (SPEC 6)")
+            if isinstance(item, Mapping):
+                for key, member in item.items():
+                    if not isinstance(key, str):
+                        raise PacketError(f"{_at(place)}: the name of a member must be a string")
+                    stack.append((member, (place, key), depth + 1))
+            else:
+                stack.extend((x, (place, i), depth + 1) for i, x in enumerate(item))
+        else:
+            kind = type(item).__name__
+            raise PacketError(f"{_at(place)}: a value of type {kind} is not JSON data")
 
 
 def _check_settled(
@@ -2116,25 +2145,26 @@ def admit(
         raise PacketError("document text must be a string in Unicode NFC")
     if isinstance(candidates, (str, bytes)) or not isinstance(candidates, Sequence):
         raise PacketError("candidates must be a list")
-    _check_integers(candidates, "candidates")
-    _check_integers(document_id, "document_id")
-    _check_integers(references, "references")
-    _check_integers(judgments, "judgments")
-    _check_integers(doubt, "doubt")
-    _check_integers(policy.to_dict() if isinstance(policy, Policy) else policy, "policy")
-    _check_integers(pin, "pin")
-    _check_integers(completeness, "completeness")
-    _check_integers(outline, "outline")
+    _check_data(candidates, "candidates")
+    _check_data(document_id, "document_id")
+    _check_data(references, "references")
+    _check_data(judgments, "judgments")
+    _check_data(doubt, "doubt")
+    _check_data(policy.to_dict() if isinstance(policy, Policy) else policy, "policy")
+    _check_data(pin, "pin")
+    _check_data(completeness, "completeness")
+    _check_data(outline, "outline")
     entry = None
     if profile is not None:
         if schema is not None or policy is not None or packs:
             raise PacketError("give the schema, the policy and the packs in the profile")
         checked = check_profile(profile)  # P8 bounds the depth before the recursive check
-        _check_integers(profile, "profile")
+        _check_data(profile, "profile")
         schema, policy, entry = checked.schema, checked.policy, checked.entry()
     if schema is None:
         raise PacketError("schema must be an object with a 'fields' object")
     if not isinstance(schema, Schema):
+        _check_data(schema, "schema")
         schema = Schema.from_dict(schema, packs)
     elif packs:
         raise PacketError("give the packs to Schema.from_dict when the schema is a Schema")
@@ -2175,7 +2205,7 @@ def admit(
         receipt_sha256="",
     )
     if passages:  # SPEC §4.17: the digest of the text of each passage that is not rejected
-        data = text.encode("utf-8")
+        data = text.encode("utf-8", "surrogatepass")  # as each digest (#955)
         draft = dataclasses.replace(
             draft,
             decisions=tuple(
@@ -2183,7 +2213,8 @@ def admit(
                     d,
                     is_passage=True,
                     passage_sha256=digest(
-                        "passage", {"text": data[d.evidence[0] : d.evidence[1]].decode("utf-8")}
+                        "passage",
+                        {"text": data[slice(*d.evidence)].decode("utf-8", "surrogatepass")},
                     )
                     if d.outcome != "rejected" and d.evidence is not None
                     else None,
@@ -2799,7 +2830,7 @@ def verify(
     """
     if not isinstance(receipt, Mapping):
         raise PacketError("receipt must be a JSON object")
-    _check_integers(receipt, "receipt")
+    _check_data(receipt, "receipt")
     if (version := receipt.get("groundgate")) != SPEC_VERSION:
         problem = f"receipt was decided under spec {version}; this groundgate implements "
         problem += SPEC_VERSION

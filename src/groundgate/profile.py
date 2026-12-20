@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .canonical import digest, jcs
+from .canonical import SAFE_INT, digest, jcs
 from .model import Policy, Schema
 from .pack import (
     _ID,
@@ -108,7 +108,7 @@ def _check_routes(rows: object, fields: Mapping[str, object]) -> list[dict[str, 
                 raise _fail("the date of a route row must be YYYY-MM-DD (P6)")
         if "documents" in row:
             n = row["documents"]
-            if type(n) is not int or not 1 <= n <= 2**53:
+            if type(n) is not int or not 1 <= n <= SAFE_INT:
                 raise _fail("the documents of a route row must be a positive count (P6)")
         if "bound" in row and not (isinstance(row["bound"], str) and _BOUND.match(row["bound"])):
             raise _fail("the bound of a route row must be a decimal string in [0, 1] (P6)")

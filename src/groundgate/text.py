@@ -537,7 +537,7 @@ def _token_scale(text: str, tok: Token) -> tuple[int, tuple[int, int]] | None:
     if tok.start > 0 and text[tok.start - 1] in voc._CONTINUES:
         s = voc._SCALE_SUFFIX.match(text, tok.end)
         if s is not None:
-            return voc._SUFFIX_EXP[s.group(1).lower()], s.span(1)
+            return voc._FORM_EXP[s.group(1)], s.span(1)
     return None
 
 
@@ -1473,7 +1473,7 @@ def item_scale(text: str, start: int, end: int) -> int | None:
         if m.group(1) is not None:
             return voc._SCALE_EXP[_listed(voc._SCALE_EXP, m.group(1))]
         if _whole_code(text, m, end):
-            return voc._SUFFIX_EXP[(m.group(2) or m.group(4)).lower()]
+            return voc._FORM_EXP[m.group(2) or m.group(4)]
     return None
 
 
@@ -1507,7 +1507,7 @@ def scale_between(text: str, start: int, end: int, power: int | None) -> bool:
     for m in voc._ITEM_SCALE.finditer(text, start, end):
         if not _whole_code(text, m, end):
             continue
-        if m.group(1) is not None or voc._SUFFIX_EXP[(m.group(2) or m.group(4)).lower()] != power:
+        if m.group(1) is not None or voc._FORM_EXP[m.group(2) or m.group(4)] != power:
             return True
     return False
 
@@ -1956,10 +1956,15 @@ class Vocabulary:
         final_s = folded_word("s") + "?"
         self._SCALE = re.compile(rf"^\s{{0,2}}({self._SCALE_WORDS})\b")
         # a scale suffix or a currency scale (SPEC §4.1, spec 0.10): the power of ten of each form
-        self._SUFFIX_EXP: dict[str, int] = {
-            **pack["scale"]["suffixes"],
-            **pack["scale"]["currency"],
-        }
+        suffixes = pack["scale"]["suffixes"]
+        self._SUFFIX_EXP: dict[str, int] = {**suffixes, **pack["scale"]["currency"]}
+        # the same for each form that can match, also a capital form of a suffix
+        self._FORM_EXP = dict(self._SUFFIX_EXP)
+        for suffix in sorted(suffixes):
+            for form in _cased(suffix):
+                # the lowercase of "SS", a form of the suffix "ß", is another text (SPEC §4.8, #955)
+                power = self._SUFFIX_EXP.get(form.lower(), suffixes[suffix])
+                self._FORM_EXP.setdefault(form, power)
         self._SUFFIXES = _words([c for s in pack["scale"]["suffixes"] for c in _cased(s)])
         self._SCALE_SUFFIX = re.compile(rf"({self._SUFFIXES})(?![^\W_])")
         currency = _any(_currency_form(f) for f in pack["scale"]["currency"])
