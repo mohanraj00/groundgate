@@ -1,0 +1,114 @@
+{
+ "name": "246-whole-number-fraction-first",
+ "description": "A whole number with a fraction, as `1.0`, is not a JSON integer. Each pair of candidates has one digest, and the decisions of a pair are in input order (SPEC §2.5 and §6, #954).",
+ "document": "Boxes: 1",
+ "schema": {
+  "fields": {
+   "boxes": {
+    "type": "integer"
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "region",
+   "field": "boxes",
+   "value": 1,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "1"
+   },
+   "search_region": {
+    "start": 0,
+    "end": 8.0
+   }
+  },
+  {
+   "id": "region",
+   "field": "boxes",
+   "value": 1,
+   "evidence": {
+    "start": 7,
+    "end": 8,
+    "text": "1"
+   },
+   "search_region": {
+    "start": 0,
+    "end": 8
+   }
+  },
+  {
+   "id": "span",
+   "field": "boxes",
+   "value": 1,
+   "evidence": {
+    "start": 7.0,
+    "end": 8
+   }
+  },
+  {
+   "id": "span",
+   "field": "boxes",
+   "value": 1,
+   "evidence": {
+    "start": 7,
+    "end": 8
+   }
+  },
+  {
+   "id": "value",
+   "field": "boxes",
+   "value": 1.0,
+   "evidence": {
+    "start": 7,
+    "end": 8
+   }
+  },
+  {
+   "id": "value",
+   "field": "boxes",
+   "value": 1,
+   "evidence": {
+    "start": 7,
+    "end": 8
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "CANDIDATE_INVALID"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

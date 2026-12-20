@@ -407,6 +407,12 @@ without judgments.
 Other keys are allowed and ignored by the checks (for example a model's own score); they are covered
 by `candidate_sha256`, the digest of kind `candidate` over the candidate object as given.
 
+A **JSON integer** is a JSON number with no fraction and no exponent in its text. So `1` is an
+integer, and `1.0`, `1e0` and `-0.0` are not integers, although their values are whole. This applies
+to `value`, to `id` and to each `start` and `end`. An implementation must read the difference from
+the text of the packet. A language with one number type, such as JavaScript, loses it when it parses
+the packet. Canonical JSON loses it too (§6, #954).
+
 An **evidence item** is one piece of support for the value. Its `source` says where it comes from:
 
 | `source` | Who supplies the text | Members | Trust |
@@ -3312,6 +3318,13 @@ Canonical JSON is RFC 8785 (JCS): keys sorted by UTF-16 code units, no insignifi
 strings escaped as ECMAScript `JSON.stringify` does, numbers serialised as ECMAScript
 `Number.prototype.toString`. NaN and infinities are not permitted. Integers outside
 [-(2^53-1), 2^53-1] are not permitted (they are not exactly representable).
+
+Canonical JSON writes a whole number with no fraction and no exponent if it is less than 10^21. So a
+candidate with the value `1` and the same candidate with the value `1.0` have one
+`candidate_sha256`, and step 1 rejects only the second (§2.5). Their decisions are in input order
+(§5): of the decisions with one digest, the first is for the first candidate with that digest. If
+the candidates go through canonical JSON after `admit`, `1.0` becomes `1`, and `verify` can fail. So
+keep the inputs as given, or write each whole number with no fraction before `admit` (#954).
 
 A packet is invalid when an input holds a value that canonical JSON does not permit. It is also
 invalid when an input holds a list or an object at a depth of more than 500, where the input itself

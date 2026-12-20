@@ -68,9 +68,13 @@ def test_vector(path: Path) -> None:
     receipt = gg.admit(
         v["document"], v["schema"], v["candidates"], v["policy"], None, js, **_extra(v)
     ).to_dict()
-    by_sha = {d["candidate_sha256"]: d for d in receipt["decisions"]}
-    for cand, want in zip(v["candidates"], v["expected"]["decisions"], strict=True):
-        got = by_sha[gg.digest("candidate", cand)]
+    # the order of SPEC §5: two candidates can have one digest (§6, #954)
+    shas = [gg.digest("candidate", cand) for cand in v["candidates"]]
+    order = sorted(range(len(shas)), key=lambda i: (shas[i], i))
+    assert [d["candidate_sha256"] for d in receipt["decisions"]] == [shas[i] for i in order]
+    decided = dict(zip(order, receipt["decisions"], strict=True))
+    for i, (cand, want) in enumerate(zip(v["candidates"], v["expected"]["decisions"], strict=True)):
+        got = decided[i]
         label = cand.get("id") if isinstance(cand, dict) else repr(cand)
         assert (got["outcome"], got["codes"]) == (want["outcome"], want["codes"]), label
         if "missing" in want:

@@ -949,6 +949,9 @@ separate environment, with the receipt and its inputs:
 uvx --from 'groundgate==0.17.0' groundgate verify receipt.json doc.txt schema.json candidates.json
 ```
 
+Keep the candidates as you gave them. A program that writes `1.0` as `1`, as JavaScript does, makes
+another input, and then `verify` can fail ([SPEC §6](../SPEC.md#6-canonical-json-and-digests)).
+
 So keep the inputs of each packet with its receipt. [SPEC §8.6](../SPEC.md#86-a-receipt-of-another-spec-version)
 has the rule and the release of each spec version. From 1.0, each 1.x release verifies each
 receipt of spec 1.0. An older release gets no corrections, so use it only for this check.
