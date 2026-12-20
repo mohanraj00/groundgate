@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 import unicodedata
 from typing import Any
 
@@ -64,6 +65,15 @@ def test_the_search_gives_the_first_character() -> None:
     assert first_unsettled(f"é\u10fc{NEW}\u10fc") == 1
     assert unsettled_in({"a": ["b", {NEW: 1}], "c": None}) == NEW
     assert unsettled_in({"a": ["é", 1, True, None, 2.5]}) is None
+
+
+def test_the_search_reads_a_text_one_time() -> None:
+    """830,674 different refused characters: a search for each one takes many minutes."""
+    refused = "".join(ch for ch in map(chr, range(0x110000)) if not settled(ch))
+    start = time.process_time()
+    assert first_unsettled(refused) == 0
+    assert first_unsettled("é" + refused[::-1]) == 1
+    assert time.process_time() - start < 20  # about 1 second, with room for a slow machine
 
 
 def test_the_error_gives_the_character_and_its_byte() -> None:

@@ -98,7 +98,11 @@ def first_unsettled(text: str) -> int | None:
     """The index of the first character of ``text`` that is not settled, or None."""
     if text.isascii():
         return None
-    return min((text.index(ch) for ch in set(text) if not settled(ch)), default=None)
+    refused = {ch for ch in set(text) if not settled(ch)}
+    if not refused:
+        return None
+    # one pass: a search for each refused character is quadratic when a text has many of them
+    return next(i for i, ch in enumerate(text) if ch in refused)
 
 
 def strings(value: object) -> Iterator[str]:
