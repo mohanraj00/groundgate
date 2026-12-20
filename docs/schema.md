@@ -83,7 +83,8 @@ no grouping, no trailing zeros after the decimal point. So `"7,000"`, `7000` and
 all `7000`.
 
 Send a decimal as a string. A JSON number with a fraction is a float, and a float cannot hold
-every decimal exactly. So step 1 rejects it with `CANDIDATE_INVALID`.
+every decimal exactly. So step 1 rejects it with `CANDIDATE_INVALID`. It also rejects `1.0` and
+`1e0`, because an integer has no fraction and no exponent in its text. Write `1`.
 
 Send a large integer as a string too. A JSON integer must be in [-(2^53-1), 2^53-1]
 ([SPEC §6](../SPEC.md)). An integer outside this range anywhere in a candidate makes the packet

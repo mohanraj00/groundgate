@@ -24,6 +24,11 @@ NOT_IN_SCHEMA = {
         ("239-unicode-candidate-not-settled", label)
         for label in ("a\U00011f02", "value", "text", "outside", "proposer", "name", "note")
     ),
+    *(  # a whole number with a fraction, as 1.0: JSON Schema counts it as an integer
+        (stem, label)
+        for stem in ("245-whole-number-integer-first", "246-whole-number-fraction-first")
+        for label in ("value", "span", "region")
+    ),
 }
 
 

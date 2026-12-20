@@ -1831,3 +1831,17 @@ def test_unit_heading_false_keeps_the_digest_of_the_schema() -> None:
     ):
         with pytest.raises(gg.PacketError):
             gg.Schema.from_dict({"fields": {"x": bad}})
+
+
+def test_a_whole_number_with_a_fraction_is_not_an_integer() -> None:
+    """1.0 has the digest of 1, but not its decision (SPEC §2.5 and §6, #954)."""
+    schema = {"fields": {"n": {"type": "integer"}}}
+    given = {"id": 1.0, "field": "n", "value": 1.0, "evidence": {"text": "1"}}
+    receipt = gg.admit("1", schema, [given])
+    decision = receipt.decisions[0]
+    assert (decision.codes, decision.candidate_id) == (("CANDIDATE_INVALID",), None)
+    canonical = [json.loads(gg.canonical.jcs(given))]
+    assert gg.digest("candidate", canonical[0]) == gg.digest("candidate", given)
+    assert gg.verify(receipt.to_dict(), "1", schema, [given]).ok
+    assert not gg.verify(receipt.to_dict(), "1", schema, canonical).ok
+    assert gg.admit("1", schema, canonical).decisions[0].candidate_id == 1

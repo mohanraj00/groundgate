@@ -5076,6 +5076,31 @@ def nested(depth: int) -> list[Any]:
     return out
 
 
+# 1 and 1.0 have one canonical form, so each pair has one digest and two decisions (#954)
+BOX: dict[str, Any] = {"start": 7, "end": 8}
+WHOLE_NUMBERS = [
+    c("value", "boxes", 1, evidence=BOX),
+    c("value", "boxes", 1.0, evidence=BOX, expect=("rejected", ["CANDIDATE_INVALID"])),
+    c("span", "boxes", 1, evidence=BOX),
+    c("span", "boxes", 1, evidence={"start": 7.0, "end": 8},
+      expect=("rejected", ["CANDIDATE_INVALID"])),
+    c("region", "boxes", 1, evidence=q("1"), search_region={"start": 0, "end": 8}),
+    c("region", "boxes", 1, evidence=q("1"), search_region={"start": 0, "end": 8.0},
+      expect=("rejected", ["CANDIDATE_INVALID"])),
+]  # fmt: skip
+for number, order, pairs in (
+    ("245", "integer-first", WHOLE_NUMBERS),
+    ("246", "fraction-first", WHOLE_NUMBERS[::-1]),
+):
+    vector(
+        f"{number}-whole-number-{order}",
+        "A whole number with a fraction, as `1.0`, is not a JSON integer. Each pair of candidates "
+        "has one digest, and the decisions of a pair are in input order (SPEC §2.5 and §6, #954).",
+        "Boxes: 1",
+        {"fields": {"boxes": {"type": "integer"}}},
+        pairs,
+    )
+
 # the list of candidates has depth 1 and a candidate has depth 2 (SPEC §6, #955)
 vector(
     "244-candidate-depth",

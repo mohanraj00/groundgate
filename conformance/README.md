@@ -158,6 +158,10 @@ and change no other line. A new spec version changes each vector, because the me
 `groundgate` and each digest change: that PR changes each line. Do not write the list from a
 script.
 
+Two candidates of one vector can have one `candidate_sha256`, as in vectors 245 and 246. So match
+the decisions to the candidates by the order of SPEC §5: the digest, then the input position. Read
+the numbers of a vector from their text, because `1` and `1.0` give different decisions (SPEC §2.5).
+
 Files in `invalid/` are invalid packets. An implementation must refuse them (SPEC §2) and emit no
 receipt.
 

@@ -26,6 +26,11 @@ stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts do
   infinity are invalid too. 1.4.0 stops at depth 498 with the default recursion limit of Python, so
   no packet with a receipt changes. `groundgate admit` reports JSON that is nested too deep in one
   line, with no traceback (#955).
+- **The spec says what an integer is.** `1.0` and `1e0` are not JSON integers, so step 1 rejects a
+  candidate that has one as its value or as a `start` or `end`. Canonical JSON writes `1.0` as `1`,
+  so such a candidate and the candidate with `1` have one digest and two decisions. Their decisions
+  are in input order. The rule is not new and no receipt changes: SPEC §2.5 and §6 now state it, and
+  vectors 245 and 246 test it (#954).
 
 ## 1.4.0 (2026-12-17)
 
