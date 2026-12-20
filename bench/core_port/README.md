@@ -82,6 +82,8 @@ Three pairs of runs in turns, without the PDF reader, give the gain. Median, low
 | over 1 MB | 2.18 (2.04 to 2.19) | 805 (791 to 898) | 382 (351 to 402) |
 | all | 1.99 (1.82 to 2.22) | 275 (235 to 289) | 125 (122 to 132) |
 
+#956 takes the corrections without the cache. Its gain is 1.87 (1.87 to 2.21), from three more pairs of runs in [results-956.json](results-956.json).
+
 These runs are not the runs of the first table, so the milliseconds differ. In the runs of the first table the gain is 2.39, but there the corrected runs had no PDF reader and the others did. I use the lower number, from the pairs. A part of the gain is a cache of the last document. The first `admit` of a document gains less than the later ones.
 
 | Correction | Gain in batches of five `admit` calls on one synthetic text of 500 KB, applied in this order |
