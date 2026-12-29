@@ -5,9 +5,17 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
-Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, and it corrects packets that
-stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change (SPEC
-§5 and §8.1).
+## 1.5.0 (2026-12-29)
+
+Spec 1.0 stays. Release 1.5.0 adds two optional inputs that 1.4.0 refuses, and it corrects packets
+that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change
+(SPEC §5 and §8.1). The process that reads an untrusted document starts with less.
+`docs/stability.md` gives the upgrade steps from 1.4.0.
+
+| Input | Where | What it does |
+|---|---|---|
+| `"unicode": "13.0"` | policy | each supported Python gives the same receipt (#953) |
+| `"label_any_dash": true` | field | a hyphen and an en dash match in the label of a passage (#942) |
 
 - **Each Python can give the same receipt.** The rules read Unicode properties, and each Python has
   its own Unicode version. So the gate could admit a value on Python 3.10 and reject it on Python
@@ -31,6 +39,20 @@ stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts do
   so such a candidate and the candidate with `1` have one digest and two decisions. Their decisions
   are in input order. The rule is not new and no receipt changes: SPEC §2.5 and §6 now state it, and
   vectors 245 and 246 test it (#954).
+- **A passage label can match another dash.** One form of a source can print a section label as `N-P`
+  with a hyphen, and another form can print it with an en dash. With `"label_any_dash": true` on a
+  `passage` field, the dashes of SPEC §4.5 match each other in the label. The minus sign and the em
+  dash match only themselves. Without the member, nothing changes. `store check` now compares the
+  edition marker of a pin in the same way, so it can report fewer `edition_marker_missing` findings
+  (#942).
+- **The reader child starts with less.** The child process that reads a document, and the child that
+  renders a crop, now start with `python -I -S -B`. They run no `.pth` file of the site folders and
+  write no bytecode file. They get the site folders from `sys.path` of the caller, so the optional
+  readers import as before. A caller that runs with `-S` must put the folder of these readers in
+  `sys.path` itself. `docs/api/read.md` tells how to install with compiled bytecode, so that a read
+  of a PDF stays fast (#951).
+- `admit` gives the same receipts with less work. It builds one offset table for a document, and it
+  makes the canonical JSON and the fold of a pack in fewer steps. No receipt changes (#956).
 
 ## 1.4.0 (2026-12-17)
 
