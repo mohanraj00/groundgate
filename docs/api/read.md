@@ -104,7 +104,7 @@ its row labels and column headers, and the runner sends the header rows of a tab
 Each reader counts the parts of a document that it knows, for example the decoded bytes and the
 pages of a PDF (`read/pdf_limits.py`) or the zip members of a DOCX file. These counts do not
 cover each path inside a parser library. So `read` reads a PDF, HTML, XML, DOCX or XLSX file in
-a child process (`python -I`, `read/bound.py`) with these outer limits:
+a child process (`python -I -S -B`, `read/bound.py`) with these outer limits:
 
 | Limit | Value | How |
 |---|---|---|
@@ -113,6 +113,13 @@ a child process (`python -I`, `read/bound.py`) with these outer limits:
 | Memory | 4 GiB | The parent reads the memory of the child every 50 ms and kills it above the limit. |
 | Address space, Linux | 8 GiB | `RLIMIT_AS` in the child, as a backstop. |
 | Result | 512 MiB | The parent stops the read of the result. |
+
+The child runs no `.pth` file and writes no bytecode file. It gets the site folders from
+`sys.path` of the caller, but not the user site and not the folders of `PYTHONPATH`. If the
+caller runs with `-S`, it must put the folder of the optional readers in `sys.path` itself. An
+installer that does not compile, such as `uv`, leaves no bytecode for the PDF libraries, and then
+each child compiles them again. To prevent this, install with `uv pip install --compile-bytecode`
+or `uv sync --compile-bytecode`.
 
 The slowest real read in a sample of 97 long reports took 411 s, and the largest used 1.13 GB.
 

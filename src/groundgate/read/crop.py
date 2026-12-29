@@ -5,7 +5,7 @@ the page edge. pypdfium2 renders it in gray at 300 dpi. A box of more than ``MAX
 pixels renders at a lower dpi. The PNG writer uses ``zlib`` of the standard library.
 
 The PDF is untrusted, and a thread cannot stop pdfium. So the review server calls ``run``, which
-renders the crop in a child process (``python -I``) with a time limit of
+renders the crop in a child process (``python -I -S -B``) with a time limit of
 ``TIMEOUT`` (10) seconds and a response of at most ``MAX_BYTES`` (4 MiB). The child reads one JSON
 line and the PDF bytes on stdin, and writes the PNG on stdout. The core never imports this module.
 """

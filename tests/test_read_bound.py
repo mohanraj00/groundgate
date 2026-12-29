@@ -10,15 +10,18 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import shutil
+import site
 import subprocess
 import sys
 import time
+import venv
 from pathlib import Path
 
 import pytest
 
 from groundgate.cli import main
-from groundgate.read import ReadError, ReadLimitError, _read_here, bound, read
+from groundgate.read import ReadError, ReadLimitError, _read_here, _site_folders, bound, read
 from groundgate.read.document import _read_document_here, read_document
 from groundgate.store import key
 
@@ -163,6 +166,49 @@ def test_the_child_finds_a_package_outside_the_default_sys_path() -> None:
     out = done.stdout.decode()
     assert "Hello" in out
     assert "No module named 'groundgate'" not in out
+
+
+@child
+@pytest.mark.parametrize("flags", [["-B"], ["-I", "-S", "-B"]])
+def test_the_child_runs_no_pth_file_and_writes_no_bytecode(
+    tmp_path: Path, flags: list[str]
+) -> None:
+    # The site folder has a .pth file that writes a line to a log when Python starts, and a copy
+    # of groundgate with no bytecode. The caller writes the lines of one start of Python.
+    venv.create(tmp_path / "env", symlinks=os.name != "nt")
+    python = next(p for d in ("bin", "Scripts") for p in (tmp_path / "env" / d).glob("python*"))
+    folder = next((tmp_path / "env").rglob("site-packages"))
+    log = tmp_path / "log"
+    (folder / "log.pth").write_text(f"import sys; open({str(log)!r}, 'a').write('start\\n')\n")
+    package = Path(bound.__file__).absolute().parents[1]
+    shutil.copytree(package, folder / "groundgate", ignore=shutil.ignore_patterns("__pycache__"))
+    script = (
+        f"import sys\nif sys.flags.no_site:\n    sys.path.append({str(folder)!r})\n"
+        "from groundgate.read.document import read_document\n"
+        f"print(read_document('x.html', data={HTML!r})[0].text)\n"
+    )
+    subprocess.run([python, *flags, "-c", "pass"], check=True, timeout=60)
+    start = log.read_text() if log.exists() else ""
+    assert bool(start) == ("-S" not in flags)
+    done = subprocess.run([python, *flags, "-c", script], capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stderr.decode(errors="replace")
+    assert "The rate is 5 percent." in done.stdout.decode()
+    assert (log.read_text() if log.exists() else "") == start * 2
+    assert not list(folder.rglob("__pycache__"))
+
+
+def test_the_child_gets_the_site_folders_of_the_caller(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def folder(name: str) -> str:
+        return str(tmp_path / name / "site-packages")
+
+    monkeypatch.setattr(site, "getsitepackages", lambda: [str(tmp_path / "known")])
+    monkeypatch.setattr(site, "getusersitepackages", lambda: folder("user"))
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([folder("variable"), ""]))
+    names = [folder(n) for n in ("overlay", "user", "variable")]
+    monkeypatch.setattr(sys, "path", ["", str(tmp_path), *names, str(tmp_path / "known")])
+    assert _site_folders() == [folder("overlay"), str(tmp_path / "known")]
 
 
 def _alive(pid: int) -> bool:

@@ -13,6 +13,8 @@ DOCX and XLSX (``read/office.py``, the standard library only), and plain text. W
 
 from __future__ import annotations
 
+import os
+import site
 import sys
 import unicodedata
 from collections.abc import Iterable
@@ -138,24 +140,48 @@ def read(
     return run(path, kind, choice, source=data, ocr=ocr, document=False)[0]
 
 
+def _site_folders() -> list[str]:
+    """The site folders in ``sys.path`` of this process, in their order.
+
+    A folder counts if ``site`` names it, or if its name is ``site-packages`` or
+    ``dist-packages``. The name finds the folder of a virtual environment when this process runs
+    with ``-S``, and a folder that a ``.pth`` file added. The user site and the folders of
+    ``PYTHONPATH`` do not count, because ``-I`` removes them from the child."""
+
+    def folder(path: str) -> str:
+        return os.path.normcase(os.path.abspath(path))
+
+    known = {folder(p) for p in site.getsitepackages()}
+    removed = {folder(site.getusersitepackages())}
+    if not sys.flags.ignore_environment:
+        variable = os.environ.get("PYTHONPATH", "")
+        removed.update(folder(p) for p in variable.split(os.pathsep) if p)
+    return [
+        p
+        for p in map(os.path.abspath, filter(None, sys.path))
+        if folder(p) in known
+        or (os.path.basename(p) in ("site-packages", "dist-packages") and folder(p) not in removed)
+    ]
+
+
 def _child_argv(module: str) -> list[str]:
-    """The argv of a ``python -I`` child that runs ``module`` as ``__main__``.
+    """The argv of a ``python -I -S -B`` child that runs ``module`` as ``__main__``.
 
     ``-I`` removes the user site, the environment variables and the current folder from
-    ``sys.path``. So the child gets the folder of this package from the parent, and puts it in
-    front of the site folders if it is not in ``sys.path``. A ``pip install --user`` install
-    then works in the child too."""
+    ``sys.path``. ``-S`` stops the ``.pth`` files of the site folders, and ``-B`` stops the write
+    of bytecode files (#951). ``-S`` removes the site folders too, so the child gets them from
+    this process, with no call to ``site.main``. The folder of this package goes in front of them
+    if it is not one of them. A ``pip install --user`` install then works in the child too."""
     root = str(Path(__file__).absolute().parents[2])
+    folders = _site_folders()
+    if root not in folders:
+        folders.insert(0, root)
     code = (
-        "import runpy, site, sys\n"
-        f"root = {root!r}\n"
-        "if root not in sys.path:\n"
-        "    sites = set(site.getsitepackages())\n"
-        "    at = next((i for i, p in enumerate(sys.path) if p in sites), len(sys.path))\n"
-        "    sys.path.insert(at, root)\n"
+        "import runpy, sys\n"
+        f"sys.path.extend({folders!r})\n"
         f"runpy.run_module({module!r}, run_name='__main__', alter_sys=True)\n"
     )
-    return [sys.executable, "-I", "-c", code]
+    return [sys.executable, "-I", "-S", "-B", "-c", code]
 
 
 def _source(path: Path, kind: str) -> bytes:
