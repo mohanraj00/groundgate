@@ -217,7 +217,7 @@ The result of the measure of the release candidate is in
 
 ## Upgrade from 1.4.0
 
-The 1.5.0 release keeps spec 1.0. It adds two optional inputs that 1.4.0 refuses, so each receipt
+The 1.5.0 release keeps spec 1.0. It adds three optional inputs that 1.4.0 refuses, so each receipt
 of 1.4.0 verifies with 1.5.0. Most callers do not need to do anything. If your program runs Python
 with `-S`, read the last paragraph of this section.
 
@@ -226,6 +226,8 @@ with `-S`, read the last paragraph of this section.
   character that Unicode 13.0 does not settle.
 - **Another dash in a passage label (#942).** Set `"label_any_dash": true` on a `passage` field if
   one form of a source prints a label with a hyphen and another form prints it with an en dash.
+- **A printed `None` (#963).** Set `"printed_null_words": true` on a `string` field that holds printed
+  words, such as the headings of a table.
 
 Three kinds of packet that stopped 1.4.0 with another error now give a receipt or `PacketError`
 (#955). `store check` compares the edition marker of a pin with the same dash rule, so a finding

@@ -7,7 +7,7 @@ spec version, and receipts name the spec version they were decided under.
 
 ## 1.5.0 (2026-12-29)
 
-Spec 1.0 stays. Release 1.5.0 adds two optional inputs that 1.4.0 refuses, and it corrects packets
+Spec 1.0 stays. Release 1.5.0 adds three optional inputs that 1.4.0 refuses, and it corrects packets
 that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change
 (SPEC §5 and §8.1). The process that reads an untrusted document starts with less.
 `docs/stability.md` gives the upgrade steps from 1.4.0.
@@ -16,6 +16,7 @@ that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accep
 |---|---|---|
 | `"unicode": "13.0"` | policy | each supported Python gives the same receipt (#953) |
 | `"label_any_dash": true` | field | a hyphen and an en dash match in the label of a passage (#942) |
+| `"printed_null_words": true` | field | a printed `None` or `n/a` is a value of a `string` field (#963) |
 
 - **Each Python can give the same receipt.** The rules read Unicode properties, and each Python has
   its own Unicode version. So the gate could admit a value on Python 3.10 and reject it on Python
@@ -45,6 +46,10 @@ that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accep
   dash match only themselves. Without the member, nothing changes. `store check` now compares the
   edition marker of a pin in the same way, so it can report fewer `edition_marker_missing` findings
   (#942).
+- **A printed `None` can be a value.** The gate rejects the value `None` on each field, because an
+  extractor often writes it for a value that is not there. But a table can print the word as a
+  heading. With `"printed_null_words": true` on a `string` field, the value passes when the cited
+  text is exactly that word. Without the member, nothing changes (#963).
 - **The reader child starts with less.** The child process that reads a document, and the child that
   renders a crop, now start with `python -I -S -B`. They run no `.pth` file of the site folders and
   write no bytecode file. They get the site folders from `sys.path` of the caller, so the optional

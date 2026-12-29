@@ -138,6 +138,7 @@ class Field:
     unit_heading_page_start: bool = False
     # the dashes of SPEC §4.5 match each other in the label of a passage (SPEC §4.17, #942)
     label_any_dash: bool = False
+    printed_null_words: bool = False  # a printed None is a value (SPEC §3.1, #963)
 
     @classmethod
     def from_dict(cls, name: str, d: object) -> Field:
@@ -162,6 +163,7 @@ class Field:
             "unit_heading",
             "unit_heading_page_start",
             "label_any_dash",
+            "printed_null_words",
         }
         if unknown:
             raise PacketError(f"field {name!r} has unknown keys {sorted(unknown)}")
@@ -243,6 +245,13 @@ class Field:
             )
         if any_dash:  # a schema without it keeps its digest (#942)
             raw["label_any_dash"] = True
+        printed = d.get("printed_null_words", False)
+        if "printed_null_words" in d and (not isinstance(printed, bool) or raw["type"] != "string"):
+            raise PacketError(
+                f"field {name!r} printed_null_words must be a boolean, on a string field"
+            )
+        if printed:  # a schema without it keeps its digest (#963)
+            raw["printed_null_words"] = True
         for flag in ("required", "multiple"):
             if not isinstance(raw[flag], bool):
                 raise PacketError(f"field {name!r} {flag} must be a boolean")
@@ -272,6 +281,7 @@ class Field:
             unit_heading=heading,
             unit_heading_page_start=page_start,
             label_any_dash=any_dash,
+            printed_null_words=printed,
             _raw=raw,
             template=raw.get("template"),
             options=None if options is None else tuple(options),

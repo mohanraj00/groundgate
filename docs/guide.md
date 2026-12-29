@@ -586,7 +586,7 @@ Rejections, in the order of the checks:
 |---|---|---|
 | `CANDIDATE_INVALID` | A decimal is sent as a JSON float, such as `0.5`, or an evidence item is malformed. | Send the value as a string: `"0.5"`. Use `gg.extractor_schema` as the model's output format. |
 | `FIELD_UNKNOWN` | The field name is not in the schema. | Send the name as the schema writes it. |
-| `NULL_STRING_LITERAL` | The extractor sent `"null"`, `"none"`, `"nil"` or `"n/a"` for a value that is not there. | Leave the field out instead. |
+| `NULL_STRING_LITERAL` | The extractor sent `"null"`, `"none"`, `"nil"` or `"n/a"` for a value that is not there. | Leave the field out instead. If the document prints the word as a value, for example as a table heading, set `"printed_null_words": true` on the `string` field (1.5.0, SPEC §3.1). |
 | `TYPE_INVALID` | The value does not parse as the field's type, such as `"7,000 USD"`, `"seven"`, or `"7.5"` for an integer. | Send the number alone, with no unit or words. Commas are accepted. |
 | `RANGE_INVALID` | The value is outside the field's `minimum` or `maximum`. | Check the value, or the bounds. |
 | `UNIT_INVALID` | The candidate's `unit` is not the field's unit code. | Send the field's unit code. |
