@@ -8918,6 +8918,30 @@ for bad_name, bad_text, bad_field in (
         }
     )
 
+# A struck place as a doubt span (SPEC §2.1, #962). The page prints $10 with a line through it.
+STRUCK = "Item\tFee\nLost card\t$10 $12\n"
+STRUCK_FEE = {"fields": {"fee": {"type": "integer", "unit": "USD", "multiple": True}}}
+vector(
+    "251-struck-place-doubt",
+    "A reader gives a struck amount as a doubt span with the confidence 0. The struck amount goes to "
+    "review, and the amount next to it is admitted (SPEC §2.1, §3.3, #962).",
+    STRUCK,
+    STRUCK_FEE,
+    [
+        c("s1", "fee", 10, "USD", q("$10"), (REVIEW, ["READ_DOUBT"])),
+        c("s2", "fee", 12, "USD", q("$12")),
+    ],
+    doubt=[q("$10", 1, NO_TEXT, confidence=0)],
+)
+vector(
+    "252-struck-place-not-given",
+    "The packet of 251 without the doubt span. The text has no sign that the amount is struck, so the "
+    "gate admits both, as in each earlier release (SPEC §2.1, #962).",
+    STRUCK,
+    STRUCK_FEE,
+    [c("s1", "fee", 10, "USD", q("$10")), c("s2", "fee", 12, "USD", q("$12"))],
+)
+
 # The dash match of a label (SPEC §4.17, #942). Each heading of DASHED has one dash character.
 D_EN = "Part N\u2013P Returns\nBring it back in 30 days."  # en dash
 D_HYPHEN = "Part Q-R Prices\nA toy costs 5 coins."  # hyphen-minus

@@ -115,7 +115,9 @@ Each entry is a valid span of the document (§2.2), and `c` is a number in [0, 1
 text order with no overlap: each span starts at or after the end of the span before it. The
 default is `[]`. Other keys, or a malformed entry, make the packet invalid. These are the checks
 of the `doubt` member of `document@1`, so an app copies that member as it is. `doubt_sha256` is
-the digest of kind `doubt` over `{"doubt": <list>}`.
+the digest of kind `doubt` over `{"doubt": <list>}`. A span can also be a place that the source
+prints as struck, with the confidence 0: the reader reads the words well, but the source says that
+they are no longer valid (#962). The rules for a doubt span do not change.
 
 A packet may also carry **completeness** (#615): the statement of the reader that the text is
 the complete reading of the source, or that parts of the source gave no text (§4.16). With
