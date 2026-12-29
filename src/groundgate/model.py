@@ -136,6 +136,8 @@ class Field:
     unit_heading: bool = False  # a unit item passes at the heading cell (SPEC §4.6, #920)
     # the heading line of a heading cell can start a page (SPEC §4.6, #934)
     unit_heading_page_start: bool = False
+    # the dashes of SPEC §4.5 match each other in the label of a passage (SPEC §4.17, #942)
+    label_any_dash: bool = False
 
     @classmethod
     def from_dict(cls, name: str, d: object) -> Field:
@@ -159,6 +161,7 @@ class Field:
             "options",
             "unit_heading",
             "unit_heading_page_start",
+            "label_any_dash",
         }
         if unknown:
             raise PacketError(f"field {name!r} has unknown keys {sorted(unknown)}")
@@ -200,8 +203,8 @@ class Field:
         ):
             # the schema with defaults filled in has each of these members with its default
             raise PacketError(
-                f"field {name!r} is a passage field: it has only type, required, multiple and "
-                "description"
+                f"field {name!r} is a passage field: it has only type, required, multiple, "
+                "description and label_any_dash"
             )
         is_date = raw["type"] == "date"
         if is_date:  # SPEC §4.11 (#612)
@@ -233,6 +236,13 @@ class Field:
             )
         if page_start:  # a schema without it keeps its digest (#934)
             raw["unit_heading_page_start"] = True
+        any_dash = d.get("label_any_dash", False)
+        if "label_any_dash" in d and (not isinstance(any_dash, bool) or raw["type"] != "passage"):
+            raise PacketError(
+                f"field {name!r} label_any_dash must be a boolean, on a passage field"
+            )
+        if any_dash:  # a schema without it keeps its digest (#942)
+            raw["label_any_dash"] = True
         for flag in ("required", "multiple"):
             if not isinstance(raw[flag], bool):
                 raise PacketError(f"field {name!r} {flag} must be a boolean")
@@ -261,6 +271,7 @@ class Field:
             date_maximum=raw["maximum"] if is_date else None,
             unit_heading=heading,
             unit_heading_page_start=page_start,
+            label_any_dash=any_dash,
             _raw=raw,
             template=raw.get("template"),
             options=None if options is None else tuple(options),

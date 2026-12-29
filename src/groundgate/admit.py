@@ -964,7 +964,7 @@ def _passage(ctx: _Ctx, f: Field, label: str, vitem: _Item) -> _Passed:
     index = None if outline is None else outline.heading(start)
     if outline is None or index is None:
         raise _Reject("PASSAGE_NOT_AT_HEADING", at)
-    if not has_label(outline.text(index), label):
+    if not has_label(outline.text(index), label, f.label_any_dash):
         raise _Reject("PASSAGE_LABEL_MISMATCH", at)
     section_end = outline.section_end(index)
     if end != section_end:

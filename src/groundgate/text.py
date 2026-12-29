@@ -676,6 +676,7 @@ _NOT_ALNUM_BEFORE, _NOT_ALNUM_AFTER = r"(?<![^\W_])", r"(?![^\W_])"
 # the dashes that match each other in a key or an alias (SPEC §4.5, spec 0.10): not the minus
 # sign, which is the sign of a number, and not the em dash
 KEY_DASHES = "-\u2010\u2011\u2012\u2013"
+DASH_FOLD = str.maketrans(dict.fromkeys(KEY_DASHES, "-"))  # each dash of §4.5 as "-"
 _DASH = "[" + re.escape(KEY_DASHES) + "]"
 _DASH_BREAK = _DASH + r"(?:[ \r]*\n[ \r]*)?"  # a dash, then one line break
 

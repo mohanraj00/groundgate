@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from .canonical import Offsets
 from .fold import fold_text
 from .model import PacketError
+from .text import DASH_FOLD
 
 MAX_OUTLINE = 1_000_000  # the entries of one outline
 MAX_LEVEL = 6
@@ -58,10 +59,13 @@ def label_words(text: str) -> list[str]:
     return [fold_text(w) for w in words if w]
 
 
-def has_label(heading: str, label: str) -> bool:
+def has_label(heading: str, label: str, any_dash: bool = False) -> bool:
     """True when the heading has the label: the words of the label are the words of the
-    heading that start at its first word or at its second word."""
+    heading that start at its first word or at its second word. With ``any_dash``, the dashes
+    of SPEC §4.5 match each other (#942)."""
     want, have = label_words(label), label_words(heading)
+    if any_dash:
+        want, have = ([w.translate(DASH_FOLD) for w in words] for words in (want, have))
     return bool(want) and any(have[i : i + len(want)] == want for i in (0, 1))
 
 

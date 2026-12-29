@@ -48,7 +48,7 @@ from .admit import admit, verify
 from .fold import fold, fold_text
 from .model import PacketError, Schema, extractor_schema
 from .pack import list_built_in_packs, load_pack
-from .text import KEY_DASHES, key_mentions, normalize_ws
+from .text import DASH_FOLD, KEY_DASHES, key_mentions, normalize_ws
 
 if TYPE_CHECKING:
     from .model import Receipt
@@ -1341,13 +1341,10 @@ def _findings(schema: Schema) -> list[str]:
     return out
 
 
-_DASH_FOLD = str.maketrans(dict.fromkeys(KEY_DASHES, "-"))
-
-
 def _norm(word: str) -> str:
     """The alias as key_mentions compares it: letters (SPEC §4), whitespace runs and dashes folded
     (SPEC §4.5)."""
-    return fold_text(normalize_ws(word)).translate(_DASH_FOLD)
+    return fold_text(normalize_ws(word)).translate(DASH_FOLD)
 
 
 def _folded(text: str) -> tuple[str, list[int]]:
