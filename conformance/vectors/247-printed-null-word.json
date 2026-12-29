@@ -1,0 +1,90 @@
+{
+ "name": "247-printed-null-word",
+ "description": "With printed_null_words, a value such as None passes when the cited text is exactly that word, also with whitespace around it. Another value of the field does not change (SPEC §3.1, #963).",
+ "document": "Item\tOne guest\tNone\nDesk fee\t$10\t$20\nLocker\tn/a\t$5\n\nNonetheless, the desk is open. The guest list is none of our business.\n",
+ "schema": {
+  "fields": {
+   "heading": {
+    "type": "string",
+    "multiple": true,
+    "printed_null_words": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "h1",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "start": 15,
+    "end": 19,
+    "text": "None"
+   }
+  },
+  {
+   "id": "h2",
+   "field": "heading",
+   "value": "n/a",
+   "evidence": {
+    "start": 44,
+    "end": 47,
+    "text": "n/a"
+   }
+  },
+  {
+   "id": "h3",
+   "field": "heading",
+   "value": " None ",
+   "evidence": {
+    "start": 14,
+    "end": 20
+   }
+  },
+  {
+   "id": "h4",
+   "field": "heading",
+   "value": "One guest",
+   "evidence": {
+    "start": 5,
+    "end": 14,
+    "text": "One guest"
+   }
+  },
+  {
+   "id": "h5",
+   "field": "heading",
+   "value": "none",
+   "evidence": {
+    "start": 101,
+    "end": 105
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

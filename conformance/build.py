@@ -8841,6 +8841,83 @@ places_vector(
     completeness={"status": "complete", "missing": []},
     **PAGED_PACKET,
 )
+# A printed null word (SPEC §3.1, #963). The first line of DESK is the heading row of a table.
+DESK = (
+    "Item\tOne guest\tNone\nDesk fee\t$10\t$20\nLocker\tn/a\t$5\n\n"
+    "Nonetheless, the desk is open. The guest list is none of our business.\n"
+)
+NULL_WORD = ("rejected", ["NULL_STRING_LITERAL"])
+
+
+def heading_field(**member: Any) -> dict[str, Any]:
+    return {"fields": {"heading": {"type": "string", "multiple": True, **member}}}
+
+
+vector(
+    "247-printed-null-word",
+    "With printed_null_words, a value such as None passes when the cited text is exactly that word, "
+    "also with whitespace around it. Another value of the field does not change (SPEC §3.1, #963).",
+    DESK,
+    heading_field(printed_null_words=True),
+    [
+        c("h1", "heading", "None", None, q("None")),
+        c("h2", "heading", "n/a", None, q("n/a")),
+        c("h3", "heading", " None ", None, q("\tNone\n", text=NO_TEXT)),
+        c("h4", "heading", "One guest", None, q("One guest")),
+        c("h5", "heading", "none", None, q("none", text=NO_TEXT)),
+    ],
+)
+vector(
+    "248-printed-null-word-other-text",
+    "With printed_null_words, a null word is rejected when the cited text is not exactly that word: "
+    "more words, another letter case, a part of a longer word, or no such word. A knowledge item and "
+    "a candidate with no evidence do not hold a printed word (SPEC §3 step 3, §3.1, #963).",
+    DESK,
+    heading_field(printed_null_words=True),
+    [
+        c("h1", "heading", "None", None, q("One guest\tNone"), NULL_WORD),
+        c("h2", "heading", "none", None, q("None"), ("rejected", ["VALUE_NOT_IN_EVIDENCE"])),
+        c("h3", "heading", "None", None, q("None", 2), NULL_WORD),
+        c("h4", "heading", "None", None, q("Locker"), ("rejected", ["VALUE_NOT_IN_EVIDENCE"])),
+        c("h5", "heading", "None", None, know("The heading is None."), NULL_WORD),
+        c("h6", "heading", "None", None, None, NULL_WORD),
+    ],
+)
+for null_name, null_text, null_member in (
+    ("249-printed-null-word-absent", "Without printed_null_words", {}),
+    ("250-printed-null-word-false", "With printed_null_words false", {"printed_null_words": False}),
+):
+    vector(
+        null_name,
+        f"{null_text}, step 3 rejects each null word, as in groundgate 1.4.0 (SPEC §3, #963).",
+        DESK,
+        heading_field(**null_member),
+        [
+            c("h1", "heading", "None", None, q("None"), NULL_WORD),
+            c("h2", "heading", "n/a", None, q("n/a"), NULL_WORD),
+            c("h3", "heading", "One guest", None, q("One guest")),
+        ],
+    )
+for bad_name, bad_text, bad_field in (
+    ("string", "is a string", {"type": "string", "printed_null_words": "true"}),
+    ("number", "is a number", {"type": "string", "printed_null_words": 1}),
+    ("null", "is null", {"type": "string", "printed_null_words": None}),
+    ("number-field", "is true on a number field", {"type": "number", "printed_null_words": True}),
+    ("date-field", "is true on a date field",
+     {"type": "date", "formats": ["YYYY-MM-DD"], "printed_null_words": True}),
+    ("passage-field-false", "is false on a passage field",
+     {"type": "passage", "printed_null_words": False}),
+):  # fmt: skip
+    INVALID.append(
+        {
+            "name": f"field-printed-null-words-{bad_name}",
+            "description": f"A field's printed_null_words {bad_text} (SPEC §2.3, #963).",
+            "document": DESK,
+            "schema": {"fields": {"heading": bad_field}},
+            "policy": None,
+        }
+    )
+
 # The dash match of a label (SPEC §4.17, #942). Each heading of DASHED has one dash character.
 D_EN = "Part N\u2013P Returns\nBring it back in 30 days."  # en dash
 D_HYPHEN = "Part Q-R Prices\nA toy costs 5 coins."  # hyphen-minus
@@ -12147,6 +12224,22 @@ receipt_vector(
     (1, 0, 0),
     {"fields": {"section": {**after(type="passage"), "label_any_dash": True},
                 "other": after(type="passage")}, "units": {}},
+)  # fmt: skip
+
+receipt_vector(
+    "receipt-20-printed-null-words",
+    "A string field with `printed_null_words` true, and one with it false (#963). The schema after "
+    "defaults holds the member only when it is true, so `schema_sha256` covers it.",
+    {"document": "Item\tNone\n",
+     "schema": {"fields": {
+         "heading": {"type": "string", "printed_null_words": True},
+         "other": {"type": "string", "printed_null_words": False}}},
+     "candidates": [{"id": "h1", "field": "heading", "value": "None",
+                     "evidence": [{"start": 5, "end": 9, "text": "None"}]}]},
+    [decided("h1", "heading", "admitted", [], "None", None, "document", (5, 9))],
+    (1, 0, 0),
+    {"fields": {"heading": {**after(type="string"), "printed_null_words": True},
+                "other": after(type="string")}, "units": {}},
 )  # fmt: skip
 
 
