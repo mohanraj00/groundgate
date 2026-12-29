@@ -8841,6 +8841,123 @@ places_vector(
     completeness={"status": "complete", "missing": []},
     **PAGED_PACKET,
 )
+# The dash match of a label (SPEC §4.17, #942). Each heading of DASHED has one dash character.
+D_EN = "Part N\u2013P Returns\nBring it back in 30 days."  # en dash
+D_HYPHEN = "Part Q-R Prices\nA toy costs 5 coins."  # hyphen-minus
+D_2010 = "Part S\u2010T Orders\nOrder on day 1."  # hyphen
+D_2011 = "Part U\u2011V Parcels\nA parcel takes 3 days."  # non-breaking hyphen
+D_2012 = "Part W\u2012X Hours\nThe shop opens at 9."  # figure dash
+D_RANGE = "Parts 4\u20136 Repairs\nA repair takes 2 days."  # en dash of a range
+D_MINUS = "Part A\u2212B Gifts\nA gift card has no end date."  # minus sign
+D_EM = "Part C\u2014D Tools\nTools stay in the shop."  # em dash
+D_ALONE = "Part 7 \u2013 Fees\nThe late fee is 2 coins."  # an en dash that is a word
+D_BREAK = "Part J\u2013\nK Loans\nA loan ends in 14 days."  # a line break after the dash
+DASHED = "\n\n".join(
+    [D_EN, D_HYPHEN, D_2010, D_2011, D_2012, D_RANGE, D_MINUS, D_EM, D_ALONE, D_BREAK]
+)
+DASHED_OUTLINE = [
+    q(heading, 1, NO_TEXT, level=1)
+    for heading in (
+        "Part N\u2013P Returns",
+        "Part Q-R Prices",
+        "Part S\u2010T Orders",
+        "Part U\u2011V Parcels",
+        "Part W\u2012X Hours",
+        "Parts 4\u20136 Repairs",
+        "Part A\u2212B Gifts",
+        "Part C\u2014D Tools",
+        "Part 7 \u2013 Fees",
+        "Part J\u2013\nK Loans",
+    )
+]
+
+
+def dash_sections(**member: Any) -> dict[str, Any]:
+    return {"fields": {"section": {"type": "passage", "multiple": True, **member}}}
+
+
+vector(
+    "passage-11-label-any-dash",
+    "With label_any_dash, the dashes of §4.5 match each other in a label: a hyphen-minus finds a "
+    "heading with an en dash, U+2010, U+2011 or U+2012, also the en dash of a range, and an en "
+    "dash finds a heading with a hyphen-minus. A dash that is a word matches too. The value keeps "
+    "the dash of the candidate (SPEC §4.17, #942).",
+    DASHED,
+    dash_sections(label_any_dash=True),
+    [
+        passage("d1", "N-P", D_EN),
+        passage("d2", "N\u2013P", D_EN),
+        passage("d3", "Part q\u2013r", D_HYPHEN),
+        passage("d4", "S-T", D_2010),
+        passage("d5", "U-V", D_2011),
+        passage("d6", "W-X", D_2012),
+        passage("d7", "W\u2010X.", D_2012),
+        passage("d8", "4-6", D_RANGE),
+        passage("d9", "Part 7 - Fees", D_ALONE),
+    ],
+    outline=DASHED_OUTLINE,
+)
+vector(
+    "passage-12-label-any-dash-other",
+    "With label_any_dash, the minus sign and the em dash match only themselves. A dash does not "
+    "match a space, no dash or a line break, and the letters must agree (SPEC §4.17, #942).",
+    DASHED,
+    dash_sections(label_any_dash=True),
+    [
+        passage("d1", "A-B", D_MINUS, LABEL_MISMATCH),
+        passage("d2", "A\u2013B", D_MINUS, LABEL_MISMATCH),
+        passage("d3", "A\u2212B", D_MINUS),
+        passage("d4", "C-D", D_EM, LABEL_MISMATCH),
+        passage("d5", "C\u2014D", D_EM),
+        passage("d6", "N\u2212P", D_EN, LABEL_MISMATCH),
+        passage("d7", "N P", D_EN, LABEL_MISMATCH),
+        passage("d8", "NP", D_EN, LABEL_MISMATCH),
+        passage("d9", "N-R", D_EN, LABEL_MISMATCH),
+        passage("d10", "J-K", D_BREAK, LABEL_MISMATCH),
+    ],
+    outline=DASHED_OUTLINE,
+)
+for dash_name, dash_text, dash_member in (
+    ("13-label-any-dash-absent", "Without label_any_dash", {}),
+    ("14-label-any-dash-false", "With label_any_dash false", {"label_any_dash": False}),
+):
+    vector(
+        f"passage-{dash_name}",
+        f"{dash_text}, each dash in a label matches only itself, as in groundgate 1.4.0 "
+        "(SPEC §4.17, #942).",
+        DASHED,
+        dash_sections(**dash_member),
+        [
+            passage("d1", "N-P", D_EN, LABEL_MISMATCH),
+            passage("d2", "N\u2013P", D_EN),
+            passage("d3", "Part q\u2013r", D_HYPHEN, LABEL_MISMATCH),
+            passage("d4", "Q-R", D_HYPHEN),
+            passage("d5", "S-T", D_2010, LABEL_MISMATCH),
+            passage("d6", "U-V", D_2011, LABEL_MISMATCH),
+            passage("d7", "W-X", D_2012, LABEL_MISMATCH),
+            passage("d8", "4-6", D_RANGE, LABEL_MISMATCH),
+            passage("d9", "Part 7 - Fees", D_ALONE, LABEL_MISMATCH),
+        ],
+        outline=DASHED_OUTLINE,
+    )
+for bad_name, bad_text, bad_field in (
+    ("string", "is a string", {"type": "passage", "label_any_dash": "true"}),
+    ("number", "is a number", {"type": "passage", "label_any_dash": 1}),
+    ("null", "is null", {"type": "passage", "label_any_dash": None}),
+    ("other-field", "is true on a field that is not a passage field",
+     {"type": "string", "label_any_dash": True}),
+    ("other-field-false", "is false on a field that is not a passage field",
+     {"type": "integer", "label_any_dash": False}),
+):  # fmt: skip
+    INVALID.append(
+        {
+            "name": f"field-label-any-dash-{bad_name}",
+            "description": f"A field's label_any_dash {bad_text} (SPEC §2.3, §4.17, #942).",
+            "document": LEASE,
+            "schema": {"fields": {"section": bad_field}},
+            "policy": None,
+        }
+    )
 for bad_name, bad_text, bad_field in (
     ("unit", "a unit", {"type": "passage", "unit": "USD"}),
     ("keys", "keys", {"type": "passage", "keys": ["4.2"]}),
@@ -12012,6 +12129,24 @@ receipt_vector(
     (1, 0, 0),
     {"fields": {"rate": {**after(type="integer", unit="%"), "unit_heading": True},
                 "count": after(type="integer")}, "units": {}},
+)  # fmt: skip
+
+receipt_vector(
+    "receipt-19-label-any-dash",
+    "A passage field with `label_any_dash` true, and one with it false (#942). The schema after "
+    "defaults holds the member only when it is true, so `schema_sha256` covers it.",
+    {"document": "Part N-P\nBring it back.\n",
+     "schema": {"fields": {
+         "section": {"type": "passage", "label_any_dash": True},
+         "other": {"type": "passage", "label_any_dash": False}}},
+     "outline": [{"start": 0, "end": 8, "level": 1}],
+     "candidates": [{"id": "p1", "field": "section", "value": "N-P",
+                     "evidence": [{"start": 0, "end": 23}]}]},
+    [decided("p1", "section", "admitted", [], "N-P", None, "document", (0, 23),
+             passage_sha256=spec_digest("passage", {"text": "Part N-P\nBring it back."}))],
+    (1, 0, 0),
+    {"fields": {"section": {**after(type="passage"), "label_any_dash": True},
+                "other": after(type="passage")}, "units": {}},
 )  # fmt: skip
 
 

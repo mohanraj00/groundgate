@@ -5,7 +5,8 @@ Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Versi
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
 (§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
 (§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
-member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4).
+member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4)
+and the optional field member `label_any_dash` (§2.3).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -193,7 +194,11 @@ The packet is invalid when `options` breaks one of these rules.
 
 A `passage` field (#638) holds a citable section of the document, such as one numbered section
 of a statute or one clause of a contract. Its rules are in §4.17. It has only `type`,
-`required`, `multiple` and `description`.
+`required`, `multiple`, `description` and `label_any_dash`.
+`label_any_dash` (groundgate 1.5.0, #942) is a boolean, default `false`. With `true`, the dashes of
+§4.5 match each other in the label of the passage (§4.17). Only a `passage` field can have the
+member, also when the member is `false`. After defaults, a field has the member only when it is
+`true`, so the digest of a schema without it does not change.
 
 `description` is optional; when present, it must be a non-blank string, with no length limit.
 It has no effect on a decision, but is part of the schema digest.
@@ -2074,7 +2079,8 @@ check `source_sha256` against them. A store that holds the bytes can do that che
 Starting with release 1.1.0, `groundgate store check` compares a non-null `edition` marker
 with the `text@1` of each reading of the packet. It puts the marker and the reading text in
 NFC (§5.2). For both texts, it replaces each whitespace run with one space, removes
-spaces at the two ends, and uses the case fold of §4. If the result for the marker does not
+spaces at the two ends, and uses the case fold of §4. Starting with release 1.5.0, each dash of
+§4.5 then counts as `-` in both texts (#942). If the result for the marker does not
 occur in the result for the reading text, the check reports `edition_marker_missing`. The
 edition check skips a packet with no reading or a null `edition`. It skips a reading if
 `forget` removed its text. This check is a store check, not a rule of a decision. It changes
@@ -2202,7 +2208,8 @@ as `4.2`.
 {"fields": {"section": {"type": "passage", "multiple": true}}}
 ```
 
-A passage field has only `type`, `required`, `multiple` and `description`. The packet is
+A passage field has only `type`, `required`, `multiple`, `description` and `label_any_dash`
+(§2.3). The packet is
 invalid when a passage field has `formats` or `template`, or has `unit`, a bound, `keys`,
 `aliases`, `columns` or `markers` with a value that is not null, or has a `comparator` that is
 not `eq`. Null and `eq` are the defaults that the schema with defaults has (§2.3), so that schema
@@ -2247,6 +2254,15 @@ more words, and the words of the value are equal, in order, to the words of the 
 start at its first word or at its second word. So `4.2` is the label of the headings
 `4.2 Fees`, `Section 4.2. Fees` and `§4.2 Fees`. It is not the label of `4.2.1 Late fees` or
 `14.2 Fees`, and `Fees` is not the label of `Article 2 Fees`.
+
+**The dashes of a label (groundgate 1.5.0, #942).** Two printed forms of one source can use two dash
+characters for the same label. When the field has `label_any_dash` `true` (§2.3), each dash of §4.5
+in a word of the value or of the heading counts as `-` in the compare above. The words are the
+same words as without the member: the split and the removal of the marks come first. So `N-P` is the
+label of a heading that prints `N–P` with an en dash, and `4-6` is the label of a heading that
+prints the range `4–6`. The minus sign `−` (U+2212) and the em dash `—` (U+2014) match only
+themselves. The rule of §4.5 for a dash before a line break does not apply. The value in the
+decision keeps the dash of the candidate. Without the member, each dash matches only itself.
 
 Items with a role, `search_region`, re-anchoring and the role checks of §4.6 do not apply to a
 passage, and its decision has no parts. If the value item has a `text` that is not exactly the
