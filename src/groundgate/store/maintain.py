@@ -26,7 +26,7 @@ from unicodedata import normalize
 
 from ..canonical import SPEC_VERSION, digest, jcs
 from ..fold import fold_text
-from ..text import normalize_ws
+from ..text import DASH_FOLD, normalize_ws
 from . import (
     _REVIEW_API_STATE,
     KEY,
@@ -360,8 +360,9 @@ def _named(packet: Mapping[str, Any]) -> list[tuple[str, str]]:
 
 
 def _edition_form(text: str) -> str:
-    """The form of SPEC §4.14 that the edition check compares: NFC, whitespace, case fold."""
-    return fold_text(normalize_ws(normalize("NFC", text)))
+    """The form of SPEC §4.14 that the edition check compares: NFC, whitespace, case fold,
+    and one form for the dashes of SPEC §4.5 (#942)."""
+    return fold_text(normalize_ws(normalize("NFC", text))).translate(DASH_FOLD)
 
 
 def _pin_problems(objects: _Objects, packet: Mapping[str, Any]) -> list[str]:

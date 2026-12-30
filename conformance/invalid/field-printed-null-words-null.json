@@ -1,0 +1,18 @@
+{
+ "name": "field-printed-null-words-null",
+ "description": "A field's printed_null_words is null (SPEC §2.3, #963).",
+ "document": "Item\tOne guest\tNone\nDesk fee\t$10\t$20\nLocker\tn/a\t$5\n\nNonetheless, the desk is open. The guest list is none of our business.\n",
+ "schema": {
+  "fields": {
+   "heading": {
+    "type": "string",
+    "printed_null_words": null
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [],
+ "expected": {
+  "error": true
+ }
+}

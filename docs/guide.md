@@ -1,6 +1,6 @@
 # Guide
 
-Release: 1.4.0 (spec 1.0).
+Release: 1.5.0 (spec 1.0).
 
 This page is the reference. For a task, start with the [how-to guides](README.md).
 
@@ -62,7 +62,7 @@ the program itself, with no shell and a timeout of 120 seconds for each page, in
 gives the words and boxes of the engine, one line of words on each line and a blank line between
 two paragraphs. It gives no tables. `Extracted.ocr` is the tesseract version. The reader of the
 reading is `groundgate.read+tesseract`, and its version holds both versions, for example
-`1.4.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
+`1.5.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
 layer and no image keeps the warning to OCR the PDF first. `read --store --ocr` does not use the
 reading cache.
 
@@ -586,7 +586,7 @@ Rejections, in the order of the checks:
 |---|---|---|
 | `CANDIDATE_INVALID` | A decimal is sent as a JSON float, such as `0.5`, or an evidence item is malformed. | Send the value as a string: `"0.5"`. Use `gg.extractor_schema` as the model's output format. |
 | `FIELD_UNKNOWN` | The field name is not in the schema. | Send the name as the schema writes it. |
-| `NULL_STRING_LITERAL` | The extractor sent `"null"`, `"none"`, `"nil"` or `"n/a"` for a value that is not there. | Leave the field out instead. |
+| `NULL_STRING_LITERAL` | The extractor sent `"null"`, `"none"`, `"nil"` or `"n/a"` for a value that is not there. | Leave the field out instead. If the document prints the word as a value, for example as a table heading, set `"printed_null_words": true` on the `string` field (1.5.0, SPEC §3.1). |
 | `TYPE_INVALID` | The value does not parse as the field's type, such as `"7,000 USD"`, `"seven"`, or `"7.5"` for an integer. | Send the number alone, with no unit or words. Commas are accepted. |
 | `RANGE_INVALID` | The value is outside the field's `minimum` or `maximum`. | Check the value, or the bounds. |
 | `UNIT_INVALID` | The candidate's `unit` is not the field's unit code. | Send the field's unit code. |
@@ -595,7 +595,7 @@ Rejections, in the order of the checks:
 | `SPAN_INVALID` or `VALUE_NOT_IN_EVIDENCE` | Character offsets are sent as byte offsets, and the text has a character outside ASCII before the span. | Convert the offsets (see [Candidates](#candidates)), or send only the value item's `text`, and groundgate finds the quote. |
 | `OPTION_INVALID` | The value is not one of the options of the field. Letter case counts. | Give the option as the schema has it, and cite the text that has it. If the document uses another word, add that word as an option. |
 | `PASSAGE_NOT_AT_HEADING` | The span of the passage does not start at a heading, or the packet has no outline. | Give the outline of the reading (`admit --outline`), and start the span at the first character of the heading. |
-| `PASSAGE_LABEL_MISMATCH` | The heading at the start of the span has another label. | Give the label as the heading has it, such as `4.2`. |
+| `PASSAGE_LABEL_MISMATCH` | The heading at the start of the span has another label. | Give the label as the heading has it, such as `4.2`. If the heading has another dash than your label, set `"label_any_dash": true` on the field (1.5.0, SPEC §4.17). |
 | `PASSAGE_CUT_SHORT` | The span ends before the end of the section. | End the span at the last character before the next heading of the same level or a higher level. |
 | `PASSAGE_OVERRUN` | The span ends after the end of the section. | End the span at the last character of the section, without the white space after it. |
 | `SOURCE_NOT_READ` | The quote is not in the text, and the reading of the source is partial or has no text. The value can be on a page that gave no text. | Read the source again with OCR (`read --ocr`), or send the document to a person. |

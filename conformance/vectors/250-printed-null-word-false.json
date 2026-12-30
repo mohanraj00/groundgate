@@ -1,0 +1,68 @@
+{
+ "name": "250-printed-null-word-false",
+ "description": "With printed_null_words false, step 3 rejects each null word, as in groundgate 1.4.0 (SPEC §3, #963).",
+ "document": "Item\tOne guest\tNone\nDesk fee\t$10\t$20\nLocker\tn/a\t$5\n\nNonetheless, the desk is open. The guest list is none of our business.\n",
+ "schema": {
+  "fields": {
+   "heading": {
+    "type": "string",
+    "multiple": true,
+    "printed_null_words": false
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "h1",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "start": 15,
+    "end": 19,
+    "text": "None"
+   }
+  },
+  {
+   "id": "h2",
+   "field": "heading",
+   "value": "n/a",
+   "evidence": {
+    "start": 44,
+    "end": 47,
+    "text": "n/a"
+   }
+  },
+  {
+   "id": "h3",
+   "field": "heading",
+   "value": "One guest",
+   "evidence": {
+    "start": 5,
+    "end": 14,
+    "text": "One guest"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

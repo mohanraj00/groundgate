@@ -1,6 +1,6 @@
 # Groundgate constitution
 
-Version 4, 2026-12-14.
+Version 5, 2026-12-29.
 
 ## Purpose
 
@@ -13,7 +13,7 @@ never get in.
 
 ## Boundaries
 
-- The core reading rules are fixed at spec 0.12. The core adds only value kinds: date, record and passage. A new layout need goes into a document-family profile, or into the structure reader as a second proposer. An optional input of the packet can add a check or a unit place to the core. Each packet without that input keeps its decision.
+- The core reading rules are fixed at spec 0.12. The core adds only value kinds: date, record and passage. A new layout need goes into a document-family profile, or into the structure reader as a second proposer. An optional input of the packet can add a check, a unit place, a dash match of a passage label or a printed null word to the core. Each packet without that input keeps its decision.
 - A versioned document-family profile is the unit of calibration. Each receipt names the profile digest.
 - Review answers and the decisions of an outside approver are suggestions. Only blind audit labels and gold set labels set an error bound.
 - Groundgate admits and records. It does not decide approval or activation, and it does not write the content that an application serves.
@@ -85,6 +85,10 @@ Change this constitution when the owner changes direction or evidence changes a 
 Change the governance block only with a new version of the template in `mohanraj00/.github`.
 
 ## Version log
+
+### Version 5, 2026-12-29
+
+The Boundaries section permits two more optional inputs. With the first one, the dashes of SPEC 4.5 match each other in the label of a passage. Reason: two printed forms of one source use a hyphen and an en dash for the same section label, so the gate rejects a correct passage (#942). With the second one, a `string` field accepts a printed word such as `None`. Reason: a table can print this word as a heading, and the gate rejects it (#963). Each input is off by default, and it changes no existing receipt.
 
 ### Version 4, 2026-12-14
 

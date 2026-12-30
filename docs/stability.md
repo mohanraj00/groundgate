@@ -1,6 +1,6 @@
 # Stability from 1.0
 
-Release: 1.4.0 (spec 1.0).
+Release: 1.5.0 (spec 1.0).
 
 This page says what a 1.x release keeps, what it can add, and what waits for 2.0.0. It covers
 the public API, the record formats, the reason codes and the receipts. [SPEC §8](../SPEC.md#8-versions)
@@ -8,8 +8,8 @@ is the contract for versions. This page applies it, and it adds the rule for the
 
 ## The versions of 1.0
 
-The 1.0.0, 1.1.0, 1.2.0, 1.3.0 and 1.4.0 releases implement spec 1.0. Each release 1.y.z implements
-spec 1.0, and it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions
+The 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0 releases implement spec 1.0. Each release 1.y.z
+implements spec 1.0, and it verifies each receipt of spec 1.0 (SPEC §8.6, rule 2). Spec 1.0 has the decisions
 of spec 0.13, which was on main only and has no release, with one change (#820, #822, #824).
 
 This page is the promise of 1.x. An open issue for a later 1.x release, such as #829, is a plan,
@@ -214,6 +214,38 @@ These parts are new, and each is optional:
 
 The result of the measure of the release candidate is in
 `bench/release1/measure-1.1.0/RESULTS.md` (#843).
+
+## Upgrade from 1.4.0
+
+The 1.5.0 release keeps spec 1.0. It adds three optional inputs that 1.4.0 refuses, so each receipt
+of 1.4.0 verifies with 1.5.0. Most callers do not need to do anything. If your program runs Python
+with `-S`, read the last paragraph of this section.
+
+- **One Unicode version for each Python (#953).** Set `"unicode": "13.0"` in the policy if two
+  machines with different Python versions must give the same receipt. The gate then refuses a
+  character that Unicode 13.0 does not settle.
+- **Another dash in a passage label (#942).** Set `"label_any_dash": true` on a `passage` field if
+  one form of a source prints a label with a hyphen and another form prints it with an en dash.
+- **A printed `None` (#963).** Set `"printed_null_words": true` on a `string` field that holds printed
+  words, such as the headings of a table.
+
+Two corrections of the readers are not optional. In each case the earlier reading can give a wrong
+value, so do a recheck of an old packet of such a file. A stored receipt still verifies, because it
+verifies against its stored text.
+
+- **XML with table attributes in capital letters (#966).** `COLSPAN` and `ROWSPAN` now count, so the
+  cell places in `document@1` change. The text does not change.
+- **HTML with no `</td>` or `</th>` (#967).** Two such cells no longer join, as `10` and `12` did in
+  `1012`. The text and its digest change.
+
+Three kinds of packet that stopped 1.4.0 with another error now give a receipt or `PacketError`
+(#955). `store check` compares the edition marker of a pin with the same dash rule, so a finding
+`edition_marker_missing` can go away (#942).
+
+The child process that reads a document runs no `.pth` file and writes no bytecode file (#951). It
+gets the site folders from `sys.path` of your program. If your program runs with `-S`, put the
+folder of the optional readers in `sys.path`. If a read of a PDF is slower than before, install with
+compiled bytecode (`docs/api/read.md`).
 
 ## Upgrade from 1.3.0
 

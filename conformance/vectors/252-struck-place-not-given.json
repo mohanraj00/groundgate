@@ -1,0 +1,52 @@
+{
+ "name": "252-struck-place-not-given",
+ "description": "The packet of 251 without the doubt span. The text has no sign that the amount is struck, so the gate admits both, as in each earlier release (SPEC §2.1, #962).",
+ "document": "Item\tFee\nLost card\t$10 $12\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "s1",
+   "field": "fee",
+   "value": 10,
+   "unit": "USD",
+   "evidence": {
+    "start": 19,
+    "end": 22,
+    "text": "$10"
+   }
+  },
+  {
+   "id": "s2",
+   "field": "fee",
+   "value": 12,
+   "unit": "USD",
+   "evidence": {
+    "start": 23,
+    "end": 26,
+    "text": "$12"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": []
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

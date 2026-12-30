@@ -1,0 +1,219 @@
+{
+ "name": "passage-11-label-any-dash",
+ "description": "With label_any_dash, the dashes of §4.5 match each other in a label: a hyphen-minus finds a heading with an en dash, U+2010, U+2011 or U+2012, also the en dash of a range, and an en dash finds a heading with a hyphen-minus. A dash that is a word matches too. The value keeps the dash of the candidate (SPEC §4.17, #942).",
+ "document": "Part N–P Returns\nBring it back in 30 days.\n\nPart Q-R Prices\nA toy costs 5 coins.\n\nPart S‐T Orders\nOrder on day 1.\n\nPart U‑V Parcels\nA parcel takes 3 days.\n\nPart W‒X Hours\nThe shop opens at 9.\n\nParts 4–6 Repairs\nA repair takes 2 days.\n\nPart A−B Gifts\nA gift card has no end date.\n\nPart C—D Tools\nTools stay in the shop.\n\nPart 7 – Fees\nThe late fee is 2 coins.\n\nPart J–\nK Loans\nA loan ends in 14 days.",
+ "schema": {
+  "fields": {
+   "section": {
+    "type": "passage",
+    "multiple": true,
+    "label_any_dash": true
+   }
+  }
+ },
+ "policy": null,
+ "outline": [
+  {
+   "level": 1,
+   "start": 0,
+   "end": 18
+  },
+  {
+   "level": 1,
+   "start": 46,
+   "end": 61
+  },
+  {
+   "level": 1,
+   "start": 84,
+   "end": 101
+  },
+  {
+   "level": 1,
+   "start": 119,
+   "end": 137
+  },
+  {
+   "level": 1,
+   "start": 162,
+   "end": 178
+  },
+  {
+   "level": 1,
+   "start": 201,
+   "end": 220
+  },
+  {
+   "level": 1,
+   "start": 245,
+   "end": 261
+  },
+  {
+   "level": 1,
+   "start": 292,
+   "end": 308
+  },
+  {
+   "level": 1,
+   "start": 334,
+   "end": 349
+  },
+  {
+   "level": 1,
+   "start": 376,
+   "end": 393
+  }
+ ],
+ "candidates": [
+  {
+   "id": "d1",
+   "field": "section",
+   "value": "N-P",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "field": "section",
+   "value": "N–P",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "field": "section",
+   "value": "Part q–r",
+   "evidence": [
+    {
+     "start": 46,
+     "end": 82
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "field": "section",
+   "value": "S-T",
+   "evidence": [
+    {
+     "start": 84,
+     "end": 117
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "field": "section",
+   "value": "U-V",
+   "evidence": [
+    {
+     "start": 119,
+     "end": 160
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "field": "section",
+   "value": "W-X",
+   "evidence": [
+    {
+     "start": 162,
+     "end": 199
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "field": "section",
+   "value": "W‐X.",
+   "evidence": [
+    {
+     "start": 162,
+     "end": 199
+    }
+   ]
+  },
+  {
+   "id": "d8",
+   "field": "section",
+   "value": "4-6",
+   "evidence": [
+    {
+     "start": 201,
+     "end": 243
+    }
+   ]
+  },
+  {
+   "id": "d9",
+   "field": "section",
+   "value": "Part 7 - Fees",
+   "evidence": [
+    {
+     "start": 334,
+     "end": 374
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:9f8c2a969e85c31bea0f1834b799a6cc87833fb8dcf3cc852e1af8c8b713bbfd"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:9f8c2a969e85c31bea0f1834b799a6cc87833fb8dcf3cc852e1af8c8b713bbfd"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:6472f92b27488345690a23be76cf7a4a7f76359cb9c01d205d5e90e904428781"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:0238012d304cfdbfe9e4f4bf6b40ef0ee2fc6c81bbc578817b71cb1ac12d9054"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:8506c2969589b859c9b51f406e0da9af84ac24d63f0256911da4f349a7008967"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:b18086775802aa15732db512db750d12f07d9a26609b4009d527bfec561b8052"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:b18086775802aa15732db512db750d12f07d9a26609b4009d527bfec561b8052"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:51cf3265747b893cc2e2b0b422c1b750410a6ea948ea6c11da22d3a9eea2155b"
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:cd7f87edc570b8a786d1290f700603d20f3f93209ddf55cd5171f52081b68479"
+   }
+  ],
+  "coverage": [],
+  "outline_sha256": "sha256:ca514a80dbe1074073abb61da87bd4d905d3ad7df82f885d7ed39556e40ac1de"
+ }
+}

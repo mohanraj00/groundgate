@@ -837,7 +837,8 @@ def _check(ctx: _Ctx, cand: object) -> _Passed:
     if f is None:
         raise _Reject("FIELD_UNKNOWN")
     text_value = str(raw)
-    if text_value.strip().lower() in vocabulary().null_literals:
+    null_word = text_value.strip().lower() in vocabulary().null_literals
+    if null_word and not (f.printed_null_words and any(i.role == "value" for i in items)):
         raise _Reject("NULL_STRING_LITERAL")
     value: Decimal | str
     if f.type == "date":  # SPEC §4.11 (#612)
@@ -893,6 +894,8 @@ def _check(ctx: _Ctx, cand: object) -> _Passed:
         p.value, p.unit = canon, unit
     else:
         p = _checked(ctx, f, value, key, vitem, checked, fields, region_span)
+        if null_word and not _printed_word(p, canon):
+            raise _Reject("NULL_STRING_LITERAL", p.at)
         p.value, p.unit = canon, unit
     mc = ctx.policy.min_confidence
     if mc is not None and conf is not None and conf < mc:
@@ -907,6 +910,18 @@ def _check(ctx: _Ctx, cand: object) -> _Passed:
             else:
                 p.unset.add("doubt_beside_value")
     return p
+
+
+def _printed_word(p: _Passed, word: str) -> bool:
+    """Whether the evidence span is exactly ``word``, as a word of the text (SPEC §3.1, #963)."""
+    assert p.at is not None
+    text, (start, end) = p.at.t.text, p.at.span
+    while start < end and text[start].isspace():
+        start += 1
+    while start < end and text[end - 1].isspace():
+        end -= 1
+    around = text[max(start - 1, 0) : start] + text[end : end + 1]
+    return normalize_ws(text[start:end]) == word and not any(c.isalnum() for c in around)
 
 
 def _beside(ctx: _Ctx, p: _Passed, value: Decimal | str) -> Iterator[tuple[int, int]]:
@@ -964,7 +979,7 @@ def _passage(ctx: _Ctx, f: Field, label: str, vitem: _Item) -> _Passed:
     index = None if outline is None else outline.heading(start)
     if outline is None or index is None:
         raise _Reject("PASSAGE_NOT_AT_HEADING", at)
-    if not has_label(outline.text(index), label):
+    if not has_label(outline.text(index), label, f.label_any_dash):
         raise _Reject("PASSAGE_LABEL_MISMATCH", at)
     section_end = outline.section_end(index)
     if end != section_end:

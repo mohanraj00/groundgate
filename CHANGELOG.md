@@ -5,9 +5,20 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
-Spec 1.0 stays. This adds one optional input that 1.4.0 refuses, and it corrects packets that
-stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change (SPEC
-§5 and §8.1).
+## 1.5.0 (2026-12-29)
+
+Spec 1.0 stays. Release 1.5.0 adds three optional inputs that 1.4.0 refuses, and it corrects packets
+that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change
+(SPEC §5 and §8.1). Two faults of the markup reader let the gate admit a wrong value, and this release
+corrects them: a span in capital letters in XML (#966), and HTML cells with no end tag (#967). A new
+reading of such a file differs from the old one.
+`docs/stability.md` gives the upgrade steps from 1.4.0.
+
+| Input | Where | What it does |
+|---|---|---|
+| `"unicode": "13.0"` | policy | each supported Python gives the same receipt (#953) |
+| `"label_any_dash": true` | field | a hyphen and an en dash match in the label of a passage (#942) |
+| `"printed_null_words": true` | field | a printed `None` or `n/a` is a value of a `string` field (#963) |
 
 - **Each Python can give the same receipt.** The rules read Unicode properties, and each Python has
   its own Unicode version. So the gate could admit a value on Python 3.10 and reject it on Python
@@ -31,6 +42,32 @@ stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts do
   so such a candidate and the candidate with `1` have one digest and two decisions. Their decisions
   are in input order. The rule is not new and no receipt changes: SPEC §2.5 and §6 now state it, and
   vectors 245 and 246 test it (#954).
+- **A passage label can match another dash.** One form of a source can print a section label as `N-P`
+  with a hyphen, and another form can print it with an en dash. With `"label_any_dash": true` on a
+  `passage` field, the dashes of SPEC §4.5 match each other in the label. The minus sign and the em
+  dash match only themselves. Without the member, nothing changes. `store check` now compares the
+  edition marker of a pin in the same way, so it can report fewer `edition_marker_missing` findings
+  (#942).
+- **A printed `None` can be a value.** The gate rejects the value `None` on each field, because an
+  extractor often writes it for a value that is not there. But a table can print the word as a
+  heading. With `"printed_null_words": true` on a `string` field, the value passes when the cited
+  text is exactly that word. Without the member, nothing changes (#963).
+- **XML table attributes count in each letter case.** The XML reader took `<TD>` as a cell, but it did
+  not read `COLSPAN`, `ROWSPAN`, `SCOPE` and `HEADERS` in capital letters. So a value could go to a
+  wrong column heading, and the gate admitted it. The text does not change. The cell places in the
+  `document@1` object of such a file change, so do a recheck of an old packet of it (#966).
+- **HTML cells with no end tag stay apart.** HTML lets a page leave out `</td>` and `</th>`. The reader
+  joined the text of two such cells, so `10` and `12` became the one number `1012`, and the gate could
+  admit it. Now the next cell of the row ends the open cell. The text and the digest of such a page
+  change, so do a recheck of an old packet of it. A page with its end tags does not change (#967).
+- **The reader child starts with less.** The child process that reads a document, and the child that
+  renders a crop, now start with `python -I -S -B`. They run no `.pth` file of the site folders and
+  write no bytecode file. They get the site folders from `sys.path` of the caller, so the optional
+  readers import as before. A caller that runs with `-S` must put the folder of these readers in
+  `sys.path` itself. `docs/api/read.md` tells how to install with compiled bytecode, so that a read
+  of a PDF stays fast (#951).
+- `admit` gives the same receipts with less work. It builds one offset table for a document, and it
+  makes the canonical JSON and the fold of a pack in fewer steps. No receipt changes (#956).
 
 ## 1.4.0 (2026-12-17)
 

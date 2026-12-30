@@ -5,7 +5,8 @@ Status: stable, for groundgate 1.0.0 and each later release 1.y.z (§8.6). Versi
 the optional policy member `extra_checks` (§2.4) and the optional field member `unit_heading`
 (§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
 (§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
-member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4).
+member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4)
+and the optional field members `label_any_dash` and `printed_null_words` (§2.3).
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -114,7 +115,9 @@ Each entry is a valid span of the document (§2.2), and `c` is a number in [0, 1
 text order with no overlap: each span starts at or after the end of the span before it. The
 default is `[]`. Other keys, or a malformed entry, make the packet invalid. These are the checks
 of the `doubt` member of `document@1`, so an app copies that member as it is. `doubt_sha256` is
-the digest of kind `doubt` over `{"doubt": <list>}`.
+the digest of kind `doubt` over `{"doubt": <list>}`. A span can also be a place that the source
+prints as struck, with the confidence 0: the reader reads the words well, but the source says that
+they are no longer valid (#962). The rules for a doubt span do not change.
 
 A packet may also carry **completeness** (#615): the statement of the reader that the text is
 the complete reading of the source, or that parts of the source gave no text (§4.16). With
@@ -193,7 +196,11 @@ The packet is invalid when `options` breaks one of these rules.
 
 A `passage` field (#638) holds a citable section of the document, such as one numbered section
 of a statute or one clause of a contract. Its rules are in §4.17. It has only `type`,
-`required`, `multiple` and `description`.
+`required`, `multiple`, `description` and `label_any_dash`.
+`label_any_dash` (groundgate 1.5.0, #942) is a boolean, default `false`. With `true`, the dashes of
+§4.5 match each other in the label of the passage (§4.17). Only a `passage` field can have the
+member, also when the member is `false`. After defaults, a field has the member only when it is
+`true`, so the digest of a schema without it does not change.
 
 `description` is optional; when present, it must be a non-blank string, with no length limit.
 It has no effect on a decision, but is part of the schema digest.
@@ -224,6 +231,12 @@ new page). A field with the member must have `unit_heading` `true`, also when th
 a repeated heading. Two tables with the same heading look the same to the gate, so the member is
 the statement of the application that a repeated heading continues the table above it. After
 defaults, a field has the member only when it is `true`.
+`printed_null_words` (groundgate 1.5.0, #963) is a boolean, default `false`. With `true`, a value
+such as `None` passes step 3 when the cited text is exactly that word (§3.1, a printed null word).
+Only a `string` field can have the member, also when the member is `false`, and also as a member of a
+record. Set it only for a field that holds printed words, such as the headings of a table, because
+an extractor often writes `None` for a value that is not there. After defaults, a field has the member
+only when it is `true`.
 `units` extends and overrides the built-in table (§4.3). Each unit is an object with only
 `prefix` and `suffix`, each a list of non-blank strings (spec 0.11, #423); an absent list is
 empty.
@@ -483,7 +496,7 @@ later check runs. `value` means the candidate's value parsed per its field type.
 |---:|---|---|
 | 1 | `CANDIDATE_INVALID` | The candidate is malformed (below). |
 | 2 | `FIELD_UNKNOWN` | `field` is not in the schema. |
-| 3 | `NULL_STRING_LITERAL` | `value`, trimmed and lower-cased, is `null`, `none`, `nil` or `n/a`. |
+| 3 | `NULL_STRING_LITERAL` | `value`, trimmed and lower-cased, is `null`, `none`, `nil` or `n/a`. Not on a field with `printed_null_words` `true` when the candidate has a value item: the check for a printed null word (§3.1) then takes the place of this step. |
 | 4 | `TYPE_INVALID` | `value` does not parse as the field type (§4.1). For a `string` field: `value` is not a string, or is blank after whitespace normalisation (§4.4). For a `date` field: `value` is not a date in the normal form (§4.11). |
 | 5 | `RANGE_INVALID` | `value` is below `minimum` or above `maximum`. Not on a `date` field. |
 | 5 | `DATE_OUT_OF_RANGE` | On a `date` field, `value` is before `minimum` or after `maximum` (§4.11). |
@@ -584,6 +597,18 @@ where a part can be missing. So a cited span that passes only with a missing par
 the one other occurrence that passes without one. At the cited span, a unit form at a unit place
 can make the unit present (step 11); at another occurrence it does not, as in the choice of a
 quote occurrence (§4.6, #249).
+
+**A printed null word (groundgate 1.5.0, #963).** This check applies when the field has
+`printed_null_words` `true` (§2.3), the value is one of the words of step 3, and the candidate has a
+value item. It runs after step 11, on the evidence span. The value passes when both are true:
+
+- the text of the span is equal to the value, both after whitespace normalisation (§4.4), and letter
+  case counts;
+- no letter or digit is directly before or directly after the word in the text.
+
+Else the candidate is rejected with `NULL_STRING_LITERAL`. So `None` passes on a cell that prints
+`None`. It does not pass on a span that holds more words, or on a part of `Nonetheless`. The gate
+reads only the printed word. It does not know if the word means that a value is absent.
 
 The value is at its supporting number token. For a `date` field, it is at its date mention
 (§4.11). For a `string` field, it is at the first occurrence
@@ -2074,7 +2099,8 @@ check `source_sha256` against them. A store that holds the bytes can do that che
 Starting with release 1.1.0, `groundgate store check` compares a non-null `edition` marker
 with the `text@1` of each reading of the packet. It puts the marker and the reading text in
 NFC (§5.2). For both texts, it replaces each whitespace run with one space, removes
-spaces at the two ends, and uses the case fold of §4. If the result for the marker does not
+spaces at the two ends, and uses the case fold of §4. Starting with release 1.5.0, each dash of
+§4.5 then counts as `-` in both texts (#942). If the result for the marker does not
 occur in the result for the reading text, the check reports `edition_marker_missing`. The
 edition check skips a packet with no reading or a null `edition`. It skips a reading if
 `forget` removed its text. This check is a store check, not a rule of a decision. It changes
@@ -2202,7 +2228,8 @@ as `4.2`.
 {"fields": {"section": {"type": "passage", "multiple": true}}}
 ```
 
-A passage field has only `type`, `required`, `multiple` and `description`. The packet is
+A passage field has only `type`, `required`, `multiple`, `description` and `label_any_dash`
+(§2.3). The packet is
 invalid when a passage field has `formats` or `template`, or has `unit`, a bound, `keys`,
 `aliases`, `columns` or `markers` with a value that is not null, or has a `comparator` that is
 not `eq`. Null and `eq` are the defaults that the schema with defaults has (§2.3), so that schema
@@ -2247,6 +2274,15 @@ more words, and the words of the value are equal, in order, to the words of the 
 start at its first word or at its second word. So `4.2` is the label of the headings
 `4.2 Fees`, `Section 4.2. Fees` and `§4.2 Fees`. It is not the label of `4.2.1 Late fees` or
 `14.2 Fees`, and `Fees` is not the label of `Article 2 Fees`.
+
+**The dashes of a label (groundgate 1.5.0, #942).** Two printed forms of one source can use two dash
+characters for the same label. When the field has `label_any_dash` `true` (§2.3), each dash of §4.5
+in a word of the value or of the heading counts as `-` in the compare above. The words are the
+same words as without the member: the split and the removal of the marks come first. So `N-P` is the
+label of a heading that prints `N–P` with an en dash, and `4-6` is the label of a heading that
+prints the range `4–6`. The minus sign `−` (U+2212) and the em dash `—` (U+2014) match only
+themselves. The rule of §4.5 for a dash before a line break does not apply. The value in the
+decision keeps the dash of the candidate. Without the member, each dash matches only itself.
 
 Items with a role, `search_region`, re-anchoring and the role checks of §4.6 do not apply to a
 passage, and its decision has no parts. If the value item has a `text` that is not exactly the

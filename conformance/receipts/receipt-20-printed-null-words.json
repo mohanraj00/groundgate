@@ -1,0 +1,77 @@
+{
+ "name": "receipt-20-printed-null-words",
+ "description": "A string field with `printed_null_words` true, and one with it false (#963). The schema after defaults holds the member only when it is true, so `schema_sha256` covers it.",
+ "document": "Item\tNone\n",
+ "schema": {
+  "fields": {
+   "heading": {
+    "type": "string",
+    "printed_null_words": true
+   },
+   "other": {
+    "type": "string",
+    "printed_null_words": false
+   }
+  }
+ },
+ "candidates": [
+  {
+   "id": "h1",
+   "field": "heading",
+   "value": "None",
+   "evidence": [
+    {
+     "start": 5,
+     "end": 9,
+     "text": "None"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:8e1f6d81105a56c746e8f76f3aadead5bc65bfaa7e2143b98cbc06c5a11aef63",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "schema_sha256": "sha256:42a490292d58e49a9fa05bf40144bfebe85f69cb6a208ed3b592b038f248bfc3",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
+   "decisions": [
+    {
+     "candidate_id": "h1",
+     "candidate_sha256": "sha256:a1c458d758d71a5e71429cd433e9ee22b10f45334eb2d827e39ab090fb891417",
+     "field": "heading",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "None",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 5,
+      "end": 9
+     },
+     "parts": [],
+     "missing": [],
+     "packs": []
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 1,
+    "needs_verification": 0,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:61e90d7a1d7dc5a116cdaf3f074979cb9c2a1f5d3fc9279c645db9169472fa86"
+  }
+ }
+}

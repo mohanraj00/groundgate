@@ -1,0 +1,61 @@
+{
+ "name": "251-struck-place-doubt",
+ "description": "A reader gives a struck amount as a doubt span with the confidence 0. The struck amount goes to review, and the amount next to it is admitted (SPEC §2.1, §3.3, #962).",
+ "document": "Item\tFee\nLost card\t$10 $12\n",
+ "schema": {
+  "fields": {
+   "fee": {
+    "type": "integer",
+    "unit": "USD",
+    "multiple": true
+   }
+  }
+ },
+ "policy": null,
+ "doubt": [
+  {
+   "confidence": 0,
+   "start": 19,
+   "end": 22
+  }
+ ],
+ "candidates": [
+  {
+   "id": "s1",
+   "field": "fee",
+   "value": 10,
+   "unit": "USD",
+   "evidence": {
+    "start": 19,
+    "end": 22,
+    "text": "$10"
+   }
+  },
+  {
+   "id": "s2",
+   "field": "fee",
+   "value": 12,
+   "unit": "USD",
+   "evidence": {
+    "start": 23,
+    "end": 26,
+    "text": "$12"
+   }
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "needs_verification",
+    "codes": [
+     "READ_DOUBT"
+    ]
+   },
+   {
+    "outcome": "admitted",
+    "codes": []
+   }
+  ],
+  "coverage": []
+ }
+}

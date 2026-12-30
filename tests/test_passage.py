@@ -147,6 +147,28 @@ def test_has_label(heading: str, label: str, want: bool) -> None:
     assert has_label(heading, label) is want
 
 
+@pytest.mark.parametrize("dash", ["-", "\u2010", "\u2011", "\u2012", "\u2013"])
+def test_any_dash_matches_each_dash_of_a_key(dash: str) -> None:
+    for heading, label in ((f"Part N{dash}P Returns", "N-P"), ("N-P Returns", f"(n{dash}p):")):
+        assert has_label(heading, label, any_dash=True)
+        assert has_label(heading, label) is (dash == "-")
+
+
+@pytest.mark.parametrize("sign", ["\u2212", "\u2014"])
+def test_any_dash_keeps_the_minus_sign_and_the_em_dash(sign: str) -> None:
+    assert not has_label(f"{sign}1 Level", "-1", any_dash=True)
+    assert not has_label("-1 Level", f"{sign}1", any_dash=True)
+    assert has_label(f"{sign}1 Level", f"{sign}1", any_dash=True)
+
+
+def test_label_any_dash_false_keeps_the_digest_of_the_schema() -> None:
+    plain = {"fields": {"section": {"type": "passage"}}}
+    false = {"fields": {"section": {"type": "passage", "label_any_dash": False}}}
+    true = {"fields": {"section": {"type": "passage", "label_any_dash": True}}}
+    shas = [gg.admit("1 Scope", s, []).schema_sha256 for s in (plain, false, true)]
+    assert shas[0] == shas[1] != shas[2]
+
+
 def test_label_words_fold_each_letter_and_drop_empty_words() -> None:
     assert label_words("  § 4.2.  (Fees):  ") == ["4.2", "fees"]
 

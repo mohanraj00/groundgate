@@ -1,0 +1,112 @@
+{
+ "name": "248-printed-null-word-other-text",
+ "description": "With printed_null_words, a null word is rejected when the cited text is not exactly that word: more words, another letter case, a part of a longer word, or no such word. A knowledge item and a candidate with no evidence do not hold a printed word (SPEC §3 step 3, §3.1, #963).",
+ "document": "Item\tOne guest\tNone\nDesk fee\t$10\t$20\nLocker\tn/a\t$5\n\nNonetheless, the desk is open. The guest list is none of our business.\n",
+ "schema": {
+  "fields": {
+   "heading": {
+    "type": "string",
+    "multiple": true,
+    "printed_null_words": true
+   }
+  }
+ },
+ "policy": null,
+ "candidates": [
+  {
+   "id": "h1",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "start": 5,
+    "end": 19,
+    "text": "One guest\tNone"
+   }
+  },
+  {
+   "id": "h2",
+   "field": "heading",
+   "value": "none",
+   "evidence": {
+    "start": 15,
+    "end": 19,
+    "text": "None"
+   }
+  },
+  {
+   "id": "h3",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "start": 52,
+    "end": 56,
+    "text": "None"
+   }
+  },
+  {
+   "id": "h4",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "start": 37,
+    "end": 43,
+    "text": "Locker"
+   }
+  },
+  {
+   "id": "h5",
+   "field": "heading",
+   "value": "None",
+   "evidence": {
+    "source": "knowledge",
+    "text": "The heading is None."
+   }
+  },
+  {
+   "id": "h6",
+   "field": "heading",
+   "value": "None"
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "VALUE_NOT_IN_EVIDENCE"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "VALUE_NOT_IN_EVIDENCE"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "NULL_STRING_LITERAL"
+    ]
+   }
+  ],
+  "coverage": []
+ }
+}

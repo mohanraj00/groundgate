@@ -149,8 +149,12 @@ def test_store_check_finds_a_pin_whose_bytes_do_not_match(tmp_path: Path) -> Non
         (TEXT, "  FEE   $90  "),
         (TEXT, None),
         (TEXT + "Révision 2\n", "RE\u0301VİSION 2"),
+        (TEXT + "Edition N\u2013P\n", "edition N-P"),
+        (TEXT + "Edition N-P\n", "Edition N\u2013P"),
+        (TEXT + "Edition N\u2010P\n", "Edition N\u2012P"),
+        (TEXT + "Edition 4\u20116\n", "Edition 4-6"),
     ],
-    ids=["exact", "normalized", "null", "unicode"],
+    ids=["exact", "normalized", "null", "unicode", "en-dash", "hyphen", "other-dashes", "range"],
 )
 def test_store_check_accepts_the_edition(tmp_path: Path, text: str, edition: str | None) -> None:
     store, _ = _stored(tmp_path / "s", edition=edition, text=text)
@@ -162,6 +166,20 @@ def test_the_edition_form_puts_the_text_in_nfc() -> None:
     marker = _edition_form("Révision 2")
     assert marker in _edition_form("Page 1\nRE\u0301VISION   2\n")
     assert _edition_form("Re\u0301vision") == _edition_form("Révision")
+
+
+@pytest.mark.parametrize(
+    ("printed", "edition"),
+    [("N\u2212P", "N-P"), ("N\u2014P", "N-P"), ("N-P", "N\u2212P"), ("N P", "N-P"), ("NP", "N-P")],
+    ids=["minus", "em-dash", "minus-marker", "space", "no-dash"],
+)
+def test_store_check_reports_an_edition_with_another_mark(
+    tmp_path: Path, printed: str, edition: str
+) -> None:
+    store, _ = _stored(tmp_path / "s", edition=edition, text=TEXT + f"Edition {printed}\n")
+    with store:
+        (finding,) = check(store).findings
+        assert "edition_marker_missing" in finding
 
 
 def test_store_check_reports_a_missing_edition(

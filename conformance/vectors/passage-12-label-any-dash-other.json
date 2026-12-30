@@ -1,0 +1,251 @@
+{
+ "name": "passage-12-label-any-dash-other",
+ "description": "With label_any_dash, the minus sign and the em dash match only themselves. A dash does not match a space, no dash or a line break, and the letters must agree (SPEC §4.17, #942).",
+ "document": "Part N–P Returns\nBring it back in 30 days.\n\nPart Q-R Prices\nA toy costs 5 coins.\n\nPart S‐T Orders\nOrder on day 1.\n\nPart U‑V Parcels\nA parcel takes 3 days.\n\nPart W‒X Hours\nThe shop opens at 9.\n\nParts 4–6 Repairs\nA repair takes 2 days.\n\nPart A−B Gifts\nA gift card has no end date.\n\nPart C—D Tools\nTools stay in the shop.\n\nPart 7 – Fees\nThe late fee is 2 coins.\n\nPart J–\nK Loans\nA loan ends in 14 days.",
+ "schema": {
+  "fields": {
+   "section": {
+    "type": "passage",
+    "multiple": true,
+    "label_any_dash": true
+   }
+  }
+ },
+ "policy": null,
+ "outline": [
+  {
+   "level": 1,
+   "start": 0,
+   "end": 18
+  },
+  {
+   "level": 1,
+   "start": 46,
+   "end": 61
+  },
+  {
+   "level": 1,
+   "start": 84,
+   "end": 101
+  },
+  {
+   "level": 1,
+   "start": 119,
+   "end": 137
+  },
+  {
+   "level": 1,
+   "start": 162,
+   "end": 178
+  },
+  {
+   "level": 1,
+   "start": 201,
+   "end": 220
+  },
+  {
+   "level": 1,
+   "start": 245,
+   "end": 261
+  },
+  {
+   "level": 1,
+   "start": 292,
+   "end": 308
+  },
+  {
+   "level": 1,
+   "start": 334,
+   "end": 349
+  },
+  {
+   "level": 1,
+   "start": 376,
+   "end": 393
+  }
+ ],
+ "candidates": [
+  {
+   "id": "d1",
+   "field": "section",
+   "value": "A-B",
+   "evidence": [
+    {
+     "start": 245,
+     "end": 290
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "field": "section",
+   "value": "A–B",
+   "evidence": [
+    {
+     "start": 245,
+     "end": 290
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "field": "section",
+   "value": "A−B",
+   "evidence": [
+    {
+     "start": 245,
+     "end": 290
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "field": "section",
+   "value": "C-D",
+   "evidence": [
+    {
+     "start": 292,
+     "end": 332
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "field": "section",
+   "value": "C—D",
+   "evidence": [
+    {
+     "start": 292,
+     "end": 332
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "field": "section",
+   "value": "N−P",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "field": "section",
+   "value": "N P",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d8",
+   "field": "section",
+   "value": "NP",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d9",
+   "field": "section",
+   "value": "N-R",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "field": "section",
+   "value": "J-K",
+   "evidence": [
+    {
+     "start": 376,
+     "end": 417
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "decisions": [
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:fb621fd78be67139bbaa20dcf688d29ee3f88d45360faa4d9d8cd79ac2f683aa"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "admitted",
+    "codes": [],
+    "passage_sha256": "sha256:3edbdace57727be37b9d5b1173cb52780715cb6a5f3ea0d67216528221c3f10b"
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   },
+   {
+    "outcome": "rejected",
+    "codes": [
+     "PASSAGE_LABEL_MISMATCH"
+    ],
+    "passage_sha256": null
+   }
+  ],
+  "coverage": [],
+  "outline_sha256": "sha256:ca514a80dbe1074073abb61da87bd4d905d3ad7df82f885d7ed39556e40ac1de"
+ }
+}

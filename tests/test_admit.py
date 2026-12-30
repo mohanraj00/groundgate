@@ -1845,3 +1845,38 @@ def test_a_whole_number_with_a_fraction_is_not_an_integer() -> None:
     assert gg.verify(receipt.to_dict(), "1", schema, [given]).ok
     assert not gg.verify(receipt.to_dict(), "1", schema, canonical).ok
     assert gg.admit("1", schema, canonical).decisions[0].candidate_id == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "quote", "outcome"),
+    [
+        ("Room\tNone\t5", "None", "admitted"),
+        ("Room\tNone", "\tNone", "admitted"),
+        ("Nonetheless open", "None", "rejected"),
+        ("None2", "None", "rejected"),
+        ("None of the rooms", "None of", "rejected"),
+    ],
+)
+def test_a_printed_null_word_is_a_whole_word(text: str, quote: str, outcome: str) -> None:
+    schema = {"fields": {"x": {"type": "string", "printed_null_words": True}}}
+    start = text.index(quote)
+    item = {"start": start, "end": start + len(quote), "text": quote}
+    (d,) = gg.admit(text, schema, [{"field": "x", "value": "None", "evidence": item}]).decisions
+    assert (d.outcome, d.codes) == (
+        outcome,
+        () if outcome == "admitted" else ("NULL_STRING_LITERAL",),
+    )
+
+
+def test_a_printed_null_word_in_a_reference_and_in_a_record() -> None:
+    word = {"type": "string", "printed_null_words": True}
+    item = {"source": "reference", "ref": "r", "text": "None"}
+    cand = {"field": "x", "value": "None", "evidence": item}
+    refs = [{"id": "r", "text": "Item\tNone"}]
+    (d,) = gg.admit("A", {"fields": {"x": word}}, [cand], references=refs).decisions
+    assert d.outcome == "admitted"
+    schema = {"fields": {"rows": {"type": "record", "members": {"guest": word}}}}
+    cand = {"field": "rows.guest", "record": "1", "value": "None", "evidence": {"text": "None"}}
+    receipt = gg.admit("Desk\tNone", schema, [cand]).to_dict()
+    assert receipt["decisions"][0]["outcome"] == "admitted"
+    assert receipt["records"][0]["members"] == {"guest": "None"}

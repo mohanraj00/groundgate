@@ -1,0 +1,85 @@
+{
+ "name": "receipt-19-label-any-dash",
+ "description": "A passage field with `label_any_dash` true, and one with it false (#942). The schema after defaults holds the member only when it is true, so `schema_sha256` covers it.",
+ "document": "Part N-P\nBring it back.\n",
+ "schema": {
+  "fields": {
+   "section": {
+    "type": "passage",
+    "label_any_dash": true
+   },
+   "other": {
+    "type": "passage",
+    "label_any_dash": false
+   }
+  }
+ },
+ "outline": [
+  {
+   "start": 0,
+   "end": 8,
+   "level": 1
+  }
+ ],
+ "candidates": [
+  {
+   "id": "p1",
+   "field": "section",
+   "value": "N-P",
+   "evidence": [
+    {
+     "start": 0,
+     "end": 23
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "receipt": {
+   "groundgate": "1.0",
+   "document": {
+    "id": null,
+    "sha256": "sha256:1ce4f113de4d257e294bc0be2ea7cf7e0d685e53ddba175b5d279c7c9f1560fe",
+    "source": null,
+    "doubt_sha256": null
+   },
+   "references": [],
+   "packs": [],
+   "outline_sha256": "sha256:048f3a1e19b5b2ebca5f07cc74555ed851c6fb79f7c01db7ef4f0d73a885b395",
+   "schema_sha256": "sha256:620eb9d61afaac2a1565775e2c6c3060af9bfec42ed32126c22a8736c007ec99",
+   "policy_sha256": "sha256:28bba85f715cebb2a431554c0bb36df1a5265bfb19482bf6be644066fc668e3b",
+   "decisions": [
+    {
+     "candidate_id": "p1",
+     "candidate_sha256": "sha256:faef4618239e134f7ffb9a63a9ccde92b54f2f31f6e6660a804f1fc4b7208e91",
+     "field": "section",
+     "key": null,
+     "proposer": null,
+     "outcome": "admitted",
+     "codes": [],
+     "value": "N-P",
+     "unit": null,
+     "source": "document",
+     "ref": null,
+     "url": null,
+     "evidence": {
+      "start": 0,
+      "end": 23
+     },
+     "parts": [],
+     "missing": [],
+     "packs": [],
+     "passage_sha256": "sha256:e7a4b702d6a3f92dc14ba45e9c805e2a8bee73dfe9fc329e95ee1741b622f724"
+    }
+   ],
+   "coverage": [],
+   "judgments": [],
+   "summary": {
+    "admitted": 1,
+    "needs_verification": 0,
+    "rejected": 0
+   },
+   "receipt_sha256": "sha256:4be3f218243e31ca0db3467824ec94cc76a4bee48b8792d23cc2c5060b486e14"
+  }
+ }
+}
