@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
-from .signs import RAW, Sign, Signs, place
+from .signs import MAX_SIGNS, RAW, Sign, Signs, place
 from .tags import Tags, unsure
 
 SKIP = {"script", "style", "noscript", "template"}
@@ -282,7 +282,10 @@ def html_nodes(source: str, signs: list[Sign] | None = None) -> tuple[str, list[
     text, raws = _final(p.w, raws, open_table)
     if signs is not None and p.signs is not None:
         p.signs.page = p.signs.page or unsure(source, p.tags)
-        signs.extend(place("".join(p.w.out), text, p.signs.done()))
+        found = place("".join(p.w.out), text, p.signs.done())
+        if len(found) > MAX_SIGNS:
+            _refuse(f"HTML with more than {MAX_SIGNS} signs is not read with the option signs")
+        signs.extend(found)
     return text, raws, open_table
 
 

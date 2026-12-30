@@ -10,7 +10,7 @@ import pytest
 import groundgate as gg
 from groundgate.cli import main
 from groundgate.model import PacketError
-from groundgate.read import read
+from groundgate.read import ReadError, read
 from groundgate.read.document import Document, DocumentError, _read_document_here, read_document
 from groundgate.read.markup import html_text
 from groundgate.store import FolderStore
@@ -423,3 +423,21 @@ def test_the_work_is_linear(piece: str) -> None:
     cost(100)
     small, large = cost(2_000), cost(16_000)
     assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+
+
+def test_the_number_of_the_signs_has_a_limit(tmp_path: Path) -> None:
+    """300,000 images took 33 seconds and 278 MB in the process that called the reader."""
+    from groundgate.read.signs import MAX_SIGNS
+
+    file = tmp_path / "page.html"
+    file.write_text("<p>10</p>" + "<img>" * MAX_SIGNS, encoding="utf-8")
+    _, doc = read_document(file, signs=True)
+    assert doc.signs is not None and len(doc.signs) == MAX_SIGNS
+    obj = doc.to_dict()
+    obj["signs"].append(obj["signs"][-1])
+    with pytest.raises(DocumentError, match="more than 65536 signs"):
+        Document.from_dict(obj, "10")
+    file.write_text("<p>10</p>" + "<img>" * (MAX_SIGNS + 1), encoding="utf-8")
+    with pytest.raises(ReadError, match="more than 65536 signs"):
+        read_document(file, signs=True)
+    assert read(file).text == "10"

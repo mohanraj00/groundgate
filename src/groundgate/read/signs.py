@@ -37,6 +37,7 @@ MARKERS = {"applet", "caption", "marquee", "object", "td", "template", "th"}
 ALSO_CLOSES_P = {"address", "center", "dir", "listing", "plaintext", "summary", "xmp"}
 ITEMS = {"li": {"li"}, "dd": {"dd", "dt"}, "dt": {"dd", "dt"}}
 HEADINGS = {f"h{n}" for n in range(1, 7)}
+MAX_SIGNS = 2**16  # a reader and the loader refuse more
 RAW = {"textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"}  # no tags in these
 FOREIGN = {"svg", "math"}
 # These are special only in an ``svg`` or a ``math``, and another element in the page.

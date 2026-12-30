@@ -99,7 +99,8 @@ in an evidence item and a chunk plan entry (runner.md §8).
   Without the audit, the list is empty for a file with a text layer, except in a reading of the
   Docling adapter. With `signs`, the list holds each struck place of the page, with the confidence 0.
 - `signs` is present only with the option `signs`. It is a list of `{"start", "end", "reason"}` in
-  the order of the page, and it is empty for a page with no such place. The reasons are a closed list:
+  the order of the page, and it is empty for a page with no such place. The reader and the loader
+  refuse more than 65,536 signs. The reasons are a closed list:
 
 | Reason | The place |
 |---|---|

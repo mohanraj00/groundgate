@@ -37,7 +37,7 @@ from . import (
 )
 from .layout import Layout
 from .nodes import MAX_DEPTH, MAX_NODES, PARENTS, Raw, bytes_of_chars, chars_of_bytes, finish
-from .signs import REASONS, WITH_TEXT, Sign
+from .signs import MAX_SIGNS, REASONS, WITH_TEXT, Sign
 
 __all__ = ["FORMAT", "Document", "DocumentError", "Match", "Node", "read_document"]
 
@@ -403,6 +403,8 @@ def _check_signs(signs: object, doubt: object, data: bytes) -> None:
     ``admit`` gets each of them."""
     if not isinstance(signs, list):
         raise DocumentError("the member signs must be a list")
+    if len(signs) > MAX_SIGNS:
+        raise DocumentError(f"more than {MAX_SIGNS} signs")
     last = 0
     for i, s in enumerate(signs):
         if not isinstance(s, Mapping) or s.get("reason") not in REASONS:
