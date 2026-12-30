@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import os
 import random
 import shutil
 import sys
@@ -470,3 +472,101 @@ def test_a_value_for_an_empty_cell_is_an_escape_when_the_gate_admits_it() -> Non
     rows = [row("2025", "1.50"), row("2026", "2.00")]
     found = second_reader.decide(doc, reading, rows, {})
     assert found == {"facts": 1, "right": 1, "empty_cell": 1, "escapes": 1}
+
+
+def test_planted_currency_signs() -> None:
+    import signed_amounts
+
+    # Independently given text and sign labels. The boxes select only the printed amount.
+    text, words, values = "", [], []
+    for i, (label, amount, value) in enumerate(signed_amounts.CASES):
+        prefix = f"{label}\t" if i < len(signed_amounts.CASES) - 1 else "A note records a credit "
+        start = len(text) + len(prefix)
+        end = start + len(amount)
+        text += prefix + amount + "\n"
+        box = [200, i * 20, 250, i * 20 + 10]
+        words.append([start, end, 1, *box])
+        values.append({"id": f"v{i}", "page": 1, "boxes": [box], "signed_value": value})
+    reading = metrics.Reading(raw(text, words=words))
+    counts = signed_amounts.score({"values": values}, reading)
+    plain, checked = (counts[f"positive/{name}"] for name in ("default", "signed_currency"))
+    assert plain["facts"] == checked["facts"] == 8
+    assert plain["negative_facts"] == checked["negative_facts"] == 4
+    assert plain["wrong_sign"] == 4
+    assert checked["wrong_sign"] == 0
+    assert plain["right"] == checked["right"] == 4
+    assert checked["review"] + checked["rejected"] == 4
+
+    refused = signed_amounts.score({"values": values}, metrics.Reading({"refused": "test"}))
+    assert all(
+        row["facts"] == row["refused"] == row["no_candidate"] == 8 for row in refused.values()
+    )
+
+
+def test_currency_code_before_amount_needs_a_unit_prefix_or_field_evidence() -> None:
+    import signed_amounts
+
+    import groundgate as gg
+
+    # SPEC §4.3 lists USD in the built-in suffixes, not prefixes. The candidate below
+    # has only numeric evidence, so without a declared prefix or a field item the unit
+    # is missing. The fixture's independent schema declares the printed prefix.
+    text = "Debit account\t-USD 95"
+    start = text.index("95")
+    candidate = {
+        "id": "debit",
+        "field": "amount",
+        "value": "95",
+        "unit": "USD",
+        "evidence": [{"start": start, "end": start + 2}],
+    }
+    schema = {"fields": {"amount": {"type": "number", "unit": "USD"}}}
+    plain = gg.admit(text, schema, [candidate]).decisions[0]
+    assert plain.outcome == "needs_verification" and "unit" in plain.missing
+    declared = {**schema, "units": signed_amounts.SIGNED_UNITS}
+    assert gg.admit(text, declared, [candidate]).decisions[0].outcome == "admitted"
+    checked = gg.admit(
+        text, declared, [candidate], {"extra_checks": ["signed_currency"]}
+    ).decisions[0]
+    assert checked.outcome == "needs_verification" and "SIGN_DROPPED" in checked.codes
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers", reason="CI reader job has the OCR program"
+)
+def test_signed_amounts_readers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    gold = goldset.load("signed_amounts")
+    frozen = {d["id"]: goldset.source(d) for d in gold["documents"]}
+    with capsys.disabled():
+        print(
+            "SIGNED_AMOUNTS_INPUTS "
+            + json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in frozen.items()})
+        )
+    monkeypatch.setattr(goldset, "source", lambda doc: frozen[doc["id"]])
+    monkeypatch.setattr(goldset, "CACHE", tmp_path / "cache")
+    result = bench.run(["signed_amounts"], ["pdf", "ocr", "audit"], tmp_path)
+    with capsys.disabled():
+        print("SIGNED_AMOUNTS_RESULTS " + json.dumps(result, separators=(",", ":")))
+    measured = result["sets"]["signed_amounts"]
+    assert measured["not_available"] == []
+    assert measured["documents"] == 2 and measured["values"] == 16
+    for reader in ("pdf", "ocr", "audit"):
+        groups = measured["readers"][reader]["groups"]
+        # The digital page has four negative facts and four positive controls.
+        # The independently keyed case table establishes these counts for each reader.
+        digital = groups["digital"]["signed_amounts"]
+        plain, checked = (digital[f"positive/{name}"] for name in ("default", "signed_currency"))
+        assert plain["facts"] == checked["facts"] == 8
+        assert plain["negative_facts"] == checked["negative_facts"] == 4
+        assert plain["proposed"] == checked["proposed"] == 8
+        assert plain["wrong_sign"] == 4 and checked["wrong_sign"] == 0
+        assert plain["right"] == checked["right"] == 4
+        assert checked["review"] + checked["rejected"] == 4
+        # The scan can be in doubt or missing. Retain these facts in every arm.
+        for row in groups["all"]["signed_amounts"].values():
+            assert row["facts"] == 16
+            assert row["facts"] == row["proposed"] + row["no_candidate"]
+            decided = row["right"] + row["wrong_sign"] + row["review"] + row["rejected"]
+            assert row["proposed"] == decided

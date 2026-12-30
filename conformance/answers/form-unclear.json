@@ -1,0 +1,64 @@
+{
+ "name": "form-unclear",
+ "description": "No part of a form is a number, in the answer or in a passage.",
+ "input": {
+  "answer": "Wait 2 days, or 6 p.m., or 1/2 hour.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Wait 2 1/2 days, or 6 a.m., or 1 or 2 hours."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:8e056c70f5cee0441c1ede41cc7c55ae771caa342fc999f0a73001719579ba72",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b82b870002b2d48f0dec3fa21ff8a8ae08799bf2524abde6761f9ffa6c0037ef"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 6,
+    "kind": "number",
+    "value": "2",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 16,
+    "end": 21,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 27,
+    "end": 30,
+    "kind": "form",
+    "value": "1/2",
+    "unit": "hours",
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:4c704f7a370d16ea4ca247e8e2646f2bf1d883eef4c157a081ad613b24f6d6dc"
+ }
+}

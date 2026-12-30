@@ -37863,6 +37863,1231 @@
      }
     }
    }
+  },
+  "signed_amounts": {
+   "about": "A synthetic statement with planted negative currency amounts and controls.",
+   "gold_sha256": "sha256:c1970e8393a9e7c46674d46609afa2dad8cbd9ed1265e1fc483811c49a4e7497",
+   "files_sha256": "sha256:22189802daab48426cc118c6f090d05ff56886e924fe889897aad72c901ed3fb",
+   "documents": 2,
+   "values": 16,
+   "not_available": [],
+   "readers": {
+    "pdf": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         8,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R4_cell": [
+         3,
+         14
+        ],
+        "R4_cell_and_keys": [
+         3,
+         14
+        ],
+        "R5_missing_page_told": [
+         1,
+         1
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         16
+        ],
+        "missing": [
+         8,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.183,
+        "seconds_per_page_p95": 0.202,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 4,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "digital": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         8,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R4_cell": [
+         3,
+         7
+        ],
+        "R4_cell_and_keys": [
+         3,
+         7
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         8
+        ],
+        "missing": [
+         0,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.202,
+        "seconds_per_page_p95": 0.202,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 4,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "scan": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         0,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R4_cell": [
+         0,
+         7
+        ],
+        "R4_cell_and_keys": [
+         0,
+         7
+        ],
+        "R5_missing_page_told": [
+         1,
+         1
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         8
+        ],
+        "missing": [
+         8,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.183,
+        "seconds_per_page_p95": 0.183,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "run": {
+      "commit": "1719c354f5814e90d55cdb43560c4ab7982d0bb5",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
+    },
+    "ocr": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.5.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         16,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R3_doubt_precision": [
+         0,
+         10
+        ],
+        "R4_cell": [
+         3,
+         14
+        ],
+        "R4_cell_and_keys": [
+         3,
+         14
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         8,
+         16
+        ],
+        "missing": [
+         0,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.202,
+        "seconds_per_page_p95": 0.937,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 16,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 8,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 16,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 12,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 16,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 11,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 16,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 11,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "digital": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         8,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R4_cell": [
+         3,
+         7
+        ],
+        "R4_cell_and_keys": [
+         3,
+         7
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         8
+        ],
+        "missing": [
+         0,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.202,
+        "seconds_per_page_p95": 0.202,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 4,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "scan": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         8,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R3_doubt_precision": [
+         0,
+         10
+        ],
+        "R4_cell": [
+         0,
+         7
+        ],
+        "R4_cell_and_keys": [
+         0,
+         7
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         8,
+         8
+        ],
+        "missing": [
+         0,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.937,
+        "seconds_per_page_p95": 0.937,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 8,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 8,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 8,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 8,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "run": {
+      "commit": "1719c354f5814e90d55cdb43560c4ab7982d0bb5",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.5.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         8,
+         16
+        ],
+        "R2_silent_error": [
+         0,
+         16
+        ],
+        "R4_cell": [
+         3,
+         14
+        ],
+        "R4_cell_and_keys": [
+         3,
+         14
+        ],
+        "R5_missing_page_told": [
+         1,
+         1
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         16
+        ],
+        "missing": [
+         8,
+         16
+        ],
+        "wrong": [
+         0,
+         16
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.183,
+        "seconds_per_page_p95": 0.871,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 4,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 16,
+         "negative_facts": 8,
+         "proposed": 8,
+         "no_candidate": 8,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "digital": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         8,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R4_cell": [
+         3,
+         7
+        ],
+        "R4_cell_and_keys": [
+         3,
+         7
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         8
+        ],
+        "missing": [
+         0,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.871,
+        "seconds_per_page_p95": 0.871,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 4,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 4,
+         "wrong_sign": 0,
+         "review": 4,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 8,
+         "no_candidate": 0,
+         "right": 5,
+         "wrong_sign": 0,
+         "review": 3,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      },
+      "scan": {
+       "documents": 1,
+       "reading": {
+        "R1_reach": [
+         0,
+         8
+        ],
+        "R2_silent_error": [
+         0,
+         8
+        ],
+        "R4_cell": [
+         0,
+         7
+        ],
+        "R4_cell_and_keys": [
+         0,
+         7
+        ],
+        "R5_missing_page_told": [
+         1,
+         1
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         8
+        ],
+        "missing": [
+         8,
+         8
+        ],
+        "wrong": [
+         0,
+         8
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.183,
+        "seconds_per_page_p95": 0.183,
+        "peak_mb": 1214,
+        "stopped_by_limit": 0,
+        "refused": 0
+       },
+       "signed_amounts": {
+        "positive/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "positive/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/default": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        },
+        "gold/signed_currency": {
+         "facts": 8,
+         "negative_facts": 4,
+         "proposed": 0,
+         "no_candidate": 8,
+         "right": 0,
+         "wrong_sign": 0,
+         "review": 0,
+         "rejected": 0,
+         "refused": 0,
+         "source_missing": 0
+        }
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "run": {
+      "commit": "1719c354f5814e90d55cdb43560c4ab7982d0bb5",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0"
+       }
+      }
+     }
+    }
+   },
+   "not_measured": [
+    "docling",
+    "docling-ocr"
+   ]
   }
  },
  "second_reader": {

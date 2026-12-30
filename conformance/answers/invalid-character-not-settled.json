@@ -1,0 +1,12 @@
+{
+ "name": "invalid-character-not-settled",
+ "description": "Unicode 13.0 does not settle U+1DF0B (SPEC §2.4).",
+ "input": {
+  "answer": "2 𝼋",
+  "language": "en",
+  "passages": []
+ },
+ "expected": {
+  "error": true
+ }
+}

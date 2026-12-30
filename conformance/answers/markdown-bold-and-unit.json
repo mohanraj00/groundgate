@@ -1,0 +1,82 @@
+{
+ "name": "markdown-bold-and-unit",
+ "description": "Bold marks do not divide a number and its unit or its range.",
+ "input": {
+  "answer": "You need **at least 5** days, or **3** to **4** weeks.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "You need at least 5 days, or 3 to 4 weeks."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:f9d2d99a2f2275a0507c16d525281f97da9ef8b4fa58072ce7c688f65140448c",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:990bbbe7fd25cf5e830745b0becf33cd5018fda5ae45a21885f45e7003bd2c7b"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 20,
+    "end": 21,
+    "kind": "number",
+    "value": "5",
+    "unit": "days",
+    "comparators": [
+     "ge"
+    ],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 18,
+     "end": 19
+    }
+   },
+   {
+    "start": 35,
+    "end": 36,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "4",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 29,
+     "end": 30
+    }
+   },
+   {
+    "start": 44,
+    "end": 45,
+    "kind": "number",
+    "value": "4",
+    "unit": "weeks",
+    "comparators": [
+     "range"
+    ],
+    "other": "3",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 34,
+     "end": 35
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:5085e154d40a70ad6f348ee7b0640ae81d90263d14007cacc2e1a70e57a16d51"
+ }
+}

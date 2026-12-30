@@ -1,0 +1,42 @@
+{
+ "name": "number-heading-scale",
+ "description": "A heading scale reaches the number of the passage, so its value is not 12.",
+ "input": {
+  "answer": "The desk paid 12.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "(in thousands)\nDesk\t12\n"
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:2117a58826306fa7694438d60664d6103bf91c464bd729797f2fecc499c80dd0",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:e63d638beeaf524e238149ad02b8c0ebc6821a0ab45d0959401feb1ad200fb78"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 14,
+    "end": 16,
+    "kind": "number",
+    "value": "12",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:c94609711e3c2e3ba1de087b266c7db7ceb746b676a6789a94e0d11adfe446bc"
+ }
+}

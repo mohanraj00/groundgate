@@ -1,0 +1,46 @@
+{
+ "name": "form-changed-word-same",
+ "description": "The same changed word is the same form.",
+ "input": {
+  "answer": "Take 5 mgα.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Take 5 mgα."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:56dc0b4ef6b48b4bf6c0e2422c93daaef31290e0fd9f58354ae049fcc3ab08e2",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:77e85ade192e000f95378834b6f558591a546b5e398d3d4ad384aa13f41d875c"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 11,
+    "kind": "form",
+    "value": "5 mgα",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 5,
+     "end": 11
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:422a07444db22afe30d61f5434a012df7da78e09e7e353309f0c72efdf62cdeb"
+ }
+}

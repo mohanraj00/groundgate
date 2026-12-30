@@ -1,0 +1,46 @@
+{
+ "name": "markdown-bold",
+ "description": "Bold marks are not in the core of a run.",
+ "input": {
+  "answer": "The fee is **$5**.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The fee is $5."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:14d5bfd86793dbdecff5fb58fe168ba2c6bce6df658d0305ca559e79611c720e",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:6c7fe3c8ba5234e13f636718b96a1f70047899d07de905dc15f0452a737d934c"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 14,
+    "end": 15,
+    "kind": "number",
+    "value": "5",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 12,
+     "end": 13
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:5f33df0ba8e695c401912655ce49939f7bfc838df801d4ba293bf22dceac55e3"
+ }
+}

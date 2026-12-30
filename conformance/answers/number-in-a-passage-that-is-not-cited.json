@@ -1,0 +1,32 @@
+{
+ "name": "number-in-a-passage-that-is-not-cited",
+ "description": "The list has only the cited passages. With an empty list, no number has support.",
+ "input": {
+  "answer": "You can borrow 5 books.",
+  "language": "en",
+  "passages": []
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:01ed50957eb5effa32b687bc38e84db51683b3205bb750f60dff76282c26981f",
+  "passages": [],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 15,
+    "end": 16,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:56e6c528ed6d8eada45bf0638ed69e81e52db12827e44741456431462bcad745"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "name": "form-of-number-words",
+ "description": "The value of a form has the digits of its number words.",
+ "input": {
+  "answer": "Two hundred readers paid 2 thousand and five coins.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Each of the two hundred readers paid. The sum is two thousand and 5 coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:84b3043c9991d30421cbc4e1e28b2bc6acedfa6a60a9133f484155111fe376b8",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:152e7f2c5c06c9fdc5a36baa9b0e30705309b5390021f860213b79026531ebcb"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 0,
+    "end": 11,
+    "kind": "form",
+    "value": "2 hundred",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 12,
+     "end": 23
+    }
+   },
+   {
+    "start": 25,
+    "end": 44,
+    "kind": "form",
+    "value": "2 thousand and 5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 49,
+     "end": 67
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:cfd402dd9303b72cca10d425e3393fae18554f3b24fda8e9af5369685ae5b317"
+ }
+}

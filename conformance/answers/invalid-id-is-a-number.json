@@ -1,0 +1,17 @@
+{
+ "name": "invalid-id-is-a-number",
+ "description": "An id starts with a letter, so a marker never looks like a number.",
+ "input": {
+  "answer": "The fee is (5).",
+  "language": "en",
+  "passages": [
+   {
+    "id": "5",
+    "text": "a"
+   }
+  ]
+ },
+ "expected": {
+  "error": true
+ }
+}

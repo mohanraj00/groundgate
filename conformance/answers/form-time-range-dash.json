@@ -1,0 +1,64 @@
+{
+ "name": "form-time-range-dash",
+ "description": "A dash between two times makes a range, with a space beside it and with none.",
+ "input": {
+  "answer": "Come at 6 p.m. or at 7 a.m. It is open for 6 days.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Open 6 p.m. - 8 p.m. in May, 7 a.m.–9 a.m. in June, and 6 p.m.-8:30 p.m. in July."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:c00b0afcddc7c8bf31783e2927549c34cea38a853609955209c1e050c12cd2fc",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:9639fe14cdb8ec4fecb98fc44922f86e23b36b1ce6a921c5cb28ef9071244138"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 13,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 21,
+    "end": 26,
+    "kind": "form",
+    "value": "7 a.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 43,
+    "end": 44,
+    "kind": "number",
+    "value": "6",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:fb54a3ce83afdc5300913cc2f3a7fa7c9970b65a3600f3d2cd40416ebab8416e"
+ }
+}

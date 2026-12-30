@@ -1,0 +1,21 @@
+{
+ "name": "invalid-same-id",
+ "description": "Two passages have one id.",
+ "input": {
+  "answer": "2",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "2"
+   },
+   {
+    "id": "P1",
+    "text": "3"
+   }
+  ]
+ },
+ "expected": {
+  "error": true
+ }
+}

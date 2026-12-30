@@ -1,0 +1,46 @@
+{
+ "name": "number-unit-singular",
+ "description": "The singular of a currency form is the same unit.",
+ "input": {
+  "answer": "It is one dollar.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It is $1."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:6babe6e74b9f83ef3a80f6a8eca1d1c137e2fcbd17224d5ade5103730c053ce2",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:0e13ebd8af00f68af4d7ea86f8e5c1583a5ab1a5657bec40988aea89a8873016"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 6,
+    "end": 9,
+    "kind": "number",
+    "value": "1",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 7,
+     "end": 8
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:ccacbec730ef221f6d9a43a41be156f558a9fe83552a27469b276a9282fa10ac"
+ }
+}

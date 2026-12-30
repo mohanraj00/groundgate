@@ -22,10 +22,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import platform
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,6 +40,48 @@ from groundgate.extract import RunPolicy, extract
 
 Json = dict[str, Any]
 PARTS = ("admit", "search", "verify")
+SIZE_BANDS = (10_000, 100_000, 1_000_000)
+CALL_TARGET_S = 1.0
+
+
+def percentiles(values: list[float]) -> Json:
+    """Nearest-rank wall time percentiles, as in the reader bench."""
+    ordered = sorted(values)
+    return {
+        f"p{p}_s": ordered[math.ceil(len(ordered) * p / 100) - 1] if ordered else None
+        for p in (50, 95)
+    }
+
+
+def call_summary(calls: list[Json]) -> list[Json]:
+    """Group by operation, text size and whether the candidate count is in the target."""
+    groups: dict[tuple[str, int | None, bool], list[Json]] = defaultdict(list)
+    for call in calls:
+        band = next((size for size in SIZE_BANDS if call["text_bytes"] <= size), None)
+        groups[call["part"], band, call["candidates"] <= 50].append(call)
+    rows = []
+    for (part, band, within_count), group in groups.items():
+        successful = [call for call in group if call["status"] == "ok"]
+        times = percentiles([call["wall_s"] for call in successful])
+        in_target = band is not None and within_count
+        rows.append(
+            {
+                "part": part,
+                "text_bytes_max": band,
+                "candidates_at_most_50": within_count,
+                "attempts": len(group),
+                "completed": len(successful),
+                "statuses": dict(Counter(call["status"] for call in group)),
+                "over_target": sum(call["wall_s"] > CALL_TARGET_S for call in successful),
+                **times,
+                "target_met": (
+                    None
+                    if not in_target
+                    else len(successful) == len(group) and times["p95_s"] <= CALL_TARGET_S
+                ),
+            }
+        )
+    return rows
 
 
 class Clock:
@@ -49,19 +92,43 @@ class Clock:
         self.cpu: dict[str, float] = defaultdict(float)
         self.count: dict[str, int] = defaultdict(int)
         self.depth = 0
+        self.calls: list[Json] = []
 
     def wrap(self, part: str, function: Callable[..., Any]) -> Callable[..., Any]:
         def timed(*args: Any, **kwargs: Any) -> Any:
             if self.depth:
                 return function(*args, **kwargs)
+            size = None
+            if part in ("admit", "verify"):
+                offset = int(part == "verify")
+                text = args[offset] if len(args) > offset else kwargs["text"]
+                candidates = args[offset + 2] if len(args) > offset + 2 else kwargs["candidates"]
+                size = (len(text.encode("utf-8")), len(candidates))
             self.depth += 1
             start = time.process_time()
+            wall = time.perf_counter()
+            status = "failed"
             try:
-                return function(*args, **kwargs)
+                result = function(*args, **kwargs)
+                status = "ok"
+                return result
             finally:
-                self.cpu[part] += time.process_time() - start
+                cpu_s = time.process_time() - start
+                wall_s = time.perf_counter() - wall
+                self.cpu[part] += cpu_s
                 self.count[part] += 1
                 self.depth -= 1
+                if size is not None:
+                    self.calls.append(
+                        {
+                            "part": part,
+                            "text_bytes": size[0],
+                            "candidates": size[1],
+                            "cpu_s": cpu_s,
+                            "wall_s": wall_s,
+                            "status": status,
+                        }
+                    )
 
         return timed
 
@@ -144,6 +211,7 @@ def main() -> None:
         schema = FrozenSet.schema(frozen, doc)
         client = Recorded(recorded / ident / "calls")
         before = dict(clock.cpu)
+        calls_before = len(clock.calls)
         wall = time.perf_counter()
         cpu = time.process_time()
         result = extract(
@@ -188,6 +256,7 @@ def main() -> None:
                 **{f"{p}_cpu_s": part[p] for p in PARTS},
                 "core_cpu_s": sum(part.values()),
                 "live": live(recorded / ident),
+                "operations": clock.calls[calls_before:],
             }
         )
 
@@ -202,6 +271,9 @@ def report(rows: list[Json], arm: str, clock: Clock) -> None:
 
     print(f"arm {arm}: {len(rows)} documents, Python {platform.python_version()}")
     print(f"calls of each part: {dict(clock.count)}")
+    print("Call latency by text size and candidate count:")
+    for row in call_summary(clock.calls):
+        print(json.dumps(row))
     print()
     head = "kind", "docs", "MB text", "admit s", "search s", "verify s", "core s", "replay wall s"
     print("| " + " | ".join(head) + " |")

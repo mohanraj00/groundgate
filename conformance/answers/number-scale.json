@@ -1,0 +1,61 @@
+{
+ "name": "number-scale",
+ "description": "A scale word and a scale suffix give the scaled value.",
+ "input": {
+  "answer": "The city paid $2 million and $250k.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It paid $2,000,000 and then $250,000."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:42165728eda61a11f9582cd5e4a3c26514a3e6c0d9a1df965b19f600e8cfb467",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:819eae12ebc4c2896b5160e19bf8ac005e8da75dfc2a9f913b84dd00b933db59"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 15,
+    "end": 16,
+    "kind": "number",
+    "value": "2000000",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 9,
+     "end": 18
+    }
+   },
+   {
+    "start": 30,
+    "end": 33,
+    "kind": "number",
+    "value": "250000",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 29,
+     "end": 36
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:9a271958d61df05fc71112b4fd48a01bfd2e063f0549422e3e60cd39a595f6aa"
+ }
+}

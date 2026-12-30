@@ -92,11 +92,29 @@ in an evidence item and a chunk plan entry (runner.md §8).
 - `options` has `pages`. A reading of the Docling adapter has `docling` too, an object with
   `pipeline`, `ocr` and `models`, the name and the SHA-256 of each weight file (#878). A read
   with the audit of the text layer has `"audit": true` and `ocr`, the OCR option of the read
-  (#879). A reading has `docling` or `audit`, not both.
+  (#879). A read of an HTML page that looks for its signs has `"signs": true` (#962). A reading has
+  one of `docling`, `audit` and `signs`, or none.
 - `doubt` is a list of spans that OCR read with low confidence (section 5.2). The audit of the
   text layer gives each word that does not agree with the page image, with the confidence 0.
   Without the audit, the list is empty for a file with a text layer, except in a reading of the
-  Docling adapter.
+  Docling adapter. With `signs`, the list holds each struck place of the page, with the confidence 0.
+- `signs` is present only with the option `signs`. It is a list of `{"start", "end", "reason"}` in
+  the order of the page, and it is empty for a page with no such place. The reader and the loader
+  refuse more than 65,536 signs. The reasons are a closed list:
+
+| Reason | The place |
+|---|---|
+| `struck` | Text in `del`, `s` or `strike`, or in an element with an inline `line-through` style. In SVG and MathML also an element with a `text-decoration` attribute, or a `menclose` with a strike. If the style has a CSS escape, a comment or a `var()`, the reader takes the safe side, so the place can be one that a browser does not strike. The place ends at the end tag, or at the end of its table cell. As in a browser, the `/` of `<del/>` ends nothing. With no end tag and no cell, it goes on to the end of the page. |
+| `no_end_tag` | A table cell with no end tag. The reader ends it as a browser does. |
+| `hidden` | An element that the reader left out: the `hidden` attribute, or an inline `display:none` or `visibility:hidden`. Its text is not in the document, so `start` and `end` are equal. |
+| `image` | An `img` element. `start` and `end` are equal. The sign also has `text`: the `alt` text, or null if the image has none. |
+| `attribute_text` | The text of a `title` attribute, or of the `summary` of a table. `start` and `end` are equal, at the start of the element. The sign also has `text`. |
+
+  The reader evaluates no stylesheet, so it does not find text that only a stylesheet strikes or
+  hides. It also does not find a line that a drawing puts over a text. If an SVG `use` in a struck
+  place can show an SVG text again, all the text is one struck place. The same holds for a page with
+  struck text whose tags the parser of the reader and the HTML standard cut differently. The text and
+  the nodes are the same with and without the option.
 
 ### 4.2 The node rules
 
@@ -387,7 +405,7 @@ A fresh read can propose from its tables and its lines. A loaded `document@1` gi
 structure proposal by default (#628). The host can give `source=(path, data)` to
 `Document.from_dict` to check the reading. The path suffix selects the source format. The bytes must
 match the `source` key. I read them with the recorded reader and options and compare the text, all
-nodes and the doubt. If the object names the OCR reader or the audit, I skip the read unless the
+nodes, the doubt and the signs. If the object names the OCR reader or the audit, I skip the read unless the
 host also gives `ocr=True`. An OCR source check costs the same as a fresh `read_document(...,
 ocr=True)` with its page and time limits. If the source is missing, the read is skipped or
 unavailable, or the result differs, I treat the reading as unverified.

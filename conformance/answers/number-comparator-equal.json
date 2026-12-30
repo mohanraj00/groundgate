@@ -1,0 +1,48 @@
+{
+ "name": "number-comparator-equal",
+ "description": "Two phrases of one comparator are equal.",
+ "input": {
+  "answer": "You need a minimum of 3 cards.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "You need 3 or more cards."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:ae2e62c404807eed6fa39800c67e394d521e27699f644ec85644a2a75cbea89f",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:9ad114b54c81272d3eb548a3653a4715e7af149ed53c20f295630f57d39f2141"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 22,
+    "end": 23,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [
+     "ge"
+    ],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 9,
+     "end": 10
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:e0d157949f80d895ae3b2c9284a62b3df8ebbffdc40dd8fce62ef5759cfda9f7"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "name": "number-unit-across-a-blank-line",
+ "description": "A unit does not cross a blank line, before the number or after it.",
+ "input": {
+  "answer": "The fees are $5, $7 and $9.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Fees in USD\n\n5 books, 7\n\nUSD, and USD\n9 more."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:bfe2b09cb2190a2aa9272444f79d0a7e7c7ba91d30989aad1b3b82122059be75",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b58871d005bc757b8271085b01fc434b961ce2462eceffb1c9bab8d530efec3c"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 14,
+    "end": 15,
+    "kind": "number",
+    "value": "5",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 18,
+    "end": 19,
+    "kind": "number",
+    "value": "7",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 25,
+    "end": 26,
+    "kind": "number",
+    "value": "9",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 38,
+     "end": 39
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:3617c4c506417c90b78ce398e2e9ca21c46e9e058f825b878ed98c7527349608"
+ }
+}

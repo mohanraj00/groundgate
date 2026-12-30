@@ -1,0 +1,64 @@
+{
+ "name": "form-changed-inside",
+ "description": "A mark or a hidden code point in a unit or a scale word also changes it.",
+ "input": {
+  "answer": "Take 5. It cost 6. Pay 7.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Take 5 m​g. It cost 6 billioñ. Pay U­SD 7."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:c5de846bfde63690e55df6aec90b1b892e9c3cf406a3fca3c9b032665cdae97f",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:32f4ab7b29e907e8bf33f35d3a6e307182adf1f10aef6881ace64ea62ad40ab4"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 6,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 16,
+    "end": 17,
+    "kind": "number",
+    "value": "6",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 23,
+    "end": 24,
+    "kind": "number",
+    "value": "7",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:2fb7966fef0df74255c710140fe44db800e402f671217616d303ce79fbef7410"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "name": "form-two-units",
+ "description": "Two units at one number make a form with no unit.",
+ "input": {
+  "answer": "Pay CAD $5.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Pay $5."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:4049779dd1daed74f6e449c800973b45811ac943cda394b39f6d2abaf8759742",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:9bf74aa7f812efd8c749637af1adf3997a2f882c52900efc37bd0c1508b254ad"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 4,
+    "end": 10,
+    "kind": "form",
+    "value": "CAD $5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:dc5650b1eefce9a250590c703c2df8e2969fca0f3e2a2344b6c81e2f764e1276"
+ }
+}

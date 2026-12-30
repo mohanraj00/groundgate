@@ -86,7 +86,8 @@ These parts are outside the rule for the public API. A 1.x release can change or
   ([propose-second.md](api/propose-second.md));
 - the Docling adapter: `groundgate.adapters.docling` ([read-docling.md](api/read-docling.md));
 - the readers: `groundgate.read`, `groundgate.read.document` and the layout format
-  `groundgate_layout` ([extensions.md §11](design/extensions.md#11-stability-for-10)).
+  `groundgate_layout` ([extensions.md §11](design/extensions.md#11-stability-for-10));
+- the number report: `groundgate.answer` ([check-numbers.md](api/check-numbers.md)).
 
 SPEC §8 still applies to the receipts and the formats of these parts. A release that changes the
 receipt of an accepted packet takes a new spec version, also when the packet has judgments.

@@ -36,7 +36,8 @@ from . import (
     reader,
 )
 from .layout import Layout
-from .nodes import MAX_DEPTH, MAX_NODES, PARENTS, Raw, chars_of_bytes, finish
+from .nodes import MAX_DEPTH, MAX_NODES, PARENTS, Raw, bytes_of_chars, chars_of_bytes, finish
+from .signs import MAX_SIGNS, REASONS, WITH_TEXT, Sign
 
 __all__ = ["FORMAT", "Document", "DocumentError", "Match", "Node", "read_document"]
 
@@ -127,6 +128,13 @@ class Document:
         return [dict(d) for d in self._obj["doubt"]]
 
     @property
+    def signs(self) -> list[dict[str, Any]] | None:
+        """The places of an HTML page whose text does not show all of it (#962), or None when the
+        read did not look for them."""
+        signs = self._obj.get("signs")
+        return None if signs is None else [dict(s) for s in signs]
+
+    @property
     def open_table_start(self) -> int | None:
         """The byte start of the unknown table span after a tracker stop, if there is one."""
         if self._obj["reader"]["name"] != _OPEN_TABLE_READER:
@@ -151,6 +159,7 @@ class Document:
             self.text,
             self.nodes,
             jcs(self._obj["doubt"]),  # the doubt goes to admit, so a check compares it too
+            jcs(self._obj.get("signs")),
         )
 
     def _tables_verified(self) -> bool:
@@ -259,7 +268,8 @@ class Document:
             raise DocumentError("the text must be an NFC string")
         if not isinstance(obj, Mapping):
             raise DocumentError(f"a {FORMAT} object must be a JSON object")
-        _members(obj, _TOP, FORMAT)
+        top = (*_TOP, "signs") if "signs" in obj else _TOP
+        _members(obj, top, FORMAT)
         if obj["format"] != FORMAT:
             raise DocumentError(f"the format must be {FORMAT}")
         data = text.encode("utf-8")
@@ -275,13 +285,19 @@ class Document:
         options = obj["options"]
         outside = isinstance(options, Mapping) and "docling" in options
         audited = isinstance(options, Mapping) and "audit" in options
+        signed = isinstance(options, Mapping) and "signs" in options
         if outside and audited:
             raise DocumentError("the options docling and audit do not go together")
+        if signed and (outside or audited):
+            raise DocumentError("the option signs does not go with docling or audit")
+        if signed != ("signs" in obj) or (signed and options["signs"] is not True):
+            raise DocumentError("the option signs must be true, and only with the member signs")
         if outside:
             _members(options, ("pages", "docling"), "options")
             _check_docling(options["docling"])
         else:
-            _members(options, ("pages", "ocr", "audit") if audited else ("pages",), "options")
+            more = ("ocr", "audit") if audited else ("signs",) if signed else ()
+            _members(options, ("pages", *more), "options")
         if audited and (options["audit"] is not True or type(options["ocr"]) is not bool):
             raise DocumentError("the option audit must be true, and the option ocr a boolean")
         pages = options["pages"]
@@ -290,13 +306,15 @@ class Document:
         ):
             raise DocumentError("the option pages must be null or a list of page numbers")
         _check_doubt(obj["doubt"], data)
+        if signed:
+            _check_signs(obj["signs"], obj["doubt"], data)
         raw = obj["nodes"]
         if not isinstance(raw, list):
             raise DocumentError("the member nodes must be a list")
         if len(raw) > MAX_NODES:
             raise DocumentError(f"more than {MAX_NODES} nodes")
         nodes = tuple(_check_nodes(raw, data))
-        document = cls({k: obj[k] for k in _TOP if k != "nodes"}, text, nodes)
+        document = cls({k: obj[k] for k in top if k != "nodes"}, text, nodes)
         if source is not None and document._matches_source(*source, ocr=ocr):
             document._verified_reading = document._reading_identity()
         return document
@@ -320,7 +338,12 @@ class Document:
             return False
         try:
             _, fresh = read_document(
-                path, self.options["pages"], ocr=use_ocr, audit=audit, data=data
+                path,
+                self.options["pages"],
+                ocr=use_ocr,
+                audit=audit,
+                signs="signs" in self.options,
+                data=data,
             )
         except (ValueError, LookupError, ImportError, OSError, RecursionError):
             return False
@@ -373,6 +396,37 @@ def _boundary(data: bytes, offset: object, what: str) -> int:
     if offset < len(data) and data[offset] & 0xC0 == 0x80:
         raise DocumentError(f"{what} {offset} is not on a character boundary")
     return offset
+
+
+def _check_signs(signs: object, doubt: object, data: bytes) -> None:
+    """Each sign is a place and a reason, in order. The doubt holds exactly the struck places, so
+    ``admit`` gets each of them."""
+    if not isinstance(signs, list):
+        raise DocumentError("the member signs must be a list")
+    if len(signs) > MAX_SIGNS:
+        raise DocumentError(f"more than {MAX_SIGNS} signs")
+    last = 0
+    for i, s in enumerate(signs):
+        if not isinstance(s, Mapping) or s.get("reason") not in REASONS:
+            raise DocumentError(f"sign {i} must have a reason of {', '.join(REASONS)}")
+        more = ("text",) if s["reason"] in WITH_TEXT else ()
+        _members(s, ("end", "reason", "start", *more), f"sign {i}")
+        if more and not (
+            isinstance(s["text"], str) or (s["text"] is None and s["reason"] == "image")
+        ):
+            raise DocumentError(f"sign {i} must have a text, or null for an image")
+        start = _boundary(data, s["start"], f"sign {i} start")
+        end = _boundary(data, s["end"], f"sign {i} end")
+        if end < start or start < last:
+            raise DocumentError(f"sign {i} must be a span, in text order")
+        last = start
+    struck = [
+        {"start": s["start"], "end": s["end"], "confidence": 0}
+        for s in signs
+        if s["reason"] == "struck"
+    ]
+    if doubt != struck:
+        raise DocumentError("the doubt must hold each struck place with the confidence 0")
 
 
 def _check_doubt(doubt: object, data: bytes) -> None:
@@ -471,6 +525,7 @@ def read_document(
     *,
     ocr: bool = False,
     audit: bool = False,
+    signs: bool = False,
     data: bytes | None = None,
 ) -> tuple[Extracted, Document]:
     """Read ``path`` as ``read`` does, and also give its document model. The text and the
@@ -486,8 +541,12 @@ def read_document(
     the text layer that does not agree with the page image gives a ``doubt`` entry with the
     confidence 0 (``read/text_audit.py``). The ``options`` then have ``audit`` and ``ocr``, and
     the completeness lists the compared pages in ``audited`` (SPEC §4.16). ``read`` has no such
-    option, because it gives no ``doubt``. If ``data`` is given, it is the
-    bytes of the file, and ``read_document`` does not read the file again.
+    option, because it gives no ``doubt``. With ``signs=True``, an HTML file
+    gives in ``signs`` its struck places, its table cells with no end tag, its hidden elements,
+    its images and the text of its ``title`` and ``summary`` attributes. Each struck place gives a
+    ``doubt`` entry with the confidence 0 (``read/signs.py``). Other formats ignore the option,
+    and ``signs`` is then None. If ``data`` is given, it is the bytes of the file, and
+    ``read_document`` does not read the file again.
 
     A PDF, HTML, XML, DOCX or XLSX file is read in a child process with the limits of ``read``
     (``read/bound.py``). Above a limit, ``read_document`` raises ``ReadLimitError``.
@@ -497,7 +556,7 @@ def read_document(
     if suffix in TEXT_SUFFIXES or not (
         suffix in (".pdf", ".xml") or suffix in HTML_SUFFIXES or suffix in OFFICE_SUFFIXES
     ):
-        return _read_document_here(path, pages, ocr=ocr, audit=audit, data=data)
+        return _read_document_here(path, pages, ocr=ocr, audit=audit, signs=signs, data=data)
     from . import _source, source_format
     from .bound import run
 
@@ -505,7 +564,14 @@ def read_document(
     source = _source(path, kind) if data is None else data
     choice = None if pages is None else list(pages)
     extracted, document = run(
-        path, kind, choice, source=source, ocr=ocr, audit=audit, document=True
+        path,
+        kind,
+        choice,
+        source=source,
+        ocr=ocr,
+        audit=audit,
+        signs=signs and kind == "html",
+        document=True,
     )
     return extracted, document
 
@@ -516,6 +582,7 @@ def _read_document_here(
     *,
     ocr: bool,
     audit: bool = False,
+    signs: bool = False,
     data: bytes | None,
 ) -> tuple[Extracted, Document]:
     """``read_document`` in this process, with no outer limit. The child of ``read/bound.py``
@@ -526,6 +593,7 @@ def _read_document_here(
     raws: list[Raw] = []
     open_table: Raw | None = None
     doubt: list[dict[str, Any]] = []
+    found: list[Sign] | None = None
     if suffix == ".pdf":
         from ..canonical import digest, is_nfc
         from .ocr import Scan
@@ -564,8 +632,11 @@ def _read_document_here(
             from .markup import html_nodes
 
             html = _decode(source, path)
+            if signs:  # a read with no signs keeps the object of the earlier releases
+                options["signs"] = True
+                found = []
             try:
-                text, raws, open_table = html_nodes(html)
+                text, raws, open_table = html_nodes(html, found)
             except ReadError as e:
                 raise ReadError(f"{path}: {e}") from e
         elif suffix in OFFICE_SUFFIXES:
@@ -594,6 +665,18 @@ def _read_document_here(
         "nodes": nodes,
         "doubt": doubt,
     }
+    if found is not None:
+        at = bytes_of_chars(extracted.text, [p for s in found for p in (s.start, s.end)])
+        obj["signs"] = [
+            {"start": at[s.start], "end": at[s.end], "reason": s.reason}
+            | ({"text": s.text} if s.reason in WITH_TEXT else {})
+            for s in found
+        ]
+        obj["doubt"] = [
+            {"start": at[s.start], "end": at[s.end], "confidence": 0}
+            for s in found
+            if s.reason == "struck"
+        ]
     document = Document.from_dict(obj, extracted.text)
     document._verified_reading = document._reading_identity()
     return extracted, document

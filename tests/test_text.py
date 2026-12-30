@@ -389,6 +389,20 @@ def test_heading_units_read_each_line_once() -> None:
     assert_linear(prepare, 5000, 20000)
 
 
+def test_heading_units_need_no_memory_for_each_line() -> None:
+    import tracemalloc
+
+    text = "(in Australian dollars)\n\t5\n" + "\n" * 100_000
+    tracemalloc.start()
+    try:
+        found = heading_units(text)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert [text[slice(*u.reach)] for u in found if u.reach] == ["\t5"]
+    assert peak < 2 * len(text)
+
+
 def test_heading_index_checks_each_kind_once() -> None:
     """With a currency header on every row, the check at a token reads each kind of heading unit
     once, not each unit that reaches it (#315): four times the rows and the checks take less

@@ -1,0 +1,53 @@
+{
+ "name": "date-not-cited",
+ "description": "No part of a date is a number.",
+ "input": {
+  "answer": "The rule starts on 2025-07-02. Bring 7 cards.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "In force from 2025-07-01."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:f81606baf1f5db3ff26d82179cd7fd06449b3147d71222bd8321a6f7faca1d0c",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b14cc19b3b984e89d2b9146dcea5300910500fa321aa10a1b638f20bcf7a8dd0"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 19,
+    "end": 29,
+    "kind": "date",
+    "value": "2025-07-02",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 37,
+    "end": 38,
+    "kind": "number",
+    "value": "7",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:2a4f7d0e689c221e7b75afa01d339677fcb18477061c1922c3d5f4cc42cd07ca"
+ }
+}

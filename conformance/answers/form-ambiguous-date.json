@@ -1,0 +1,46 @@
+{
+ "name": "form-ambiguous-date",
+ "description": "03/04/2025 is two dates, so it is a form. The same form supports it.",
+ "input": {
+  "answer": "It starts on 03/04/2025.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Start: 03/04/2025."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:2ef85a16c22d253bb0171b2bb30752258ecf3a6f1768dedee27105fe260449b2",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:a3606337b7319d5d283ad6643b44ee6ea6ea9a6ef32d5476d9eb7f1230dd3a10"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 13,
+    "end": 23,
+    "kind": "form",
+    "value": "03/04/2025",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 7,
+     "end": 17
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:23df4748ae78be1caff8a76fd219120b5b9afc471ad8ac8fb764fde9998bc5be"
+ }
+}

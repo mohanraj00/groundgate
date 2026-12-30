@@ -1,0 +1,64 @@
+{
+ "name": "number-unit-differs",
+ "description": "Another unit, or no unit, gives no support.",
+ "input": {
+  "answer": "The rate is 5, the time is 2 days and the fee is $7.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The rate is 5%. The time is 2 weeks. The fee is €7."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:4e4f74716242416aec1a9b2150041854e544e430d6fd6a9c59c25f427f959322",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:784a9772266c130c5c89ba3a27d25ead6ef57f43d4948a2b341e00805bb7acab"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 27,
+    "end": 28,
+    "kind": "number",
+    "value": "2",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 50,
+    "end": 51,
+    "kind": "number",
+    "value": "7",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:4af52d220704719650c94f2195f6339fc722ffb645740a97d64f6ddacb7a954f"
+ }
+}

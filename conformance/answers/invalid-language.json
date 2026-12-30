@@ -1,0 +1,12 @@
+{
+ "name": "invalid-language",
+ "description": "The language has no word list.",
+ "input": {
+  "answer": "2",
+  "language": "fr",
+  "passages": []
+ },
+ "expected": {
+  "error": true
+ }
+}

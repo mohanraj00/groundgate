@@ -1,0 +1,57 @@
+{
+ "name": "number-range-of-two-other-ranges",
+ "description": "The passage has 3 to 5 days and 6 to 7 days. The answer has 3 to 7 days.",
+ "input": {
+  "answer": "The loan is 3 to 7 days.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "A loan is 3 to 5 days. A long loan is 6 to 7 days."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:12e5b1f47c7afc139d970244aa9954fd2cad6fb7d64167463bbfebbb49780523",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:d49d78082ea353285640cddc6a10f763494e8ebb2bcdccb49ad5b252fafbc4bd"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "7",
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 17,
+    "end": 18,
+    "kind": "number",
+    "value": "7",
+    "unit": "days",
+    "comparators": [
+     "range"
+    ],
+    "other": "3",
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:7a027cd89443287b3fcbf04a384b9daca3d3f05ff7f6e3aa1caeb6e7a83b4e6c"
+ }
+}

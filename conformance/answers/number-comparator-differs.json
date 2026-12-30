@@ -1,0 +1,55 @@
+{
+ "name": "number-comparator-differs",
+ "description": "A limit does not support the bare number, and the bare number does not support a limit.",
+ "input": {
+  "answer": "The fee is $5. You can borrow up to 9 books.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The fee is at least $5. You can borrow 9 books."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:2751b0eb849bdf908a3b7b1825d3f52cad2600596c85868f77a04edc1f716aae",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:4dc3024cd8a1a8bf94be4611ac4931cc77513ea5deb5d5445c1c847c15e0c85e"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "5",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 36,
+    "end": 37,
+    "kind": "number",
+    "value": "9",
+    "unit": null,
+    "comparators": [
+     "le"
+    ],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:30f6491693d021921eada72c0955fdd64319c6f30e6a95daca549a7dfb943be5"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "name": "list-with-dashes",
+ "description": "The dash of a list is no range and no minus sign.",
+ "input": {
+  "answer": "- The loan is 14 days\n- 3 renewals",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "A loan is 14 days. You get 3 renewals."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:822152925a99a46ef1160708381d531b7c929a879a50e2ccabc49ffe8f75beb1",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b82e054bdd28c8e63898cea0f9e71ca1c32a61495afb94e4a672a2b2d9c0ae4e"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 14,
+    "end": 16,
+    "kind": "number",
+    "value": "14",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 10,
+     "end": 12
+    }
+   },
+   {
+    "start": 24,
+    "end": 25,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 27,
+     "end": 28
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:aa73a7324c71c7b5741b5d3a2d51dcb20b35e25e8358326861dfb5c5c13f2470"
+ }
+}

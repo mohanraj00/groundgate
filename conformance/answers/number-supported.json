@@ -1,0 +1,52 @@
+{
+ "name": "number-supported",
+ "description": "The number of the answer is in the cited passage.",
+ "input": {
+  "answer": "The late fee is 2 coins a day (P1).",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The late fee is 2 coins for each day."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:eeebff0388eea214df885b57f90c18222112c5885392e5df23c8a4786a831b2a",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:faeb498f028f49d9ecb6cb7d417bc4569f921d4b8ee6d3aa686cce21e8f5b1ae"
+   }
+  ],
+  "markers": [
+   {
+    "id": "P1",
+    "start": 30,
+    "end": 34
+   }
+  ],
+  "numbers": [
+   {
+    "start": 16,
+    "end": 17,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 16,
+     "end": 17
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:03c43b67be8f7cb7525b86eaff99701e3f1e8d2814f5a411c79a7c597aef8745"
+ }
+}
