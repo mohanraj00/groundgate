@@ -1,0 +1,35 @@
+{
+  "format": "core-latency@1",
+  "source": "bench/readers/sets/smoke.json",
+  "source_gold_sha256": "sha256:fa508076e65b511c10b1c9aa6cd86912daba087eb039948ec2824c86e730165a",
+  "prices_cents": [
+    2450,
+    875,
+    320,
+    1795
+  ],
+  "repeats": 20,
+  "cases": [
+    {
+      "text_bytes": 10000,
+      "pairs": 4,
+      "admitted": 4,
+      "rejected": 4,
+      "packet_sha256": "0ac65aa296e48f60097fc6bfc90ee542aa3433a093b3eb61a7d110c114a664d0"
+    },
+    {
+      "text_bytes": 100000,
+      "pairs": 12,
+      "admitted": 12,
+      "rejected": 12,
+      "packet_sha256": "000d2f1da54fedfd3946752adeb08560bf01fde006c2065ff11e67dd77da0acd"
+    },
+    {
+      "text_bytes": 1000000,
+      "pairs": 25,
+      "admitted": 25,
+      "rejected": 25,
+      "packet_sha256": "aa546cbcebdc3e7c338169dd5a0e87329da4fcd280b88d1761d7140a56e2c223"
+    }
+  ]
+}

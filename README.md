@@ -154,6 +154,11 @@ silent miss for which the model proposed the right value. The rows use different
 rows on one set and one split compare directly: 0.12 and 0.13. The development split is for
 tuning, so its rows are not a claim.
 
+The core has a proposed latency target (#713). On one CI process, for up to 1 MB of text and
+50 candidates, the p95 of `admit` and of `verify` is at most 1 second each. The reader is outside
+this measure. The core's CPU time also stays below 5% of the live wall time of the runner (#384).
+See the [latency bench](bench/core_latency/README.md) for the workload and the measurements.
+
 [bench/README.md](bench/README.md) has each set, with its tables, method and limits. The write-up
 tells which wrong values got through, and why:
 [Grounding is a contract, not a citation](https://mohanraj00.github.io/tech/grounding-is-a-contract/).
