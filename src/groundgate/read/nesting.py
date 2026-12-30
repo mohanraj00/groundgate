@@ -40,6 +40,14 @@ RUBY = {"rb", "rp", "rt", "rtc"}
 FORMATTING = {
     "a", "b", "big", "code", "em", "font", "i", "nobr", "s", "small", "strike", "strong", "tt", "u",
 }  # fmt: skip
+# A list box shows only these apart. A browser ignores a different element in it, or takes only its
+# text.
+CHOICES = {"optgroup", "option", "select"}
+# After one of these, or after a text, a browser ignores a ``frameset``.
+NO_FRAMESET = {
+    "applet", "area", "body", "br", "button", "dd", "dt", "embed", "hr", "iframe", "img", "li",
+    "listing", "marquee", "object", "pre", "select", "table", "textarea", "wbr", "xmp",
+}  # fmt: skip
 OUTSIDE = {"body", "frame", "frameset", "head", "html"}
 MAX_ITEM_DEPTH = 8  # the elements between two items that the search for the open item passes
 
@@ -54,6 +62,8 @@ class Nesting:
         self.at: dict[str, list[int]] = {}
         self.unseen: list[int] = []  # the places of the elements that do not divide the page
         self.form = False
+        self.body = False  # whether a ``frameset`` is too late
+        self.frames = False  # after a ``frameset``, a browser shows no text of the page
 
     def _place(self, name: str) -> int:
         places = self.at.get(name)
@@ -97,6 +107,11 @@ class Nesting:
     def start(self, tag: str, void: bool, popover: bool, styled: bool) -> bool:
         """An element that is ``styled`` can stand in the line, so it gives no gap."""
         apart = tag in APART and not (popover or styled)
+        if self.at.get("select"):
+            apart = apart and tag in CHOICES
+        if tag == "frameset" and not self.body:
+            self.frames = True
+        self.body = self.body or tag in NO_FRAMESET
         table = self._place("table")
         if tag in OUTSIDE or (tag in PARTS and table < 0):
             return False

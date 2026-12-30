@@ -262,7 +262,7 @@ class _HTML(HTMLParser):
             edge = near.start(tag, tag in VOID, popover, styled)
         else:
             edge = near.end(tag)
-        edge = edge and not (fallback and near.in_fallback())
+        edge = edge and not (near.frames or (fallback and near.in_fallback()))
         if page and near.unseen:
             self.border = self.w.size
         if page or not near.unseen:
@@ -275,6 +275,9 @@ class _HTML(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if not (self.skip or self.in_head or self.hide):
+            near = self.nesting
+            if not (near.body or near.at.get("title") or near.at.get("noframes")):
+                near.body = bool(data.strip("\t\n\f\r "))
             self.w.text(data, pre=bool(self.pre))
 
 
