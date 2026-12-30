@@ -189,13 +189,17 @@ def test_the_read_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     assert calls == MAX_EXPRESSIONS + 1
 
 
-@pytest.mark.parametrize("piece", ["a ", "5-7 ", "two ", "*5* "])
+@pytest.mark.parametrize(
+    "piece",
+    ["a ", "5-7 ", "two ", "*5* ", "\n", "\t\n", "5\n", "May 5, 2024 ", "a. ", "1. a\n",
+     "(in millions)\n\t\n"],
+)  # fmt: skip
 def test_a_text_of_many_words_needs_little_memory(piece: str) -> None:
     """One object for each word took about 600 bytes, so a text of 1 MB took 330 MB."""
     import tracemalloc
 
-    text = piece * (100_000 // len(piece))
-    check_numbers("5", [{"id": "P1", "text": piece}], language="en")  # the tables that stay
+    text = "5 " + piece * (100_000 // len(piece))
+    check_numbers("5", [{"id": "P1", "text": "5 " + piece}], language="en")  # the tables that stay
     tracemalloc.start()
     try:
         with contextlib.suppress(ValueError):  # more than 10,000 numbers
@@ -204,3 +208,21 @@ def test_a_text_of_many_words_needs_little_memory(piece: str) -> None:
     finally:
         tracemalloc.stop()
     assert peak < 100 * len(text)
+
+
+def test_the_search_for_dates_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    from groundgate import answer
+
+    read = 0
+    dates = answer._dates
+
+    def counted(*args: Any) -> Any:
+        nonlocal read
+        for found in dates(*args):
+            read += 1
+            yield found
+
+    monkeypatch.setattr(answer, "_dates", counted)
+    with pytest.raises(ValueError, match="more than 10000 numbers"):
+        check_numbers("5", [{"id": "P1", "text": "May 5, 2024 " * 30_000}], language="en")
+    assert read < 10_100

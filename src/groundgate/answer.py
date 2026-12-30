@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import bisect
 import functools
+import heapq
 import re
 import unicodedata
 from array import array
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
-from itertools import pairwise
+from itertools import groupby, pairwise
 from typing import Any
 
 from .admit import _MONTH_ABBREVIATIONS, _MONTH_NAMES, _dates
@@ -257,20 +258,24 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
         ]
         t.replace((*m.span(), " ") for m in found)
     t.replace((*m.span(1), " ") for m in _BULLET.finditer(t.text))
-    labels = [m.span(1) for m in _LABEL.finditer(t.text)]
-    dropped = [t.place(*span) for span in labels]
-    t.replace((*span, " ") for span in labels)
-    words = []
-    for m in _number_words().finditer(t.text):
-        if m["one"] is not None and m["counted"] is None:
-            dropped.append(t.place(*m.span()))
-            continue
-        if m["ten"] is not None:
-            n = _TENS[fold_text(m["ten"])] + _WORDS.get(fold_text(m["unit"] or ""), 0)
-        else:
-            n = _WORDS[fold_text(m["plain"] or m["one"])]
-        words.append((*m.span(), str(n)))
-    t.replace(words)
+    dropped = []
+    if ids is not None:
+        dropped = [t.place(*m.span(1)) for m in _LABEL.finditer(t.text)]
+    t.replace((*m.span(1), " ") for m in _LABEL.finditer(t.text))
+
+    def words() -> Iterator[tuple[int, int, str]]:
+        for m in _number_words().finditer(t.text):
+            if m["one"] is not None and m["counted"] is None:
+                if ids is not None:
+                    dropped.append(t.place(*m.span()))
+                continue
+            if m["ten"] is not None:
+                n = _TENS[fold_text(m["ten"])] + _WORDS.get(fold_text(m["unit"] or ""), 0)
+            else:
+                n = _WORDS[fold_text(m["plain"] or m["one"])]
+            yield *m.span(), str(n)
+
+    t.replace(words())
     return t, markers, sorted(dropped)
 
 
@@ -406,18 +411,16 @@ class _Reader:
         return i
 
     def _dates(self) -> Iterator[_Expression]:
-        found: dict[tuple[int, int], set[str]] = {}
-        for fmt in DATE_FORMATS:
-            for a, b, value in _dates(self.text, (0, len(self.text)), fmt):
-                found.setdefault((a, b), set()).add(value)
-        for a, b in sorted(found, key=lambda s: (s[0], -s[1])):
+        each = [_dates(self.text, (0, len(self.text)), fmt) for fmt in DATE_FORMATS]
+        ordered = heapq.merge(*each, key=lambda d: (d[0], -d[1]))  # so that no list holds them all
+        for (a, b), same in groupby(ordered, key=lambda d: d[:2]):
+            values = {value for _, _, value in same}
             i, j = self.runs.before(a) - 1, self.runs.before(b - 1) - 1
             if self.runs[i].inner[0] != a or self.runs[j].inner[1] != b:
                 continue
             if any(self.used[i : j + 1]):
                 continue
             self.used[i : j + 1] = b"\1" * (j + 1 - i)
-            values = found[a, b]
             if len(values) == 1:
                 yield _Expression(a, b, "date", values.pop())
             else:
@@ -474,7 +477,10 @@ class _Reader:
 
     def read(self, room: int) -> list[_Expression]:
         """The expressions of the text. More than ``room`` of them raise ``ValueError``."""
-        out = list(self._dates())
+        out: list[_Expression] = []
+        for x in self._dates():
+            out.append(x)
+            self._check(out, room)
         i = 0
         while i < len(self.runs):
             j = i
@@ -488,10 +494,14 @@ class _Reader:
                     self.used[i] = True
                 elif not _ALONE.isdisjoint(self.runs[i].word.split("-")):
                     out.append(self._form(*self.runs[i].core))
-            if len(out) > room:
-                raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
+            self._check(out, room)
             i = j + 1
         return self._compare(sorted(out, key=lambda x: x.start))
+
+    @staticmethod
+    def _check(found: list[_Expression], room: int) -> None:
+        if len(found) > room:
+            raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
 
     def _dash_between(self, x: _Expression, y: _Expression) -> bool:
         """Whether only the scale and the unit of x, a dash and the unit of y are between them."""
@@ -524,10 +534,12 @@ class _Reader:
             masked += [self.text[at : x.start], sign + digits]
             at = x.end
         text = "".join(masked) + self.text[at:]
-        breaks = [m.span() for m in re.finditer(r"\.\s|;\s|•|\n[ \t\r]*\n", text)
-                  if _ends_sentence(text, m)]  # fmt: skip
-        starts = [0, *(b for _, b in breaks)]
-        ends = [*(a for a, _ in breaks), len(text)]
+        starts, ends = array("i", [0]), array("i")
+        for m in re.finditer(r"\.\s|;\s|•|\n[ \t\r]*\n", text):
+            if _ends_sentence(text, m):
+                ends.append(m.start())
+                starts.append(m.end())
+        ends.append(len(text))
         comparators: list[tuple[str, ...]] = []
         others: list[set[int]] = [set() for _ in found]
         for i, x in enumerate(found):
@@ -637,11 +649,14 @@ def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]
     support: dict[tuple[Any, ...], dict[str, Any]] = {}
     for name, text in texts.items():
         t, _, _ = _prepare(text, None)
-        rows = heading_rows(t.text) + [h.reach for h in heading_units(t.text) if h.reach]
-        reached = sorted(rows)
-        offsets = Offsets(text)
         found = _Reader(t.text).read(room)
         room -= len(found)
+        if not found:
+            continue
+        reached = sorted(
+            {*heading_rows(t.text), *(h.reach for h in heading_units(t.text) if h.reach)}
+        )
+        offsets = Offsets(text)
         k, end = 0, -1  # the end of the last reached row that starts before the expression
         for x in found:
             while k < len(reached) and reached[k][0] <= x.start:

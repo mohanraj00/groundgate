@@ -1104,6 +1104,15 @@ def gain_word(text: str, start: int, end: int) -> bool:
     return bool(voc._GAIN.search(text, start, end))
 
 
+def _lines(text: str) -> Iterator[tuple[int, int]]:
+    """The start and the end of each line, with no list of all the lines."""
+    start = 0
+    while (end := text.find("\n", start)) >= 0:
+        yield start, end
+        start = end + 1
+    yield start, len(text)
+
+
 def heading_rows(text: str) -> list[tuple[int, int]]:
     """The spans of the table rows that a heading scale reaches (SPEC §4.1), in order and
     merged, in one pass: a line with no tab that holds "in" and a scale word, or any line that
@@ -1112,9 +1121,8 @@ def heading_rows(text: str) -> list[tuple[int, int]]:
     voc = _VOCAB.get()
     out: list[tuple[int, int]] = []
     state = None  # "heading" after a heading line, "table" in its rows
-    start = 0
-    for line in text.split("\n"):
-        end = start + len(line)
+    for start, end in _lines(text):
+        line = text[start:end]
         if "\t" in line:
             if state == "table":
                 out[-1] = (out[-1][0], end)
@@ -1129,7 +1137,6 @@ def heading_rows(text: str) -> list[tuple[int, int]]:
             state = "heading" if in_scale(line, 0, len(line)) else None
         if voc._CURRENCY_SCALE.search(line):  # a currency scale, with or without a tab (spec 0.10)
             state = "heading"
-        start = end + 1
     return out
 
 
@@ -1155,45 +1162,72 @@ class HeadingUnit:
         return self.reach is not None and self.reach[0] <= pos <= self.reach[1]
 
 
+_TAB_OR_WORD = re.compile(r"\t|\S")
+
+
+class _Reach:
+    """The rows that the headings of a text reach, for places in ascending order. It keeps only the
+    last line and the last rows, so a text of many lines needs no memory for each line, and each
+    line is read once."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.end = -1  # of the last line
+        self.found: tuple[bool, tuple[int, int] | None] = (False, None)
+        self.rows_end = -1
+
+    def at(self, pos: int) -> tuple[bool, tuple[int, int] | None]:
+        """Whether the line at ``pos`` has a tab, and the rows after it."""
+        if pos > self.end:
+            text = self.text
+            start = text.rfind("\n", 0, pos) + 1
+            self.end = self._line_end(pos)
+            self.found = text.find("\t", start, self.end) >= 0, self._rows()
+        return self.found
+
+    def _line_end(self, pos: int) -> int:
+        end = self.text.find("\n", pos)
+        return len(self.text) if end < 0 else end
+
+    def _rows(self) -> tuple[int, int] | None:
+        text = self.text
+        first = _TAB_OR_WORD.search(text, self.end)  # on the first line that is not blank
+        if first is None:
+            return None
+        start = text.rfind("\n", 0, first.start()) + 1
+        if start > self.rows_end:
+            end = self._line_end(first.start())
+            if text.find("\t", start, end) < 0:
+                return None
+            while end < len(text):
+                after = self._line_end(end + 1)
+                if text.find("\t", end + 1, after) < 0:
+                    break
+                end = after
+            self.rows_end = end
+        return start, self.rows_end
+
+
 def heading_units(text: str) -> list[HeadingUnit]:
     """The heading units of the text (SPEC §4.3, spec 0.10, #315). Each one reaches the rows that
     a heading scale on its line reaches (SPEC §4.1): after its line and any blank lines, the lines
     with a tab up to the first line with no tab."""
     voc = _VOCAB.get()
-    lines: list[tuple[int, int]] = []
-    start = 0
-    for line in text.split("\n"):
-        lines.append((start, start + len(line)))
-        start += len(line) + 1
-    starts = [a for a, _ in lines]
-    n = len(lines)
-    tab = ["\t" in text[a:b] for a, b in lines]
-    blank = [not tab[i] and not text[slice(*lines[i])].strip() for i in range(n)]
-    # one pass from the end, so that each line is read once: the end of the run of lines with a
-    # tab from each line, and the first line after each line that is not blank
-    run_end = [0] * n
-    after = [n] * (n + 1)
-    for i in range(n - 1, -1, -1):
-        run_end[i] = (run_end[i + 1] if i + 1 < n and tab[i + 1] else lines[i][1]) if tab[i] else 0
-        after[i] = i + 1 if i + 1 < n and not blank[i + 1] else after[i + 1]
-
-    def rows(i: int) -> tuple[int, int] | None:
-        j = after[i]
-        return (lines[j][0], run_end[j]) if j < n and tab[j] else None
-
     out: list[HeadingUnit] = []
+    reach = _Reach(text)
     for m in voc._CURRENCY_SCALE.finditer(text):
         a = m.start()
         while a > 0 and unicodedata.category(text[a - 1]).startswith("L"):
             a -= 1
-        i = bisect.bisect_right(starts, m.start()) - 1
-        out.append(HeadingUnit(a, m.end(), None, text[a : m.start() + 1], rows(i)))
+        rows = reach.at(m.start())[1]
+        out.append(HeadingUnit(a, m.end(), None, text[a : m.start() + 1], rows))
+    reach = _Reach(text)
     for m in voc._STATEMENT.finditer(text):
-        i = bisect.bisect_right(starts, m.start()) - 1
-        if "\t" in text[slice(*lines[i])]:
+        tab, rows = reach.at(m.start())
+        if tab:
             continue  # a statement is on a line with no tab
         code = next(c for c in voc.CURRENCY_NAMES if m.group(c) is not None)
-        out.append(HeadingUnit(m.start(), m.end(), code, "", rows(i)))
+        out.append(HeadingUnit(m.start(), m.end(), code, "", rows))
     return out
 
 
