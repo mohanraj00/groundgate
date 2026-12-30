@@ -723,6 +723,66 @@ def test_elements_that_a_browser_shows_apart_do_not_join(page: str, text: str) -
     assert html_text(page) == text == html_nodes(page)[0]
 
 
+@pytest.mark.parametrize(
+    "page",
+    [
+        # A browser ignores these tags, so the page shows one number.
+        "10</button>120",
+        "10</form>120",
+        "10</option></select></legend>120",
+        "10<tfoot>120",
+        "<form>10<form>120</form></form>",
+        "<option><p>10</option>120",
+        "<button><object>10</button>120</object>",
+        "<b><button>10</b>120</button>",
+        "<table><tr><td><button>10</button></td></tr></table><p>10</button>120",
+        # It ends the form at the end of the open ``div``.
+        "<form><div>10</form>120</div>",
+        "10<datalist></datalist>120",
+        "10<datalist><option value=5></datalist>120",
+        "10<dialog></dialog>120",
+    ],
+)
+def test_a_tag_with_no_effect_on_the_page_does_not_divide_a_number(page: str) -> None:
+    assert html_text("<div>" + page + "</div>").split("\n")[-1] == "10120"
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<button/>10</button>120", "10  120"),
+        ("<form><p>1</p>10</form>120", "1\n\n10  120"),
+        ("<ruby>a<rt>10</ruby>120", "a 10  120"),
+        ("<b><option>10</b>120", "10  120"),
+        ("<button><b>10</button>120", "10  120"),
+        ("<select>10<select>120", "10  120"),
+        ("10<datalist><option>5</datalist>120", "10  5  120"),
+        ("<form>1</form><form>10</form>120", "1  10  120"),
+        ("<optgroup><option>10<optgroup>120", "10  120"),
+    ],
+)
+def test_an_element_that_ends_with_a_different_tag_stays_apart(page: str, text: str) -> None:
+    assert html_text(page) == text
+
+
+@pytest.mark.parametrize(
+    "piece",
+    ["<button>", "</button>", "<option></p>", "<div><dd></dd>", "<ruby><rt>", "<table><td><option>",
+     "<form><p></form>", "<b><option></b>", "<datalist>", "<a><p>"],
+)  # fmt: skip
+def test_the_open_elements_need_linear_work(piece: str) -> None:
+    from time import process_time
+
+    def cost(n: int) -> float:
+        start = process_time()
+        html_text(piece * n)
+        return process_time() - start
+
+    cost(100)
+    small, large = cost(2_000), cost(16_000)
+    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+
+
 def test_two_choices_in_a_table_row_are_not_one_number() -> None:
     from groundgate import admit
 

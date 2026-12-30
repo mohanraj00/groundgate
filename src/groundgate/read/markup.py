@@ -29,6 +29,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from typing import Any, NoReturn
 
+from .nesting import Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 
 SKIP = {"script", "style", "noscript", "template"}
@@ -42,13 +43,7 @@ PARAGRAPH = {
 }  # fmt: skip
 LINE = {"div", "li", "tr", "dt", "dd", "br", "figcaption", "address", "item", "thead", "tbody"}
 CELL = {"td", "th"}
-# HTML elements that a browser shows apart from the text around them, and that give no line here:
-# a new line in a table cell would divide its row.
-APART = {
-    "button", "center", "datalist", "details", "dialog", "dir", "fieldset", "form", "hgroup",
-    "legend", "listing", "marquee", "menu", "meter", "optgroup", "option", "progress", "rt",
-    "rtc", "search", "select", "summary", "textarea", "tfoot", "xmp",
-}  # fmt: skip
+UNSEEN = {"datalist", "dialog"}  # a browser shows no gap for one with no text
 SCRIPTS = {"sup": "^", "sub": "_"}
 GPO_TYPES = {"51": "sup", "52": "sub"}  # the ``T`` of an ``E`` in XML of the US GPO
 _WS = re.compile(r"\s+")
@@ -72,7 +67,7 @@ class _Writer:
         self.pending = 0  # newlines owed before the next text
         self.cell_gap = False
         self.after_script = False
-        self.apart = False  # an edge of an element of APART stands before the next text
+        self.apart = False  # an element of ``nesting.APART`` starts or ends before the next text
 
     def start(self, tag: str) -> None:
         if tag in PARAGRAPH:
@@ -158,6 +153,9 @@ class _HTML(HTMLParser):
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
+        self.nesting = Nesting()
+        # At the outermost open element of UNSEEN: the size of the text and ``w.apart``.
+        self.unseen: tuple[int, bool] | None = None
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
@@ -185,7 +183,7 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip:
                 _close_implied(self.nodes, tag)
             self._cell(tag, start=True)
-            self._edge(tag)
+            self._edge(tag, start=True)
             self.w.start(tag)
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 _open_html(self.nodes, tag, attrs)
@@ -197,7 +195,7 @@ class _HTML(HTMLParser):
             return
         if self.nodes is not None and not self.skip and tag in HTML_ROLES:
             _close_implied(self.nodes, tag)
-        self._edge(tag)
+        self._edge(tag, start=True)  # HTML ignores the "/"
         if tag in PARAGRAPH | LINE:
             self.w.start(tag)
         if (
@@ -226,7 +224,7 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 self.nodes.close(tag)
             self._cell(tag, start=False)
-            self._edge(tag)
+            self._edge(tag, start=False)
             self.w.end(tag)
 
     def _cell(self, tag: str, start: bool) -> None:
@@ -246,9 +244,17 @@ class _HTML(HTMLParser):
         elif tag in ("tr", "thead", "tbody", "tfoot"):
             self.cells[-1] = False
 
-    def _edge(self, tag: str) -> None:
-        if tag in APART and not self.skip:
+    def _edge(self, tag: str, start: bool) -> None:
+        if self.skip:
+            return
+        if start and tag in UNSEEN and self.unseen is None:
+            self.unseen = (self.w.size, self.w.apart)
+        if self.nesting.start(tag, tag in VOID) if start else self.nesting.end(tag):
             self.w.apart = True
+        if self.unseen and not any(self.nesting.at.get(name) for name in UNSEEN):
+            if tag in UNSEEN and self.unseen[0] == self.w.size:
+                self.w.apart = self.unseen[1]
+            self.unseen = None
 
     def handle_data(self, data: str) -> None:
         if not (self.skip or self.in_head or self.hide):
