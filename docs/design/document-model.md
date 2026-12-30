@@ -99,13 +99,15 @@ in an evidence item and a chunk plan entry (runner.md §8).
   Without the audit, the list is empty for a file with a text layer, except in a reading of the
   Docling adapter. With `signs`, the list holds each struck place of the page, with the confidence 0.
 - `signs` is present only with the option `signs`. It is a list of `{"start", "end", "reason"}` in
-  text order, and it is empty for a page with no such place. The reasons are a closed list:
+  the order of the page, and it is empty for a page with no such place. The reasons are a closed list:
 
 | Reason | The place |
 |---|---|
 | `struck` | Text in `del`, `s` or `strike`, or in an element with an inline `line-through` style. The place ends at the end tag, or at the end of its table cell. With no end tag and no cell, it goes on to the end of the page. |
 | `no_end_tag` | A table cell with no end tag. The reader ends it as a browser does. |
 | `hidden` | An element that the reader left out: the `hidden` attribute, or an inline `display:none` or `visibility:hidden`. Its text is not in the document, so `start` and `end` are equal. |
+| `image` | An `img` element. `start` and `end` are equal. The sign also has `text`: the `alt` text, or null if the image has none. |
+| `attribute_text` | The text of a `title` attribute, or of the `summary` of a table. `start` and `end` are equal, at the start of the element. The sign also has `text`. |
 
   The reader evaluates no stylesheet, so it does not find text that only a stylesheet strikes or
   hides. The text and the nodes are the same with and without the option.

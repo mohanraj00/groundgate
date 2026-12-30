@@ -1,5 +1,5 @@
 """The signs of an HTML page that its text does not show (#962): struck text, a table cell with no
-end tag, and an element that the reader left out.
+end tag, an element that the reader left out, an image, and text that is only in an attribute.
 
 ``read_document(path, signs=True)`` gives them in the member ``signs`` of ``document@1``. The
 reader does not evaluate a stylesheet, so it finds only ``del``, ``s``, ``strike`` and an inline
@@ -19,11 +19,23 @@ from dataclasses import dataclass, field
 
 from .nodes import Kept, nfc_map
 
-REASONS = ("hidden", "no_end_tag", "struck")
+REASONS = ("attribute_text", "hidden", "image", "no_end_tag", "struck")
+WITH_TEXT = {"attribute_text", "image"}  # the reasons whose sign has the member ``text``
 STRUCK_TAGS = {"del", "s", "strike"}
 CELLS = {"td", "th"}
 GROUPS = {"thead", "tbody", "tfoot"}
 _STRUCK_STYLE = re.compile(r"text-decoration(?:-line)?\s*:[^;]*\bline-through\b", re.I)
+
+
+@dataclass
+class Sign:
+    """A place and its reason. A reader makes it when the place opens, so a list of signs is in
+    the order of the page."""
+
+    start: int
+    end: int
+    reason: str
+    text: str | None = None  # the ``alt`` of an image or the text of the attribute
 
 
 @dataclass
@@ -33,7 +45,7 @@ class _Table:
     marks: dict[str, int] = field(default_factory=dict)  # open tags in a struck element, by name
     row: bool = False  # the open row is struck
     group: bool = False  # the open row group is struck
-    cell: tuple[str, int] | None = None  # the tag and the start of the open cell
+    cell: tuple[str, Sign] | None = None  # the open cell: its tag, and its sign with no end tag
 
     def struck(self) -> bool:
         return bool(self.marks) or self.row or self.group
@@ -51,10 +63,10 @@ class Signs:
 
     def __init__(self, position: Callable[[], int]) -> None:
         self.position = position
-        self.found: list[tuple[int, int, str]] = []
+        self.found: list[Sign] = []
         self.tables = [_Table()]
         self.struck_tables = 0  # the entries of ``tables`` with a struck place
-        self.start_of_struck: int | None = None
+        self.open_struck: Sign | None = None
 
     def _change(self, change: Callable[[_Table], None]) -> None:
         """Change the innermost table, and open or close the struck place."""
@@ -64,15 +76,21 @@ class Signs:
         self.struck_tables += table.struck()
 
     def _settle(self) -> None:
-        if self.struck_tables and self.start_of_struck is None:
-            self.start_of_struck = self.position()
-        elif not self.struck_tables and self.start_of_struck is not None:
-            self.found.append((self.start_of_struck, self.position(), "struck"))
-            self.start_of_struck = None
+        if self.struck_tables and self.open_struck is None:
+            self.open_struck = self._here("struck")
+        elif not self.struck_tables and self.open_struck is not None:
+            self.open_struck.end = self.position()
+            self.open_struck = None
+
+    def _here(self, reason: str, text: str | None = None) -> Sign:
+        at = self.position()
+        self.found.append(Sign(at, at, reason, text))
+        return self.found[-1]
 
     def _leave_cell(self, table: _Table) -> None:
         if table.cell is not None:
-            self.found.append((table.cell[1], self.position(), "no_end_tag"))
+            table.cell[1].end = self.position()
+            table.cell[1].reason = "no_end_tag"
             table.cell = None
         table.marks.clear()
 
@@ -86,6 +104,8 @@ class Signs:
     ) -> None:
         """A start tag that the reader does not skip. The reader leaves out a ``hidden`` element
         and gives no tag in it to this class. An element that is ``void`` has no end tag."""
+        if hidden and void and tag != "img":
+            return
         mark = struck(tag, attrs) and not hidden and not void
 
         def change(table: _Table) -> None:
@@ -96,7 +116,7 @@ class Signs:
                 elif tag in GROUPS:
                     table.row, table.group = False, mark
                 elif not hidden:
-                    table.cell = (tag, self.position())
+                    table.cell = (tag, self._here(""))
                     if mark:
                         table.marks[tag] = 1
                 return
@@ -108,9 +128,18 @@ class Signs:
         self._change(change)
         if tag == "table" and not hidden:
             self.tables.append(_Table())
-        if hidden and not void:
-            self.found.append((self.position(), self.position(), "hidden"))
         self._settle()
+        if hidden:
+            self._here("hidden")
+            return
+        values: dict[str, str] = {}
+        for name, value in attrs:
+            values.setdefault(name, value or "")  # HTML keeps the first of two equal attributes
+        if tag == "img":
+            self._here("image", values.get("alt"))
+        for name in ("title", "summary") if tag == "table" else ("title",):
+            if values.get(name, "").strip():
+                self._here("attribute_text", values[name])
 
     def end(self, tag: str) -> None:
         """An end tag outside a hidden element."""
@@ -123,7 +152,7 @@ class Signs:
                 if tag in CELLS:
                     if table.cell is None or table.cell[0] != tag:
                         return  # a browser ignores the end tag of a cell that is not open
-                    table.cell = None
+                    table.cell = None  # its sign keeps no reason, so ``done`` leaves it out
                 self._leave_cell(table)
                 if tag not in CELLS:
                     table.row = False
@@ -141,33 +170,42 @@ class Signs:
         self._leave_cell(table)
         table.row = table.group = False
 
-    def done(self) -> list[tuple[int, int, str]]:
+    def done(self) -> list[Sign]:
         """The signs at the end of the page, as places of the collected text."""
         while len(self.tables) > 1:
             self._change(self._end_table)
             self.tables.pop()
         self._change(self._end_table)
         self._settle()
-        return self.found
+        return [s for s in self.found if s.reason]
 
 
-def place(raw: str, text: str, found: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+def place(raw: str, text: str, found: list[Sign]) -> list[Sign]:
     """The signs as code point spans of ``text``, the final text of the writer's text ``raw``, in
     text order. A struck place loses the whitespace at its two ends, and goes when it is empty."""
     kept = Kept(raw)
     result = "".join(raw[a:b] for a, b in zip(kept.starts, kept.ends, strict=True))
-    moved = nfc_map(result, [kept(p) for a, b, _ in found for p in (a, b)])
+    moved = nfc_map(result, [kept(p) for s in found for p in (s.start, s.end)])
     if moved is None or unicodedata.normalize("NFC", result) != text:
-        # A letter and its mark are in two places, so no place is exact: all of the text is struck
-        reasons = {reason for _, _, reason in found}
-        return [(0, len(text), reason) for reason in REASONS if reason in reasons]
+        # A letter and its mark are in two places, so no place is exact: each one is all the text
+        seen: set[str] = set()
+        out = []
+        for s in found:
+            if s.reason in WITH_TEXT or s.reason not in seen:
+                out.append(Sign(0, len(text), s.reason, _nfc(s.text)))
+            seen.add(s.reason)
+        return out
     out = []
-    for a, b, reason in found:
-        start, end = moved[kept(a)], moved[kept(b)]
+    for s in found:
+        start, end = moved[kept(s.start)], moved[kept(s.end)]
         while start < end and text[start].isspace():
             start += 1
         while end > start and text[end - 1].isspace():
             end -= 1
-        if start < end or reason != "struck":
-            out.append((start, end, reason))
-    return sorted(out)
+        if start < end or s.reason != "struck":
+            out.append(Sign(start, end, s.reason, _nfc(s.text)))
+    return sorted(out, key=lambda s: s.start)  # signs at one place keep the order of the page
+
+
+def _nfc(text: str | None) -> str | None:
+    return None if text is None else unicodedata.normalize("NFC", " ".join(text.split()))

@@ -37,7 +37,7 @@ from . import (
 )
 from .layout import Layout
 from .nodes import MAX_DEPTH, MAX_NODES, PARENTS, Raw, bytes_of_chars, chars_of_bytes, finish
-from .signs import REASONS
+from .signs import REASONS, WITH_TEXT, Sign
 
 __all__ = ["FORMAT", "Document", "DocumentError", "Match", "Node", "read_document"]
 
@@ -129,8 +129,8 @@ class Document:
 
     @property
     def signs(self) -> list[dict[str, Any]] | None:
-        """The struck, repaired and hidden places of an HTML page (#962), or None when the read
-        did not look for them."""
+        """The places of an HTML page whose text does not show all of it (#962), or None when the
+        read did not look for them."""
         signs = self._obj.get("signs")
         return None if signs is None else [dict(s) for s in signs]
 
@@ -403,16 +403,21 @@ def _check_signs(signs: object, doubt: object, data: bytes) -> None:
     ``admit`` gets each of them."""
     if not isinstance(signs, list):
         raise DocumentError("the member signs must be a list")
-    last = (0, 0, "")
+    last = 0
     for i, s in enumerate(signs):
-        _members(s, ("end", "reason", "start"), f"sign {i}")
+        if not isinstance(s, Mapping) or s.get("reason") not in REASONS:
+            raise DocumentError(f"sign {i} must have a reason of {', '.join(REASONS)}")
+        more = ("text",) if s["reason"] in WITH_TEXT else ()
+        _members(s, ("end", "reason", "start", *more), f"sign {i}")
+        if more and not (
+            isinstance(s["text"], str) or (s["text"] is None and s["reason"] == "image")
+        ):
+            raise DocumentError(f"sign {i} must have a text, or null for an image")
         start = _boundary(data, s["start"], f"sign {i} start")
         end = _boundary(data, s["end"], f"sign {i} end")
-        if s["reason"] not in REASONS:
-            raise DocumentError(f"sign {i} must have a reason of {', '.join(REASONS)}")
-        if end < start or (start, end, s["reason"]) < last:
+        if end < start or start < last:
             raise DocumentError(f"sign {i} must be a span, in text order")
-        last = (start, end, s["reason"])
+        last = start
     struck = [
         {"start": s["start"], "end": s["end"], "confidence": 0}
         for s in signs
@@ -534,11 +539,12 @@ def read_document(
     the text layer that does not agree with the page image gives a ``doubt`` entry with the
     confidence 0 (``read/text_audit.py``). The ``options`` then have ``audit`` and ``ocr``, and
     the completeness lists the compared pages in ``audited`` (SPEC §4.16). ``read`` has no such
-    option, because it gives no ``doubt``. With ``signs=True``, an HTML file gives its struck
-    places, its table cells with no end tag and its hidden elements in ``signs``, and each struck
-    place gives a ``doubt`` entry with the confidence 0 (``read/signs.py``). Other formats ignore
-    the option, and ``signs`` is then None. If ``data`` is given, it is the
-    bytes of the file, and ``read_document`` does not read the file again.
+    option, because it gives no ``doubt``. With ``signs=True``, an HTML file
+    gives in ``signs`` its struck places, its table cells with no end tag, its hidden elements,
+    its images and the text of its ``title`` and ``summary`` attributes. Each struck place gives a
+    ``doubt`` entry with the confidence 0 (``read/signs.py``). Other formats ignore the option,
+    and ``signs`` is then None. If ``data`` is given, it is the bytes of the file, and
+    ``read_document`` does not read the file again.
 
     A PDF, HTML, XML, DOCX or XLSX file is read in a child process with the limits of ``read``
     (``read/bound.py``). Above a limit, ``read_document`` raises ``ReadLimitError``.
@@ -585,7 +591,7 @@ def _read_document_here(
     raws: list[Raw] = []
     open_table: Raw | None = None
     doubt: list[dict[str, Any]] = []
-    found: list[tuple[int, int, str]] | None = None
+    found: list[Sign] | None = None
     if suffix == ".pdf":
         from ..canonical import digest, is_nfc
         from .ocr import Scan
@@ -658,10 +664,16 @@ def _read_document_here(
         "doubt": doubt,
     }
     if found is not None:
-        at = bytes_of_chars(extracted.text, [p for a, b, _ in found for p in (a, b)])
-        obj["signs"] = [{"start": at[a], "end": at[b], "reason": r} for a, b, r in found]
+        at = bytes_of_chars(extracted.text, [p for s in found for p in (s.start, s.end)])
+        obj["signs"] = [
+            {"start": at[s.start], "end": at[s.end], "reason": s.reason}
+            | ({"text": s.text} if s.reason in WITH_TEXT else {})
+            for s in found
+        ]
         obj["doubt"] = [
-            {"start": at[a], "end": at[b], "confidence": 0} for a, b, r in found if r == "struck"
+            {"start": at[s.start], "end": at[s.end], "confidence": 0}
+            for s in found
+            if s.reason == "struck"
         ]
     document = Document.from_dict(obj, extracted.text)
     document._verified_reading = document._reading_identity()

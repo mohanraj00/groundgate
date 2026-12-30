@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
-from .signs import Signs, place
+from .signs import Sign, Signs, place
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -143,8 +143,7 @@ class _HTML(HTMLParser):
         if self.in_head and tag not in HEAD:
             self.in_head = False  # </head> is optional in HTML
         if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
-            hidden = _hidden(attrs) and tag not in VOID
-            self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
+            self.signs.start(tag, attrs, tag in CLOSES_P, _hidden(attrs), tag in VOID)
         if self.hide or (_hidden(attrs) and tag not in VOID):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None:
                 self.nodes.drop_table()  # the hidden part can keep its place in the grid
@@ -219,9 +218,7 @@ def html_text(source: str) -> str:
     return p.w.result()
 
 
-def html_nodes(
-    source: str, signs: list[tuple[int, int, str]] | None = None
-) -> tuple[str, list[Raw], Raw | None]:
+def html_nodes(source: str, signs: list[Sign] | None = None) -> tuple[str, list[Raw], Raw | None]:
     """The NFC text of ``html_text``, its nodes and the open table at a stop, if present. A list
     ``signs`` gets the signs of the page (``signs.py``) as code point spans of the text."""
     p = _HTML(nodes=True, signs=signs is not None)

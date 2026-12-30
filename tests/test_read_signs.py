@@ -114,6 +114,36 @@ def test_a_hidden_element_gives_its_place() -> None:
     assert _signs("<p hidden>a<p>b</p></p><p>c</p>") == [("hidden", "")]
 
 
+def test_an_image_and_an_attribute_give_their_text_in_source_order() -> None:
+    html = (
+        '<p>Lost card: <img src="fee.png" alt="$12"> or <img src="b.png"> <img alt=""/></p>'
+        '<table summary="Fees of  the desk" title="Table 1"><tr><td title=" ">a</td></tr></table>'
+        '<p>e<abbr title="Re\u0301sume\u0301">R</abbr><img alt="x" style="display:none"></p>'
+    )
+    _, model = _read_document_here(Path("x.html"), None, ocr=False, signs=True, data=html.encode())
+    assert model.signs is not None
+    assert [(s["reason"], s.get("text", "-")) for s in model.signs] == [
+        ("image", "$12"),
+        ("image", None),
+        ("image", ""),
+        ("attribute_text", "Table 1"),
+        ("attribute_text", "Fees of the desk"),
+        ("attribute_text", "R\u00e9sum\u00e9"),
+        ("hidden", "-"),
+    ]
+    assert model.signs[0]["start"] == model.signs[0]["end"] == len("Lost card: ")
+    plain, _ = read_document("x.html", data=html.encode())
+    assert plain.text == model.text
+
+
+def test_signs_at_one_place_keep_the_order_of_the_page() -> None:
+    assert _signs('<table><tr><td><img alt="b"><del>1</del><td>2</td></table>') == [
+        ("no_end_tag", "1"),
+        ("image", ""),
+        ("struck", "1"),
+    ]
+
+
 def test_a_page_with_no_such_fact_gives_an_empty_list() -> None:
     assert _signs("<h1>Fees</h1><table><tr><td>1</td></tr></table>") == []
 
@@ -172,6 +202,11 @@ def test_the_store_takes_the_struck_places_from_the_reading(tmp_path: Path) -> N
         {"signs": None},
         {"signs": [{"start": 0, "end": 1}]},
         {"signs": [{"start": 0, "end": 1, "reason": "other"}]},
+        {"signs": [{"start": 0, "end": 0, "reason": "image"}]},
+        {"signs": [{"start": 0, "end": 0, "reason": "image", "text": 1}]},
+        {"signs": [{"start": 0, "end": 0, "reason": "attribute_text", "text": None}]},
+        {"signs": [{"start": 0, "end": 0, "reason": "hidden", "text": "a"}]},
+        {"signs": [{"start": 0, "end": 0, "reason": ["hidden"]}]},
         {"signs": [{"start": 2, "end": 1, "reason": "hidden"}]},
         {"signs": [{"start": 0, "end": 9999, "reason": "hidden"}]},
         {"signs": []},
@@ -201,7 +236,7 @@ def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[
 
 @pytest.mark.parametrize(
     "piece", ["<del>", "<table>", "<td>", "<table><tr><td><del>", "<p>", "<span hidden></span>",
-              "<del>a</del> ", "</del>", "<s><p>", "e<del>\u0301</del>"]
+              "<del>a</del> ", "</del>", "<img alt=a>", "<s><p>", "e<del>\u0301</del>"]
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
     from time import process_time

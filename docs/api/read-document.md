@@ -17,7 +17,7 @@ read_document(path, pages=None, *, ocr=False, audit=False, signs=False, data=Non
 | `pages` | `None` | The PDF pages to read, from 1. The object records them in `options`. |
 | `ocr` | `False` | OCR for a scanned PDF page. Each OCR word with a confidence below 1 gets a `doubt` entry. |
 | `audit` | `False` | Compare the text layer of each PDF page with OCR of the page image. Each word that does not agree gets a `doubt` entry with the confidence 0. Other formats ignore it. See [Read scanned PDFs](../howto/scanned-pdfs.md#6-audit-a-text-layer). |
-| `signs` | `False` | Look for struck text, table cells with no end tag and hidden elements in an HTML page. The object gets the list `signs`, and each struck place gets a `doubt` entry with the confidence 0. Other formats ignore it. See [the reasons](../design/document-model.md#41-the-format). |
+| `signs` | `False` | Look for the facts of an HTML page that its text does not show: struck text, table cells with no end tag, hidden elements, images, and the text of `title` and `summary` attributes. The object gets the list `signs`, and each struck place gets a `doubt` entry with the confidence 0. Other formats ignore it. See [the reasons](../design/document-model.md#41-the-format). |
 | `data` | `None` | The bytes of the file. Then `read_document` does not read `path`. |
 
 The extras are the extras of `read`: `groundgate[pdf]` for a PDF, `groundgate[ocr]` for OCR.

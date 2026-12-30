@@ -164,9 +164,9 @@ def _parser() -> argparse.ArgumentParser:
     x.add_argument(
         "--signs",
         action="store_true",
-        help="look for struck text, table cells with no end tag and hidden elements in an HTML "
-        "file, and put them in the signs of --document (needs --document). Each struck place also "
-        "goes to its doubt",
+        help="look for struck text, table cells with no end tag, hidden elements, images and the "
+        "text of title and summary attributes in an HTML file, and put them in the signs of "
+        "--document (needs --document). Each struck place also goes to its doubt",
     )
     x.add_argument(
         "--document",
