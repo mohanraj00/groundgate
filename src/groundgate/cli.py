@@ -162,6 +162,13 @@ def _parser() -> argparse.ArgumentParser:
         "and tesseract)",
     )
     x.add_argument(
+        "--signs",
+        action="store_true",
+        help="look for struck text, table cells with no end tag, hidden elements, images and the "
+        "text of title and summary attributes in an HTML file, and put them in the signs of "
+        "--document (needs --document). Each struck place also goes to its doubt",
+    )
+    x.add_argument(
         "--document",
         metavar="FILE",
         help="also write document@1: the text key and the nodes (headings, tables...) as JSON",
@@ -1444,6 +1451,9 @@ def _read_file(args: argparse.Namespace) -> int:
     if args.audit and not args.document:
         raise ValueError("--audit needs --document FILE: the doubt of the audit goes there")
 
+    if args.signs and not args.document:
+        raise ValueError("--signs needs --document FILE: the signs go there")
+
     if args.store is not None:
         if args.layout and Path(args.file).suffix.lower() != ".pdf":  # before a store write
             print("groundgate: --layout needs a PDF", file=sys.stderr)
@@ -1453,7 +1463,13 @@ def _read_file(args: argparse.Namespace) -> int:
         with _store(args.store, make=True) as store:
             want = bool(args.document)
             reading, doc = put_reading(
-                store, args.file, args.pages, ocr=args.ocr, audit=args.audit, document=want
+                store,
+                args.file,
+                args.pages,
+                ocr=args.ocr,
+                audit=args.audit,
+                signs=args.signs,
+                document=want,
             )
             if args.document:
                 model = store.get("document@1", load_reading(store, reading)["document"])
@@ -1461,7 +1477,9 @@ def _read_file(args: argparse.Namespace) -> int:
     elif args.document:
         from .read.document import read_document
 
-        doc, document = read_document(args.file, pages=args.pages, ocr=args.ocr, audit=args.audit)
+        doc, document = read_document(
+            args.file, pages=args.pages, ocr=args.ocr, audit=args.audit, signs=args.signs
+        )
         Path(args.document).write_bytes(document.to_json())
     else:
         doc = read(args.file, pages=args.pages, ocr=args.ocr)

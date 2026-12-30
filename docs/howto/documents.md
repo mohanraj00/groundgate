@@ -109,6 +109,7 @@ The object has seven members:
 | `reader` | The name and the version of the reader. A read with OCR names tesseract too. |
 | `options` | The options of the read: `pages` |
 | `doubt` | The spans of OCR words with a confidence below 1. See [Read scanned PDFs](scanned-pdfs.md). |
+| `signs` | Only with `--signs`, for HTML: the struck, repaired and hidden places of the page, its images, and the text of its `title` and `summary` attributes. Each struck place is in `doubt` too, so a value on it goes to review. |
 | `nodes` | The nodes, in text order |
 
 Each node is a UTF-8 byte span into the text. A node has a `kind`: `heading`, `paragraph`,

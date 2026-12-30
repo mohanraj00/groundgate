@@ -31,6 +31,8 @@ from typing import Any, NoReturn
 
 from .nesting import Attrs, Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
+from .signs import MAX_SIGNS, RAW, Sign, Signs, limit, place
+from .tags import Tags, differ, unsure
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -67,6 +69,7 @@ class _Writer:
         self.cell_gap = False
         self.after_script = False
         self.apart = False  # an element of ``nesting.APART`` starts or ends before the next text
+        self.gaps = False  # whether such an element gave a space
 
     def start(self, tag: str) -> None:
         if tag in PARAGRAPH:
@@ -129,6 +132,7 @@ class _Writer:
             return ""  # the brackets of an ``rp`` around an ``rt``
         need = 2 if last.isdigit() and first.isdigit() else 1
         have = len(before) - len(before.rstrip()) + len(data) - len(data.lstrip())
+        self.gaps = self.gaps or need > have
         return " " * (need - have)
 
     def result(self) -> str:
@@ -144,10 +148,13 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
 
 
 class _HTML(HTMLParser):
-    def __init__(self, nodes: bool = False) -> None:
+    def __init__(self, nodes: bool = False, signs: bool = False) -> None:
         super().__init__(convert_charrefs=True)
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
+        self.signs = Signs(lambda: self.w.size) if signs else None
+        self.tags = Tags()  # for the signs
+        self.shown = Tags()  # the tags that a browser does not read as text
         self.skip = 0
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
@@ -158,11 +165,16 @@ class _HTML(HTMLParser):
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._count(tag, attrs)
         if tag == "head":
             self.in_head = True
             return
         if self.in_head and tag not in HEAD:
             self.in_head = False  # </head> is optional in HTML
+        if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
+            self.signs.start(tag, attrs, tag in CLOSES_P, _hidden(attrs), tag in VOID)
+        elif self.signs is not None and self.skip and not self.hide and not self.signs.page:
+            self.signs.skipped(tag, attrs)
         if self.hide or (_hidden(attrs) and tag not in VOID):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None:
                 self.nodes.drop_table()  # the hidden part can keep its place in the grid
@@ -176,6 +188,8 @@ class _HTML(HTMLParser):
             return
         if tag in SKIP:
             self.skip += 1
+            if self.signs is not None and tag in ("template", "noscript"):
+                self.signs.unread()
         elif tag == "pre":
             self.pre += 1
         if not self.in_head:
@@ -189,6 +203,24 @@ class _HTML(HTMLParser):
                 _open_html(self.nodes, tag, attrs)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._count(tag, attrs)
+        if self.signs is not None and tag == "template":
+            self.signs.page = True  # the reader takes its text, and a browser does not end it here
+        if self.signs is not None and self.skip and not self.hide:
+            self.signs.skipped(tag, attrs)
+        if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
+            hidden = _hidden(attrs)
+            self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
+            # In HTML, the ``/`` does not end an element, so a struck place and a table stay open.
+            # The reader reads the parts of a table as empty, so such a part has its end tag. The
+            # ``/`` ends an ``svg`` and a ``math``.
+            self.signs.odd = self.signs.odd or tag in RAW | {"title"}
+            if (
+                tag in GRID_TAGS | {"svg", "math"}
+                and not hidden
+                and not self.signs.strikes(tag, attrs)
+            ):
+                self.signs.empty(tag)
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
                 self.nodes.drop_table()
@@ -206,6 +238,7 @@ class _HTML(HTMLParser):
             self.nodes.close(tag)
 
     def handle_endtag(self, tag: str) -> None:
+        self._count(tag, None)
         if tag == "head":
             self.in_head = False
             return
@@ -218,6 +251,10 @@ class _HTML(HTMLParser):
                         break
             self._edge(tag, False, [])
             return
+        if self.signs is not None and not (self.in_head or self.skip or tag in SKIP):
+            self.signs.end(tag)
+        elif self.signs is not None and self.skip:
+            self.signs.skipped_end(tag)
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
         elif tag == "pre":
@@ -229,6 +266,12 @@ class _HTML(HTMLParser):
         self._edge(tag, False, [])
         if not self.in_head:
             self.w.end(tag)
+
+    def _count(self, tag: str, attrs: Attrs | None) -> None:
+        if self.signs is not None:
+            self.tags.add(tag, attrs)
+        if not self.nesting.raw or (attrs is None and tag == self.nesting.raw):
+            self.shown.add(tag, attrs)
 
     def _cell(self, tag: str, start: bool) -> None:
         """End the open cell of the row before the next cell, because ``</td>`` is optional in
@@ -280,26 +323,43 @@ class _HTML(HTMLParser):
     def handle_data(self, data: str) -> None:
         if not self.in_head:
             self.nesting.text(data)
+        if self.signs is not None and "<" in data:
+            self.signs.unread()
         if not (self.skip or self.in_head or self.hide):
             self.w.text(data, pre=bool(self.pre))
 
 
+def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
+    p = _HTML(nodes, signs)
+    p.feed(source)
+    p.close()
+    if p.w.gaps and differ(source, p.shown):
+        # A browser reads different tags, so the open elements are not known: give no space.
+        p = _HTML(nodes, signs)
+        p.nesting.silent = True
+        p.feed(source)
+        p.close()
+    return p
+
+
 def html_text(source: str) -> str:
-    p = _HTML()
-    p.feed(source)
-    p.close()
-    return p.w.result()
+    return _parse_html(source).w.result()
 
 
-def html_nodes(source: str) -> tuple[str, list[Raw], Raw | None]:
-    """The NFC text of ``html_text``, its nodes and the open table at a stop, if present."""
-    p = _HTML(nodes=True)
-    p.feed(source)
-    p.close()
+def html_nodes(source: str, signs: list[Sign] | None = None) -> tuple[str, list[Raw], Raw | None]:
+    """The NFC text of ``html_text``, its nodes and the open table at a stop, if present. A list
+    ``signs`` gets the signs of the page (``signs.py``) as code point spans of the text."""
+    p = _parse_html(source, nodes=True, signs=signs is not None)
     assert p.nodes is not None
     raws = p.nodes.done()
     open_table = p.nodes.open_table_at_stop
-    return (*_final(p.w, raws, open_table), open_table)
+    text, raws = _final(p.w, raws, open_table)
+    if signs is not None and p.signs is not None:
+        p.signs.page = p.signs.page or unsure(source, p.tags)
+        found = place("".join(p.w.out), text, p.signs.done())
+        limit(len(found), MAX_SIGNS, "signs")
+        signs.extend(found)
+    return text, raws, open_table
 
 
 def _local(tag: object) -> str:

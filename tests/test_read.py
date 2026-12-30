@@ -12,7 +12,7 @@ import groundgate as gg
 from groundgate.cli import main
 from groundgate.read import Layout, ReadError, markup, read
 from groundgate.read.document import read_document
-from groundgate.read.markup import html_text, xml_text
+from groundgate.read.markup import html_nodes, html_text, xml_text
 from groundgate.read.pdf import LIGATURES
 from groundgate.review.serve import _html_gives
 
@@ -893,6 +893,22 @@ def test_the_open_elements_of_a_page_have_a_limit(piece: str) -> None:
         assert html_text(page + "10") == "10"
     with pytest.raises(ReadError, match="more than 65536 open elements"):
         html_text(page + "<b>10")
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        # A browser ends the comment at ``<!-->``, so the ``xmp`` is open and has no button in it.
+        ("10<!--><xmp>--><button>20</button></xmp>", "1020"),
+        ("<svg><![CDATA[ > ]]></svg>10<button>20</button>", "1020"),
+        ("10<!-- --><button>20</button>", "10  20"),
+        ("10<!-- --!><button>20</button><!-- -->", "10  20"),
+        ("<noscript><b>a</b></noscript>10<button>20</button>", "10  20"),
+    ],
+)
+def test_a_page_that_a_browser_reads_as_different_tags_gets_no_space(page: str, text: str) -> None:
+    assert html_text(page) == text
+    assert html_nodes(page)[0] == text
 
 
 def test_closed_elements_do_not_count_for_the_limit() -> None:
