@@ -103,7 +103,7 @@ in an evidence item and a chunk plan entry (runner.md §8).
 
 | Reason | The place |
 |---|---|
-| `struck` | Text in `del`, `s` or `strike`, or in an element with an inline `line-through` style. If the style has a CSS escape, a comment or a `var()`, the reader takes the safe side, so the place can be one that a browser does not strike. The place ends at the end tag, or at the end of its table cell. As in a browser, the `/` of `<del/>` ends nothing. With no end tag and no cell, it goes on to the end of the page. |
+| `struck` | Text in `del`, `s` or `strike`, or in an element with an inline `line-through` style. In SVG and MathML also an element with a `text-decoration` attribute, or a `menclose` with a strike. If the style has a CSS escape, a comment or a `var()`, the reader takes the safe side, so the place can be one that a browser does not strike. The place ends at the end tag, or at the end of its table cell. As in a browser, the `/` of `<del/>` ends nothing. With no end tag and no cell, it goes on to the end of the page. |
 | `no_end_tag` | A table cell with no end tag. The reader ends it as a browser does. |
 | `hidden` | An element that the reader left out: the `hidden` attribute, or an inline `display:none` or `visibility:hidden`. Its text is not in the document, so `start` and `end` are equal. |
 | `image` | An `img` element. `start` and `end` are equal. The sign also has `text`: the `alt` text, or null if the image has none. |

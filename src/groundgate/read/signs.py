@@ -61,6 +61,7 @@ SPECIAL = BOUNDARY | GROUPS | {
 # The full name of the property: a custom property such as ``--text-decoration`` strikes nothing.
 _DECORATION = re.compile(r"(?<![\w-])(?:-webkit-|-moz-)?text-decoration(?:-line)?(?![\w-])", re.I)
 # The value can also come from another place, such as ``var(--old)``. That is then a struck place.
+DECORATIONS = {"text-decoration", "text-decoration-line"}
 _LINE_THROUGH = re.compile(r"\b(?:line-through\b|(?:var|env|attr|if)\()", re.I)
 _CSS_ESCAPE = re.compile(r"\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f]))", re.I)
 
@@ -239,8 +240,24 @@ def _struck_style(style: str) -> bool:
 
 
 def struck(tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+    """Whether an element strikes its text. An SVG element can do it with an attribute that has the
+    name of the style, and a ``menclose`` of MathML with its ``notation``."""
     return tag in STRUCK_TAGS or any(
-        name == "style" and value and _struck_style(value) for name, value in attrs
+        value
+        and (
+            (name == "style" and _struck_style(value))
+            or (name in DECORATIONS and _struck_style(f"{name}:{value}"))
+            or (name == "notation" and tag == "menclose" and "strike" in value.lower())
+        )
+        for name, value in attrs
+    )
+
+
+def _animated(tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+    """Whether an SVG animation can strike the text of a different element."""
+    values = dict(attrs)
+    return tag in ("animate", "set") and (values.get("attributename") or "").strip().lower() in (
+        DECORATIONS
     )
 
 
@@ -300,6 +317,7 @@ class Signs:
         if hidden and void and tag != "img":
             return
         mark = struck(tag, attrs) and not hidden and not void
+        self.page = self.page or _animated(tag, attrs)
 
         table = self.tables[-1]
         if (

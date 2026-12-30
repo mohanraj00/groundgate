@@ -79,6 +79,18 @@ def _table(row: str) -> str:
         ("<ul><li style='text-decoration:line-through'>$10<li>$12</ul>", ["$10"]),
         ("<form style='text-decoration:line-through'><p>$10</form>$12", ["$10$12"]),
         ("<form style='text-decoration:line-through'>$10</form>$12", ["$10"]),
+        # SVG and MathML can strike a text with an attribute.
+        ('<svg><text text-decoration="line-through">$10</text></svg> $12', ["$10"]),
+        ('<svg><g text-decoration=" Line-Through "><text>$10</text></g></svg> $12', ["$10"]),
+        ('<svg><text text-decoration="line-\\74hrough">$10</text></svg> $12', ["$10"]),
+        ('<svg><text text-decoration="underline">$10</text></svg> $12', []),
+        ('<math><menclose notation="horizontalstrike"><mn>10</mn></menclose></math> 12', ["10"]),
+        ('<math><menclose notation="box"><mn>10</mn></menclose></math> 12', []),
+        (
+            '<svg><text>$10<set attributeName="text-decoration" to="line-through"/></text></svg>',
+            ["$10"],
+        ),
+        ('<svg><text>$10<set attributeName="fill" to="red"/></text></svg>', []),
         # A browser opens the element again, or moves it out of the table.
         ("<p><s>a</p><p>$10</p>", ["a\n\n$10"]),
         ("<table><s><tr><td>a</td></tr></table>$10</s>$12", ["a\n\n$10"]),
