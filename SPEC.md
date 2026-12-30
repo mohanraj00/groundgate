@@ -3038,7 +3038,7 @@ hundred" is `2 hundred`. Letter case counts there.
 **The comparators** are the set that §4.2 gives. For this, each expression is read as one number token, and a
 sentence is read at most 500 code points before and after it. Two `number` expressions are also the two ends of
 one range when only the scale and the unit of the first one, one `-` or `–`, the unit prefix of the second one
-and whitespace are between them, as in `5%–7%` and "5 days - 7 days". When an expression is one end of a range,
+and whitespace with no blank line are between them, as in `5%–7%` and "5 days - 7 days". When an expression is one end of a range,
 `other` is the value of the other end, and otherwise it is null. An expression with the
 comparator `range` and no other end, or with two of them, is a `form`.
 

@@ -9801,6 +9801,12 @@ answer_vector("number-unit-differs", "Another unit, or no unit, gives no support
               "The rate is 5, the time is 2 days and the fee is $7.",
               "The rate is 5%. The time is 2 weeks. The fee is \u20ac7.", "refused",
               [num("5", "5"), num("2", "2", unit="days"), num("7", "7", unit="USD")])  # fmt: skip
+answer_vector("number-unit-across-a-blank-line",
+              "A unit does not cross a blank line, before the number or after it.",
+              "The fees are $5, $7 and $9.", "Fees in USD\n\n5 books, 7\n\nUSD, and USD\n9 more.",
+              "refused",
+              [num("5", "5", unit="USD"), num("7", "7", unit="USD"),
+               num("9", "9", ("P1", "9"), unit="USD")])  # fmt: skip
 answer_vector("number-unit-forms", "Each form of one unit is the same unit.",
               "Pay 2\u20ac, 5 percent, USD 9 and 4 Canadian dollars.",
               "Pay \u20ac2, 5%, $9 and CAD 4.", "supported",
@@ -9827,6 +9833,11 @@ answer_vector("number-compact-range", "A range with a dash and no space is the r
                num("2", "2", ("P1", "2"), unit="USD", comparators=("range",), other="4"),
                num("4", "4", ("P1", "4"), unit="USD", comparators=("range",),
                    other="2")])  # fmt: skip
+answer_vector("number-dash-range-across-a-blank-line",
+              "Two numbers with a blank line between them are no range.",
+              "It takes 5-7 days.", "Desks: 5 -\n\n7 days a week.", "refused",
+              [num("5", "5", comparators=("range",), other="7"),
+               num("7", "7", unit="days", comparators=("range",), other="5")])  # fmt: skip
 answer_vector("number-dash-range-with-units", "A unit before the dash does not stop the range.",
               "The rate is 5%, or 2 to 4 days.", "The rate is 5%-7%, or 2 days - 4 days.", "refused",
               [num("5", "5", unit="%"), num("2", "2", comparators=("range",), other="4"),

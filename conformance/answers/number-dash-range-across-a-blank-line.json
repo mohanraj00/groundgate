@@ -1,0 +1,57 @@
+{
+ "name": "number-dash-range-across-a-blank-line",
+ "description": "Two numbers with a blank line between them are no range.",
+ "input": {
+  "answer": "It takes 5-7 days.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Desks: 5 -\n\n7 days a week."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:3b0ad11c2c4b26b47c716020059e666e55ad650d927b5701af01d151bb8dfaf6",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:29bac30ed9fa0e0d83e442d3606690b017ee951b5df7f99928afee9823da76f2"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 9,
+    "end": 10,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "7",
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 11,
+    "end": 12,
+    "kind": "number",
+    "value": "7",
+    "unit": "days",
+    "comparators": [
+     "range"
+    ],
+    "other": "5",
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:283197db2eaf91518db87a45690baa64ea4711186a351f149fe448fb0572b07e"
+ }
+}

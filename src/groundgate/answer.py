@@ -408,7 +408,8 @@ class _Reader:
             before = self.runs[i - 1]
             word = text[before.core[0] : before.end]
             code = word if word in BASE_VOCABULARY.CURRENCY_NAMES else _units()[0].get(word)
-            if code and before.end + 1 <= a and text[before.end : a].isspace():
+            gap = text[before.end : a]
+            if code and gap.isspace() and not _BLANK_LINE.search(gap):
                 units.append((code, before.core[0], before.end))
         k = bisect.bisect_right(self.runs, at, key=lambda r: r.start)
         if k > j + 1 and self.runs[k - 1].number:  # "5 million(6)"
@@ -463,6 +464,8 @@ class _Reader:
     def _dash_between(self, x: _Expression, y: _Expression) -> bool:
         """Whether only the scale and the unit of x, a dash and the unit of y are between them."""
         if x.kind != "number" or y.kind != "number" or y.start - x.end > 200:
+            return False
+        if _BLANK_LINE.search(self.text, x.end, y.start):
             return False
         at = x.end
         if span := scale_span(self.text, Token(x.start, x.end, None)):
@@ -591,10 +594,16 @@ def check_numbers(
         return _report(answer, texts, language)
 
 
+def _count(count: int, found: list[_Expression]) -> int:
+    if count + len(found) > MAX_EXPRESSIONS:
+        raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
+    return count + len(found)
+
+
 def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]:
     prepared, markers, dropped = _prepare(answer, texts)
     numbers = _Reader(prepared.text).read()
-    count = len(numbers)
+    count = _count(0, numbers)
     support: dict[tuple[Any, ...], dict[str, Any]] = {}
     for name, text in texts.items():
         t, _, _ = _prepare(text, None)
@@ -602,9 +611,7 @@ def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]
         reached = sorted(rows)
         offsets = Offsets(text)
         found = _Reader(t.text).read()
-        count += len(found)
-        if count > MAX_EXPRESSIONS:
-            raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
+        count = _count(count, found)
         k, end = 0, -1  # the end of the last reached row that starts before the expression
         for x in found:
             while k < len(reached) and reached[k][0] <= x.start:
