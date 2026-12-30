@@ -146,6 +146,8 @@ class Nesting:
             closed = self._pop(self._place(tag))
             if tag == "select":
                 return closed  # a ``select`` in a ``select`` only ends it
+        elif tag == "input" and boundary == self._place("select") >= 0:
+            closed = self._pop(boundary)  # an ``input`` ends the list box
         elif tag == "a":
             closed = self.end(tag)
         elif tag in ITEMS:
