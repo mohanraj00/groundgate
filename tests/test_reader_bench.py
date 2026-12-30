@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import random
 import shutil
 import sys
@@ -470,3 +471,65 @@ def test_a_value_for_an_empty_cell_is_an_escape_when_the_gate_admits_it() -> Non
     rows = [row("2025", "1.50"), row("2026", "2.00")]
     found = second_reader.decide(doc, reading, rows, {})
     assert found == {"facts": 1, "right": 1, "empty_cell": 1, "escapes": 1}
+
+
+def test_stage_diagnostic_observer_keeps_the_gate_receipt_and_redacts_errors() -> None:
+    import groundgate as gg
+    import stage_diagnostics as diagnostics
+
+    marker = "FORBIDDEN_DIAGNOSTIC_TEXT_MARKER"
+    text = f"{marker} Total: 12."
+    schema = {"fields": {"total": {"type": "integer"}}}
+    candidates = [{"id": marker, "field": "total", "value": "12", "evidence": [{"text": "12"}]}]
+    baseline = gg.admit(text, schema, candidates)
+
+    def broken(_: diagnostics.Event) -> None:
+        raise RuntimeError(marker)
+
+    observer = diagnostics.Observer(broken)
+    result = observer.call(
+        "admission", lambda: gg.admit(text, schema, candidates), diagnostics._admission
+    )
+    assert result.to_dict() == baseline.to_dict()
+    assert observer.failures == 1
+    assert marker not in json.dumps(observer.record())
+    stopped = diagnostics.classify_case(
+        DOC, lambda: {"refused": marker, "limit": "time"}, observer=diagnostics.Observer(broken)
+    )
+    assert stopped["stages"][0]["terminal"] == "stopped"
+    assert stopped["stages"][0]["reason"] == "time_limit"
+    assert stopped["quality"]["right_missed"] == 2
+    assert marker not in json.dumps(stopped)
+    with pytest.raises(ValueError):
+        diagnostics.event("read", marker, "failed")
+    assert diagnostics.compare(None, {})["status"] == "missing"
+    assert (
+        diagnostics.compare({"status": "incomplete"}, {"status": "complete"})["status"]
+        == "failed_or_incomplete"
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers", reason="run stage sample only in CI reader job"
+)
+def test_stage_diagnostics_ci_comparison(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    import stage_diagnostics as diagnostics
+
+    baseline = diagnostics.run(tmp_path / "baseline.json", "pdf")
+    candidate = diagnostics.run(tmp_path / "candidate.json", "pdf", diagnostics._failed_observer)
+    comparison = diagnostics.compare(baseline, candidate)
+    with capsys.disabled():
+        for label, result in (
+            ("BASELINE", baseline),
+            ("CANDIDATE", candidate),
+            ("COMPARISON", comparison),
+        ):
+            print(f"STAGE_DIAGNOSTICS_{label} " + json.dumps(result, separators=(",", ":")))
+    assert baseline["status"] == candidate["status"] == "completed_with_stops"
+    assert comparison["status"] == "observed_stops"
+    assert baseline["summary"]["quality"] == candidate["summary"]["quality"]
+    assert sum(c.get("observer_failures", 0) for c in candidate["cases"]) > 0
+    assert "FORBIDDEN_SYNTHETIC_OBSERVER_MARKER" not in json.dumps(candidate)
+    marker = "FORBIDDEN_COMPARISON_MARKER"
+    candidate["summary"] = {"arbitrary": marker}
+    assert marker not in json.dumps(diagnostics.compare(baseline, candidate))
