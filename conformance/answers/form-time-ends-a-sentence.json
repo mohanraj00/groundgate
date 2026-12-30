@@ -1,0 +1,61 @@
+{
+ "name": "form-time-ends-a-sentence",
+ "description": "The dot of 'p.m.' ends a sentence before a capital letter.",
+ "input": {
+  "answer": "It opens at 6 p.m. We close at 8 p.m.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It opens at 6 p.m. To 8 p.m. there is tea."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:8aee0bc9a8d47e2fd2144921edbae9af6dc9c2cf77f5bf3e176af8bca305e293",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:5de33c4ce8317c6837a8ccbc818e2d975ddba4681e4ebfcc7049d1fef0a0ca64"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 17,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 12,
+     "end": 17
+    }
+   },
+   {
+    "start": 31,
+    "end": 36,
+    "kind": "form",
+    "value": "8 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 22,
+     "end": 27
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:98141d99e2c2280cb8020c9f9d4637ddb3fd9a03e95a55499831f916fa61379a"
+ }
+}

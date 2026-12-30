@@ -1,0 +1,57 @@
+{
+ "name": "form-time-range-other-end",
+ "description": "Two ranges of times with one equal end are not equal.",
+ "input": {
+  "answer": "It is open from 6 p.m. to 9 p.m.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It is open from 6 p.m. to 8 p.m."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:4be730d155f2e8bd94bc34e51a1aea8326c53b4b7f40b6375c7cbf5fb7bc3c99",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:576043cc5db0f03cdb95fae2d1333fa66810d4fcbeb7455a3591fe9b507be3e6"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 16,
+    "end": 21,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "9 p.m",
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 26,
+    "end": 31,
+    "kind": "form",
+    "value": "9 p.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "6 p.m",
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:cf530a72612184e5ba31937fd42f99859f49e78c3253b12beb86518d99286aaf"
+ }
+}

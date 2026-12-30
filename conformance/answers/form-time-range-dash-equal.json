@@ -1,0 +1,65 @@
+{
+ "name": "form-time-range-dash-equal",
+ "description": "A range of two times is equal with each written connector.",
+ "input": {
+  "answer": "It is open 6 p.m.-8:30 p.m. in July.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "In July: 6 p.m. to 8:30 p.m. each day."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:0496d2a2ca5795b3407c45e793134d6e42e3c4a525c4a60f0e03eb1f9066e4a3",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:fe52b5df04e734e86128a780bd00c1ecf88fb330f89d74d4ae42310512cbad75"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 11,
+    "end": 16,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "8:30 p.m",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 9,
+     "end": 14
+    }
+   },
+   {
+    "start": 18,
+    "end": 26,
+    "kind": "form",
+    "value": "8:30 p.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "6 p.m",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 19,
+     "end": 27
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:8c85eb33c8567075b77ee1d86147cc2a63ffe3f2853429c45ed8135bf13e218b"
+ }
+}

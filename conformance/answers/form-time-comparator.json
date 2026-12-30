@@ -1,0 +1,53 @@
+{
+ "name": "form-time-comparator",
+ "description": "A comparator after 'p.m.' belongs to the time before it.",
+ "input": {
+  "answer": "Come at 6 p.m. or at 9 a.m.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Come at 6 p.m. or less, or at 9 a.m. or above."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:e283805de438e1ecec8eb27ffb04e851fc23e5027afd041a56ff4fb752f53eb5",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:10a95893adb6a4a02fce4a7e14060db58e61f4ccd967514e072b76282ce3d5df"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 13,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 21,
+    "end": 26,
+    "kind": "form",
+    "value": "9 a.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:dc11ea10f064e1a40112cc2f39ea1da54e5225202f21a643a971099744bf8614"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "name": "form-time-range",
+ "description": "Each end of a range of two times has the other end.",
+ "input": {
+  "answer": "The desk is open from 9 a.m. to 5 p.m. each day.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Hours: 9 a.m. to 5 p.m. each day."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:3ba53b252fb131451524a34bd20b319bf5fbd123f2fbf22a0361e733a390783b",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:7ce65e1869f9bffbe704c92ecc6ef6993583f961eabd5594224a5ea08d408ce0"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 22,
+    "end": 27,
+    "kind": "form",
+    "value": "9 a.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "5 p.m",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 7,
+     "end": 12
+    }
+   },
+   {
+    "start": 32,
+    "end": 37,
+    "kind": "form",
+    "value": "5 p.m",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "9 a.m",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 17,
+     "end": 22
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:a2727d2c5af869ed8f8a9dc749d75c959f372fb1a6a51ef2832596c87122f144"
+ }
+}

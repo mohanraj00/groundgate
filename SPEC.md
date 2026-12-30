@@ -2976,7 +2976,9 @@ both stay in the core, because `(5)` can be a footnote or a negative amount.
 
 **Compact ranges.** A run is divided into two runs when its core is a `number` (below), one `-` or `–`, and a
 `number`, and when neither token has a sign or starts with `0` and a digit. So `3–5` is a range of 3 and 5,
-as "3 to 5" is. `555-0123` and `1-2-3` are not divided.
+as "3 to 5" is. `555-0123` and `1-2-3` are not divided. A run that comes after a number run (below) is also
+divided when its core is a time mark (below) with an optional `.`, one `-` or `–`, and a text that starts with
+a digit 0 to 9 and has no other `-` or `–`. So "6 p.m.-8 p.m." is read as "6 p.m. - 8 p.m.".
 
 **Joined runs.** Two runs next to each other are joined when one row of this table holds. Nothing that the
 core leaves out stands between them, and no blank line does. A **number run** has a number character
@@ -3051,7 +3053,10 @@ form. The value of a `form` is its text after the four steps and whitespace norm
 hundred" is `2 hundred`. Letter case counts there.
 
 **The comparators** are the set that §4.2 gives. For this, each expression is read as one number token, and a
-sentence is read at most 500 code points before and after it. Two `number` expressions are also the two ends of
+sentence is read at most 500 code points before and after it. If an expression ends with `a.m` or `p.m`, the
+`.` after it does not end a sentence in two cases: when a `-` or a `–` follows it, with optional whitespace
+between them, or when whitespace and then a lowercase letter, a digit 0 to 9 or a currency sign follow it.
+The whitespace holds no blank line. So "6 p.m. to 8 p.m.", "6p.m. to 8p.m." and "6 p.m. - 8 p.m." are ranges. Two `number` expressions are also the two ends of
 one range when only the scale and the unit of the first one, one `-` or `–`, the unit prefix of the second one
 and whitespace with no blank line are between them, as in `5%–7%` and "5 days - 7 days". When an expression is one end of a range,
 `other` is the value of the other end, and otherwise it is null. An expression with the

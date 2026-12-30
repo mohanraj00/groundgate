@@ -9907,6 +9907,40 @@ answer_vector("form-unclear", "No part of a form is a number, in the answer or i
               "Wait 2 days, or 6 p.m., or 1/2 hour.", "Wait 2 1/2 days, or 6 a.m., or 1 or 2 hours.",
               "refused",
               [num("2", "2", unit="days"), form("6 p.m"), form("1/2", unit="hours")])  # fmt: skip
+answer_vector("form-time-range", "Each end of a range of two times has the other end.",
+              "The desk is open from 9 a.m. to 5 p.m. each day.", "Hours: 9 a.m. to 5 p.m. each day.",
+              "supported",
+              [form("9 a.m", ("P1", "9 a.m"), comparators=("range",), other="5 p.m"),
+               form("5 p.m", ("P1", "5 p.m"), comparators=("range",), other="9 a.m")])  # fmt: skip
+answer_vector("form-time-range-dropped",
+              "One end of a range of two times does not support that time alone.",
+              "The desk opens at 6 p.m. each day, and it closes at 8 p.m.", "Hours: 6 p.m. to 8 p.m.",
+              "refused", [form("6 p.m"), form("8 p.m")])  # fmt: skip
+answer_vector("form-time-range-other-end", "Two ranges of times with one equal end are not equal.",
+              "It is open from 6 p.m. to 9 p.m.", "It is open from 6 p.m. to 8 p.m.", "refused",
+              [form("6 p.m", comparators=("range",), other="9 p.m"),
+               form("9 p.m", comparators=("range",), other="6 p.m")])  # fmt: skip
+answer_vector("form-time-range-dash",
+              "A dash between two times makes a range, with a space beside it and with none.",
+              "Come at 6 p.m. or at 7 a.m. It is open for 6 days.",
+              "Open 6 p.m. - 8 p.m. in May, 7 a.m.\u20139 a.m. in June, and 6 p.m.-8:30 p.m. in July.",
+              "refused", [form("6 p.m"), form("7 a.m"), num("6", "6", unit="days", nth=2)])  # fmt: skip
+answer_vector("form-time-range-dash-equal", "A range of two times is equal with each written connector.",
+              "It is open 6 p.m.-8:30 p.m. in July.", "In July: 6 p.m. to 8:30 p.m. each day.",
+              "supported",
+              [form("6 p.m", ("P1", "6 p.m"), comparators=("range",), other="8:30 p.m"),
+               form("8:30 p.m", ("P1", "8:30 p.m"), comparators=("range",),
+                    other="6 p.m")])  # fmt: skip
+answer_vector("form-time-range-no-space", "A time with no space before 'p.m.' is an end of a range too.",
+              "Come at 6p.m. in June.", "Open 6p.m. to 8p.m. in June.", "refused",
+              [form("6p.m")])  # fmt: skip
+answer_vector("form-time-comparator", "A comparator after 'p.m.' belongs to the time before it.",
+              "Come at 6 p.m. or at 9 a.m.", "Come at 6 p.m. or less, or at 9 a.m. or above.",
+              "refused", [form("6 p.m"), form("9 a.m")])  # fmt: skip
+answer_vector("form-time-ends-a-sentence", "The dot of 'p.m.' ends a sentence before a capital letter.",
+              "It opens at 6 p.m. We close at 8 p.m.", "It opens at 6 p.m. To 8 p.m. there is tea.",
+              "supported",
+              [form("6 p.m", ("P1", "6 p.m")), form("8 p.m", ("P1", "8 p.m"))])  # fmt: skip
 answer_vector("form-superscript", "NFKC reads 10\u00b2 as 102. The report does not.",
               "The area is 10\u00b2.", "The area is 102.", "refused", [form("10\u00b2")])  # fmt: skip
 answer_vector("form-brackets-and-signs",
