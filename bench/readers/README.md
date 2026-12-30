@@ -169,6 +169,29 @@ of groundgate if it does not name Docling or the audit.
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.
 
+## Docling host observation
+
+[RESULTS.md](RESULTS.md#docling-on-a-second-host) puts the published Darwin counts beside the
+Linux CI run. I retained its results digest, both reader environments, and the gold and file
+pins in `results.json`. An unavailable source or a refused read is explicit. The run is an
+observation across environments. The exact bytes of each generated scan can depend on the
+renderer, and the two runs used different versions of pypdfium2.
+
+The `reports` digital subset has the same source pins and no unavailable sources. Its right
+cells fell from 516 of 1,022 to 288 of 1,022, while the text reach stayed at 1,040 of 1,040.
+So altered generated scan bytes cannot account for the full difference. The two commits have
+the same `docling.py`, `reading.py` and `reader_metrics.py` code, although the package version
+changed. The run also changed the processor, Tesseract, the Torch build and the PDF renderer.
+The `fields` source pins match and the six missing values come from a single read that the CPU
+limit stopped. The cause of the cell difference has not been isolated.
+
+The next control is to use the same pinned digital files and model weight files, one reader
+commit and repeat the small-table and turned-table parts. Hold the renderer, Python and Torch
+build fixed on one CPU host while changing the Tesseract version. Also record the standard
+pipeline without OCR. A cross-host test with the same source, model and package pins follows if
+those controls leave a difference. These comparisons belong to the reader bench and change no
+admission policy.
+
 ## Release watch
 
 Each month [reader-releases.yml](../../.github/workflows/reader-releases.yml) compares the pins in
