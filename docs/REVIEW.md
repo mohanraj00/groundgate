@@ -90,18 +90,23 @@ deployment branch rule for `main`. It needs the `gate` job. The job does these s
    package.
 4. It runs the CLI in restricted mode with only the `Read`, `Grep` and `Glob` tools, no MCP
    server, no slash command and a turn limit. These tools cannot read `/proc`. The prompt says
-   that the diff is untrusted data.
-5. It checks the JSON result: `type` is `result`, `subtype` is `success`, `is_error` is false,
-   `result` is not empty and `permission_denials` is empty. If a check fails, the job fails.
-6. It keeps the review text, the head SHA and the merge base in an artifact.
+   that the diff is untrusted data. The CLI gets a JSON schema and returns structured output with
+   three fields: `review` (the text), `findings` (the count) and `complete` (true if the model read
+   all of the diff). This step has the secret, so it runs no code of the repository.
+5. It checks the JSON result: `type` is `result`, `subtype` is `success`, `is_error` is false and
+   `permission_denials` is empty. `structured_output` has exactly the three fields: `review` is
+   text that is not empty, `findings` is an integer from 0 to 9999, and `complete` is a boolean. If
+   a check fails, the job fails. The job does not read the `result` field.
+6. It keeps the review text, the count, the head SHA and the merge base in an artifact. The count
+   is in `findings.txt`. If `complete` is false, the count is `unknown`.
 
 The `post` job has `contents: read`, `issues: write` and `pull-requests: write` only, with no
 secret and no environment. A comment on a PR needs `pull-requests: write`. It runs
 [tools/claude_review.py](../tools/claude_review.py) from the `main` checkout. The first line of
 the comment is a marker for the gates:
 `<!-- claude-review:v2 kind=<code|security> head=<SHA> base=<SHA> findings=<count> run=<run ID> -->`. The
-script writes the marker outside the model text. The count comes from the `Findings: <number>`
-line that the prompt asks for, or it is `unknown`. If the `review` job failed, the comment holds
+script writes the marker outside the model text. The count comes only from `findings.txt`, never
+from a line of the model text, because the model can repeat a line of the diff. If the `review` job failed, the comment holds
 only `NO VALID CLAUDE REVIEW` and the head SHA. If the `gate` job stopped the request, the
 comment holds `The Claude review did not start.` and the reason of the gate, with no marker.
 
@@ -118,12 +123,13 @@ texts in the workflow.
 
 The `cross-review` gate reads the marker. It accepts the marker only from the workflow bot, for
 the current head and the current merge base, and only if its run is an `issue_comment` run of this workflow on `main`. A code
-review passes `cross-review` only with `findings=0`. The marker gives `findings=unknown` if the
-text does not agree with the count:
+review passes `cross-review` only with `findings=0`. The marker gives `findings=unknown` if
+`complete` is false, if `findings.txt` has no valid count, or if the text does not agree with the
+count:
 
 - a line holds `INCOMPLETE REVIEW`;
-- a second `Findings:` line gives a different number;
-- the count is 0, and a later line starts with a finding or a `path:line` reference, or holds a
+- a `Findings:` line gives a different number;
+- the count is 0, and a line starts with a finding or a `path:line` reference, or holds a
   severity tag `P0` to `P3`.
 
 The script reads these signals in NFKC form with no format characters, so a full-width or a
