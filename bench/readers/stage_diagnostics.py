@@ -14,6 +14,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -355,7 +356,7 @@ def run(path: Path, reader: str, callback: Callable[[Event], None] | None = None
             if case["id"] == "slow":
                 # A declared short budget on the actual reader process, not a natural speed claim.
                 reader_bench.TIMEOUT = 0.001
-            row.update(classify_case(doc, lambda: reader_bench.read(reader, doc, data), observer))
+            row.update(classify_case(doc, partial(reader_bench.read, reader, doc, data), observer))
         except Exception:
             if not any(e.terminal == "failed" for e in observer.events.values()):
                 stage = next((stage for stage in STAGES if stage not in observer.events), "review")

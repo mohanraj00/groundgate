@@ -474,8 +474,9 @@ def test_a_value_for_an_empty_cell_is_an_escape_when_the_gate_admits_it() -> Non
 
 
 def test_stage_diagnostic_observer_keeps_the_gate_receipt_and_redacts_errors() -> None:
-    import groundgate as gg
     import stage_diagnostics as diagnostics
+
+    import groundgate as gg
 
     marker = "FORBIDDEN_DIAGNOSTIC_TEXT_MARKER"
     text = f"{marker} Total: 12."
