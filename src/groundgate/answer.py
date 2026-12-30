@@ -10,6 +10,7 @@ import bisect
 import functools
 import re
 import unicodedata
+from array import array
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import pairwise
@@ -137,20 +138,20 @@ class _Text:
     def replace(self, spans: Iterable[tuple[int, int, str]]) -> None:
         """Replace each span (start, end, new text). The spans are in order and apart."""
         text: list[str] = []
-        starts: list[int] = []
-        ends: list[int] = []
+        starts, ends = array("i"), array("i")
         at = 0
         for a, b, new in spans:
             text += (self.text[at:a], new)
-            starts += self.starts[at:a]
-            ends += self.ends[at:a]
-            starts += [self.starts[a]] * len(new)
-            ends += [self.ends[b - 1]] * len(new)
+            starts.extend(self.starts[at:a])
+            ends.extend(self.ends[at:a])
+            starts.extend([self.starts[a]] * len(new))
+            ends.extend([self.ends[b - 1]] * len(new))
             at = b
         if text:
             self.text = "".join(text) + self.text[at:]
-            self.starts = starts + list(self.starts[at:])
-            self.ends = ends + list(self.ends[at:])
+            starts.extend(self.starts[at:])
+            ends.extend(self.ends[at:])
+            self.starts, self.ends = starts, ends
 
     def place(self, a: int, b: int) -> tuple[int, int]:
         return self.starts[a], self.ends[b - 1]
@@ -193,15 +194,46 @@ def _edges(text: str, a: int, b: int, more: str = "") -> tuple[int, int]:
     return a, b
 
 
-def _runs(text: str) -> list[_Run]:
-    out = []
+def _runs(text: str) -> Iterator[_Run]:
     for m in re.finditer(r"\S+", text):
         inner = a, b = _edges(text, *m.span())
         if a < b and a > m.start() and b < m.end() and text[a - 1] + text[b] == "()":
             a, b = a - 1, b + 1
         core = text[a:b]
-        out.append(_Run(*m.span(), (a, b), inner, fold_text(core), _has_number(core)))
-    return out
+        yield _Run(*m.span(), (a, b), inner, fold_text(core), _has_number(core))
+
+
+class _Runs:
+    """The runs of a text. A text of 1 MB can have 500,000 of them, so only their places are kept,
+    and a run is made again when it is read."""
+
+    def __init__(self, runs: Iterable[_Run]) -> None:
+        self.starts = array("i")
+        self.places = array("i")  # five for each run: its end, its core and its inner core
+        self.numbers = bytearray()
+        for r in runs:
+            self.starts.append(r.start)
+            self.places.extend((r.end, *r.core, *r.inner))
+            self.numbers.append(r.number)
+        self.text = ""
+        self.recent: dict[int, _Run] = {}
+
+    def __len__(self) -> int:
+        return len(self.starts)
+
+    def __getitem__(self, i: int) -> _Run:
+        i = range(len(self.starts))[i]
+        if i not in self.recent:
+            if len(self.recent) == 64:
+                self.recent.clear()
+            end, a, b, c, d = self.places[5 * i : 5 * i + 5]
+            word, number = fold_text(self.text[a:b]), bool(self.numbers[i])
+            self.recent[i] = _Run(self.starts[i], end, (a, b), (c, d), word, number)
+        return self.recent[i]
+
+    def before(self, at: int) -> int:
+        """The number of the runs that start at ``at`` or before it."""
+        return bisect.bisect_right(self.starts, at)
 
 
 def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any], list[Any]]:
@@ -282,17 +314,15 @@ class _Reader:
 
     def __init__(self, text: str) -> None:
         self.text = text
-        self.runs = [part for run in _runs(text) for part in self._divided(run)]
-        dashes = [a.end for a, b in pairwise(self.runs) if a.end + 1 == b.start
-                  and text[a.end] == "-"]  # fmt: skip
+        dashes = array("i")
+        self.runs = _Runs(part for run in _runs(text) for part in self._divided(run, dashes))
         if dashes:  # so that the "-" of a compact range is no minus sign of its second number
-            chars = list(text)
-            for at in dashes:
-                chars[at] = "\u2013"
-            self.text = "".join(chars)
-        self.used = [False] * len(self.runs)
+            cuts = zip([0, *(at + 1 for at in dashes)], [*dashes, len(text)], strict=True)
+            self.text = "\u2013".join(text[a:b] for a, b in cuts)
+        self.runs.text = self.text
+        self.used = bytearray(len(self.runs))
 
-    def _divided(self, run: _Run) -> tuple[_Run, ...]:
+    def _divided(self, run: _Run, dashes: array[int]) -> tuple[_Run, ...]:
         """The run, or the two numbers of a compact range such as "3-5"."""
         a, b = run.core
         core = self.text[a:b]
@@ -304,6 +334,7 @@ class _Reader:
             found = _number(part, (0, len(part)))
             if found is None or not _PLAIN.match(part, found[0].start):
                 return (run,)
+        dashes.append(at)
         return tuple(
             _Run(s, e, core, core, fold_text(self.text[slice(*core)]), True)
             for s, e, core in ((run.start, at, (a, at)), (at + 1, run.end, (at + 1, b)))
@@ -379,15 +410,13 @@ class _Reader:
         for fmt in DATE_FORMATS:
             for a, b, value in _dates(self.text, (0, len(self.text)), fmt):
                 found.setdefault((a, b), set()).add(value)
-        first = {r.inner[0]: i for i, r in enumerate(self.runs)}
-        last = {r.inner[1]: i for i, r in enumerate(self.runs)}
         for a, b in sorted(found, key=lambda s: (s[0], -s[1])):
-            if a not in first or b not in last:
+            i, j = self.runs.before(a) - 1, self.runs.before(b - 1) - 1
+            if self.runs[i].inner[0] != a or self.runs[j].inner[1] != b:
                 continue
-            i, j = first[a], last[b]
             if any(self.used[i : j + 1]):
                 continue
-            self.used[i : j + 1] = [True] * (j + 1 - i)
+            self.used[i : j + 1] = b"\1" * (j + 1 - i)
             values = found[a, b]
             if len(values) == 1:
                 yield _Expression(a, b, "date", values.pop())
@@ -411,7 +440,7 @@ class _Reader:
             gap = text[before.end : a]
             if code and gap.isspace() and not _BLANK_LINE.search(gap):
                 units.append((code, before.core[0], before.end))
-        k = bisect.bisect_right(self.runs, at, key=lambda r: r.start)
+        k = self.runs.before(at)
         if k > j + 1 and self.runs[k - 1].number:  # "5 million(6)"
             self.used[k - 1] = True
             return self._form(a, self.runs[k - 1].core[1])
@@ -453,7 +482,7 @@ class _Reader:
                 j = k
             if not self.used[i]:
                 if j > i or self.runs[i].number:
-                    self.used[i : j + 1] = [True] * (j + 1 - i)
+                    self.used[i : j + 1] = b"\1" * (j + 1 - i)
                     self.used[i] = False  # so that the unit before the next one can be read
                     out.append(self._read(i, j))
                     self.used[i] = True

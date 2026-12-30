@@ -1,5 +1,6 @@
 """The number report of a cited answer (SPEC §4.21, #941)."""
 
+import contextlib
 import json
 import random
 import re
@@ -186,3 +187,20 @@ def test_the_read_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValueError, match="more than 10000 numbers"):
         check_numbers("a", [{"id": "P1", "text": "5 " * 200_000}], language="en")
     assert calls == MAX_EXPRESSIONS + 1
+
+
+@pytest.mark.parametrize("piece", ["a ", "5-7 ", "two ", "*5* "])
+def test_a_text_of_many_words_needs_little_memory(piece: str) -> None:
+    """One object for each word took about 600 bytes, so a text of 1 MB took 330 MB."""
+    import tracemalloc
+
+    text = piece * (100_000 // len(piece))
+    check_numbers("5", [{"id": "P1", "text": piece}], language="en")  # the tables that stay
+    tracemalloc.start()
+    try:
+        with contextlib.suppress(ValueError):  # more than 10,000 numbers
+            check_numbers("5", [{"id": "P1", "text": text}], language="en")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < 100 * len(text)
