@@ -38,6 +38,7 @@ ALSO_CLOSES_P = {"address", "center", "dir", "listing", "plaintext", "summary", 
 ITEMS = {"li": {"li"}, "dd": {"dd", "dt"}, "dt": {"dd", "dt"}}
 HEADINGS = {f"h{n}" for n in range(1, 7)}
 MAX_SIGNS = 2**16  # a reader and the loader refuse more
+MAX_OPEN = 2**16  # the open elements, and the names of the closed ones that can go on
 RAW = {"textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"}  # no tags in these
 FOREIGN = {"svg", "math"}
 # These are special only in an ``svg`` or a ``math``, and another element in the page.
@@ -94,6 +95,13 @@ def _sum(a: dict[str, int], b: dict[str, int]) -> dict[str, int]:
     return a
 
 
+def limit(number: int, most: int, name: str) -> None:
+    if number > most:
+        from . import ReadError  # read/__init__.py imports this module
+
+        raise ReadError(f"HTML with more than {most} {name} is not read with the option signs")
+
+
 class _Table:
     """The open elements of one table cell, and the struck row and group. The first one is for the
     page outside a table."""
@@ -113,10 +121,14 @@ class _Table:
         self.row = False  # the open row is struck
         self.group: str | None = None  # the open row group
         self.struck_group = False
-        self.cell: tuple[str, Sign] | None = None  # the open cell: its tag, and its sign
+        self.cell: tuple[str, Sign, int] | None = None  # its tag, its sign and the sign's number
         self.struck_cell = False
         self.stray = False  # the page had two forms, or a ``</form>`` that ended no form
         self.slash = False  # a part was ``<td/>``: the reader ends it, and a browser does not
+
+    def size(self) -> int:
+        names = (self.loose, self.again, *self.outside)
+        return 1 + len(self.open) + sum(map(len, names))
 
     def struck(self) -> bool:
         parts = self.row or self.struck_group or self.struck_cell
@@ -145,12 +157,18 @@ class _Table:
 
     def _pop(self) -> tuple[str, bool]:
         tag, mark = self.open.pop()
-        self.at[tag].pop()
+        self._forget(tag)
         for places in (self.special, self.boundary):
             if places and places[-1] == len(self.open):
                 places.pop()
         self.marked -= mark
         return tag, mark
+
+    def _forget(self, tag: str) -> None:
+        """Take out the last place of ``tag``. A name with no place needs no memory."""
+        self.at[tag].pop()
+        if not self.at[tag]:
+            del self.at[tag]
 
     def loosen(self, tags: dict[str, int], mark: bool = True) -> None:
         if mark:
@@ -174,7 +192,7 @@ class _Table:
             self.again[tag] -= 1
         elif at is not None:
             if tag == "form":  # it ends no element in it, and these stay in it
-                self.at[tag].pop()
+                self._forget(tag)
                 self.at.setdefault("", []).append(at)
                 self.open[at] = ("", self.open[at][1])  # no end tag has this name
                 # A browser can put an open formatting element into the form
@@ -201,7 +219,7 @@ class _Table:
             if name not in ("address", "div", "p"):
                 return
 
-    def enter(self, cell: tuple[str, Sign], mark: bool) -> None:
+    def enter(self, cell: tuple[str, Sign, int], mark: bool) -> None:
         self.cell, self.struck_cell = cell, mark
         self.outside = self.loose, self.again
         self.loose, self.again = {}, {}
@@ -277,7 +295,9 @@ class Signs:
 
     def __init__(self, position: Callable[[], int]) -> None:
         self.position = position
-        self.found: list[Sign] = []
+        self.found: list[tuple[int, Sign]] = []  # each sign with its number in the page
+        self.number = 0
+        self.size = 1  # the sizes of all ``tables`` together
         self.tables = [_Table()]
         self.svg_text = False  # an ``svg`` has text
         self.struck_use = False  # a ``use`` in a struck place, which can show such a text again
@@ -295,8 +315,11 @@ class Signs:
         """Change the innermost table, and open or close the struck place."""
         table = self.tables[-1]
         self.struck_tables -= table.struck()
+        self.size -= table.size()
         change(table)
         self.struck_tables += table.struck()
+        self.size += table.size()
+        limit(self.size, MAX_OPEN, "open elements")
 
     def _settle(self) -> None:
         if self.struck_tables and self.open_struck is None:
@@ -307,13 +330,21 @@ class Signs:
 
     def _here(self, reason: str, text: str | None = None) -> Sign:
         at = self.position()
-        self.found.append(Sign(at, at, reason, text))
-        return self.found[-1]
+        self.number += 1
+        sign = Sign(at, at, reason, text)
+        if reason:
+            self._keep(self.number, sign)
+        return sign
+
+    def _keep(self, number: int, sign: Sign) -> None:
+        self.found.append((number, sign))
+        limit(len(self.found), MAX_SIGNS, "signs")
 
     def _leave_cell(self, table: _Table) -> None:
         if table.cell is not None:
-            table.cell[1].end = self.position()
-            table.cell[1].reason = "no_end_tag"
+            _, sign, number = table.cell
+            sign.end, sign.reason = self.position(), "no_end_tag"
+            self._keep(number, sign)
         table.leave()
 
     def start(
@@ -377,14 +408,14 @@ class Signs:
                 if tag == "tr":
                     table.row = mark
                 elif not hidden:
-                    table.enter((tag, self._here("")), mark)
+                    table.enter((tag, self._here(""), self.number), mark)
                 return
             p = table.place("p")
             if closes_p and tag not in PARTS and p is not None and table.special[-1:] <= [p]:
                 table.pop(p)
             if tag == "select" and table.at.get(tag) and not in_text:  # it ends the open one
                 table.end(tag)
-                if not table.at[tag]:
+                if not table.at.get(tag):
                     if mark:
                         table.loosen({tag: 1})
                     return
@@ -397,6 +428,7 @@ class Signs:
         if not hidden and self.raw is None:
             if tag == "table":
                 self.tables.append(_Table())
+                self.size += 1
             elif tag in RAW and not in_text:
                 self.raw = tag
         self._settle()
@@ -449,10 +481,11 @@ class Signs:
     def _leave_table(self) -> None:
         """Close the innermost table. What is still loose in it goes on after the table."""
         loose, again = self.tables[-1].loose, self.tables[-1].again
+        self.size -= self.tables[-1].size()
         self.struck_tables -= self.tables.pop().struck()
         if loose:
             self._change(lambda table: table.loosen(loose))
-        self.tables[-1].loosen(again, mark=False)
+        self._change(lambda table: table.loosen(again, mark=False))
 
     def empty(self, tag: str) -> None:
         """The end of a tag such as ``<td/>``."""
@@ -470,6 +503,7 @@ class Signs:
             self.page = True
         if struck(tag, attrs, self.inner_foreign):
             self.inner[tag] = self.inner.get(tag, 0) + 1
+            limit(len(self.inner), MAX_OPEN, "open elements")
 
     def skipped_end(self, tag: str) -> None:
         if tag in self.inner:
@@ -494,7 +528,7 @@ class Signs:
         self._change(self._end_table)
         self._change(lambda table: table.loose.clear())
         self._settle()
-        found = [s for s in self.found if s.reason]
+        found = [s for _, s in sorted(self.found, key=lambda f: f[0])]
         if self.page or (self.struck_use and self.svg_text):
             found = [s for s in found if s.reason != "struck"]
             found.insert(0, Sign(0, self.position(), "struck"))

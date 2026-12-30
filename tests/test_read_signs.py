@@ -12,7 +12,8 @@ from groundgate.cli import main
 from groundgate.model import PacketError
 from groundgate.read import ReadError, read
 from groundgate.read.document import Document, DocumentError, _read_document_here, read_document
-from groundgate.read.markup import html_text
+from groundgate.read.markup import html_nodes, html_text
+from groundgate.read.signs import Sign
 from groundgate.store import FolderStore
 from groundgate.store.packets import admit_packet, put_reading
 
@@ -441,3 +442,25 @@ def test_the_number_of_the_signs_has_a_limit(tmp_path: Path) -> None:
     with pytest.raises(ReadError, match="more than 65536 signs"):
         read_document(file, signs=True)
     assert read(file).text == "10"
+
+
+@pytest.mark.parametrize(
+    "piece",
+    ["<div>", "<table><td>", "<x{}>", "<b><x{} style='text-decoration:line-through'></b>",
+     "<table><tr><td><b>"],
+)  # fmt: skip
+def test_the_open_elements_have_a_limit(piece: str) -> None:
+    """A page of 5 MB with 1,000,000 open elements took 198 MB, and it had no sign to count."""
+    from groundgate.read.signs import MAX_OPEN
+
+    page = "<p>10</p>" + "".join(piece.format(n) for n in range(MAX_OPEN + 1))
+    with pytest.raises(ReadError, match="more than 65536 open elements"):
+        html_nodes(page, [])
+    assert html_text(page).split() == ["10"]
+
+
+def test_closed_elements_do_not_count_for_the_limit() -> None:
+    page = "<table><tr>" + "<td><p><b>a</b></p></td>" * 40_000 + "</table><del>$10</del>"
+    signs: list[Sign] = []
+    text, *_ = html_nodes(page, signs)
+    assert [text[s.start : s.end] for s in signs] == ["$10"]
