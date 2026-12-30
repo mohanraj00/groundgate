@@ -3,7 +3,7 @@
 The readers count the parts of a document that they know: bytes, pages, objects and decoded
 streams (``read/pdf_limits.py``, ``read/office.py``). These counts do not cover each path inside
 a parser library. So ``read`` and ``read_document`` run the parser in a child process
-(``python -I`` runs ``groundgate.read.bound``) with these limits:
+(``python -I -S -B`` runs ``groundgate.read.bound``) with these limits:
 
 - ``CPU_SECONDS`` (900) of CPU time: ``RLIMIT_CPU`` in the child, where the platform has it.
 - ``WALL_SECONDS`` (1800) of wall time: the parent kills the child.
