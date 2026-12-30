@@ -28,6 +28,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
+from .signs import Signs, place
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -124,10 +125,11 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
 
 
 class _HTML(HTMLParser):
-    def __init__(self, nodes: bool = False) -> None:
+    def __init__(self, nodes: bool = False, signs: bool = False) -> None:
         super().__init__(convert_charrefs=True)
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
+        self.signs = Signs(lambda: self.w.size) if signs else None
         self.skip = 0
         self.pre = 0
         self.in_head = False
@@ -140,6 +142,9 @@ class _HTML(HTMLParser):
             return
         if self.in_head and tag not in HEAD:
             self.in_head = False  # </head> is optional in HTML
+        if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
+            hidden = _hidden(attrs) and tag not in VOID
+            self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
         if self.hide or (_hidden(attrs) and tag not in VOID):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None:
                 self.nodes.drop_table()  # the hidden part can keep its place in the grid
@@ -168,6 +173,9 @@ class _HTML(HTMLParser):
             return
         if self.nodes is not None and not self.skip and tag in HTML_ROLES:
             _close_implied(self.nodes, tag)
+        if self.signs is not None and not self.skip:  # the reader reads the element as empty
+            self.signs.start(tag, attrs, tag in CLOSES_P, False, tag in VOID)
+            self.signs.end(tag)
         if tag in PARAGRAPH | LINE:
             self.w.start(tag)
         if (
@@ -188,6 +196,8 @@ class _HTML(HTMLParser):
                     if top == tag:
                         break
             return
+        if self.signs is not None and not (self.in_head or self.skip or tag in SKIP):
+            self.signs.end(tag)
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
         elif tag == "pre":
@@ -209,15 +219,21 @@ def html_text(source: str) -> str:
     return p.w.result()
 
 
-def html_nodes(source: str) -> tuple[str, list[Raw], Raw | None]:
-    """The NFC text of ``html_text``, its nodes and the open table at a stop, if present."""
-    p = _HTML(nodes=True)
+def html_nodes(
+    source: str, signs: list[tuple[int, int, str]] | None = None
+) -> tuple[str, list[Raw], Raw | None]:
+    """The NFC text of ``html_text``, its nodes and the open table at a stop, if present. A list
+    ``signs`` gets the signs of the page (``signs.py``) as code point spans of the text."""
+    p = _HTML(nodes=True, signs=signs is not None)
     p.feed(source)
     p.close()
     assert p.nodes is not None
     raws = p.nodes.done()
     open_table = p.nodes.open_table_at_stop
-    return (*_final(p.w, raws, open_table), open_table)
+    text, raws = _final(p.w, raws, open_table)
+    if signs is not None and p.signs is not None:
+        signs.extend(place("".join(p.w.out), text, p.signs.done()))
+    return text, raws, open_table
 
 
 def _local(tag: object) -> str:

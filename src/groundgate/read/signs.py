@@ -1,0 +1,173 @@
+"""The signs of an HTML page that its text does not show (#962): struck text, a table cell with no
+end tag, and an element that the reader left out.
+
+``read_document(path, signs=True)`` gives them in the member ``signs`` of ``document@1``. The
+reader does not evaluate a stylesheet, so it finds only ``del``, ``s``, ``strike`` and an inline
+``line-through``.
+
+A struck place ends at its end tag, or at the end of its table cell. With no end tag and no cell, it
+goes on to the end of the page. So a fault in the markup gives a place that is too long, and not a
+struck amount with no sign.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from .nodes import Kept, nfc_map
+
+REASONS = ("hidden", "no_end_tag", "struck")
+STRUCK_TAGS = {"del", "s", "strike"}
+CELLS = {"td", "th"}
+GROUPS = {"thead", "tbody", "tfoot"}
+_STRUCK_STYLE = re.compile(r"text-decoration(?:-line)?\s*:[^;]*\bline-through\b", re.I)
+
+
+@dataclass
+class _Table:
+    """The open places of one table. The first one is for the page outside a table."""
+
+    marks: dict[str, int] = field(default_factory=dict)  # open tags in a struck element, by name
+    row: bool = False  # the open row is struck
+    group: bool = False  # the open row group is struck
+    cell: tuple[str, int] | None = None  # the tag and the start of the open cell
+
+    def struck(self) -> bool:
+        return bool(self.marks) or self.row or self.group
+
+
+def struck(tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+    return tag in STRUCK_TAGS or any(
+        name == "style" and value and _STRUCK_STYLE.search(value) for name, value in attrs
+    )
+
+
+class Signs:
+    """Collects the signs while the HTML reader runs. ``position`` gives the current length of
+    the text that the writer collected."""
+
+    def __init__(self, position: Callable[[], int]) -> None:
+        self.position = position
+        self.found: list[tuple[int, int, str]] = []
+        self.tables = [_Table()]
+        self.struck_tables = 0  # the entries of ``tables`` with a struck place
+        self.start_of_struck: int | None = None
+
+    def _change(self, change: Callable[[_Table], None]) -> None:
+        """Change the innermost table, and open or close the struck place."""
+        table = self.tables[-1]
+        self.struck_tables -= table.struck()
+        change(table)
+        self.struck_tables += table.struck()
+
+    def _settle(self) -> None:
+        if self.struck_tables and self.start_of_struck is None:
+            self.start_of_struck = self.position()
+        elif not self.struck_tables and self.start_of_struck is not None:
+            self.found.append((self.start_of_struck, self.position(), "struck"))
+            self.start_of_struck = None
+
+    def _leave_cell(self, table: _Table) -> None:
+        if table.cell is not None:
+            self.found.append((table.cell[1], self.position(), "no_end_tag"))
+            table.cell = None
+        table.marks.clear()
+
+    def start(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+        closes_p: bool,
+        hidden: bool,
+        void: bool,
+    ) -> None:
+        """A start tag that the reader does not skip. The reader leaves out a ``hidden`` element
+        and gives no tag in it to this class. An element that is ``void`` has no end tag."""
+        mark = struck(tag, attrs) and not hidden and not void
+
+        def change(table: _Table) -> None:
+            if len(self.tables) > 1 and tag in CELLS | GROUPS | {"tr"}:
+                self._leave_cell(table)
+                if tag == "tr":
+                    table.row = mark
+                elif tag in GROUPS:
+                    table.row, table.group = False, mark
+                elif not hidden:
+                    table.cell = (tag, self.position())
+                    if mark:
+                        table.marks[tag] = 1
+                return
+            if closes_p and tag != "table":  # a page in quirks mode keeps a table in its ``p``
+                table.marks.pop("p", None)
+            if mark or (tag in table.marks and not hidden and not void):
+                table.marks[tag] = table.marks.get(tag, 0) + 1
+
+        self._change(change)
+        if tag == "table" and not hidden:
+            self.tables.append(_Table())
+        if hidden and not void:
+            self.found.append((self.position(), self.position(), "hidden"))
+        self._settle()
+
+    def end(self, tag: str) -> None:
+        """An end tag outside a hidden element."""
+        if tag == "table" and len(self.tables) > 1:
+            self._change(lambda table: self._end_table(table))
+            self.tables.pop()
+
+        def change(table: _Table) -> None:
+            if len(self.tables) > 1 and tag in CELLS | GROUPS | {"tr"}:
+                if tag in CELLS:
+                    if table.cell is None or table.cell[0] != tag:
+                        return  # a browser ignores the end tag of a cell that is not open
+                    table.cell = None
+                self._leave_cell(table)
+                if tag not in CELLS:
+                    table.row = False
+                if tag in GROUPS:
+                    table.group = False
+            elif tag in table.marks:
+                table.marks[tag] -= 1
+                if not table.marks[tag]:
+                    del table.marks[tag]
+
+        self._change(change)
+        self._settle()
+
+    def _end_table(self, table: _Table) -> None:
+        self._leave_cell(table)
+        table.row = table.group = False
+
+    def done(self) -> list[tuple[int, int, str]]:
+        """The signs at the end of the page, as places of the collected text."""
+        while len(self.tables) > 1:
+            self._change(self._end_table)
+            self.tables.pop()
+        self._change(self._end_table)
+        self._settle()
+        return self.found
+
+
+def place(raw: str, text: str, found: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """The signs as code point spans of ``text``, the final text of the writer's text ``raw``, in
+    text order. A struck place loses the whitespace at its two ends, and goes when it is empty."""
+    kept = Kept(raw)
+    result = "".join(raw[a:b] for a, b in zip(kept.starts, kept.ends, strict=True))
+    moved = nfc_map(result, [kept(p) for a, b, _ in found for p in (a, b)])
+    if moved is None or unicodedata.normalize("NFC", result) != text:
+        # A letter and its mark are in two places, so no place is exact: all of the text is struck
+        reasons = {reason for _, _, reason in found}
+        return [(0, len(text), reason) for reason in REASONS if reason in reasons]
+    out = []
+    for a, b, reason in found:
+        start, end = moved[kept(a)], moved[kept(b)]
+        while start < end and text[start].isspace():
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start < end or reason != "struck":
+            out.append((start, end, reason))
+    return sorted(out)

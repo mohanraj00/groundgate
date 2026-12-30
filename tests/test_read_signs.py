@@ -1,0 +1,216 @@
+"""The signs of an HTML page: struck, repaired and hidden places (read/signs.py, #962)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+import groundgate as gg
+from groundgate.cli import main
+from groundgate.model import PacketError
+from groundgate.read import read
+from groundgate.read.document import Document, DocumentError, _read_document_here, read_document
+from groundgate.store import FolderStore
+from groundgate.store.packets import admit_packet, put_reading
+
+DESK = (
+    "<h1>Desk fees</h1><table><tr><th>Item</th><th>Fee</th></tr>"
+    "<tr><td>Lost card</td><td><del>$10</del> $12</td></tr></table>"
+)
+
+
+def _signs(html: str, reason: str | None = None) -> list[tuple[str, str]]:
+    """The reason and the text of each sign, or the text of each sign with ``reason``."""
+    _, model = _read_document_here(Path("x.html"), None, ocr=False, signs=True, data=html.encode())
+    data = model.text.encode()
+    assert model.signs is not None
+    out = [(s["reason"], data[s["start"] : s["end"]].decode()) for s in model.signs]
+    return out if reason is None else [s for s in out if s[0] == reason]
+
+
+def _struck(html: str) -> list[str]:
+    return [text for _, text in _signs(html, "struck")]
+
+
+def _table(row: str) -> str:
+    return f"<table><tr><th>A</th><th>B</th></tr>{row}</table><p>after</p>"
+
+
+@pytest.mark.parametrize(
+    ("html", "want"),
+    [
+        ("<p>Fee <del>$10</del> $12</p>", ["$10"]),
+        ("<p>Fee <s>$10</s> $12</p>", ["$10"]),
+        ("<p>Fee <strike>$10</strike> $12</p>", ["$10"]),
+        ("<p>Fee <DEL> $10 </DEL> $12</p>", ["$10"]),
+        ('<p>Fee <span style="text-decoration: line-through">$10</span> $12</p>', ["$10"]),
+        ('<p>Fee <b style="TEXT-DECORATION-LINE:underline line-through">$10</b> 12', ["$10"]),
+        ('<p>Fee <b style="text-decoration:underline">$10</b></p>', []),
+        ('<p>Fee <b style="text-decoration:none;x:line-through">$10</b></p>', []),
+        ("<p><del>a <s>b</s> c</del> d</p>", ["a b c"]),
+        ("<p><del>a <s>b</del> c</s> d</p>", ["a b c"]),
+        ("<p><del>a <del>b</del> c</del> d</p>", ["a b c"]),
+        ('<p><span style="text-decoration:line-through">a <span>b</span> c</span> d', ["a b c"]),
+        ("<p>a</del> b</p>", []),
+        ("<p><del></del>a</p>", []),
+        ('<p style="text-decoration:line-through">old<p>new</p>', ["old"]),
+        ("<p>a <del>b</p><p>c</p>", ["b\n\nc"]),
+        ("<del><p>a</p><p>b</p></del><p>c</p>", ["a\n\nb"]),
+        ("<p><del><br style='text-decoration:line-through'>a</del> b</p>", ["a"]),
+        ("<p>x <ins>new</ins></p>", []),
+        ("<script>'<del>'</script><p>a</p>", []),
+        ("<noscript><del></noscript><p>a</p>", []),
+        ("<p>e<del>\u0301x</del> y</p>", ["\u00e9x y"]),
+    ],
+)
+def test_struck_text(html: str, want: list[str]) -> None:
+    assert _struck(html) == want
+
+
+@pytest.mark.parametrize(
+    ("row", "want"),
+    [
+        ("<tr><td><del>1</td><td>2</td></tr>", ["1"]),
+        ("<tr><td><s>1<td>2</tr>", ["1"]),
+        ('<tr style="text-decoration:line-through"><td>1</td><td>2</td></tr>', ["1\t2"]),
+        ('<tr style="text-decoration:line-through"><td>1</td><td>2<tr><td>3<td>4', ["1\t2"]),
+        ('<tr><td style="text-decoration:line-through">1</td><td>2</td></tr>', ["1"]),
+        ('<tbody style="text-decoration:line-through"><tr><td>1<tr><td>2</tbody>', ["1\n2"]),
+        ("<tr><td><del>1<table><tr><td>2</td></tr></table>3</del></td><td>4</td></tr>",
+         ["1\n\n2\n\n3"]),
+        ("<tr><td><table><tr><td><del>1</td></tr></table>2</td><td>3</td></tr>", ["1"]),
+        ("<tr><td><del>1</th></del> 2</td></tr>", ["1"]),
+    ],
+)  # fmt: skip
+def test_a_struck_place_ends_with_its_cell(row: str, want: list[str]) -> None:
+    assert _struck(_table(row)) == want
+
+
+def test_a_struck_table_and_a_table_with_no_end_tag() -> None:
+    assert _struck("<del><table><tr><td>1</td></tr></table></del><p>b</p>") == ["1"]
+    table = '<table style="text-decoration:line-through"><tr><td>1</td></tr></table><p>b</p>'
+    assert _struck(table) == ["1"]
+    assert _struck("<del><table><tr><td>1<p>b</p>") == ["1\n\nb"]
+
+
+def test_a_cell_with_no_end_tag() -> None:
+    assert _signs(_table("<tr><td>1<td>2</td></tr>"), "no_end_tag") == [("no_end_tag", "1")]
+    assert _signs(_table("<tr><td>1<td>2"), "no_end_tag") == [
+        ("no_end_tag", "1"),
+        ("no_end_tag", "2"),
+    ]
+    assert _signs(_table("<tr><td>1</th><td>2</td></tr>"), "no_end_tag") == [("no_end_tag", "1")]
+    assert _signs(_table("<tr><td/><td>2</td></tr>")) == []
+
+
+def test_a_hidden_element_gives_its_place() -> None:
+    html = '<p>Fee $5<span style="display:none"> <del>and $2</del></span> each day</p>'
+    _, model = _read_document_here(Path("x.html"), None, ocr=False, signs=True, data=html.encode())
+    assert model.text == "Fee $5 each day"
+    assert model.signs == [{"start": 6, "end": 6, "reason": "hidden"}]
+    assert model.doubt == []
+    assert _signs("<p hidden>a<p>b</p></p><p>c</p>") == [("hidden", "")]
+
+
+def test_a_page_with_no_such_fact_gives_an_empty_list() -> None:
+    assert _signs("<h1>Fees</h1><table><tr><td>1</td></tr></table>") == []
+
+
+def test_the_child_gives_the_signs_and_the_text_does_not_change() -> None:
+    plain, before = read_document("x.html", data=DESK.encode())
+    got, model = read_document("x.html", signs=True, data=DESK.encode())
+    assert got == plain == read("x.html", data=DESK.encode())
+    assert (before.signs, "signs" in before.to_dict()) == (None, False)
+    assert before.options == {"pages": None} and model.options == {"pages": None, "signs": True}
+    assert model.nodes == before.nodes
+    start = model.text.encode().index(b"$10")
+    assert model.signs == [{"start": start, "end": start + 3, "reason": "struck"}]
+    assert model.doubt == [{"start": start, "end": start + 3, "confidence": 0}]
+    again = Document.from_dict(model.to_dict(), model.text, source=("x.html", DESK.encode()))
+    assert again.to_json() == model.to_json() and again._tables_verified()
+
+
+def test_another_format_ignores_the_option() -> None:
+    for name, data in (("x.xml", b"<doc><p>a <del>b</del></p></doc>"), ("x.txt", b"a")):
+        _, model = read_document(name, signs=True, data=data)
+        assert model.signs is None and model.options == {"pages": None}
+
+
+def test_the_gate_sends_a_struck_amount_to_review() -> None:
+    _, model = read_document("x.html", signs=True, data=DESK.encode())
+    schema = {"fields": {"fee": {"type": "integer", "unit": "USD", "multiple": True}}}
+    cands = [
+        {"field": "fee", "value": n, "unit": "USD", "evidence": {"text": f"${n}"}} for n in (10, 12)
+    ]
+    decisions = gg.admit(model.text, schema, cands, doubt=model.doubt).decisions
+    assert {d.value: (d.outcome, d.codes) for d in decisions} == {
+        "10": ("needs_verification", ("READ_DOUBT",)),
+        "12": ("admitted", ()),
+    }
+
+
+def test_the_store_takes_the_struck_places_from_the_reading(tmp_path: Path) -> None:
+    file = tmp_path / "x.html"
+    file.write_text(DESK, encoding="utf-8")
+    schema = {"fields": {"fee": {"type": "integer", "unit": "USD"}}}
+    cands = [{"field": "fee", "value": 10, "unit": "USD", "evidence": {"text": "$10"}}]
+    with FolderStore(tmp_path / "store") as store:
+        with pytest.raises(ValueError, match="document=True"):
+            put_reading(store, file, signs=True)
+        reading, doc = put_reading(store, file, signs=True, document=True)
+        _, receipt = admit_packet(store, doc.text, schema, cands, reading=reading)
+        assert [list(d.codes) for d in receipt.decisions] == [["READ_DOUBT"]]
+        with pytest.raises(PacketError, match="each doubt span"):
+            admit_packet(store, doc.text, schema, cands, reading=reading, doubt=[])
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"signs": None},
+        {"signs": [{"start": 0, "end": 1}]},
+        {"signs": [{"start": 0, "end": 1, "reason": "other"}]},
+        {"signs": [{"start": 2, "end": 1, "reason": "hidden"}]},
+        {"signs": [{"start": 0, "end": 9999, "reason": "hidden"}]},
+        {"signs": []},
+        {"doubt": []},
+        {"options": {"pages": None}},
+        {"options": {"pages": None, "signs": 1}},
+        {"options": {"pages": None, "signs": True, "ocr": False, "audit": True}},
+    ],
+)
+def test_a_wrong_object_is_refused(change: dict[str, object]) -> None:
+    _, model = _read_document_here(Path("x.html"), None, ocr=False, signs=True, data=DESK.encode())
+    with pytest.raises(DocumentError):
+        Document.from_dict({**model.to_dict(), **change}, model.text)
+    plain = {k: v for k, v in model.to_dict().items() if k != "signs"}
+    with pytest.raises(DocumentError):
+        Document.from_dict(plain, model.text)
+
+
+def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    file, out = tmp_path / "x.html", tmp_path / "doc.json"
+    file.write_text(DESK, encoding="utf-8")
+    assert main(["read", str(file), "--signs"]) == 2
+    assert "--signs needs --document" in capsys.readouterr().err
+    assert main(["read", str(file), "--signs", "--document", str(out)]) == 0
+    assert [s["reason"] for s in json.loads(out.read_text())["signs"]] == ["struck"]
+
+
+@pytest.mark.parametrize(
+    "piece", ["<del>", "<table>", "<td>", "<table><tr><td><del>", "<p>", "<span hidden></span>",
+              "<del>a</del> ", "</del>", "<s><p>", "e<del>\u0301</del>"]
+)  # fmt: skip
+def test_the_work_is_linear(piece: str) -> None:
+    from time import process_time
+
+    def cost(n: int) -> float:
+        start = process_time()
+        _signs(piece * n)
+        return process_time() - start
+
+    cost(100)
+    small, large = cost(2_000), cost(16_000)
+    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
