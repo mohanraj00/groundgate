@@ -1,0 +1,97 @@
+{
+ "name": "form-changed-unit",
+ "description": "A unit with one more letter or mark is no unit, and its number is not read alone.",
+ "input": {
+  "answer": "Take 5 mg. Take 5. Pay 7 USD. Pay 7. Rent 9%. Rent 9.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Take 5 mgα. Pay USD̃ 7. Rent 9 per centα."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:1c7983f89488e9f113bb060ea52892c93047304b0b609ecc22cf47984f008d7a",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:fe69b0df12330bce1820f1e4daec636ba1773892d70ba619dd4fcdb1df88a1ca"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 6,
+    "kind": "number",
+    "value": "5",
+    "unit": "mg",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 16,
+    "end": 17,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 23,
+    "end": 24,
+    "kind": "number",
+    "value": "7",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 34,
+    "end": 35,
+    "kind": "number",
+    "value": "7",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 42,
+    "end": 43,
+    "kind": "number",
+    "value": "9",
+    "unit": "%",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 51,
+    "end": 52,
+    "kind": "number",
+    "value": "9",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f0fc67604531dbf4ed4ce77337edc9f35b84d8d07e24ad10a58e1d09e56af04e"
+ }
+}

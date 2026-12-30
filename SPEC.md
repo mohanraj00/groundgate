@@ -3031,6 +3031,19 @@ per-unit (§4.3) follows its last form, it is a `form` from its first unit form 
 or of the per-unit, and its unit is null. If the last run of such a form has a number character, the form
 goes to the end of its core.
 
+**A changed word.** A **joining code point** is one that is not ASCII and has the general category L, M, N or
+Cf: a letter, a mark, a number or a format character. A unit form does not end directly before one. The
+**plain** text of a place is its canonical decomposition (NFD) with no code point of the category M or Cf. A
+**listed word** is a unit form, a unit prefix, a currency sign, a count word, a fraction word, a time mark, a
+scale word (also with a final `s`), `k`, `m`, `mn`, `bn` or `tn`. It is **changed** at a place if the plain text
+has it there with no ASCII letter or digit directly beside it, and if the text there is not equal to its plain
+text or a joining code point is directly beside it. The longest one counts. Only the first 64 code points of a place are read.
+
+If no unit form is after a `number` and its scale, but a changed listed word, or if the scale word is changed, the expression is a `form` to the
+end of that core. So `5 mgα` supports neither `5 mg` nor `5`. If the run before a `number` is no unit form,
+but has a changed unit prefix or a changed code of the currency table at its start or its end, the expression is
+a `form` from the start of that core. This holds only where a unit form would count.
+
 **The value** of a `number` is its scaled value if it has one, and its value otherwise, in the canonical
 form (§4.1). If its scale gives no scaled value, or if the run
 of its scale word has a number character, it is a `form`, up to the end of that core. The value of a `date` is its date in the normal

@@ -73,6 +73,8 @@ books". `report_sha256` is the digest of the report.
 - "At least 5" does not support "5", and "5" does not support "at least 5". An answer that drops a limit
   is refused.
 - A currency or a unit that is not in the base pack is only a word.
+- A unit or a scale word that has one more letter, an accent or a hidden character is unclear. It supports
+  only the same text.
 - A number that the model computed, such as a sum, is refused, because no passage prints it.
 
 ## Errors

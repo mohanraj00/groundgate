@@ -4,6 +4,7 @@ import contextlib
 import json
 import random
 import re
+import unicodedata
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -250,6 +251,27 @@ def test_words_far_from_a_number_cost_no_work() -> None:
     text = "a b c d e f 5 g h i j k l half m n"
     assert " ".join(r.word for r in _runs(text)) == "c d e f 5 g h i j k l half m n"
     assert " ".join(r.word for r in _runs("a b c d e " + text)) == "c d e f 5 g h i j k l half m n"
+
+
+@pytest.mark.parametrize(
+    "extra", ["\u03b1", "\u00e9", "\u0332", "\u200b", "\u00ad", "\u00b2", "\u0663"]
+)
+def test_a_changed_unit_or_scale_supports_no_other_number(extra: str) -> None:
+    """One more code point in a listed word, or beside it. The number does not lose the word."""
+    voc = BASE_VOCABULARY
+    after = [s for _, suffixes in voc.units.values() for s in suffixes if s[0] != "-"]
+    after += [n for names, _ in voc.CURRENCY_NAMES.values() for n in names]
+    after += [*voc.CURRENCY_NAMES, *voc._SCALE_EXP, "per cent", "dozen", "k", "bn", "half", "pm"]
+    before = [p for prefixes, _ in voc.units.values() for p in prefixes] + list(voc.CURRENCY_NAMES)
+    texts = [f"5 {w}{extra}" for w in after] + [f"{w}{extra} 5" for w in before]
+    texts += [f"{extra}{w} 5" for w in before if unicodedata.category(extra)[0] != "M"]
+    if unicodedata.category(extra)[0] == "M" or unicodedata.category(extra) == "Cf":
+        texts += [f"5 {w[0]}{extra}{w[1:]}" for w in after if len(w) > 1]
+    for text in texts:
+        passage = {"id": "P1", "text": unicodedata.normalize("NFC", f"The value is {text} here.")}
+        for answer in ("It is 5.", *(f"It is 5 {w}." for w in after if w in text)):
+            report = check_numbers(answer, [passage], language="en")
+            assert report["status"] == "refused", (answer, text)
 
 
 def test_no_form_of_a_unit_or_a_scale_supports_the_bare_number() -> None:

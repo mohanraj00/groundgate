@@ -42,6 +42,7 @@ from .unicode13 import first_unsettled
 FORMAT = "answer-numbers@1"
 MAX_ANSWER = 65_536  # UTF-8 bytes
 MAX_PASSAGES = 128
+MAX_WORD = 64  # the code points of a place where a changed word can be
 MAX_PASSAGE_BYTES = 262_144  # UTF-8 bytes of all the passages together
 MAX_EXPRESSIONS = 10_000  # in the answer and the passages together
 _CONTEXT = 500  # the most code points of a sentence that are read before and after a number
@@ -319,9 +320,93 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
     return t, markers, sorted(dropped)
 
 
+def _joining(text: str, at: int) -> bool:
+    """Whether a code point that is not ASCII and can be a part of a word is at ``at``."""
+    if not 0 <= at < len(text) or text[at].isascii():
+        return False
+    category = unicodedata.category(text[at])
+    return category[0] in "LMN" or category == "Cf"
+
+
+@functools.cache
+def _listed_words() -> tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
+    """The listed words, and the unit prefixes and the codes at the start and at the end."""
+    voc = BASE_VOCABULARY
+    before = {*_units()[0], *voc.CURRENCY_NAMES}
+    words = before | {s for _, suffixes in voc.units.values() for s in suffixes}
+    words |= {n for names, _ in voc.CURRENCY_NAMES.values() for n in names}
+    words |= {"dollar", "euro", "rupee", "per cent", *voc._CONTINUES}
+    words |= _COUNTS | _SCALES | _FRACTIONS | _TIMES | _SHORT_SCALES
+
+    def any_of(names: Iterable[str]) -> str:
+        return "|".join(map(_name_pattern, sorted(names, key=len, reverse=True)))
+
+    return (
+        re.compile(any_of(words)),
+        re.compile(any_of(before)),
+        re.compile(rf"(?:{any_of(before)})\Z"),
+    )
+
+
+def _plain(text: str) -> tuple[str, list[int]]:
+    """``text`` with no marks and no format characters, and the place of each code point."""
+    out, places = [], []
+    for i, ch in enumerate(text):
+        for part in unicodedata.normalize("NFD", ch):
+            if unicodedata.category(part)[0] != "M" and unicodedata.category(part) != "Cf":
+                out.append(part)
+                places.append(i)
+    return "".join(out), [*places, len(text)]
+
+
+def _changed_after(text: str, at: int, listed: re.Pattern[str]) -> int | None:
+    """The end of a listed word at ``at`` that a letter, a mark or a hidden code point changes."""
+    place = text[at : at + MAX_WORD]
+    if place.isascii():
+        return None
+    plain, places = _plain(place)
+    m = listed.match(plain)
+    if m is None:
+        return None
+    end = places[m.end() - 1] + 1
+    if _joining(text, at + end):
+        return at + end
+    if m.group()[-1].isalnum() and _is_letter(text[at + end : at + end + 1]):
+        return None  # a longer word
+    return at + end if place[:end] != m.group() else None
+
+
+def _changed_before(word: str) -> bool:
+    """Whether a unit prefix or a code is changed at the start or the end of ``word``."""
+    _, first, last = _listed_words()
+    if word.isascii():
+        return False
+    if _changed_after(word, 0, first):
+        return True
+    place = word[-MAX_WORD:]
+    plain, places = _plain(place)
+    m = last.search(plain)
+    if m is None:
+        return False
+    start = places[m.start()]
+    if _joining(place, start - 1):
+        return True
+    if m.group()[0].isalnum() and _is_letter(place[max(start - 1, 0) : start]):
+        return False
+    return place[start:] != m.group()
+
+
+def _is_letter(ch: str) -> bool:
+    return ch.isascii() and ch.isalnum()
+
+
 def _unit_after(text: str, at: int) -> tuple[str, int] | None:
     """The code and the end of the longest unit form at ``at``."""
-    found = [(m.end(), u.code) for u in _units()[1] if (m := u.pattern.match(text, at))]
+    found = [
+        (m.end(), u.code)
+        for u in _units()[1]
+        if (m := u.pattern.match(text, at)) and not _joining(text, m.end())
+    ]
     return max(found)[::-1] if found else None
 
 
@@ -409,6 +494,11 @@ class _Reader:
             gap = self.text[a.core[1] : b.core[0]]
             if gap[:1] == "." and gap[1:].isspace() and not _BLANK_LINE.search(gap):
                 return i + 1
+        if a.number and b.number:  # "USD\u00b2 5"
+            gap = self.text[a.end : b.core[0]]
+            one_line = gap.isspace() and not _BLANK_LINE.search(gap)
+            if one_line and _changed_before(self.text[a.core[0] : a.end]):
+                return i + 1
         if not self._near(i):
             return i
         core_a, core_b = (self.text[slice(*r.core)] for r in (a, b))
@@ -482,14 +572,18 @@ class _Reader:
         number = _number(text, self.runs[i].core) if i == j else None
         units = number[3] if number else []
         at = number[2] if number else b
+        first, last = a, 0  # the edges of a form with a changed word
         if i > 0 and not self.used[i - 1]:
             before = self.runs[i - 1]
             word = fold_text(text[before.core[0] : before.end])
             code = word.upper() if word.upper() in BASE_VOCABULARY.CURRENCY_NAMES else None
             code = code or _units()[0].get(word)
             gap = text[before.end : a]
-            if code and gap.isspace() and not _BLANK_LINE.search(gap):
-                units.append((code, before.core[0], before.end))
+            if gap.isspace() and not _BLANK_LINE.search(gap):
+                if code:
+                    units.append((code, before.core[0], before.end))
+                elif number and _changed_before(text[before.core[0] : before.end]):
+                    first = before.core[0]
         k = self.runs.before(at)
         if k > j + 1 and self.runs[k - 1].number:  # "5 million(6)"
             self.used[k - 1] = True
@@ -503,8 +597,20 @@ class _Reader:
                     unit = _units()[0][sign], after.core[1]
                 if unit is not None:
                     units.append((unit[0], after.start, unit[1]))
+                elif number:
+                    last = _changed_after(text, after.start, _listed_words()[0]) or 0
         if number and at > self.runs[j].end:  # the scale word is read
             self.used[k - 1] = True
+        if number and at > self.runs[j].end and _joining(text, at):
+            last = at  # a changed scale word
+        if first < a or last:
+            last = max(last, b, at)
+            k = j + 1
+            while k < len(self.runs) and self.runs[k].start < last:
+                self.used[k] = True
+                last = max(last, self.runs[k].core[1])
+                k += 1
+            return self._form(first, last)
         per = None
         if units:
             end = max(e for _, _, e in units)

@@ -9818,6 +9818,24 @@ answer_vector("form-scale-word-plural",
               "It costs 5.", "It costs 5 thousands.", "refused", [num("5", "5")])  # fmt: skip
 answer_vector("form-per-unit-case", "The unit before a per-unit matches in any case.",
               "Take 5 mg.", "Take 5 MG/KG.", "refused", [num("5", "5", unit="mg")])  # fmt: skip
+answer_vector("form-changed-unit",
+              "A unit with one more letter or mark is no unit, and its number is not read alone.",
+              "Take 5 mg. Take 5. Pay 7 USD. Pay 7. Rent 9%. Rent 9.",
+              "Take 5 mg\u03b1. Pay USD\u0303 7. Rent 9 per cent\u03b1.", "refused",
+              [num("5", "5", unit="mg"), num("5", "5", nth=2), num("7", "7", unit="USD"),
+               num("7", "7", nth=2), num("9", "9", unit="%"), num("9", "9", nth=2)])  # fmt: skip
+answer_vector("form-changed-scale",
+              "A scale word or a count word with one more letter or mark is no scale.",
+              "It cost 5. It had 3.", "It cost 5 million\u0332. It had 3 dozen\u03b1.", "refused",
+              [num("5", "5"), num("3", "3")])  # fmt: skip
+answer_vector("form-changed-inside",
+              "A mark or a hidden code point in a unit or a scale word also changes it.",
+              "Take 5. It cost 6. Pay 7.",
+              "Take 5 m\u200bg. It cost 6 billio\u00f1. Pay U\u00adSD 7.", "refused",
+              [num("5", "5"), num("6", "6"), num("7", "7")])  # fmt: skip
+answer_vector("form-changed-word-same", "The same changed word is the same form.",
+              "Take 5 mg\u03b1.", "Take 5 mg\u03b1.", "supported",
+              [form("5 mg\u03b1", ("P1", "5 mg\u03b1"))])  # fmt: skip
 answer_vector("number-unit-across-a-blank-line",
               "A unit does not cross a blank line, before the number or after it.",
               "The fees are $5, $7 and $9.", "Fees in USD\n\n5 books, 7\n\nUSD, and USD\n9 more.",
