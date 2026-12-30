@@ -82,15 +82,23 @@ def test_a_strange_release_stops_the_run(version: str, when: str) -> None:
 
 def test_the_list_names_the_readers_of_the_bench_with_their_pins() -> None:
     results = json.loads((READERS / "results.json").read_text(encoding="utf-8"))
-    want = dict(results["host"]["packages"])
+    versions = {name: {version} for name, version in results["host"]["packages"].items()}
     for found in results["sets"].values():
         for reader in found["readers"].values():
-            want |= reader.get("run", {}).get("host", {}).get("packages", {})
+            packages = reader.get("run", {}).get("host", {}).get("packages", {})
+            for name, version in packages.items():
+                versions.setdefault(name, set()).add(version)
             for used in reader["versions"]:
                 _, mark, version = used["version"].partition("+tesseract.")
                 if mark:
-                    want["tesseract"] = version
-    assert {r["name"]: r["pin"] for r in watch.load()} == want
+                    versions.setdefault("tesseract", set()).add(version)
+    # A set read on another host can use an older version than the watch pin.
+    # Compare to the newest recorded release, independent of the order of the sets.
+    pins = {r["name"]: r["pin"] for r in watch.load()}
+    assert pins.keys() == versions.keys()
+    for name, pin in pins.items():
+        assert pin in versions[name]
+        assert watch.order(pin) == max(map(watch.order, versions[name]))
 
 
 @pytest.mark.parametrize(
