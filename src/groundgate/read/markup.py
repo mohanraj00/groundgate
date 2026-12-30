@@ -344,13 +344,14 @@ class _HTML(HTMLParser):
         self.w.apart = self.w.apart or (edge and not self.quiet)
         if self.skip or self.in_head or self.hide:
             return
-        if near.scripted:
+        if near.scripted and not self.quiet:
             self.w.after_script = self.marks = True
         if near.mark:
             self.w.mark(near.mark)
             self.marks = True
-        if near.fraction:
+        if near.fraction and not self.quiet:
             self.w.fraction()
+            self.marks = True
 
     def handle_comment(self, data: str) -> None:
         self.nesting.inside(data)
@@ -386,7 +387,7 @@ def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
     # If a browser reads different tags, the open elements are not known: give no space and no sign
     # of a formula. If the page can be hidden, give no space.
     silent = (p.w.gaps or p.marks) and differ(source, p.shown)
-    if silent or (p.w.gaps and p.nesting.restyled):
+    if silent or ((p.w.gaps or p.marks) and p.nesting.restyled):
         p = _HTML(nodes, signs)
         p.nesting.silent, p.quiet = silent, True
         p.feed(source)

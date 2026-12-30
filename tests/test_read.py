@@ -1021,6 +1021,57 @@ def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
     assert html_text(page) == "10120"
 
 
+HALF = "<mfrac><mn>1</mn><mn>2</mn></mfrac>"
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        (f"<math><mn>3</mn>{HALF}<mn>5</mn></math>", "3 1/2 5"),
+        (f"<math display='block'><semantics><mrow><mn>3</mn><mstyle scriptlevel='0'>{HALF}</mstyle>"
+         "</mrow></semantics></math>", "3 1/2"),
+        # A page can hide a fraction between the two parts of a number, so only a closed list gives
+        # a space at its edges. The sign between its parts stays if it has no ``style`` of its own.
+        ("<math><mn>3</mn>" + HALF.replace("<mfrac", "<mfrac style='x'") + "<mn>5</mn></math>",
+         "3125"),
+        ("<math><msup style='x'><mn>12</mn><mn>34</mn></msup></math>", "1234"),
+        (f"<math><mn>3</mn><mrow mathsize='0'>{HALF}</mrow><mn>5</mn></math>", "31/25"),
+        (f"<math><mn>3</mn><mphantom>{HALF}</mphantom><mn>5</mn></math>", "31/25"),
+        (f"<math><semantics><mn>3</mn>{HALF}</semantics></math>", "31/2"),
+        (f"3<div style='x'><math>{HALF}</math>5</div>", "3\n1/25"),
+        (f"<body style='x'>3<math>{HALF}</math>5", "31/25"),
+        (f"3<svg><desc><math>{HALF}</math></desc></svg>5", "31/25"),
+        # A ``math`` in a drawing is no formula, and a browser shows no text of it.
+        (f"<svg><text>3<math>{HALF}</math>5</text></svg>", "3125"),
+    ],
+)  # fmt: skip
+def test_only_a_shown_formula_gives_a_space(page: str, text: str) -> None:
+    assert html_text(page) == text
+    assert html_nodes(page)[0] == text
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        # A ``span`` ends a formula, but not in an element that has HTML in it.
+        ("<math><annotation-xml>10<span>1</span><button>12</button>", "101  12"),
+        ("<math><desc>10<span>1</span><button>12</button>", "101  12"),
+        ("<math><annotation-xml encoding='text/HTML'>10<span>1</span><button>12</button>", "10112"),
+        ("<svg><desc>10<span>1</span><button>12</button>", "10112"),
+        # A ``</li>`` ends no item outside the open list.
+        ("<ul><li style='x'><ul>0</li>10<button>12</button>", "0\n1012"),
+        # The first of four equal elements ends at its own end tag.
+        ("<b style='x'><b><b><b><b>1</b></b></b></b>0<button>12</button></b>", "1012"),
+        # A browser that does not know ``search`` ends the ``option`` in it.
+        ("<search><button>10</button>12</search>", "10  12"),
+        ("<option>10<search>1</option></search>5</option>12", "101512"),
+        ("<b>10<search>1</b><button>12</button></search>", "10112"),
+    ],
+)
+def test_the_open_elements_are_those_of_a_browser(page: str, text: str) -> None:
+    assert html_text(page) == text
+
+
 def test_each_special_element_of_html_stops_an_end_tag() -> None:
     from groundgate.read.nesting import SPECIAL
 

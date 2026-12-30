@@ -47,6 +47,8 @@ SPECIAL = BOUNDARY | GROUPS | {
     "hgroup", "iframe", "li", "listing", "main", "menu", "nav", "ol", "p", "plaintext", "pre",
     "search", "section", "select", "summary", "textarea", "tr", "ul", "xmp",
 }  # fmt: skip
+# A browser that does not know ``search`` yet reads it as an unknown element. Where that gives other
+# open elements, no element gives a space.
 # The end tag of one of these reaches its element through each element but a BOUNDARY.
 SCOPED = (SPECIAL | {"dialog"}) - {"iframe", "p"}
 CLOSES_P = SCOPED - PARTS - {"applet", "button", "marquee", "object", "select", "textarea"} | {
@@ -83,10 +85,13 @@ LEAVES_FOREIGN = {
     "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strike", "strong", "sub",
     "sup", "table", "tt", "u", "ul", "var",
 }  # fmt: skip
-# The content of one of these is HTML again.
+# The content of one of these is HTML again, in a formula or in a drawing. An ``annotation-xml`` has
+# HTML in it only if its ``encoding`` says so.
 HTML_POINTS = {
-    ":annotation-xml", ":desc", ":foreignobject", ":mi", ":mn", ":mo", ":ms", ":mtext", ":title",
-}  # fmt: skip
+    "math": {"annotation-xml", "mi", "mn", "mo", "ms", "mtext"},
+    "svg": {"desc", "foreignobject", "title"},
+}
+HTML_ENCODINGS = {"application/xhtml+xml", "text/html"}
 OUTSIDE = {"body", "frame", "frameset", "head", "html"}
 MAX_OPEN = 2**16  # the open elements that a page can have
 # A browser keeps the elements of FORMATTING in one of these apart from the others.
@@ -98,9 +103,17 @@ NO_REOPEN = (SPECIAL - {"applet", "button", "marquee", "object", "select", "xmp"
     "base", "link", "meta",
 }  # fmt: skip
 # The signs between the parts of a MathML element. A browser raises, lowers or stacks the parts, so
-# with no sign ``10`` and its exponent ``9`` read as 109.
+# with no sign ``10`` and its exponent ``9`` read as 109. A ``style`` can put the parts on one line,
+# so an element with an attribute outside FORMULA_ATTRIBUTES gets no sign.
 MATH = {"mfrac": "/", "msub": "_", "msubsup": "_^", "msup": "^"}
 MATH_TOKENS = {"mi", "mn", "mtext"}
+# A formula gives a space at the edge of a fraction or an exponent only if a browser shows it: each
+# element around it is one of these, with no attribute but these. A ``semantics`` shows only its
+# first element.
+FORMULA = {"math", "mrow", "mstyle", "semantics"} | set(MATH)
+FORMULA_ATTRIBUTES = {
+    "alttext", "class", "display", "displaystyle", "id", "linethickness", "xmlns",
+}  # fmt: skip
 MAX_ACTIVE = 64  # the open elements of FORMATTING in one cell
 MAX_BLOCKS = 7  # the blocks that one end tag of FORMATTING passes
 MAX_ITEM_DEPTH = 8  # the elements between two items that the search for the open item passes
@@ -141,11 +154,22 @@ def _drawn(tag: str, attrs: Attrs) -> bool:
     )
 
 
+def _formula(tag: str, attrs: Attrs) -> bool:
+    """Whether a browser shows this element of a formula, if it shows the elements around it."""
+    return tag in FORMULA and all(
+        name in FORMULA_ATTRIBUTES
+        or name.startswith(("aria-", "data-"))
+        or (name == "scriptlevel" and value in ("0", "1", "2"))
+        for name, value in attrs
+    )
+
+
 class Math:
     """The parts of an open element of MATH."""
 
-    def __init__(self, tag: str, thickness: str | None) -> None:
+    def __init__(self, tag: str, thickness: str | None, shown: bool = True) -> None:
         self.tag = tag
+        self.shown = shown
         # A fraction with no line is not a fraction, for example the two numbers of a binomial.
         self.line = not (thickness or "1").strip().startswith("0")
         self.parts = 0
@@ -188,21 +212,25 @@ class Nesting:
         self.mark = ""  # the sign before the element that starts, for the reader to take
         self.fraction = False  # a ``mfrac`` starts
         self.scripted = False  # an element of MATH ended
+        self.formula = -1  # the place of the last open element that ``_formula`` permits
+        self.first = -1  # the place of a ``semantics`` with no element in it yet
+        self.roots: list[tuple[int, str]] = []  # the open ``svg`` and ``math`` elements
+        self.points: list[int] = []  # the places of the open elements of HTML_POINTS
         self.restyled = False  # a ``body`` or ``html`` that can hide the page, at any place in it
 
     def _place(self, name: str) -> int:
         places = self.at.get(name)
         return places[-1] if places else -1
 
-    def _push(self, name: str, apart: bool, seen: bool = True) -> None:
+    def _push(self, name: str, apart: bool, seen: bool = True, point: bool = False) -> None:
         here = len(self.open)
         if here == MAX_OPEN:
             from . import ReadError  # read/__init__.py imports this module
 
             raise ReadError(f"HTML with more than {MAX_OPEN} open elements is not read")
         _, special, boundary, html, dark, _ = self.open[-1] if self.open else _NOTHING
-        special = here if name in SPECIAL or name in HTML_POINTS else special
-        boundary = here if name in BOUNDARY or name in HTML_POINTS else boundary
+        special = here if name in SPECIAL or point else special
+        boundary = here if name in BOUNDARY or point else boundary
         html = html if name[0] == ":" else here
         dark = dark or not seen
         self.open.append((name, special, boundary, html, dark, apart and not dark))
@@ -214,8 +242,12 @@ class Nesting:
         """Close each element from ``place``."""
         apart = False
         while self.math and self.math[-1][0] >= place:
-            self.math.pop()
-            self.scripted = True
+            self.scripted = self.math.pop()[1].shown or self.scripted
+        self.formula = min(self.formula, place - 1)
+        while self.points and self.points[-1] >= place:
+            self.points.pop()
+        while self.roots and self.roots[-1][0] >= place:
+            self.roots.pop()
         while len(self.open) > place:
             name, *_, stands_apart = self.open.pop()
             here = len(self.open)
@@ -300,9 +332,12 @@ class Nesting:
     def _unformat(self, tag: str) -> bool | None:
         """The end tag of an element of FORMATTING: it ends the element in each block that is open
         in it, and the blocks stay open. None if there is no such element."""
+        here = len(self.open) - 1
         i = next((i for i in self._since_mark() if self.active[i][0] == tag), None)
         if i is None:
             return None
+        if self.open[-1][0] == tag and all(self.active[i][2] != here for i in self._since_mark()):
+            return self._pop(here)  # ``_format`` took it out of ``active``
         place = self.active[i][2]
         if place < 0:
             del self.active[i]
@@ -317,7 +352,7 @@ class Nesting:
             block = self.open[block - 1][1]
         if not blocks:
             return self._pop(place)
-        if len(blocks) > MAX_BLOCKS:
+        if len(blocks) > MAX_BLOCKS or self._place("search") > place:
             self.silent = True
             return False
         closed = self._pop(blocks[0] + 1)
@@ -334,7 +369,7 @@ class Nesting:
 
     def _in_foreign(self) -> bool:
         name = self.open[-1][0] if self.open else ""
-        return name[:1] == ":" and name not in HTML_POINTS
+        return name[:1] == ":" and self.points[-1:] != [len(self.open) - 1]
 
     def ends(self, tag: str, attrs: Attrs) -> bool:
         """Whether the "/" of a tag such as ``<g/>`` ends the element. It does so only for an
@@ -363,18 +398,32 @@ class Nesting:
         # A ``text`` has no other ``text`` and no group in it.
         drawn = _drawn(tag, attrs) and (tag in ("a", "tspan") or self._place(":text") < 0)
         placed = tag == "tspan" and any(name in ("x", "y") for name, _ in attrs)
-        self._push(":" + tag, tag == "text" or placed, drawn)
-        if tag in MATH and self._place(":math") >= 0:
+        here = len(self.open)
+        formula = _formula(tag, attrs)
+        shown = formula and self.formula == here - 1
+        shown = shown and (self.open[-1][0] != ":semantics" or self.first == here - 1)
+        point = tag in HTML_POINTS[self.roots[-1][1]]
+        self._push(":" + tag, tag == "text" or placed, drawn, point)
+        if tag == "svg" and self.open[here - 1][0] == ":annotation-xml":
+            self.roots.append((here, tag))
+        encoding = dict(reversed(attrs)).get("encoding") or ""
+        if point and (tag != "annotation-xml" or encoding.lower() in HTML_ENCODINGS):
+            self.points.append(here)
+        self._shows(here, tag, shown)
+        if tag in MATH and formula and self.roots[-1][1] == "math":
             line = dict(reversed(attrs)).get("linethickness")
-            self.math.append((len(self.open) - 1, Math(tag, line)))
-            self.fraction = tag == "mfrac"
+            self.math.append((here, Math(tag, line, shown)))
+            self.fraction = shown and tag == "mfrac"
         return self.open[-1][5]
+
+    def _shows(self, here: int, tag: str, shown: bool) -> None:
+        self.formula = here if shown else self.formula
+        self.first = here if shown and tag == "semantics" else -1
 
     def _leave_foreign(self) -> bool:
         place = len(self.open)
-        while place and self.open[place - 1][0][:1] == ":":
-            if self.open[place - 1][0] in HTML_POINTS:
-                break
+        point = self.points[-1] if self.points else -1
+        while place - 1 > point and self.open[place - 1][0][:1] == ":":
             place -= 1
         return self._pop(place)
 
@@ -440,7 +489,10 @@ class Nesting:
             self._reopen()
         if tag in ("math", "svg"):
             if not closed:
+                here, shown = len(self.open), tag == "math" and not self.dark()
                 self._push(":" + tag, False, _drawn(tag, attrs))
+                self.roots.append((here, tag))
+                self._shows(here, tag, shown and _formula(tag, attrs))
             return False
         if tag in FORMATTING:
             if tag == "a" or (tag == "nobr" and self._place(tag) >= max(self._boundary(), 0)):
@@ -505,6 +557,8 @@ class Nesting:
         elif tag in RUBY and self._place("ruby") > boundary:
             closed = self._pop_implied(IMPLIED - ({"rtc"} if tag in ("rp", "rt") else set()))
         if name in CLOSES_P and self._place("p") > max(self._boundary(), self._place("button")):
+            if tag == "search" and self.open[self._place("p")][4]:
+                self.silent = True
             closed = self._pop(self._place("p")) or closed
         if name == "h" and self.open and self.open[-1][0] == "h":
             self._pop(len(self.open) - 1)
@@ -523,6 +577,7 @@ class Nesting:
             if self.open[place][0] in names:
                 return self._pop(place)
             if self.open[place][0] not in ("address", "div", "p"):
+                self.silent = self.silent or self.open[place][0] == "search"
                 break
             place = self.open[place - 1][1] if place else -1
         return False
@@ -572,6 +627,11 @@ class Nesting:
             barrier = max(boundary, self._place("button"))
         else:
             barrier = special
+            self.silent = self.silent or place < self._place("search")
+        if tag == "li":
+            barrier = max(barrier, self._place("ol"), self._place("ul"))
+        elif tag == "search":
+            self.silent = self.silent or place < special
         if place < barrier:
             self.silent = self.silent or (tag in CHOICES and bool(self.at.get("select")))
             return False

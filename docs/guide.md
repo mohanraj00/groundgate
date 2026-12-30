@@ -110,7 +110,8 @@ does not read stylesheets, so it does not see that a stylesheet hides a text.
 
 Two texts of an SVG drawing and two texts with an image between them get the same space (#971). An
 exponent, an index and a fraction of MathML get a sign: `10^9`, `x_1` and `1/2`. A fraction with a longer
-part gets two spaces and no sign, because `1+2/3` is a different number.
+part gets two spaces and no sign, because `1+2/3` is a different number. An element of a formula with a
+`style`, or with a different attribute that can move its parts, gets no sign and no space.
 
 In an XML file, `read` puts such a space at the edge of each element that it does not know. So
 `<min>10</min><max>12</max>` reads `10  12`. It gives the space only between two values, so `10` and `%`
