@@ -356,6 +356,43 @@ def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert [s["reason"] for s in json.loads(out.read_text())["signs"]] == ["struck"]
 
 
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<!--><del>-->$10</del> $12",
+        "<!---><del>-->$10</del> $12",
+        "<!-- --!><del>-->$10</del> $12",
+        "<![CDATA[><del>]]>$10</del> $12",
+        "<del></ del>$10</del> $12",
+        "<del></del\x00>$10</del> $12",
+        "<del></\u017f>$10</del> $12",
+        '<p a=="><del>">$10</del> $12',
+        "<del><!-- -- ></del> -->$10</del> $12",
+        "<svg><style><del></style></svg>$10</del> $12",
+        "<script><!-- <script></script><del>--></script>$10</del> $12",
+    ],
+)
+def test_a_tag_that_the_parser_cuts_differently_hides_no_struck_text(page: str) -> None:
+    if "$10" in html_text(page):  # an older parser takes some of these pages as a comment
+        assert any("$10" in place for place in _struck(page))
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<!DOCTYPE html><!-- a --><p>a</p><del>$10</del> $12",
+        "<!----><p>a</p><del>$10</del> $12",
+        "<?xml version='1.0'?><p title='a>b' class=x data-y>a</p><del>$10</del> $12",
+        "<script>if (a<b) x('</p><!--');</script><p>a</p><del>$10</del> $12",
+        "<svg><path d='M0'/></svg><style>p>a{}</style><p>a</p><del>$10</del> $12",
+        "<noscript><img src=x></noscript><P>a</P><DEL>$10</DEL> $12",
+        "<p>a</p><del>$10</del> $12 <p a='",
+    ],
+)
+def test_normal_markup_puts_only_the_struck_text_in_doubt(page: str) -> None:
+    assert _struck(page) == ["$10"]
+
+
 def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
     """Pages with wrong nesting, each with the marks (``@0@``) that a browser shows as struck. A
     place can be too long, but it cannot be absent. ``~`` is the inline style."""
@@ -372,7 +409,8 @@ def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
 
 @pytest.mark.parametrize(
     "piece", ["<del>", "<table>", "<td>", "<table><tr><td><del>", "<p>", "<span hidden></span>",
-              "<del>a</del> ", "</del>", "<img alt=a>", "<s><p>", "e<del>\u0301</del>"]
+              "<del>a</del> ", "</del>", "<img alt=a>", "<s><p>", "e<del>\u0301</del>",
+              "<!-->", "<!--", "<p a='x' ", "<del><p a=\"", "<script><!--", "<svg><style><"]
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
     from time import process_time

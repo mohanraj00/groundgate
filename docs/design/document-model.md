@@ -111,8 +111,9 @@ in an evidence item and a chunk plan entry (runner.md §8).
 
   The reader evaluates no stylesheet, so it does not find text that only a stylesheet strikes or
   hides. It also does not find a line that a drawing puts over a text. If an SVG `use` in a struck
-  place can show an SVG text again, all the text is one struck place. The text and the nodes are the
-  same with and without the option.
+  place can show an SVG text again, all the text is one struck place. The same holds for a page with
+  struck text whose tags the parser of the reader and the HTML standard cut differently. The text and
+  the nodes are the same with and without the option.
 
 ### 4.2 The node rules
 

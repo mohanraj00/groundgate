@@ -31,6 +31,7 @@ from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 from .signs import RAW, Sign, Signs, place
+from .tags import Tags, unsure
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -132,6 +133,7 @@ class _HTML(HTMLParser):
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
         self.signs = Signs(lambda: self.w.size) if signs else None
+        self.tags = Tags()
         self.skip = 0
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
@@ -140,6 +142,8 @@ class _HTML(HTMLParser):
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.signs is not None:
+            self.tags.add(tag, attrs)
         if tag == "head":
             self.in_head = True
             return
@@ -174,6 +178,8 @@ class _HTML(HTMLParser):
                 _open_html(self.nodes, tag, attrs)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.signs is not None:
+            self.tags.add(tag, attrs)
         if self.signs is not None and tag == "template":
             self.signs.page = True  # the reader takes its text, and a browser does not end it here
         if self.signs is not None and self.skip and not self.hide:
@@ -206,6 +212,8 @@ class _HTML(HTMLParser):
             self.nodes.close(tag)
 
     def handle_endtag(self, tag: str) -> None:
+        if self.signs is not None:
+            self.tags.add(tag, None)
         if tag == "head":
             self.in_head = False
             return
@@ -273,6 +281,7 @@ def html_nodes(source: str, signs: list[Sign] | None = None) -> tuple[str, list[
     open_table = p.nodes.open_table_at_stop
     text, raws = _final(p.w, raws, open_table)
     if signs is not None and p.signs is not None:
+        p.signs.page = p.signs.page or unsure(source, p.tags)
         signs.extend(place("".join(p.w.out), text, p.signs.done()))
     return text, raws, open_table
 
