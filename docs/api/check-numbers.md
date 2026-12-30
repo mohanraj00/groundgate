@@ -17,7 +17,7 @@ check_numbers(answer, passages, *, language) -> dict
 
 - `answer`: the text of the answer, with at most 65,536 bytes.
 - `passages`: only the passages that the answer cites, each `{"id": ..., "text": ...}`. At most 128
-  passages and 1,048,576 bytes. If a passage is in the list but the answer does not cite it, a wrong
+  passages and 262,144 bytes. If a passage is in the list but the answer does not cite it, a wrong
   number can find support there.
 - `language`: `"en"`, the only value.
 

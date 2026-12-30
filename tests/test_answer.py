@@ -85,14 +85,14 @@ def test_the_limits() -> None:
         check_numbers(answer, passages, language="en")
 
     check("a" * 65_536, *["b"] * 128)
-    check("\u00e9" * 32_768, "b" * 1_048_576)
+    check("\u00e9" * 32_768, "b" * 262_144)
     for answer, *texts in (
         ["a" * 65_537],
         ["\u00e9" * 32_769],
         ["a", *["b"] * 129],
-        ["a", "b" * 1_048_577],
-        ["a", "\u00e9" * 524_289],
-        ["a", "b" * 1_048_575, "cc"],
+        ["a", "b" * 262_145],
+        ["a", "\u00e9" * 131_073],
+        ["a", "b" * 262_143, "cc"],
         ["a", "5 books " * 10_001],
         ["5 x " * 10_001],
         ["5 x " * 5_001, "5 x " * 5_000],
@@ -185,7 +185,7 @@ def test_the_read_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(_Reader, "_read", counted)
     with pytest.raises(ValueError, match="more than 10000 numbers"):
-        check_numbers("a", [{"id": "P1", "text": "5 " * 200_000}], language="en")
+        check_numbers("a", [{"id": "P1", "text": "5 " * 100_000}], language="en")
     assert calls == MAX_EXPRESSIONS + 1
 
 
@@ -238,5 +238,15 @@ def test_the_search_for_dates_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch
 
     monkeypatch.setattr(answer, "_dates", counted)
     with pytest.raises(ValueError, match="more than 10000 numbers"):
-        check_numbers("5", [{"id": "P1", "text": "May 5, 2024 " * 30_000}], language="en")
+        check_numbers("5", [{"id": "P1", "text": "May 5, 2024 " * 20_000}], language="en")
     assert read < 10_100
+
+
+def test_words_far_from_a_number_cost_no_work() -> None:
+    """500,000 words with no number took 11 seconds. Four words before and after a number stay."""
+    from groundgate.answer import _runs
+
+    assert not list(_runs("a " * 100_000))
+    text = "a b c d e f 5 g h i j k l half m n"
+    assert " ".join(r.word for r in _runs(text)) == "c d e f 5 g h i j k l half m n"
+    assert " ".join(r.word for r in _runs("a b c d e " + text)) == "c d e f 5 g h i j k l half m n"

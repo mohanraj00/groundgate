@@ -2941,7 +2941,7 @@ an application that knows the citations of each sentence makes one report for ea
 
 An `id` matches `[A-Za-z][A-Za-z0-9._:-]{0,127}`, and no two are equal. Each text is a string that is not
 blank, is NFC, and holds only settled characters (§2.4) and no lone surrogate. The answer has at most
-65,536 UTF-8 bytes. The list has at most 128 passages, and their texts have at most 1,048,576 UTF-8
+65,536 UTF-8 bytes. The list has at most 128 passages, and their texts have at most 262,144 UTF-8
 bytes together. All the texts have at most 10,000 expressions (below) together. Another input is invalid and gives no report. The text is never folded with NFKC, because
 NFKC changes a number: `10²` becomes `102`.
 

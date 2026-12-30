@@ -13,6 +13,7 @@ import io
 import re
 import unicodedata
 from array import array
+from collections import deque
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import chain, groupby, pairwise
@@ -41,7 +42,7 @@ from .unicode13 import first_unsettled
 FORMAT = "answer-numbers@1"
 MAX_ANSWER = 65_536  # UTF-8 bytes
 MAX_PASSAGES = 128
-MAX_PASSAGE_BYTES = 1_048_576  # UTF-8 bytes of all the passages together
+MAX_PASSAGE_BYTES = 262_144  # UTF-8 bytes of all the passages together
 MAX_EXPRESSIONS = 10_000  # in the answer and the passages together
 _CONTEXT = 500  # the most code points of a sentence that are read before and after a number
 
@@ -196,13 +197,51 @@ def _edges(text: str, a: int, b: int, more: str = "") -> tuple[int, int]:
     return a, b
 
 
-def _runs(text: str) -> Iterator[_Run]:
+@functools.cache
+def _seeds(ascii_only: bool) -> re.Pattern[str]:
+    """A number character, or a word that is an expression with no number character."""
+    numbers = "0-9"
+    if not ascii_only:
+        numbers = "".join(ch for ch in map(chr, range(0x110000)) if _has_number(ch))
+    return re.compile(rf"[{numbers}]+|{_whole(_ALONE)}")
+
+
+def _words_with(
+    text: str, found: Iterable[re.Match[str]], before: int = 0, after: int = 0
+) -> Iterator[tuple[int, int]]:
+    """The place of each word that holds one of the matches, with some words before and after it.
+    The other words cost almost nothing, so a long text with few numbers is fast."""
+    places = iter(found)
+    place = next(places, None)
+    held: deque[tuple[int, int]] = deque(maxlen=before)
+    left = 0
     for m in re.finditer(r"\S+", text):
-        inner = a, b = _edges(text, *m.span())
-        if a < b and a > m.start() and b < m.end() and text[a - 1] + text[b] == "()":
+        if place is None and not left:
+            return
+        if place is not None and place.start() < m.end():
+            while place is not None and place.start() < m.end():
+                place = next(places, None)
+            yield from held
+            held.clear()
+            yield m.span()
+            left = after
+        elif left:
+            yield m.span()
+            left -= 1
+        else:
+            held.append(m.span())
+
+
+def _runs(text: str) -> Iterator[_Run]:
+    """The words that can be in an expression. The longest rows of "Joined runs" have four words,
+    and a unit is in the word after the scale."""
+    seeds = _seeds(text.isascii()).finditer(text)
+    for start, end in _words_with(text, seeds, before=4, after=4):
+        inner = a, b = _edges(text, start, end)
+        if a < b and a > start and b < end and text[a - 1] + text[b] == "()":
             a, b = a - 1, b + 1
         core = text[a:b]
-        yield _Run(*m.span(), (a, b), inner, fold_text(core), _has_number(core))
+        yield _Run(start, end, (a, b), inner, fold_text(core), _has_number(core))
 
 
 class _Runs:
@@ -244,9 +283,9 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
     t = _Text(original)
     t.replace(
         (i, i + 1, "")
-        for m in re.finditer(r"\S+", t.text)
-        for a, b in [_edges(t.text, *m.span(), _MARKS)]
-        for i in chain(range(m.start(), a), range(b, m.end()))
+        for start, end in _words_with(t.text, re.finditer(f"[{_MARKS}]+", t.text))
+        for a, b in [_edges(t.text, start, end, _MARKS)]
+        for i in chain(range(start, a), range(b, end))
         if t.text[i] in _MARKS
     )
     markers = []
