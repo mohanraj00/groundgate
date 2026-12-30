@@ -672,3 +672,18 @@ def test_a_cell_with_no_end_tag_gives_the_text_of_a_cell_with_one(page: str) -> 
 def test_two_cells_with_no_end_tag_are_not_one_number() -> None:
     page = "<table><tr><th>Card<th>Key<tr><td>10<td>12</table>"
     assert html_text(page) == "Card\tKey\n10\t12"
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<table><tr><td>1<tr><td>2</table>", "1\n2"),
+        ("<table><thead><tr><th>A<th>B<tbody><tr><td>1<td>2</table>", "A\tB\n1\t2"),
+        ("<table><tr><td>1<td>2<tfoot><tr><td>3<td>4</table>", "1\t2\n3\t4"),
+        ("<ul><li>10<li>12</ul>", "10\n12"),
+        ("<p>10<p>12", "10\n\n12"),
+        ("<dl><dt>10<dd>12</dl>", "10\n12"),
+    ],
+)
+def test_other_elements_with_no_end_tag_stay_apart(page: str, text: str) -> None:
+    assert html_text(page) == text

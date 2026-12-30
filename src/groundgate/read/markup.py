@@ -323,12 +323,16 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
             if role == "heading":
                 members["level"] = min(max(sections, 1), 6)
             elif role == "cell":
+                values, twice, clash = _xml_cell(e)
+                if clash:
+                    nodes.drop_table()
                 members = _cell_members(
                     tag,
-                    e.attrib.get("rowspan"),
-                    e.attrib.get("colspan"),
-                    e.attrib.get("scope"),
-                    "headers" in e.attrib,
+                    values.get("rowspan"),
+                    values.get("colspan"),
+                    values.get("scope"),
+                    "headers" in values,
+                    twice,
                 )
             nodes.open(tag, role, "markup", members)
         if tag == "section":
@@ -356,6 +360,24 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
         if stack and e.tail:
             w.text(e.tail)
     return w
+
+
+def _xml_cell(e: ET.Element) -> tuple[dict[str, str], bool, bool]:
+    """The table attributes of an XML cell by their names in small letters, as the reader takes
+    the name of the element (#966). Then whether the cell has two forms of one name, such as
+    ``colspan`` and ``COLSPAN``, and whether two forms give two spans. Then the places of the
+    cells after it are not known."""
+    values: dict[str, str] = {}
+    twice = clash = False
+    for name, value in e.attrib.items():
+        name = name.lower()
+        if name not in _CELL_ATTRIBUTES:
+            continue
+        if name in values:
+            twice = True
+            clash = clash or (name.endswith("span") and values[name] != value)
+        values.setdefault(name, value)
+    return values, twice, clash
 
 
 SPL_NAMESPACE = "urn:hl7-org:v3"

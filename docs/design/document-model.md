@@ -121,7 +121,10 @@ in an evidence item and a chunk plan entry (runner.md §8).
    A `th` with `scope="row"` or `scope="col"` gets its header from its row. In a row with a cell
    that is not a header, `row` gives true and `col` gives null. In a row of headers, `col`
    gives true and `row` gives null. The structure reader does not use a cell with a null header
-   as a row label. Of two equal attributes, the reader uses the first, as HTML does. `rowspan="0"` spans the rest of
+   as a row label. Of two equal attributes, the reader uses the first, as HTML does. In XML, the
+   names of these attributes count in each letter case, as the names of the elements do (#966). An XML
+   cell can have two forms of one name, such as `colspan` and `COLSPAN`. Its header is then null. If
+   the two forms give two spans, the table gives no rows and no cells. `rowspan="0"` spans the rest of
    the row group, so the reader stores the largest span, 1000. If a table has a row past the
    end of a span of 1000 rows, the source span can go past it, so the structure reader
    proposes nothing from that table. A hidden cell, row or row group can keep its place in the
