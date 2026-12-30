@@ -1,0 +1,42 @@
+{
+ "name": "form-time-range-no-space",
+ "description": "A time with no space before 'p.m.' is an end of a range too.",
+ "input": {
+  "answer": "Come at 6p.m. in June.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Open 6p.m. to 8p.m. in June."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:7ad21cb1fbb5d15605fefe92d8ee0608913aaa9d8ae31c6021f286579ca7c6a8",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:5fbc3ab751140933c051c47c2c4c00eb5758053eac8b92ae5d1eee8f0ff81afd"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 12,
+    "kind": "form",
+    "value": "6p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f2234ef379eb0681c96dcf0dc9a1b6eb22a1c2acf5981f2492f948dc23722ac2"
+ }
+}

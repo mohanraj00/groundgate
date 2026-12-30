@@ -1,0 +1,57 @@
+{
+ "name": "form-count-words",
+ "description": "'two hundred' is a form, and 'half' is one too.",
+ "input": {
+  "answer": "Two hundred readers paid half.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Of 200 readers, 2 paid half."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:467f30d0d5f4b95bf21bb1cfe5ac6b17008e51125a08116c8aa5122fce21c6d7",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:cdb0187ec8cf76018cd781de0a7cde538c229f578790d3b18403e72be37051a5"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 0,
+    "end": 11,
+    "kind": "form",
+    "value": "2 hundred",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 25,
+    "end": 29,
+    "kind": "form",
+    "value": "half",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 23,
+     "end": 27
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:63402b5b309d41dbac2bb45147855231c2e5bbd3492eaede47600628a50479f8"
+ }
+}

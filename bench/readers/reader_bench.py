@@ -17,8 +17,9 @@ The nightly job uses it for the pinned and the newest version of an outside pack
 files. An outside reader has its own environment, so it has its own run. The result of the reader
 names the commit and the host of that run.
 
-A document that is not available is listed under ``not_available`` and is in no count. A refusal
-of a reader is a result: its values count as missing.
+A document that is not available is listed under ``not_available`` and contributes no reading
+or ordinary gate counts. The planted sign comparison keeps its gold facts as source-missing and
+without candidates. A refusal of a reader is a result: its values count as missing.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import goldset  # noqa: E402
 import reader_metrics as metrics  # noqa: E402
+import signed_amounts  # noqa: E402
 from reading import OWN, READERS  # noqa: E402
 
 FORMAT = "reader-bench@1"
@@ -99,8 +101,14 @@ def score(gold: dict[str, Any], raws: dict[str, dict[str, Any]]) -> tuple[Any, A
     groups: dict[str, dict[str, Any]] = {}
     failures: list[dict[str, Any]] = []
     cached: dict[str, Any] = {name: {} for name in metrics.EXTRACTORS}
+    signs: dict[str, list[dict[str, dict[str, int]]]] = {}
     for doc in gold["documents"]:
         if doc["id"] not in raws:
+            if doc.get("signed_amounts"):
+                signed = signed_amounts.score(doc, None)
+                for group in ("all", *doc.get("groups", [])):
+                    signs.setdefault(group, []).append(signed)
+                    groups.setdefault(group, {"reads": [], "counts": [], "gates": []})
             continue
         reading = metrics.Reading(raws[doc["id"]])
         found = metrics.reading_metrics(doc, reading)
@@ -111,7 +119,10 @@ def score(gold: dict[str, Any], raws: dict[str, dict[str, Any]]) -> tuple[Any, A
             if rows:
                 key = raws[doc["id"]]["digests"][0]
                 cached[name][doc["id"]] = {"text_sha256": key, "candidates": rows}
+        signed = signed_amounts.score(doc, reading) if doc.get("signed_amounts") else None
         for group in ("all", *doc.get("groups", [])):
+            if signed is not None:
+                signs.setdefault(group, []).append(signed)
             part = groups.setdefault(group, {"reads": [], "counts": [], "gates": []})
             part["reads"].append((_pages(doc, raws[doc["id"]]), reading))
             part["counts"].append(found["counts"])
@@ -128,6 +139,8 @@ def score(gold: dict[str, Any], raws: dict[str, dict[str, Any]]) -> tuple[Any, A
         }
         for group, part in groups.items()
     }
+    for group, rows in signs.items():
+        result[group]["signed_amounts"] = signed_amounts.tally(rows)
     refusals = [
         {"doc": doc, "reason": raw["refused"], "limit": raw["limit"]}
         for doc, raw in raws.items()
@@ -189,6 +202,8 @@ def join(base: dict[str, Any], new: dict[str, Any]) -> None:
         for reader, result in found["readers"].items():
             run = result.get("run", {"commit": new["commit"], "host": new["host"]})
             old["readers"][reader] = {**result, "run": run}
+        if "not_measured" in old:
+            old["not_measured"] = [r for r in old["not_measured"] if r not in old["readers"]]
 
 
 def _flat(groups: dict[str, Any]) -> dict[str, Any]:
@@ -198,6 +213,8 @@ def _flat(groups: dict[str, Any]) -> dict[str, Any]:
         out.update({f"{group}: {k}": v for k, v in part["reading"].items()})
         for extractor, gate in part["gate"].items():
             out.update({f"{group}: {extractor}: {k}": v for k, v in gate.items()})
+        for arm, counts in part.get("signed_amounts", {}).items():
+            out.update({f"{group}: signed amounts: {arm}: {k}": v for k, v in counts.items()})
     return out
 
 
@@ -239,6 +256,8 @@ def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False
             "not_available": missing,
             "readers": {},
         }
+        if name == "signed_amounts":
+            entry["not_measured"] = [r for r in ("docling", "docling-ocr") if r not in readers]
         for reader in readers:
             result, cached = score(gold, raws[reader])
             if other_load:  # the report does not show the seconds of this run

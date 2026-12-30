@@ -575,10 +575,9 @@ def _date_edge(text: str, a: int, b: int) -> bool:
     )
 
 
-def _dates(text: str, span: tuple[int, int], fmt: str) -> list[tuple[int, int, str]]:
+def _dates(text: str, span: tuple[int, int], fmt: str) -> Iterator[tuple[int, int, str]]:
     """Each date mention in one format that starts and ends in the span, as (start, end, the
     date in the normal form), in text order (SPEC §4.11)."""
-    out = []
     for m in _DATE_RE[fmt].finditer(text, *span):
         a, b = m.start(1), m.end(1)
         if not _date_edge(text, a, b):
@@ -595,8 +594,7 @@ def _dates(text: str, span: tuple[int, int], fmt: str) -> list[tuple[int, int, s
             month = int(m["m"])
         value = f"{m['y']}-{month:02d}-{day:02d}"
         if normal_date(value) is not None:
-            out.append((a, b, value))
-    return out
+            yield a, b, value
 
 
 def _date_place(
@@ -606,7 +604,7 @@ def _date_place(
     ambiguous), or the code that rejects."""
     formats = f.formats
     assert formats is not None
-    read = {fmt: _dates(text, span, fmt) for fmt in DATE_FORMATS}
+    read = {fmt: list(_dates(text, span, fmt)) for fmt in DATE_FORMATS}
     own = sorted((a, b, fmt) for fmt in formats for a, b, v in read[fmt] if v == value)
     if not own:
         other = (fmt for fmt in DATE_FORMATS if fmt not in formats)

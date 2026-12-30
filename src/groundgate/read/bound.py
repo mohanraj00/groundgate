@@ -300,6 +300,7 @@ def run(
     source: bytes,
     ocr: bool,
     audit: bool = False,
+    signs: bool = False,
     document: bool,
     docling: Path | None = None,
 ) -> tuple[Extracted, Any]:
@@ -311,6 +312,8 @@ def run(
         if docling is not None:
             raise ValueError("the audit reads the PDF reader, not docling")
         options["audit"] = True
+    if signs:
+        options["signs"] = True
     address = MAX_ADDRESS
     if docling is not None:
         options["docling"] = True
@@ -335,9 +338,12 @@ def run(
         _raise_error(path, result.out, result.err)
     if code != 0:
         raise ReadError(f"{path}: the reader process failed ({_last_line(result.err)})")
-    return _load(
+    extracted, model = _load(
         path, kind, result.out, source, ocr=ocr, document=document, docling=docling is not None
     )
+    if signs and (model is None or model.signs is None):
+        raise ReadError(f"{path}: the reader process gave no signs")
+    return extracted, model
 
 
 _ERRORS = ("ReadError", "DocumentError", "ImportError")
@@ -452,6 +458,9 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         audit = request.get("audit", False)
         if not isinstance(request["name"], str) or type(ocr) is not bool or type(audit) is not bool:
             raise ValueError("the request is not valid")
+        signs = request.get("signs", False)
+        if type(signs) is not bool or (signs and (document is not True or artifacts is not None)):
+            raise ValueError("the request is not valid")
         if audit and (document is not True or artifacts is not None):  # the doubt of a PDF read
             raise ValueError("the request is not valid")
         if type(document) is not bool or not (pages is None or isinstance(pages, list)):
@@ -469,7 +478,9 @@ def serve(line: bytes, source: bytes) -> tuple[int, bytes]:
         elif document:
             from .document import _read_document_here
 
-            extracted, model = _read_document_here(path, pages, ocr=ocr, audit=audit, data=source)
+            extracted, model = _read_document_here(
+                path, pages, ocr=ocr, audit=audit, signs=signs, data=source
+            )
         else:
             from . import _read_here
 

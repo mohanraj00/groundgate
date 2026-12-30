@@ -1,0 +1,76 @@
+{
+ "name": "number-canonical-value",
+ "description": "Grouping, a final zero and another minus sign do not change a value. The offsets are bytes.",
+ "input": {
+  "answer": "The sums are 200000, 2 and -5.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Café: 2,00,000 for the year, 2.0 for the day, and −5 for the loss."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:960f235f8a805e4544d06d46c53aa981fae8b2cb2dd7051e16162cbf4e37aeb6",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:3865c8b241cfec7a487d6732369587208956275449274c7cab1e758f8070d768"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 13,
+    "end": 19,
+    "kind": "number",
+    "value": "200000",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 7,
+     "end": 15
+    }
+   },
+   {
+    "start": 21,
+    "end": 22,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 30,
+     "end": 33
+    }
+   },
+   {
+    "start": 27,
+    "end": 29,
+    "kind": "number",
+    "value": "-5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 51,
+     "end": 55
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:eb857928576587ccaec2735fbfc24770bc89ad318048ac14b30f37adb5930ae8"
+ }
+}

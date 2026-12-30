@@ -1,0 +1,76 @@
+{
+ "name": "number-words",
+ "description": "Number words are read as their digits.",
+ "input": {
+  "answer": "Bring twenty-one books, three cards and a two-day pass.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Bring 21 books and 3 cards. The pass is for 2 days."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:6922d00f78d9a6a781222c9bd749c26d345d362fa731ae78e469fdc9722b4f62",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:5380cd02eb430c80f52b26618dc76e27a631d1bf139040a52b90d8ecd80822bf"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 6,
+    "end": 16,
+    "kind": "number",
+    "value": "21",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 6,
+     "end": 8
+    }
+   },
+   {
+    "start": 24,
+    "end": 29,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 19,
+     "end": 20
+    }
+   },
+   {
+    "start": 42,
+    "end": 45,
+    "kind": "number",
+    "value": "2",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 44,
+     "end": 45
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:9bca9952bca90691a93e5de8f958b35ccec3ba6cedb79e82063b643a16541cd0"
+ }
+}

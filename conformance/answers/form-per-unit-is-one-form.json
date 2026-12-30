@@ -1,0 +1,46 @@
+{
+ "name": "form-per-unit-is-one-form",
+ "description": "The runs of a per-unit are in one form.",
+ "input": {
+  "answer": "Use 60 mg/m² each day.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Use 60 mg/m² two times."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:c790cb522f1617fec9618ef6374caef56bc0b985d9ff27a72fcacb54ca7df56e",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:9dbd2f05b100a809e23ddaa4bdbfe50d7732ef6d4b01965f89098d96575d8468"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 4,
+    "end": 13,
+    "kind": "form",
+    "value": "60 mg/m²",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 4,
+     "end": 13
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:015fb1b3616fb3763375008283305a6239d97cf025e72119a5ce3a4f24cc13ac"
+ }
+}

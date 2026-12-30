@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import http.client
 import json
+import os
+import subprocess
 import sys
 import threading
 from collections.abc import Iterator
@@ -18,12 +20,85 @@ BENCH = Path(__file__).parent.parent / "bench"
 sys.path[:0] = [str(BENCH), str(BENCH / "label"), str(BENCH / "patterns")]  # not a package
 
 import app  # noqa: E402  (bench/label/app.py)
+import core_latency  # noqa: E402
+import core_time  # noqa: E402
 import localweb  # noqa: E402  (bench/localweb.py)
 import pairs  # noqa: E402  (bench/patterns/pairs.py)
 import score  # noqa: E402  (bench/score.py)
 import triage  # noqa: E402  (bench/patterns/triage.py)
 
 TEXT = "Tablets: 10 mg. The maximum dose is 40 mg once daily."
+
+
+def test_core_latency_frozen_record(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The CI check records the full frozen sample in a fresh process with no latency assertion."""
+    ci = (
+        bool(os.environ.get("GITHUB_ACTIONS"))
+        and sys.platform == "linux"
+        and (sys.version_info[:2] == (3, 12))
+    )
+    out = tmp_path / "results.json"
+    argv = [sys.executable, str(BENCH / "core_latency.py"), str(out)]
+    if not ci:
+        argv.extend(["--repeats", "1", "--other-load"])
+    try:
+        done = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+    finally:
+        if ci:
+            # The retained CI test log includes incomplete or missing records after a failure.
+            with capsys.disabled():
+                print(
+                    "CORE_LATENCY_RESULTS "
+                    + (
+                        json.dumps(json.loads(out.read_text()), separators=(",", ":"))
+                        if out.is_file()
+                        else '{"status":"missing"}'
+                    )
+                )
+    found = json.loads(out.read_text())
+    assert done.returncode == 0, done.stderr
+    assert found["status"] == "complete"
+    manifest, _ = core_latency.workload()
+    n = manifest["repeats"] if ci else 1
+    assert len(found["calls"]) == 6 * n
+    for case in manifest["cases"]:
+        rows = [r for r in found["calls"] if r["text_bytes"] == case["text_bytes"]]
+        assert len(rows) == 2 * n
+        assert all(r["candidates"] == 2 * case["pairs"] for r in rows)
+        for row in rows:
+            if row["part"] == "admit":
+                assert row["correct_admitted"] == case["admitted"]
+                assert row["wrong_admitted"] == 0
+                assert row["rejected"] == case["rejected"]
+
+
+def test_core_latency_records_failed_and_missing_calls(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def failed(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("forbidden synthetic marker")
+
+    monkeypatch.setattr(core_latency.gg, "admit", failed)
+    out = tmp_path / "results.json"
+    result = core_latency.run(out, repeats=1, other_load=True)
+    assert result["status"] == "failed"
+    assert [r["status"] for r in result["calls"]] == ["failed", "missing"] * 3
+    assert all(r["target_met"] is False for r in result["summary"])
+    assert "forbidden synthetic marker" not in out.read_text()
+    with pytest.raises(FileExistsError):
+        core_latency.run(out, repeats=1)
+
+
+def test_core_latency_bands_and_nearest_rank() -> None:
+    calls = [
+        {"part": "admit", "text_bytes": 100000, "candidates": 50, "status": "ok", "wall_s": i / 10}
+        for i in range(1, 21)
+    ]
+    calls.append({**calls[-1], "text_bytes": 100001, "candidates": 51})
+    in_target, out_of_target = core_time.call_summary(calls)
+    assert (in_target["attempts"], in_target["p50_s"], in_target["p95_s"]) == (20, 1, 1.9)
+    assert in_target["target_met"] is False
+    assert out_of_target["target_met"] is None
 
 
 def gold() -> score.Gold:

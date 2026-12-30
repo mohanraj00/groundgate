@@ -1,0 +1,53 @@
+{
+ "name": "form-time-range-dropped",
+ "description": "One end of a range of two times does not support that time alone.",
+ "input": {
+  "answer": "The desk opens at 6 p.m. each day, and it closes at 8 p.m.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Hours: 6 p.m. to 8 p.m."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:874b24603931527038dca1ca18588bbb1bef502dae3a28e439a83715117c9f16",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:e22a0d81663f4c7c9100f0298e6c31c57a17f027265931face5970179d985db5"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 18,
+    "end": 23,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   },
+   {
+    "start": 52,
+    "end": 57,
+    "kind": "form",
+    "value": "8 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:3cc3df748c59dcdafca2cb12c98374c4b2f6889fcef36e77b39bd18ce7d71a5c"
+ }
+}

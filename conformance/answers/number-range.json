@@ -1,0 +1,65 @@
+{
+ "name": "number-range",
+ "description": "Each end of a range has the other end, so the pair must be equal.",
+ "input": {
+  "answer": "The loan is 3 to 5 days.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "A loan can be for 3 to 5 days."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:6d52c1c9ffd4a808d5d74fcb80f0cf7c41141e0e59c932a64e0c62f42aebb582",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:4c7e7e69a7f499b7e03815e9f47941d928de59120fc8c0b530bf1ca59f5741d3"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "5",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 18,
+     "end": 19
+    }
+   },
+   {
+    "start": 17,
+    "end": 18,
+    "kind": "number",
+    "value": "5",
+    "unit": "days",
+    "comparators": [
+     "range"
+    ],
+    "other": "3",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 23,
+     "end": 24
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:88b9fac46bc882d288492263be77dd26fc10d41e9db4d850e305556814232119"
+ }
+}

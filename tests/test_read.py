@@ -12,7 +12,7 @@ import groundgate as gg
 from groundgate.cli import main
 from groundgate.read import Layout, ReadError, markup, read
 from groundgate.read.document import read_document
-from groundgate.read.markup import html_text, xml_text
+from groundgate.read.markup import html_nodes, html_text, xml_text
 from groundgate.read.pdf import LIGATURES
 from groundgate.review.serve import _html_gives
 
@@ -687,3 +687,264 @@ def test_two_cells_with_no_end_tag_are_not_one_number() -> None:
 )
 def test_other_elements_with_no_end_tag_stay_apart(page: str, text: str) -> None:
     assert html_text(page) == text
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<select><option>10</option><option>12</option></select>", "10  12"),
+        ("<select><option>10<option>12</select>34", "10  12  34"),
+        ("<button>10</button><button>12</button>", "10  12"),
+        ("<ruby>10<rt>12</rt></ruby>34", "10  12  34"),
+        ("<details><summary>10</summary>12</details>", "10  12"),
+        ("10<details><summary>x</summary>120</details>5", "10 x 120  5"),
+        ("10<sup>9</sup><button>5</button>", "10^9  5"),
+        ("10 <button>120</button>", "10  120"),  # one space can group the digits of a number
+        ("10<button> 120</button>", "10  120"),
+        ("<button>10</button><button>k</button>", "10 k"),
+        ("<b>10</b><button><sup>9</sup></button>", "10 ^9"),
+        # Text that already stands apart does not change.
+        ("Press <button>Save</button> now.", "Press Save now."),
+        ("<ruby>a<rp>(</rp><rt>b</rt><rp>)</rp></ruby>", "a(b)"),
+        ("<p>10</p><button>12</button><p>14</p>", "10\n\n12\n\n14"),
+        ("<button></button>10<noscript><button>x</button></noscript>12", "1012"),
+        # A list of choices or a form does not divide the row of a table.
+        (
+            "<table><tr><td>a</td><form><td><select><option>10<option>120</select></td>"
+            "<td><button>5</button></td></form></tr></table>",
+            "a\t10  120\t5",
+        ),
+    ],
+)
+def test_elements_that_a_browser_shows_apart_do_not_join(page: str, text: str) -> None:
+    from groundgate.read.markup import html_nodes
+
+    assert html_text(page) == text == html_nodes(page)[0]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        # A browser ignores these tags, so the page shows one number.
+        "10</button>120",
+        "10</form>120",
+        "10</option></select></legend>120",
+        "10<tfoot>120",
+        "<form>10<form>120</form></form>",
+        "<option><p>10</option>120",
+        "<button><object>10</button>120</object>",
+        "<b><button>10</b>120</button>",
+        "<table><tr><td><button>10</button></td></tr></table><p>10</button>120",
+        # It ends the form at the end of the open ``div``.
+        "<form><div>10</form>120</div>",
+        "10<datalist></datalist>120",
+        "10<datalist><option value=5></datalist>120",
+        "10<dialog></dialog>120",
+    ],
+)
+def test_a_tag_with_no_effect_on_the_page_does_not_divide_a_number(page: str) -> None:
+    assert html_text("<div>" + page + "</div>").split("\n")[-1] == "10120"
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<button/>10</button>120", "10  120"),
+        ("<details><p>1</p>10</details>120", "1\n\n10  120"),
+        ("<ruby>a<rt>10</ruby>120", "a 10  120"),
+        ("<b><option>10</b>120", "10  120"),
+        ("<button><b>10</button>120", "10  120"),
+        ("<select><option>10<select>120", "10  120"),
+        ("<optgroup><option>10<optgroup>120", "10  120"),
+    ],
+)
+def test_an_element_that_ends_with_a_different_tag_stays_apart(page: str, text: str) -> None:
+    assert html_text(page) == text
+
+
+@pytest.mark.parametrize(
+    "piece",
+    ["<button>", "</button>", "<option></p>", "<div><dd></dd>", "<ruby><rt>", "<table><td><option>",
+     "<form><p></form>", "<b><option></b>", "<datalist>", "<a><p>"],
+)  # fmt: skip
+def test_the_open_elements_need_linear_work(piece: str) -> None:
+    from time import process_time
+
+    def cost(n: int) -> float:
+        start = process_time()
+        html_text(piece * n)
+        return process_time() - start
+
+    cost(100)
+    small, large = cost(2_000), cost(16_000)
+    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("10<dialog>x</dialog>120", "10x120"),
+        ("10<dialog open>x</dialog>120", "10x120"),
+        ("10<dialog><button>x</button></dialog>120", "10x120"),
+        ("10<dialog><form><button>x</button></form></dialog>120", "10x120"),
+        ("10<datalist><option>x<option>y</datalist>120", "10xy120"),
+        ("10<button popover>x</button>120", "10x120"),
+        ("10<form popover=auto><button>x</button></form>120", "10x120"),
+        ("10<audio><button>x</button></audio>120", "10x120"),
+        *(
+            (f"<{tag}><button>10</button><button>120</button></{tag}>", "10120")
+            for tag in ("audio", "canvas", "meter", "object", "progress", "video")
+        ),
+        # A browser shows the label of an option, and no text of a list outside an option.
+        ("10<select><option label=choice>120</option></select>5", "101205"),
+        ("10<select><option label=a>120<option label=b>7</select>5", "1012075"),
+        ("<select><option label=10>10<option>12<option>14</select>", "1012  14"),
+        ("10<select>120</select>5", "101205"),
+        ("<select>10<option>120</option>7</select>5", "1012075"),
+        ("<select><optgroup label=a>10<option>120</select>5", "10120  5"),
+        ("<option>10</option><select></select>120<option>5</option>", "10  120  5"),
+        ("10<meter></meter>120", "10120"),
+        *(
+            (page.format(tag), "105120")
+            for tag in ("canvas", "meter", "object", "progress", "video")
+            for page in (
+                "10<{0}>5</{0}>120",
+                "<button>10</button><{0}>5</{0}><button>120</button>",
+                "10<{0}><b>5</b></{0}><form></form>120",
+            )
+        ),
+        ("10<meter>5</meter>120<button>20</button>", "105120  20"),
+        ("<select><option>10<form></form>120</option></select>", "10120"),
+        ("<select><option>10</form>120</option></select>", "10120"),
+        ("<select><option><button>10</button><button>120</button></select>", "10120"),
+        ("<select><optgroup>10<fieldset></fieldset>120</select>", "10120"),
+        ("<select><option>10<form></form></option><option>120</select>5", "10  120  5"),
+        ("<select><option>5</select><button>10</button>120", "5  10  120"),
+        ("<select><option>10<input type=hidden>120</select>5", "10  1205"),
+        ("<select><option>10<b><input>120</b></select>5", "10  1205"),
+        ("<select><option>10<object><input>120</object>7</select>5", "1012075"),
+        # Browsers have two sets of rules for an element in a list.
+        ("<select><option>10<textarea>120</textarea></select>5", "101205"),
+        ("<select><option>10<textarea></textarea>120</select>5", "101205"),
+        ("<select><option>10<textarea hidden></textarea>120</select>5", "101205"),
+        ("<select><option>10<keygen>120</select>5", "101205"),
+        ("<select><object></select>10</object>120</select>5", "101205"),
+        ("<option>10<keygen><option>120</keygen></option>5", "10  120  5"),
+        ("<select><svg><select></select>10</svg>120</select>5", "101205"),
+        ("<select><option>10<div>1</div>20</select>5", "10\n1\n20  5"),
+        ("<input>10<select><option>120</select>5", "10  120  5"),
+        ("<select><optgroup>10<optgroup></optgroup>120</optgroup>5</select>", "101205"),
+        ("<dialog>10<dialog><form></dialog>120</dialog>", "10120"),
+        # A tag in a hidden element, a template or a raw text.
+        ("<button>10<div hidden></button></div>120</button>5", "10  1205"),
+        ("<button>10<div hidden></div>120</button>5", "10120  5"),
+        ("10<div hidden><button></button></div>120", "10120"),
+        ("10<span hidden/><button></button></span>120", "10120"),
+        ("<button>10<template></style></button></template>120</button>5", "10120  5"),
+        ("<button>10<template/></button></template>120</button>5", "10120  5"),
+        ("<button>10<noscript></button></noscript>120</button>5", "10120  5"),
+        ("<button>10<noscript><iframe></noscript></iframe></noscript>120</button>5", "101205"),
+        ("<button>10<noscript><!--</noscript></button>--></noscript>120</button>5", "101205"),
+        ("<button>10<textarea/></button></textarea>120</button>5", "10120  5"),
+        # An ``svg`` or a ``math`` has its own elements.
+        ("<button>10<svg><button></button></svg>120</button>5", "10120  5"),
+        ("<button>10<svg></button>120</svg></button>5", "10  1205"),
+        ("<button>10<svg><g><p></svg></button>120</button>5", "10\n\n1205"),
+        ("<button>10<svg><desc></button></desc></svg>120</button>5", "10120  5"),
+        ("<svg><style>a<b</style></svg>10<button></button>120", "10120"),
+        # A browser opens a ``b`` again after a block closed it.
+        ("<button>10<b></button><rt>120</b>1</rt>5", "10  1201  5"),
+        ("10<b><rt><div></b></div>120</rt>5", "10\n1205"),
+        ("<table><form>10</form><tr><td>1<button>120</button>5</table>", "10\n1  120  5"),
+        ("<html><frameset><frame>10<button></button>120</frameset>", "10120"),
+        ("<title>a</title><p></p><frameset>10<button></button>120</frameset>", "a\n\n10120"),
+        ("<frameset></frameset>10<button>120</button>", "10120"),
+        ("<body><frameset>10<button>120</button></frameset>", "10  120"),
+        ("10<frameset><button>120</button></frameset>", "10  120"),
+        ("<br><frameset>10<button>120</button></frameset>", "10  120"),
+        # A style can hide a text or move it, so an element with a style gives no space, and
+        # nothing in it does. The same holds for a dialog, a popover and each unknown element.
+        *(
+            (f"{start}<button>10</button><button>120</button>{end}", "10120")
+            for start, end in (
+                ('<div style="d\\69splay:none">', "</div>"),
+                ('<span style="opacity:0">', "</span>"),
+                ("<b style=font-size:0><i>", "</i></b>"),
+                ("<div popover>", "</div>"),
+                ("<dialog>", "</dialog>"),
+                ("<dialog open>", "</dialog>"),
+                ("<x-y>", "</x-y>"),
+                ("<marquee>", "</marquee>"),
+                ("<body style=opacity:0>", ""),
+                ("", "<body style=opacity:0>"),
+            )
+        ),
+        ('10<button style="all:unset">120</button>5', "101205"),
+        ("<button><b style=opacity:0></button>10<button>5</button>", "105"),
+        # These give no space either, as before #970.
+        ("<form>10</form><form>120</form>", "10120"),
+        ("10<textarea>120</textarea><fieldset>5</fieldset>", "101205"),
+        ("10<rp><button></button></rp>120", "10120"),
+        ("10<math><button></button></math>120", "10120"),
+        # The "/" ends an ``svg``.
+        ("<svg/><button>10</button>120", "10  120"),
+        ("<svg><path/></svg><button>10</button>120", "10  120"),
+        ("<ruby>10<rt>12<rp></rp>34</ruby>", "10  12  34"),
+        ("a<dialog><button>10</button><button>12</button></dialog>b", "a1012b"),
+        ("<button>10<dialog>x</button>120", "10x120"),
+        ("<button>10</button><dialog></dialog>120", "10  120"),
+        ("<button>10</button><dialog>x</dialog>", "10x"),
+    ],
+)
+def test_a_dialog_does_not_divide_the_text_around_it(page: str, text: str) -> None:
+    assert html_text(page) == text
+
+
+def test_two_choices_in_a_table_row_are_not_one_number() -> None:
+    from groundgate import admit
+
+    page = "<table><tr><td>Fee</td><td><button>10</button> <button>120</button></td></tr></table>"
+    text = html_text(page)
+    schema = {"fields": {"fee": {"type": "integer"}}}
+    evidence = {"start": 0, "end": len(text.encode()), "text": text}
+    for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
+        item = {"field": "fee", "value": value, "evidence": evidence}
+        assert admit(text, schema, [item]).decisions[0].codes == codes
+
+
+@pytest.mark.parametrize("piece", ["<div>", "<x{}>", "<table><td>"])
+def test_the_open_elements_of_a_page_have_a_limit(piece: str) -> None:
+    from groundgate.read.nesting import MAX_OPEN
+
+    page = "".join(piece.format(n) for n in range(MAX_OPEN))
+    if piece != "<table><td>":
+        assert html_text(page + "10") == "10"
+    with pytest.raises(ReadError, match="more than 65536 open elements"):
+        html_text(page + "<b>10")
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<svg><![CDATA[ > ]]></svg>10<button>20</button>", "1020"),
+        ("10<!-- --><button>20</button>", "10  20"),
+        ("10<!-- --!><button>20</button><!-- -->", "10  20"),
+        ("<noscript><b>a</b></noscript>10<button>20</button>", "10  20"),
+    ],
+)
+def test_a_page_that_a_browser_reads_as_different_tags_gets_no_space(page: str, text: str) -> None:
+    assert html_text(page) == text
+    assert html_nodes(page)[0] == text
+
+
+def test_a_comment_that_a_browser_ends_early_gives_no_space() -> None:
+    """A browser ends the comment at ``<!-->``, so the ``xmp`` is open and has no button in it.
+    Some versions of ``html.parser`` read a button there."""
+    assert html_text("10<!--><xmp>--><button>20</button></xmp>") in (
+        "1020",
+        "10--><button>20</button>",
+    )
+
+
+def test_closed_elements_do_not_count_for_the_limit() -> None:
+    assert html_text("<span><button>5</button></span>" * 70_000).split() == ["5"] * 70_000

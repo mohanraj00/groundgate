@@ -1,0 +1,91 @@
+{
+ "name": "number-unit-forms",
+ "description": "Each form of one unit is the same unit.",
+ "input": {
+  "answer": "Pay 2€, 5 percent, USD 9 and 4 Canadian dollars.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Pay €2, 5%, $9 and CAD 4."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:e9b1d3270d75b3397c787fe4235a31c70e8f32368836fac3711ad224718a8998",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:a680fdabec5c8182533656adfcedbfe08c7577570c6641e8110a3bfac1f06ae7"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 4,
+    "end": 5,
+    "kind": "number",
+    "value": "2",
+    "unit": "EUR",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 7,
+     "end": 8
+    }
+   },
+   {
+    "start": 10,
+    "end": 11,
+    "kind": "number",
+    "value": "5",
+    "unit": "%",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 10,
+     "end": 11
+    }
+   },
+   {
+    "start": 25,
+    "end": 26,
+    "kind": "number",
+    "value": "9",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 15,
+     "end": 16
+    }
+   },
+   {
+    "start": 31,
+    "end": 32,
+    "kind": "number",
+    "value": "4",
+    "unit": "CAD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 25,
+     "end": 26
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:fef0a66f472837c945905deba4e72b76ed77b26017001dc04419cb00ce8e121c"
+ }
+}

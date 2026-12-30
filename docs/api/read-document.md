@@ -8,7 +8,7 @@ the same text plus a flat list of nodes, such as headings, tables and cells.
 ## Call
 
 ```text
-read_document(path, pages=None, *, ocr=False, audit=False, data=None) -> tuple[Extracted, Document]
+read_document(path, pages=None, *, ocr=False, audit=False, signs=False, data=None) -> tuple[Extracted, Document]
 ```
 
 | Argument | Default | What it does |
@@ -17,6 +17,7 @@ read_document(path, pages=None, *, ocr=False, audit=False, data=None) -> tuple[E
 | `pages` | `None` | The PDF pages to read, from 1. The object records them in `options`. |
 | `ocr` | `False` | OCR for a scanned PDF page. Each OCR word with a confidence below 1 gets a `doubt` entry. |
 | `audit` | `False` | Compare the text layer of each PDF page with OCR of the page image. Each word that does not agree gets a `doubt` entry with the confidence 0. Other formats ignore it. See [Read scanned PDFs](../howto/scanned-pdfs.md#6-audit-a-text-layer). |
+| `signs` | `False` | Look for the facts of an HTML page that its text does not show: struck text, table cells with no end tag, hidden elements, images, and the text of `title` and `summary` attributes. The object gets the list `signs`, and each struck place gets a `doubt` entry with the confidence 0. Other formats ignore it. See [the reasons](../design/document-model.md#41-the-format). |
 | `data` | `None` | The bytes of the file. Then `read_document` does not read `path`. |
 
 The extras are the extras of `read`: `groundgate[pdf]` for a PDF, `groundgate[ocr]` for OCR.
@@ -48,13 +49,36 @@ print(match.node.kind, match.node.row, match.node.column, extracted.text == doc.
 cell 1 1 True
 ```
 
+## A struck price
+
+A page can show an old price with a line through it. The text of the page has the price, and not the
+line. With `signs=True`, the price is in `doubt`, so `admit` sends a value on it to review:
+
+```python
+import groundgate
+from groundgate.read.document import read_document
+
+page = b"<p>Lost card: <del>$10</del> $12</p>"
+_, doc = read_document("desk.html", signs=True, data=page)
+print(doc.signs)
+schema = {"fields": {"fee": {"type": "integer", "unit": "USD"}}}
+old = {"field": "fee", "value": 10, "unit": "USD", "evidence": {"text": "$10"}}
+decision = groundgate.admit(doc.text, schema, [old], doubt=doc.doubt).decisions[0]
+print(decision.outcome, *decision.codes)
+```
+
+```text
+[{'start': 11, 'end': 14, 'reason': 'struck'}]
+needs_verification READ_DOUBT
+```
+
 ## Result
 
 A tuple of two objects:
 
 - `Extracted`: the same object that `read` gives.
-- `Document`: `text`, `nodes`, `source` (the store key of the bytes), `reader`, `options` and
-  `doubt`. Each `Node` has `id`, `kind`, `basis`, `parent`, and `start` and `end` as UTF-8 byte
+- `Document`: `text`, `nodes`, `source` (the store key of the bytes), `reader`, `options`,
+  `doubt` and `signs`, which is `None` if the read did not look for them. Each `Node` has `id`, `kind`, `basis`, `parent`, and `start` and `end` as UTF-8 byte
   offsets. A heading has `level`. A cell has `row`, `column`, `rows`, `columns` and `header`.
 
 The lookups are `node`, `at`, `of_kind`, `find`, `children`, `section` and `cell`.

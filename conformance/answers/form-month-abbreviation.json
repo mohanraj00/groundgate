@@ -1,0 +1,42 @@
+{
+ "name": "form-month-abbreviation",
+ "description": "The dot of an abbreviation does not divide a date.",
+ "input": {
+  "answer": "You get 5 books.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The rule starts on Jan. 5."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:aa1a19f1be3cdf9f3a259ee3fcd90cbb2c4009bb48608375d2c38660d8921091",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:09b192013087688f1b9c5e0068734ea4a2aa1df8469ed5ead0c10c41058f08c0"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 9,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:7647cfa92bc0e2376544e980fc3827610692f73cf1cabd253b366f52100931f7"
+ }
+}

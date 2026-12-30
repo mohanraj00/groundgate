@@ -1,0 +1,42 @@
+{
+ "name": "form-per-unit",
+ "description": "A per-unit makes a form (SPEC §4.3).",
+ "input": {
+  "answer": "Use 10 mg/kg.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Use 10 mg for each person."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:a38017aab877f473fb7aec548694fd73252c41226537b16dbc1ed7166aa72f27",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:fcbebdf2d5530eee1250cb9ffc03de8160a0c349e46b038268a60e2cdab4cd07"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 4,
+    "end": 12,
+    "kind": "form",
+    "value": "10 mg/kg",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:71db1fc2a8e26d6c819da2d1cb2f5f628d4d48515e30105ebd32bcf608c896d5"
+ }
+}

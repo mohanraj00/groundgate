@@ -1,0 +1,57 @@
+{
+ "name": "marker-with-an-unknown-id",
+ "description": "Only the id of a passage makes a marker.",
+ "input": {
+  "answer": "The fee is 2 coins (S-4.2).",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Fee: 2 coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:a53fec310eb7db9eba4ca1829df78e1854f47edcea2dc8fb046955954c92d09d",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:ffd64d6b3785294dba99c16ebf4cf417c54d66aa018f11992c399e15a2d2c7ba"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 11,
+    "end": 12,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 5,
+     "end": 6
+    }
+   },
+   {
+    "start": 19,
+    "end": 26,
+    "kind": "form",
+    "value": "(S-4.2)",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:23cab3f692db4453741697a19d6841aa6692fb7ce9465f7c9bd20e7eb8e7959d"
+ }
+}

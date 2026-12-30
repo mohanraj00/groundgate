@@ -85,6 +85,7 @@ and gives an example for each one that runs with no API key.
 | [FolderStore](api/folder-store.md) | A store in a folder for packets, receipts and answers. |
 | [admit_packet()](api/admit-packet.md) | Admit and write the packet to a store. |
 | [load_packet()](api/load-packet.md) | Read a packet and its inputs from a store. |
+| [check_numbers()](api/check-numbers.md) | Compare the numbers of a model answer with its cited passages (experimental). |
 | [recheck()](api/recheck.md) | Check the admitted facts of a packet again on a new capture of the source. |
 
 ## Reference

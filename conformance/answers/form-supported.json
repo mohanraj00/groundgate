@@ -1,0 +1,91 @@
+{
+ "name": "form-supported",
+ "description": "A form supports the same form.",
+ "input": {
+  "answer": "Use form A4 for 1/2 day, from July 2025, at 6 p.m.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Form A4 is for 1/2 day. It starts in July 2025, at 6 p.m. each day."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:333d3acf5303d3e1500b67df7d9e37e97825b631ce99c928308bb5a6cd26d1ce",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:3a8b6b7f02472289f4e82bb652f7166b7845204bf784a1aff337979097a8511e"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 9,
+    "end": 11,
+    "kind": "form",
+    "value": "A4",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 5,
+     "end": 7
+    }
+   },
+   {
+    "start": 16,
+    "end": 19,
+    "kind": "form",
+    "value": "1/2",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 15,
+     "end": 18
+    }
+   },
+   {
+    "start": 30,
+    "end": 39,
+    "kind": "form",
+    "value": "July 2025",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 37,
+     "end": 46
+    }
+   },
+   {
+    "start": 44,
+    "end": 49,
+    "kind": "form",
+    "value": "6 p.m",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 51,
+     "end": 56
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:dfee9efc583a48d26b8e97aa2410cae5a2eaa43d9de8fbda3a6a9356b09bf129"
+ }
+}

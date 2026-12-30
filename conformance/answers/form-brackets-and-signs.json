@@ -1,0 +1,53 @@
+{
+ "name": "form-brackets-and-signs",
+ "description": "(5) can be a loss, and -$5 has its sign outside the token. So neither supports 5.",
+ "input": {
+  "answer": "The fee is $5 and the count is 5.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The result is -$5 (5)."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:cdcdca9621b294e5c93ad327533b985a8a24e9be84e2e5c3b1b97f18916376b5",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:8b6a197e9b7c2f38563bdbca5727d2c24723319e9f202a785f6c4253febb16fe"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "5",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 31,
+    "end": 32,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f06238973f317a9e5c571aa59a44be6060af5b536d5cdd7c3f39fb18d5ee6536"
+ }
+}

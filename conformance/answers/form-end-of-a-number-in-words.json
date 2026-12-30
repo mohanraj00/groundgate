@@ -1,0 +1,42 @@
+{
+ "name": "form-end-of-a-number-in-words",
+ "description": "The last word of a longer number is no number.",
+ "input": {
+  "answer": "It cost 5 coins.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It cost one hundred and five coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:0101c33d1a72be022d206f3299e0bec442d505f70be743984d0d28204cb717fd",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b0182e98f900759213204c4a100c352e72c19cdb8642a8aeee9e4dfd1ad9833e"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 9,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:a146a28746bd7f841f9ff4b626fcd7163981a48ebc03027a2ba276df9934b54b"
+ }
+}

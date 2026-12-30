@@ -17,7 +17,8 @@ import pytest
 
 DOCS = Path(__file__).parent.parent / "docs"
 CONCEPTS = DOCS / "concepts.md"
-PAGES = [CONCEPTS, DOCS / "schema.md", *sorted((DOCS / "howto").glob("*.md"))]
+NUMBERS = DOCS / "api" / "check-numbers.md"
+PAGES = [CONCEPTS, DOCS / "schema.md", NUMBERS, *sorted((DOCS / "howto").glob("*.md"))]
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```$", re.M | re.S)
 
 

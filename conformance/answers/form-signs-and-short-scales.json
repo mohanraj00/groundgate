@@ -1,0 +1,68 @@
+{
+ "name": "form-signs-and-short-scales",
+ "description": "A sign or a short scale after a space makes a form.",
+ "input": {
+  "answer": "It has 5 books, 7 cards and 8 pens.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The share is 5 / 9. It has 7 bn cards. 9 x 8 pens."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:f82cc2e0cd7c658e0c58c9334e76d084ec9f0efc03269b8ed637ad2cbe957b33",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:12f4e03ddb9c97bf2971ff551c5960dd588df33d030da858769ab252e706bb2a"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 7,
+    "end": 8,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 16,
+    "end": 17,
+    "kind": "number",
+    "value": "7",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 28,
+    "end": 29,
+    "kind": "number",
+    "value": "8",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 43,
+     "end": 44
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:15c06bd6d98241789cdd6f770edc6832ae28094e223e1e33158a42d9c818cf19"
+ }
+}

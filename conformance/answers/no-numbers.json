@@ -1,0 +1,36 @@
+{
+ "name": "no-numbers",
+ "description": "The answer has no number. The marker is not one.",
+ "input": {
+  "answer": "The passage gives no fee (S-4.2).",
+  "language": "en",
+  "passages": [
+   {
+    "id": "S-4.2",
+    "text": "Fee: 2 coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "no_numbers",
+  "answer_sha256": "sha256:38bcb0d92a65cf0aa863ce7ca9b1c16f5120d833651b303024f5aa5ccd46aab1",
+  "passages": [
+   {
+    "id": "S-4.2",
+    "passage_sha256": "sha256:ffd64d6b3785294dba99c16ebf4cf417c54d66aa018f11992c399e15a2d2c7ba"
+   }
+  ],
+  "markers": [
+   {
+    "id": "S-4.2",
+    "start": 25,
+    "end": 32
+   }
+  ],
+  "numbers": [],
+  "not_checked": [],
+  "report_sha256": "sha256:a6fa3484116af007bb61d626576e9655e2930db2eda3fe2104c24149d5a45270"
+ }
+}

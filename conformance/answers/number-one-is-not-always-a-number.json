@@ -1,0 +1,51 @@
+{
+ "name": "number-one-is-not-always-a-number",
+ "description": "'one of the books' does not count, so not_checked lists it. 'one day' is 1 day.",
+ "input": {
+  "answer": "Return one of the books within one day.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Return a book within 1 day."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:baa47a10da514a202f4714951ea2d2508a604f6b6258fded4d21fbd59f29d418",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b5ab9fe6807b3b0095e7e2c06db2ed719d60c91ac9562e729f9d24833f6bc86f"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 31,
+    "end": 34,
+    "kind": "number",
+    "value": "1",
+    "unit": "days",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 21,
+     "end": 22
+    }
+   }
+  ],
+  "not_checked": [
+   {
+    "start": 7,
+    "end": 10
+   }
+  ],
+  "report_sha256": "sha256:854543d8b21e201185f173102c6d9707e03c5b17e799b60ea67ae4c00986f33c"
+ }
+}

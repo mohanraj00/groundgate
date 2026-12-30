@@ -1,0 +1,66 @@
+{
+ "name": "labels-of-a-list",
+ "description": "A list label is no number, in the answer or in a passage.",
+ "input": {
+  "answer": "1. Bring 2 cards.\n2) Pay 1 coin.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "1. Bring 2 cards.\n2. Pay the fee."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:56612439a09eea867af11bd9671cd39992c8dbee97b15383e04d30d05adc47c3",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:becb1f6d46c8dfa777e4fb2fd6f418dc2d9950347c2d6a362c7fa56e4e94d3d7"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 9,
+    "end": 10,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 9,
+     "end": 10
+    }
+   },
+   {
+    "start": 25,
+    "end": 26,
+    "kind": "number",
+    "value": "1",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [
+   {
+    "start": 0,
+    "end": 2
+   },
+   {
+    "start": 18,
+    "end": 20
+   }
+  ],
+  "report_sha256": "sha256:7882204dafdb953f08faee522f4d081adf359dcdc34470a50b570944989c0d95"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "invalid-unknown-member",
+ "description": "The input has a member that the format does not know.",
+ "input": {
+  "answer": "2",
+  "language": "en",
+  "passages": [],
+  "strict": true
+ },
+ "expected": {
+  "error": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "name": "form-per-unit-case",
+ "description": "The unit before a per-unit matches in any case.",
+ "input": {
+  "answer": "Take 5 mg.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Take 5 MG/KG."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:7b923722aaa911817d56f7f717c3c449f70fcc4730cd3ec18946d346b029b325",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:854253ad08abf01dab6de7782e79641348069aba682e445c1df4fd150ef42c66"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 6,
+    "kind": "number",
+    "value": "5",
+    "unit": "mg",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f29de5b7f42ce189ccbcfb11beda81acd389a0702e32c7ef95ffd50728b1ffa4"
+ }
+}

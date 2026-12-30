@@ -1,0 +1,42 @@
+{
+ "name": "form-digit-groups",
+ "description": "The last group of a number with spaces is no number.",
+ "input": {
+  "answer": "It cost 593 coins.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It cost 6 857 593 coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:c17e2f38e518084f9c469d8a8214dcf2dccee527f723c584b92673fae0df11d0",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:93292027243d07485b9c9057e318e6d84ec323c2d2b25a25cf1b2c011c5a045e"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 11,
+    "kind": "number",
+    "value": "593",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:31a6695606d6061c475b4db11f5c91c8b363c0a7003bdee8d3ff355e0bd42c1a"
+ }
+}

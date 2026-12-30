@@ -1,0 +1,65 @@
+{
+ "name": "number-first-passage-counts",
+ "description": "Two passages support the number. The match is in the first one of the list.",
+ "input": {
+  "answer": "You can borrow 5 books [desk.2] [desk.1].",
+  "language": "en",
+  "passages": [
+   {
+    "id": "desk.2",
+    "text": "Limit: 5 books."
+   },
+   {
+    "id": "desk.1",
+    "text": "You can borrow 5 books."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:ae6c26a61791b9a406f98df57004b5b17080f873481e9c95ee6c6a22f9e29d3a",
+  "passages": [
+   {
+    "id": "desk.2",
+    "passage_sha256": "sha256:f113d821ee2ff68f72f0a01ad8a35a2dd961f0891a91486f9250ce4575e1631d"
+   },
+   {
+    "id": "desk.1",
+    "passage_sha256": "sha256:f4ff2838b6710976a35c04267ce2e4c499a5caa35efff137292fed015f2b4040"
+   }
+  ],
+  "markers": [
+   {
+    "id": "desk.2",
+    "start": 23,
+    "end": 31
+   },
+   {
+    "id": "desk.1",
+    "start": 32,
+    "end": 40
+   }
+  ],
+  "numbers": [
+   {
+    "start": 15,
+    "end": 16,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "desk.2",
+     "start": 7,
+     "end": 8
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f862aa10722b7b4c32d68a2b6f9560428f01b7ee494d2e0448dec64551b56bac"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "name": "form-changed-scale",
+ "description": "A scale word or a count word with one more letter or mark is no scale.",
+ "input": {
+  "answer": "It cost 5. It had 3.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It cost 5 million̲. It had 3 dozenα."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:f867840e5277ab6003d51acd358e5ddb287e0b2757401dff36b41c681ed855ab",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:84b10f4dda035942f39f77bbeae7293f2d03ecdc115d3c939bf0f161773a4e2a"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 8,
+    "end": 9,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 18,
+    "end": 19,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:e023edbcdcb5a1ad8288e80d621e6948c110ec3a0274efed660903b0f5dd1021"
+ }
+}
