@@ -797,7 +797,17 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
             (f"<{tag}><button>10</button><button>120</button></{tag}>", "10120")
             for tag in ("audio", "canvas", "meter", "object", "progress", "video")
         ),
-        ("10<meter>x</meter>120", "10 x 120"),
+        ("10<meter></meter>120", "10  120"),
+        *(
+            (page.format(tag), "105120")
+            for tag in ("canvas", "meter", "object", "progress", "video")
+            for page in (
+                "10<{0}>5</{0}>120",
+                "<button>10</button><{0}>5</{0}><button>120</button>",
+                "10<{0}><b>5</b></{0}><form></form>120",
+            )
+        ),
+        ("10<meter>5</meter>120<button>20</button>", "105120  20"),
         ("<select><option>10<form></form>120</option></select>", "10120"),
         ("<select><option>10</form>120</option></select>", "10120"),
         ("<select><option><button>10</button><button>120</button></select>", "10120"),

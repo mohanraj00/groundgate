@@ -22,7 +22,8 @@ NEVER_SEEN = {
     "video",
 }  # fmt: skip
 # The content of one of these is for a browser that does not know the element.
-FALLBACK = NEVER_SEEN | {":math", ":svg", "meter", "progress"}
+NEVER_READ = NEVER_SEEN | {"meter", "progress"}
+FALLBACK = NEVER_READ | {":math", ":svg"}
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -186,6 +187,10 @@ class Nesting:
 
     def in_fallback(self) -> bool:
         return any(map(self.at.get, FALLBACK))
+
+    def never_read(self) -> bool:
+        """Whether a browser shows no text here at any time."""
+        return any(map(self.at.get, NEVER_READ))
 
     def _pop_implied(self, names: set[str]) -> bool:
         place = len(self.open)

@@ -161,6 +161,7 @@ class _HTML(HTMLParser):
         self.in_head = False
         self.nesting = Nesting()
         self.border = 0  # the size of the text at the start of the outermost unseen element
+        self.unread = False  # whether the last text was in an element of ``nesting.NEVER_READ``
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
@@ -326,6 +327,10 @@ class _HTML(HTMLParser):
         if self.signs is not None and "<" in data:
             self.signs.unread()
         if not (self.skip or self.in_head or self.hide):
+            if data.strip():
+                # A text that a browser never shows gets no space, so its number is not alone.
+                last, self.unread = self.unread, self.nesting.never_read()
+                self.w.apart = self.w.apart and not (last or self.unread)
             self.w.text(data, pre=bool(self.pre))
 
 
