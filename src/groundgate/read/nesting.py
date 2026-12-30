@@ -48,6 +48,9 @@ FORMATTING = {
 # A list box shows only these apart. A browser ignores a different element in it, or takes only its
 # text.
 CHOICES = {"optgroup", "option", "select"}
+# The older rules of HTML end a list at a ``textarea`` or a ``keygen`` and ignore each other element
+# in it. The newer rules keep these in the list. After one of these the open elements can differ.
+UNSURE_IN_SELECT = {"keygen", "table"}
 # After one of these, or after a text, a browser ignores a ``frameset``.
 NO_FRAMESET = {
     "applet", "area", "body", "br", "button", "dd", "dt", "embed", "hr", "iframe", "img", "li",
@@ -116,6 +119,8 @@ class Nesting:
         # No gap from here on: after a ``frameset`` a browser shows no text of the page, and after
         # some rare tags the open elements are not known.
         self.silent = False
+        # For a ``textarea`` in a ``select``: whether its end gives a gap, which is the last one.
+        self.last: bool | None = None
 
     def _place(self, name: str) -> int:
         places = self.at.get(name)
@@ -149,11 +154,13 @@ class Nesting:
             if name:
                 self._drop(name)
             if name in FORMATTING:
-                self._close_active(here)
+                if self._close_active(here) and self.at.get("select"):
+                    self.silent = True
             elif name in MARKS:
                 del self.active[self.marks.pop() :]
             elif name == "form" and self.form == here:
                 self.form = -1
+                self.silent = self.silent or bool(self.at.get("select"))
             if self.unseen and self.unseen[-1] == here:
                 self.unseen.pop()
             apart = apart or (stands_apart and here < outer)
@@ -190,11 +197,12 @@ class Nesting:
         """The places in ``active`` of the elements of the innermost cell, the last one first."""
         return range(len(self.active) - 1, (self.marks[-1] if self.marks else 0) - 1, -1)
 
-    def _close_active(self, place: int) -> None:
+    def _close_active(self, place: int) -> bool:
         for i in self._since_mark():
             if self.active[i][2] == place:
                 self.active[i] = (*self.active[i][:2], -1)
-                return
+                return True
+        return False
 
     def _reopen(self) -> None:
         closed = []
@@ -302,6 +310,8 @@ class Nesting:
             if tag in LEAVES_FOREIGN or (tag == "font" and names & {"color", "face", "size"}):
                 left = self._leave_foreign()
             else:
+                if tag in CHOICES | {"input", "keygen", "textarea"} and self.at.get("select"):
+                    self.silent = True  # the older rules know no ``svg`` in a ``select``
                 if not closed:
                     self._push(":" + tag, False)
                     self.raw = tag if tag in RAW else ""
@@ -310,8 +320,14 @@ class Nesting:
         if tag == "template":
             self.templates += 1
             return False
+        if self.at.get("select") and self._unsure_in_select(tag):
+            self.silent = True
+            return False
         if tag in RAW:
             self.raw, self.foreign_raw = tag, False
+            if tag == "textarea" and self.at.get("select"):
+                self.last = seen and not self.open[-1][4]
+                return self.last
             if tag in NO_TEXT:
                 return False
         if tag not in NO_REOPEN:
@@ -329,7 +345,15 @@ class Nesting:
             return left
         # An element with such a style can stand in the line.
         styled = any(name == "style" and _LAYOUT.search(value or "") for name, value in attrs)
+        void = void or tag == "keygen"
         return self._start(tag, void, "popover" in names, styled, seen) or left
+
+    def _unsure_in_select(self, tag: str) -> bool:
+        """Whether the older and the newer rules of HTML can have different open elements after the
+        start of ``tag`` in a ``select``."""
+        if tag in ("input", "select"):
+            return self._boundary() != self._place("select")
+        return tag in UNSURE_IN_SELECT or tag in RAW - {"script", "textarea"}
 
     def _boundary(self) -> int:
         return self.open[-1][2] if self.open else -1
@@ -373,8 +397,10 @@ class Nesting:
             closed = self._pop_item(ITEMS[tag])
         elif tag in ("hr", "option", "optgroup") and boundary == self._place("select") >= 0:
             closed = self._pop_implied(IMPLIED - ({"optgroup"} if tag == "option" else set()))
+            self.silent = self.silent or self.open[-1][0] not in CHOICES
         elif tag in ("option", "optgroup"):
             closed = self._pop_implied({"option"})
+            self.silent = self.silent or bool(self.at.get("select"))
         elif tag in RUBY and self._place("ruby") > boundary:
             closed = self._pop_implied(IMPLIED - ({"rtc"} if tag in ("rp", "rt") else set()))
         if name in CLOSES_P and self._place("p") > max(self._boundary(), self._place("button")):
@@ -407,6 +433,9 @@ class Nesting:
                 self.silent = self.silent or self.foreign_raw
                 return False
             self.raw = ""
+            if self.last is not None:
+                self.silent = True
+                return self.last
         if self.templates:
             self.templates -= tag == "template"
             return False
@@ -420,6 +449,9 @@ class Nesting:
             elif tag == "foreignobject":
                 self.silent = True  # browsers differ here
                 return False
+        if tag == "form" and self.form is not None and self.form < self._place("select"):
+            self.silent = True
+            return False
         if tag in FORMATTING:
             closed = self._unformat(tag)
             if closed is not None:
@@ -444,6 +476,7 @@ class Nesting:
         else:
             barrier = special
         if place < barrier:
+            self.silent = self.silent or (tag in CHOICES and bool(self.at.get("select")))
             return False
         if tag == "form":
             closed = self._pop_implied(IMPLIED)
