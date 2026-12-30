@@ -102,6 +102,10 @@ stay two columns. A short running head far above a table can still join it as a 
 `Cash` with no first number reads `Cash\t\t100`. When the rows do not agree on the columns, the row
 keeps its words on one line with no tabs, so no number moves to a wrong column.
 
+A choice of a list, a button and a form stay on their line of the text. If nothing else divides two of
+them, `read` puts a space between them, or two spaces between two digits. So the choices `10` and `12`
+read `10  12`, not `1012` (#970).
+
 A table of text cells, such as a question beside its answer, has no number to find its rows. If
 the PDF draws the rules of the table, `read` takes the cells from those rules (#332). Each row of
 cells is one line, with a tab between two cells, and the wrapped lines of one cell are joined with

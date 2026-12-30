@@ -42,6 +42,13 @@ PARAGRAPH = {
 }  # fmt: skip
 LINE = {"div", "li", "tr", "dt", "dd", "br", "figcaption", "address", "item", "thead", "tbody"}
 CELL = {"td", "th"}
+# HTML elements that a browser shows apart from the text around them, and that give no line here:
+# a new line in a table cell would divide its row.
+APART = {
+    "button", "center", "datalist", "details", "dialog", "dir", "fieldset", "form", "hgroup",
+    "legend", "listing", "marquee", "menu", "meter", "optgroup", "option", "progress", "rt",
+    "rtc", "search", "select", "summary", "textarea", "tfoot", "xmp",
+}  # fmt: skip
 SCRIPTS = {"sup": "^", "sub": "_"}
 GPO_TYPES = {"51": "sup", "52": "sub"}  # the ``T`` of an ``E`` in XML of the US GPO
 _WS = re.compile(r"\s+")
@@ -65,6 +72,7 @@ class _Writer:
         self.pending = 0  # newlines owed before the next text
         self.cell_gap = False
         self.after_script = False
+        self.apart = False  # an edge of an element of APART stands before the next text
 
     def start(self, tag: str) -> None:
         if tag in PARAGRAPH:
@@ -103,6 +111,9 @@ class _Writer:
                 data = data.lstrip(" ")
         if not data:
             return
+        if self.apart and data.strip():
+            self.apart = False
+            data = self._gap(data) + data
         if self.after_script and data[0].isdigit():
             data = " " + data  # "10<sup>9</sup>5" must not read as "10^95"
         self.after_script = False
@@ -112,6 +123,19 @@ class _Writer:
             self.pending = 0
         self.out.append(data)
         self.size += len(data)
+
+    def _gap(self, data: str) -> str:
+        """The spaces that keep ``data`` apart from the text before it. Two digits get two
+        spaces, because one space can group the digits of a number (SPEC §4.1)."""
+        before = "".join(part[-2:] for part in self.out[-2:])
+        if not before or self.pending or before.endswith(("\n", "\t")):
+            return ""
+        last, first = before.rstrip()[-1:], data.lstrip()[0]
+        if last in ("(", "\uff08") or first in (")", "\uff09"):
+            return ""  # the brackets of an ``rp`` around an ``rt``
+        need = 2 if last.isdigit() and first.isdigit() else 1
+        have = len(before) - len(before.rstrip()) + len(data) - len(data.lstrip())
+        return " " * (need - have)
 
     def result(self) -> str:
         lines = "".join(self.out).split("\n")
@@ -161,6 +185,7 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip:
                 _close_implied(self.nodes, tag)
             self._cell(tag, start=True)
+            self._edge(tag)
             self.w.start(tag)
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 _open_html(self.nodes, tag, attrs)
@@ -172,6 +197,7 @@ class _HTML(HTMLParser):
             return
         if self.nodes is not None and not self.skip and tag in HTML_ROLES:
             _close_implied(self.nodes, tag)
+        self._edge(tag)
         if tag in PARAGRAPH | LINE:
             self.w.start(tag)
         if (
@@ -200,6 +226,7 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 self.nodes.close(tag)
             self._cell(tag, start=False)
+            self._edge(tag)
             self.w.end(tag)
 
     def _cell(self, tag: str, start: bool) -> None:
@@ -218,6 +245,10 @@ class _HTML(HTMLParser):
             self.cells[-1] = start
         elif tag in ("tr", "thead", "tbody", "tfoot"):
             self.cells[-1] = False
+
+    def _edge(self, tag: str) -> None:
+        if tag in APART and not self.skip:
+            self.w.apart = True
 
     def handle_data(self, data: str) -> None:
         if not (self.skip or self.in_head or self.hide):

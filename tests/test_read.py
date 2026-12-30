@@ -687,3 +687,49 @@ def test_two_cells_with_no_end_tag_are_not_one_number() -> None:
 )
 def test_other_elements_with_no_end_tag_stay_apart(page: str, text: str) -> None:
     assert html_text(page) == text
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<select><option>10</option><option>12</option></select>", "10  12"),
+        ("<select><option>10<option>12</select>34", "10  12  34"),
+        ("<button>10</button><button>12</button>", "10  12"),
+        ("<ruby>10<rt>12</rt></ruby>34", "10  12  34"),
+        ("<form>10</form><form>12</form>", "10  12"),
+        ("<details><summary>10</summary>12</details>", "10  12"),
+        ("10<textarea>12</textarea>", "10  12"),
+        ("10<sup>9</sup><button>5</button>", "10^9  5"),
+        ("10 <button>120</button>", "10  120"),  # one space can group the digits of a number
+        ("10<button> 120</button>", "10  120"),
+        ("<button>10</button><button>k</button>", "10 k"),
+        ("<b>10</b><button><sup>9</sup></button>", "10 ^9"),
+        # Text that already stands apart does not change.
+        ("Press <button>Save</button> now.", "Press Save now."),
+        ("<ruby>a<rp>(</rp><rt>b</rt><rp>)</rp></ruby>", "a(b)"),
+        ("<p>10</p><button>12</button><p>14</p>", "10\n\n12\n\n14"),
+        ("<button></button>10<noscript><button>x</button></noscript>12", "1012"),
+        # A list of choices or a form does not divide the row of a table.
+        (
+            "<table><tr><td>a</td><form><td><select><option>10<option>120</select></td>"
+            "<td><button>5</button></td></form></tr></table>",
+            "a\t10  120\t5",
+        ),
+    ],
+)
+def test_elements_that_a_browser_shows_apart_do_not_join(page: str, text: str) -> None:
+    from groundgate.read.markup import html_nodes
+
+    assert html_text(page) == text == html_nodes(page)[0]
+
+
+def test_two_choices_in_a_table_row_are_not_one_number() -> None:
+    from groundgate import admit
+
+    page = "<table><tr><td>Fee</td><td><button>10</button> <button>120</button></td></tr></table>"
+    text = html_text(page)
+    schema = {"fields": {"fee": {"type": "integer"}}}
+    evidence = {"start": 0, "end": len(text.encode()), "text": text}
+    for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
+        item = {"field": "fee", "value": value, "evidence": evidence}
+        assert admit(text, schema, [item]).decisions[0].codes == codes
