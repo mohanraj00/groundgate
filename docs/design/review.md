@@ -621,7 +621,7 @@ The review page needs a script, so it is a separate local server. Its rules:
    decision in the choices, and a span inside the text.
 9. A crop is an image response for a one-time ticket, as the frame of rule 6, because an
    `img` element cannot send the header. A ticket gives only one place of its task. The
-   server renders the crop in a child process (`python -I`), with a time limit of 10 seconds,
+   server renders the crop in a child process (`python -I -S -B`), with a time limit of 10 seconds,
    at most 2^22 pixels (a larger box renders at a lower dpi, as `MAX_PIXELS` in read/ocr.py)
    and a response of at most 4 MiB. On a time-out or an error, the page shows the text only.
    The response has `Content-Type: image/png`, `X-Content-Type-Options: nosniff` and the CSP
