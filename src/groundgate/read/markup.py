@@ -6,6 +6,8 @@ the same on every Python version.
 
 - Superscripts and subscripts are marked ``^`` and ``_``: ``10<sup>9</sup>`` reads ``10^9``,
   never ``109``.
+- An HTML cell with no end tag ends at the next cell of its row, as in a browser, so a tab is
+  between the two.
 - HTML elements hidden with the ``hidden`` attribute or an inline ``display:none`` or
   ``visibility:hidden`` style are dropped: text a reader cannot see is not evidence. Stylesheets
   are not evaluated. A hidden cell, row or row group can keep its place in the grid, so its
@@ -130,6 +132,7 @@ class _HTML(HTMLParser):
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
         self.skip = 0
         self.pre = 0
+        self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
@@ -157,6 +160,7 @@ class _HTML(HTMLParser):
         if not self.in_head:
             if self.nodes is not None and not self.skip:
                 _close_implied(self.nodes, tag)
+            self._cell(tag, start=True)
             self.w.start(tag)
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 _open_html(self.nodes, tag, attrs)
@@ -195,7 +199,25 @@ class _HTML(HTMLParser):
         if not self.in_head:
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 self.nodes.close(tag)
+            self._cell(tag, start=False)
             self.w.end(tag)
+
+    def _cell(self, tag: str, start: bool) -> None:
+        """End the open cell of the row before the next cell, because ``</td>`` is optional in
+        HTML. Without it, the texts of two cells join into one number (#967)."""
+        if self.skip:
+            return
+        if tag == "table":
+            if start:
+                self.cells.append(False)
+            elif len(self.cells) > 1:
+                self.cells.pop()
+        elif tag in CELL:
+            if start and self.cells[-1]:
+                self.w.end(tag)
+            self.cells[-1] = start
+        elif tag in ("tr", "thead", "tbody", "tfoot"):
+            self.cells[-1] = False
 
     def handle_data(self, data: str) -> None:
         if not (self.skip or self.in_head or self.hide):

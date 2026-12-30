@@ -647,3 +647,28 @@ def test_cli_read_writes_the_text_and_extract_names_read(
     for old in (["a.txt"], ["-o", "x", "a.txt"], ["--pages", "1-2", "a.pdf"], ["--layout", "l"]):
         assert main(["extract", *old]) == 2
         assert "groundgate read FILE" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<table><tr><th>Card</th><th>Key</th></tr><tr><td>10</td><td>12</td></tr></table>",
+        "<table><tr><td>10</td><td></td><td>12</td></tr></table>",
+        "<table><tr><td><p>10</p></td><td>12</td></tr></table><p>a</p>",
+        "<table><tr><td>a<table><tr><td>1</td><td>2</td></tr></table>b</td><td>c</td></tr></table>",
+        "<table><tr><td>1</td><td hidden>x</td><td>3</td></tr></table>",
+        "<table><tbody><tr><td>1</td><td>2</td></tr></tbody><tbody><tr><td>3</td></tr></table>",
+    ],
+)
+def test_a_cell_with_no_end_tag_gives_the_text_of_a_cell_with_one(page: str) -> None:
+    from groundgate.read.markup import html_nodes
+
+    want = html_text(page)
+    bare = page.replace(" hidden>x</td>", " hidden>x<end>")
+    bare = bare.replace("</td>", "").replace("</th>", "").replace("<end>", "</td>")
+    assert html_text(bare) == want == html_nodes(bare)[0]
+
+
+def test_two_cells_with_no_end_tag_are_not_one_number() -> None:
+    page = "<table><tr><th>Card<th>Key<tr><td>10<td>12</table>"
+    assert html_text(page) == "Card\tKey\n10\t12"
