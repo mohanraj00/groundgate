@@ -590,3 +590,56 @@ for parents in ((0,), (1,), (-1,), (1, 0)):
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=5, check=False
     )
     assert done.returncode == 0, done.stderr
+
+
+def _xml_cells(rows: str) -> list[tuple[str, int, int, bool | None]]:
+    """The text, the row, the column and the header mark of each cell of an XML table."""
+    page = f"<PAGE><TABLE>{rows}</TABLE></PAGE>".encode()
+    _, doc = read_document("fees.xml", data=page)
+    data = doc.text.encode()
+    return [
+        (data[n.start : n.end].decode(), n.row or 0, n.column or 0, n.header)
+        for n in doc.of_kind("cell")
+    ]
+
+
+@pytest.mark.parametrize("name", ["colspan", "COLSPAN", "ColSpan"])
+def test_an_xml_colspan_counts_in_each_letter_case(name: str) -> None:
+    from groundgate.extract.structure import propose
+    from groundgate.model import Schema
+
+    page = (
+        "<PAGE><TABLE><TR><TH>Item</TH><TH>Child</TH><TH>Adult</TH><TH>Senior</TH></TR>"
+        f'<TR><TD>Lost card</TD><TD {name}="2">5</TD><TD>9</TD></TR></TABLE></PAGE>'
+    )
+    _, doc = read_document("fees.xml", data=page.encode())
+    assert doc.text == "Item\tChild\tAdult\tSenior\nLost card\t5\t9"
+    assert [(n.column, n.columns) for n in doc.of_kind("cell")][4:] == [(0, 1), (1, 2), (3, 1)]
+    keys = ["Child", "Adult", "Senior"]
+    field = {"type": "integer", "aliases": ["Lost card"], "keys": keys}
+    found = propose(doc.text, doc, Schema.from_dict({"fields": {"fee": field}}))
+    assert all((c["key"], c["value"]) == ("Senior", "9") for c in found)
+
+
+@pytest.mark.parametrize("name", ["rowspan", "ROWSPAN"])
+def test_an_xml_rowspan_counts_in_each_letter_case(name: str) -> None:
+    rows = f'<TR><TD {name}="2">a</TD><TD>b</TD></TR><TR><TD>c</TD></TR>'
+    assert _xml_cells(rows) == [("a", 0, 0, False), ("b", 0, 1, False), ("c", 1, 1, False)]
+
+
+def test_an_xml_scope_and_headers_count_in_each_letter_case() -> None:
+    rows = '<TR><TH SCOPE="row">a</TH><TD HEADERS="x">b</TD><TD>c</TD></TR>'
+    assert [header for *_, header in _xml_cells(rows)] == [True, None, False]
+
+
+def test_two_forms_of_one_xml_attribute() -> None:
+    # Two spans give two places for each later cell, so the table gives no cells. The text stays.
+    clash = '<TR><TD colspan="2" COLSPAN="3">a</TD><TD>b</TD></TR><TR><TD>c</TD></TR>'
+    assert _xml_cells(clash) == []
+    page = f"<PAGE><TABLE>{clash}</TABLE><TABLE><TR><TD>d</TD></TR></TABLE></PAGE>"
+    _, doc = read_document("fees.xml", data=page.encode())
+    assert doc.text == "a\tb\nc\n\nd" and [n.kind for n in doc.nodes].count("cell") == 1
+    same = '<TR><TD colspan="2" COLSPAN="2">a</TD><TD>b</TD></TR>'
+    assert _xml_cells(same) == [("a", 0, 0, None), ("b", 0, 2, False)]
+    scope = '<TR><TH scope="row" SCOPE="col">a</TH><TD>b</TD></TR>'
+    assert _xml_cells(scope) == [("a", 0, 0, None), ("b", 0, 1, False)]

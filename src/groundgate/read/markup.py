@@ -6,6 +6,8 @@ the same on every Python version.
 
 - Superscripts and subscripts are marked ``^`` and ``_``: ``10<sup>9</sup>`` reads ``10^9``,
   never ``109``.
+- An HTML cell with no end tag ends at the next cell of its row, as in a browser, so a tab is
+  between the two.
 - HTML elements hidden with the ``hidden`` attribute or an inline ``display:none`` or
   ``visibility:hidden`` style are dropped: text a reader cannot see is not evidence. Stylesheets
   are not evaluated. A hidden cell, row or row group can keep its place in the grid, so its
@@ -130,6 +132,7 @@ class _HTML(HTMLParser):
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
         self.skip = 0
         self.pre = 0
+        self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
@@ -157,6 +160,7 @@ class _HTML(HTMLParser):
         if not self.in_head:
             if self.nodes is not None and not self.skip:
                 _close_implied(self.nodes, tag)
+            self._cell(tag, start=True)
             self.w.start(tag)
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 _open_html(self.nodes, tag, attrs)
@@ -195,7 +199,25 @@ class _HTML(HTMLParser):
         if not self.in_head:
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 self.nodes.close(tag)
+            self._cell(tag, start=False)
             self.w.end(tag)
+
+    def _cell(self, tag: str, start: bool) -> None:
+        """End the open cell of the row before the next cell, because ``</td>`` is optional in
+        HTML. Without it, the texts of two cells join into one number (#967)."""
+        if self.skip:
+            return
+        if tag == "table":
+            if start:
+                self.cells.append(False)
+            elif len(self.cells) > 1:
+                self.cells.pop()
+        elif tag in CELL:
+            if start and self.cells[-1]:
+                self.w.end(tag)
+            self.cells[-1] = start
+        elif tag in ("tr", "thead", "tbody", "tfoot"):
+            self.cells[-1] = False
 
     def handle_data(self, data: str) -> None:
         if not (self.skip or self.in_head or self.hide):
@@ -301,12 +323,16 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
             if role == "heading":
                 members["level"] = min(max(sections, 1), 6)
             elif role == "cell":
+                values, twice, clash = _xml_cell(e)
+                if clash:
+                    nodes.drop_table()
                 members = _cell_members(
                     tag,
-                    e.attrib.get("rowspan"),
-                    e.attrib.get("colspan"),
-                    e.attrib.get("scope"),
-                    "headers" in e.attrib,
+                    values.get("rowspan"),
+                    values.get("colspan"),
+                    values.get("scope"),
+                    "headers" in values,
+                    twice,
                 )
             nodes.open(tag, role, "markup", members)
         if tag == "section":
@@ -334,6 +360,24 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
         if stack and e.tail:
             w.text(e.tail)
     return w
+
+
+def _xml_cell(e: ET.Element) -> tuple[dict[str, str], bool, bool]:
+    """The table attributes of an XML cell by their names in small letters, as the reader takes
+    the name of the element (#966). Then whether the cell has two forms of one name, such as
+    ``colspan`` and ``COLSPAN``, and whether two forms give two spans. Then the places of the
+    cells after it are not known."""
+    values: dict[str, str] = {}
+    twice = clash = False
+    for name, value in e.attrib.items():
+        name = name.lower()
+        if name not in _CELL_ATTRIBUTES:
+            continue
+        if name in values:
+            twice = True
+            clash = clash or (name.endswith("span") and values[name] != value)
+        values.setdefault(name, value)
+    return values, twice, clash
 
 
 SPL_NAMESPACE = "urn:hl7-org:v3"
