@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import os
 import random
 import shutil
 import sys
@@ -470,3 +472,67 @@ def test_a_value_for_an_empty_cell_is_an_escape_when_the_gate_admits_it() -> Non
     rows = [row("2025", "1.50"), row("2026", "2.00")]
     found = second_reader.decide(doc, reading, rows, {})
     assert found == {"facts": 1, "right": 1, "empty_cell": 1, "escapes": 1}
+
+
+def test_planted_currency_signs() -> None:
+    import signed_amounts
+
+    # Independently given text and sign labels. The boxes select only the printed amount.
+    text, words, values = "", [], []
+    for i, (label, amount, value) in enumerate(signed_amounts.CASES):
+        prefix = f"{label}\t" if i < len(signed_amounts.CASES) - 1 else "A note records a credit "
+        start = len(text) + len(prefix)
+        end = start + len(amount)
+        text += prefix + amount + "\n"
+        box = [200, i * 20, 250, i * 20 + 10]
+        words.append([start, end, 1, *box])
+        values.append({"id": f"v{i}", "page": 1, "boxes": [box], "signed_value": value})
+    reading = metrics.Reading(raw(text, words=words))
+    counts = signed_amounts.score({"values": values}, reading)
+    plain, checked = (counts[f"positive/{name}"] for name in ("default", "signed_currency"))
+    assert plain["facts"] == checked["facts"] == 8
+    assert plain["negative_facts"] == checked["negative_facts"] == 4
+    assert plain["wrong_sign"] == 4
+    assert checked["wrong_sign"] == 0
+    assert plain["right"] == checked["right"] == 4
+    assert checked["review"] + checked["rejected"] == 4
+
+    refused = signed_amounts.score({"values": values}, metrics.Reading({"refused": "test"}))
+    assert all(
+        row["facts"] == row["refused"] == row["no_candidate"] == 8 for row in refused.values()
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers", reason="record only in CI reader job"
+)
+def test_signed_amounts_ci_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    import signed_amounts
+
+    pin = READERS / "sets" / "signed_amounts.json"
+    if not pin.exists():
+        # Freeze independent expectations in a separate CI head before any reader measurement.
+        expected = {
+            "format": goldset.FORMAT,
+            "name": "signed_amounts",
+            "made": "signed_amounts",
+            "gold_sha256": goldset.digest(signed_amounts.gold()),
+        }
+        with capsys.disabled():
+            print("SIGNED_AMOUNTS_PIN " + json.dumps(expected, separators=(",", ":")))
+        return
+    gold = goldset.load("signed_amounts")
+    frozen = {d["id"]: goldset.source(d) for d in gold["documents"]}
+    with capsys.disabled():
+        print(
+            "SIGNED_AMOUNTS_INPUTS "
+            + json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in frozen.items()})
+        )
+    monkeypatch.setattr(goldset, "source", lambda doc: frozen[doc["id"]])
+    monkeypatch.setattr(goldset, "CACHE", tmp_path / "cache")
+    result = bench.run(["signed_amounts"], ["pdf", "ocr", "audit"], tmp_path)
+    with capsys.disabled():
+        print("SIGNED_AMOUNTS_RESULTS " + json.dumps(result, separators=(",", ":")))
+    assert result["sets"]["signed_amounts"]["not_available"] == []

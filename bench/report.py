@@ -1299,7 +1299,7 @@ def render_readers(results: dict[str, Any]) -> str:
         lines.append(
             f"{found['documents']} documents, {found['values']} values, gold "
             f"`{found['gold_sha256']}`."
-            + (f" {missing} documents were not available and are in no count." if missing else "")
+            + (f" {missing} documents were not available for reading." if missing else "")
         )
         if not all(r["groups"] for r in readers.values()):  # no source of the set was available
             lines += ["", "No document was available, so this set has no counts."]
@@ -1331,6 +1331,48 @@ def render_readers(results: dict[str, Any]) -> str:
                   else f"{g['escape_rate_upper_95'] * 100:.2f}%",
                   g["review"], g["rejected"]] for n, g in gates],
             )  # fmt: skip
+        signs = [
+            (name, arm, counts)
+            for name, row in rows
+            for arm, counts in row.get("signed_amounts", {}).items()
+        ]
+        if signs:
+            lines += ["### Planted currency signs", ""]
+            lines += table(
+                [
+                    "Reader, documents",
+                    "Proposal and policy",
+                    "Facts",
+                    "Negative facts",
+                    "Proposed",
+                    "Right admits",
+                    "Wrong signs admitted",
+                    "Reviews",
+                    "Rejected",
+                    "No candidate",
+                    "Refused",
+                    "Source missing",
+                ],
+                [
+                    [
+                        name,
+                        arm,
+                        c["facts"],
+                        c["negative_facts"],
+                        c["proposed"],
+                        c["right"],
+                        c["wrong_sign"],
+                        c["review"],
+                        c["rejected"],
+                        c["no_candidate"],
+                        c["refused"],
+                        c["source_missing"],
+                    ]
+                    for name, arm, c in signs
+                ],
+            )
+            if not any(r.startswith("docling") for r in readers):
+                lines += ["Docling: not measured.", ""]
         lines += ["### Cost (R8)", ""]
         lines += table(
             ["Reader", "Versions", "Seconds for each page, p50", "p95", "Peak memory, MB",
