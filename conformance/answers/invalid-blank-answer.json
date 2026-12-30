@@ -1,0 +1,12 @@
+{
+ "name": "invalid-blank-answer",
+ "description": "The answer is blank.",
+ "input": {
+  "answer": " \n",
+  "language": "en",
+  "passages": []
+ },
+ "expected": {
+  "error": true
+ }
+}

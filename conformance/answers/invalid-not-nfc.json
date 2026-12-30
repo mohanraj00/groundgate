@@ -1,0 +1,17 @@
+{
+ "name": "invalid-not-nfc",
+ "description": "A text is not NFC.",
+ "input": {
+  "answer": "2",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Café 2"
+   }
+  ]
+ },
+ "expected": {
+  "error": true
+ }
+}

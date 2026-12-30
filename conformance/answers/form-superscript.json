@@ -1,0 +1,42 @@
+{
+ "name": "form-superscript",
+ "description": "NFKC reads 10² as 102. The report does not.",
+ "input": {
+  "answer": "The area is 10².",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The area is 102."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:db30572939cfdac3c94725ac07904b384f878d4f1ac035807b6ab4ca013e1ccb",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b0348bbeeef0727894b9b2415b236fbba12cebddb53eb9e27fb3eab5a3691e49"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 16,
+    "kind": "form",
+    "value": "10²",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:31f06de32f0e0f34fe10e23489d3108de213029eeca3274e6aeeee0ad5fff8a7"
+ }
+}

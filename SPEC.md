@@ -2919,6 +2919,153 @@ the list, answer bodies, the group of an actor, the checks of `agree` at start, 
 that the check of a correction leaves out, requests that the service refuses, and the status
 of each error code.
 
+### 4.21 Numbers of a cited answer
+
+An application can give a model some passages and get an answer in words. The **number report**
+(#941) says if each number of that answer is printed in a passage that the answer cites. It is apart
+from the admission: it reads no packet, it changes no decision and no receipt, and no model is in it.
+
+The report compares printed numbers. It does not say that a number is about the right thing. In "you
+can borrow 2 books", a passage with "2 loans" supports the 2, because no rule knows the word after the
+number. A number of one sentence can also find support in a passage that only another sentence cites. So
+an application that knows the citations of each sentence makes one report for each sentence.
+
+**The input.** An object with exactly these members:
+
+| Member | Value |
+|---|---|
+| `answer` | The text of the answer. |
+| `passages` | A list of objects with exactly `id` and `text`: only the passages that the answer cites. The list can be empty. |
+| `language` | `"en"`, the language of the number words. It is the only value in this format version. |
+
+An `id` matches `[A-Za-z][A-Za-z0-9._:-]{0,127}`, and no two are equal. Each text is a string that is not
+blank, is NFC, and holds only settled characters (§2.4) and no lone surrogate. The answer has at most
+65,536 UTF-8 bytes. The list has at most 128 passages, and their texts have at most 1,048,576 UTF-8
+bytes together. Another input is invalid and gives no report. The text is never folded with NFKC, because
+NFKC changes a number: `10²` becomes `102`.
+
+The rules below read the base vocabulary (§4.7) and no other pack. A word matches as a whole word and
+case-insensitively (§4). Each offset is a byte offset (§2.2) in the answer or in the text of its passage.
+
+**Steps before the numbers.** These steps apply in this order to the answer and to each passage:
+
+1. **Markers**, in the answer only. `(ID)` and `[ID]` with the `id` of a passage are markers. The rules
+   below read a marker as one space.
+2. **List labels.** One to three digits and then `.` or `)`, at the start of a line after optional spaces
+   and before a space and more text on that line, are a list label. A label is no number.
+3. **Number words.** `zero`, `two` to `nineteen`, `twenty`, `thirty`, `forty`, `fifty`, `sixty`,
+   `seventy`, `eighty` and `ninety` are read as their digits. So is one of the last eight, then `-` or one
+   space, then `one` to `nine`: `twenty-one` is 21. Another `one` is read as 1 only when optional
+   whitespace or a `-`, and then a scale word (§4.1), a unit suffix (§4.3), a count word, a fraction word or
+   a time mark (below) come after it. Each other `one` is no number, because "one of the books" does not
+   count.
+
+The report lists each label and each `one` that is no number in `not_checked`, so nothing is dropped
+without a sign.
+
+**Runs and cores.** A **run** is a maximal sequence of code points that are not whitespace. The **core** of a
+run is the run without these code points at its start: `(`, `[`, `{`, `"`, `'`, `“`, `‘`, `«`, `~`, `≈`,
+`<`, `>`, `≤`, `≥` and `**`, and without these at its end: `)`, `]`, `}`, `"`, `'`, `”`, `’`, `»`, `.`, `,`,
+`;`, `:`, `!`, `?` and `**`. One exception: if `(` is directly before a core and `)` is directly after it,
+both stay in the core, because `(5)` can be a footnote or a negative amount.
+
+**Joined runs.** Two runs next to each other are joined when one row of this table holds. Nothing that the
+core leaves out stands between them, and no blank line does. A **number run** has a number character
+(general category N) in its core.
+
+| First run | Second run | Example |
+|---|---|---|
+| a number run | a count word: `hundred`, `hundreds`, `dozen`, `dozens` | "two hundred" |
+| a number run | a fraction word: `half`, `halves`, `third`, `thirds`, `quarter`, `quarters`, `fourths`, `fifths`, `sixths`, `eighths`, `tenths`, `hundredths`, `thousandths` | "two thirds" |
+| a number run | a time mark: `am`, `pm`, `a.m`, `p.m`, `o'clock`, `o’clock` | "6 p.m." |
+| a number run | a core that is digits, `/` and digits, or that starts with a number character that is no digit | "2 1/2" |
+| a number run | a core that starts with exactly three digits, after one group space (§4.1) | "6 857 593" |
+| a number run | `and`, then `a` or `one`, then a fraction word: the four runs are joined | "2 and a half" |
+| a month name (§4.11) | a number run | "July 2025" |
+| a number run | a month name | "1 July" |
+| `minus`, `negative` or `point` | a number run | "minus 5" |
+| a number run | `point` | "2 point 5" |
+| a core that ends with a currency symbol (general category Sc) and is no unit prefix | a number run | "HK$ 5" |
+| a number run | a core that is a currency symbol other than a currency sign (§4.1) | "5 ¥" |
+
+**Expressions.** Each number character outside a marker and a label is in exactly one expression. The
+rules apply from the start of the text, and the first one that applies takes the expression:
+
+1. **`date`.** A date mention in any format of §4.11. If two formats read it as two dates, it is a `form`.
+2. **`number`.** The run is joined with no other run, and its core is, in this order and with nothing
+   more: an optional unit prefix (§4.3), a number token with a value (§4.1), an optional scale suffix
+   (§4.1), and an optional unit suffix or currency sign.
+3. **`form`.** Each other case. The expression is all the joined runs, from the start of the first core
+   to the end of the last one, such as `1/2`, `2nd`, `3–5`, `§4.2`, `A4`, `10:30`, `-$5` or `July 2025`.
+
+A count word, a scale word with or without a final `s`, `half`, `halves` or `twice` that is in no other
+expression, and does not follow a `number` as its scale, is also a `form`.
+
+**The unit** of an expression is the first of these: its unit prefix; a unit prefix, or a code of the
+currency table (§4.3) in capitals, that is the run before it; its unit suffix or currency sign; a unit
+suffix, a currency name or a code of the currency table, or a currency sign, that starts the run after it.
+The longest one counts. A unit in another run counts only if the core leaves out nothing between them. With
+none, the unit is null. The scale word of a number stands before its unit. A `date` has no unit. If a
+number has two different units, or if its unit is a per-unit (§4.3), it is a `form`, up to the end of the
+last unit or per-unit.
+
+**The value** of a `number` is its scaled value if it has one, and its value otherwise, in the canonical
+form (§4.1). The value of a `date` is its date in the normal form. The value of a `form` is its text
+after whitespace normalisation (§4.4). Letter case counts there.
+
+**The comparators** are the set that §4.2 gives. For this, each expression is read as one number token. When
+an expression is one end of a range, `other` is the value of the other end. An expression with the
+comparator `range` and no other end, or with two of them, is a `form`.
+
+**Support.** An expression of a passage supports an expression of the answer when all these are equal:
+the kind, the value, the unit, the comparators and `other`. A number of a passage that a heading scale or a
+heading unit reaches (§4.1, §4.3) supports nothing, because its real value is not in its own line. The
+match is the first support, in the order of `passages` and then by `start`.
+
+So `2.0` supports `2`, and "$2 million" supports "$2,000,000". `5%` does not support `5`. "At least 5" does
+not support "5", and "3 to 5 days" does not support "3 to 7 days". A form supports only the same form:
+`1/2` in a passage supports `1/2` in the answer, and it does not support `0.5`, `1` or `2`.
+
+**Codes.** An expression of the answer with no support gets one code:
+
+| Code | When |
+|---|---|
+| `number_not_cited` | It is a `number` or a `date`. |
+| `number_unclear` | It is a `form`. groundgate does not know its value, so a person must read it. |
+
+An expression of a passage gets no code. A form in a passage only gives no other support.
+
+**The report** is this object, the format `answer-numbers@1`:
+
+```json
+{"format": "answer-numbers@1", "language": "en", "status": "refused",
+ "answer_sha256": "sha256:...",
+ "passages": [{"id": "P1", "passage_sha256": "sha256:..."}],
+ "markers": [{"id": "P1", "start": 30, "end": 34}],
+ "numbers": [{"start": 16, "end": 17, "kind": "number", "value": "3", "unit": null,
+              "comparators": [], "other": null, "code": "number_not_cited", "match": null}],
+ "not_checked": [],
+ "report_sha256": "sha256:..."}
+```
+
+- `status` is `refused` when an expression has a code, `supported` when there is an expression and none has
+  a code, and `no_numbers` when there is no expression. `no_numbers` does not say that the answer is right.
+- `passages` has the order of the input. `passage_sha256` is the digest of §4.17, so the application can
+  compare it with the `passage_sha256` of an admitted fact (§5.1). The report does not check that a passage
+  was admitted.
+- `answer_sha256` is the digest (§6) of kind `answer` over `{"text": <the answer>}`.
+- `markers`, `numbers` and `not_checked` are in the order of the answer. An entry of `numbers` holds the
+  start and the end of the token of a `number`, with its sign, and of the whole `date` or `form`.
+  `comparators` is in code point order. `match` is null or `{"id": ..., "start": ..., "end": ...}`, the
+  place in the passage. An entry of `not_checked` is `{"start": ..., "end": ...}`.
+- `report_sha256` is the digest of kind `answer-numbers` over the report without this member. The same input
+  gives the same bytes.
+
+**What it does not read.** Ordinal words (`first`), `third` or `quarter` with no number before it, `single`,
+`double`, `a` and `an`, number words of another language, digits other than 0 to 9 as a value (they are a
+`form`), and a currency that no rule above names. An application that needs one of these must check it
+itself.
+
 ## 5. Receipt
 
 ```json
@@ -3407,7 +3554,7 @@ fourth outcome. Before 1.0, a new spec version takes the next minor number, so 0
 A release keeps the spec version when it only adds, as §5 permits: an optional input that
 earlier releases refuse, an optional member that is present only with that input, and a code
 that only such a packet can get. A section that changes no receipt also keeps it, such as §4.18
-to §4.20. The first paragraph of this document then names the package release that added each
+to §4.21. The first paragraph of this document then names the package release that added each
 part. groundgate 0.15.0, 0.16.0 and 0.17.0 each added to spec 0.12 in this way.
 
 ### 8.2 The package version
@@ -3494,6 +3641,7 @@ Formats that this document defines:
 | `groundgate-review-task/1` | 1 | §4.20, the prefix of the hash of a task ID |
 | `facts@1` | 1 | §5.1 |
 | `facts@2` | 2 | §5.2 |
+| `answer-numbers@1` | 1 | §4.21 |
 
 Formats of the calibration tools, in [docs/calibrate.md](docs/calibrate.md):
 

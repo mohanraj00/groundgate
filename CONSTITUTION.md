@@ -1,6 +1,6 @@
 # Groundgate constitution
 
-Version 5, 2026-12-29.
+Version 6, 2026-12-30.
 
 ## Purpose
 
@@ -18,6 +18,7 @@ never get in.
 - Review answers and the decisions of an outside approver are suggestions. Only blind audit labels and gold set labels set an error bound.
 - Groundgate admits and records. It does not decide approval or activation, and it does not write the content that an application serves.
 - One gate and one profile format serve source texts and the documents of a user.
+- A separate report can compare the numbers of a model answer with the passages that the answer cites. It has its own format and its own reading rules. It admits nothing, and it changes no decision and no receipt.
 
 ## Principles
 
@@ -85,6 +86,10 @@ Change this constitution when the owner changes direction or evidence changes a 
 Change the governance block only with a new version of the template in `mohanraj00/.github`.
 
 ## Version log
+
+### Version 6, 2026-12-30
+
+The Boundaries section permits one separate report: each number of a model answer must be printed in a passage that the answer cites. Reason: each application that lets a model write an answer from admitted passages needs this check, and today it writes the check itself (#941). A model answer is no extracted value, so the Purpose section did not cover it. The report is not a part of `admit`.
 
 ### Version 5, 2026-12-29
 

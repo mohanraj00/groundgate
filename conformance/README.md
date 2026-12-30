@@ -13,6 +13,7 @@ Each folder holds one kind of language-agnostic vector:
 | `audit/` | Blind audit vectors. | §4.18 |
 | `events/` | Calibration event vectors. | §4.19 |
 | `review-api/` | Review API vectors. | §4.20 |
+| `answers/` | Number reports of cited answers. | §4.21 |
 | `receipts/` | Packets with their full receipts. | §5 |
 | `store/` | The store contract, in one file. | §9 |
 
@@ -68,6 +69,11 @@ and the `answers` of the reviewers. An answer names its slot, its reviewer and i
 in order, written by hand in `build.py`. A fact gives its `answers` as the reviewer and the
 verdict of each one, and its `selector` in code points. A runner adds the keys and the digests
 from its own store. `task` in an open slot is true when the slot has a task.
+
+Files in `answers/` are number report vectors (SPEC §4.21). `input` is the answer with its cited
+passages, and `expected` is the full report. The kind, the value, the unit, the comparators, the code
+and the supporting text of each number are written by hand in `build.py`, which finds the byte offsets
+of these texts and makes the digests. `expected.error` true marks an invalid input.
 
 Files in `audit/` are blind audit vectors (SPEC §4.18). `kind` names what a vector checks:
 

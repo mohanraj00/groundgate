@@ -1,0 +1,46 @@
+{
+ "name": "date-supported",
+ "description": "A date supports the same date in another format.",
+ "input": {
+  "answer": "The rule starts on 1 July 2025.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "In force from 2025-07-01."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:509212e4a773c43ef87b152150e9204d104af00b1d203b1527df928f846745c9",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:b14cc19b3b984e89d2b9146dcea5300910500fa321aa10a1b638f20bcf7a8dd0"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 19,
+    "end": 30,
+    "kind": "date",
+    "value": "2025-07-01",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 14,
+     "end": 24
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:1ef022de5c622be933566f909a66e73c36746800623a8494c2c9dcae1090818f"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "name": "number-grouping-with-no-value",
+ "description": "12,34 has no value (SPEC §4.1), so it is a form.",
+ "input": {
+  "answer": "The fee is 12,34 coins.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The fee is 1234 coins."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:3b8416ee60d1f143b1dd6770e920ce9b39b4f0f8e6d901f86d2a871987a605eb",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:99990ab3504f7ae2d08319e73ffb82720e7b34a00359e71605ddff431e5519e5"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 11,
+    "end": 16,
+    "kind": "form",
+    "value": "12,34",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_unclear",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:01b899f4763520fa09b60979d000e962100f11a5b6bf08a237e079a8cbc47503"
+ }
+}

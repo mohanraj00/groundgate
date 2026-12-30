@@ -9695,6 +9695,206 @@ events_log("bad-not-event", "An audit label in the log.", PROFILE_A,
 # ------------------------------------------------------- the review API (SPEC §4.20, #649)
 # Each expectation is written by hand. ``_claim`` signs a claim with only base64, hmac and json,
 # so no vector comes from a run of groundgate.
+# Number reports of cited answers (SPEC §4.21, #941). Each expected outcome is written by hand: the
+# text of an expression, its kind and value, and the text that supports it. ``answer_vector`` only finds
+# the offsets of these texts and makes the digests.
+ANSWERS: list[dict[str, Any]] = []
+NOT_CITED = "number_not_cited"
+UNCLEAR = "number_unclear"
+
+
+def _place(text: str, quote: str, nth: int = 1) -> tuple[int, int]:
+    at = -1
+    for _ in range(nth):
+        at = text.index(quote, at + 1)
+    start = len(text[:at].encode())
+    return start, start + len(quote.encode())
+
+
+def num(quote: str, value: str, match: tuple[Any, ...] | None = None, *, unit: str | None = None,
+        comparators: tuple[str, ...] = (), other: str | None = None, kind: str = "number",
+        nth: int = 1) -> dict[str, Any]:  # fmt: skip
+    """An expression of the answer. ``match`` is the id of the passage, the text there and, if the
+    text is there more than one time, its number. With no match, the expression has a code."""
+    code = None if match else UNCLEAR if kind == "form" else NOT_CITED
+    return {"quote": quote, "nth": nth, "kind": kind, "value": value, "unit": unit,
+            "comparators": list(comparators), "other": other, "code": code, "match": match}  # fmt: skip
+
+
+def form(quote: str, match: tuple[Any, ...] | None = None, **members: Any) -> dict[str, Any]:
+    return num(quote, members.pop("value", quote), match, kind="form", **members)
+
+
+def answer_vector(name: str, description: str, answer: str, passages: Any, status: str,
+                  numbers: list[dict[str, Any]], *, not_checked: tuple[Any, ...] = (),
+                  markers: tuple[str, ...] = ()) -> None:  # fmt: skip
+    """``passages`` is one text, which gets the id P1, or a dict of texts by id."""
+    texts = {"P1": passages} if isinstance(passages, str) else passages
+    lines = []
+    for item in numbers:
+        start, end = _place(answer, item["quote"], item["nth"])
+        found = item["match"]
+        if found is not None:
+            a, b = _place(texts[found[0]], *found[1:])
+            found = {"id": found[0], "start": a, "end": b}
+        lines.append({"start": start, "end": end}
+                     | {k: v for k, v in item.items() if k not in ("quote", "nth", "match")}
+                     | {"match": found})  # fmt: skip
+    dropped = [_place(answer, *(q if isinstance(q, tuple) else (q,))) for q in not_checked]
+    marks = [(m[1:-1], *_place(answer, m)) for m in markers]
+    report = {
+        "format": "answer-numbers@1", "language": "en", "status": status,
+        "answer_sha256": spec_digest("answer", {"text": answer}),
+        "passages": [{"id": i, "passage_sha256": spec_digest("passage", {"text": t})}
+                     for i, t in texts.items()],
+        "markers": [{"id": i, "start": a, "end": b} for i, a, b in marks],
+        "numbers": lines,
+        "not_checked": [{"start": a, "end": b} for a, b in dropped],
+    }  # fmt: skip
+    ANSWERS.append({
+        "name": name, "description": description,
+        "input": {"answer": answer, "language": "en",
+                  "passages": [{"id": i, "text": t} for i, t in texts.items()]},
+        "expected": {**report, "report_sha256": spec_digest("answer-numbers", report)},
+    })  # fmt: skip
+
+
+LATE = "The late fee is 2 coins for each day."
+answer_vector("number-supported", "The number of the answer is in the cited passage.",
+              "The late fee is 2 coins a day (P1).", LATE, "supported",
+              [num("2", "2", ("P1", "2"))], markers=("(P1)",))  # fmt: skip
+answer_vector("number-not-cited", "The answer has another number than the cited passage.",
+              "The late fee is 3 coins a day (P1).", LATE, "refused",
+              [num("3", "3")], markers=("(P1)",))  # fmt: skip
+answer_vector("number-in-a-passage-that-is-not-cited",
+              "The list has only the cited passages. With an empty list, no number has support.",
+              "You can borrow 5 books.", {}, "refused", [num("5", "5")])  # fmt: skip
+answer_vector("number-first-passage-counts",
+              "Two passages support the number. The match is in the first one of the list.",
+              "You can borrow 5 books [desk.2] [desk.1].",
+              {"desk.2": "Limit: 5 books.", "desk.1": "You can borrow 5 books."}, "supported",
+              [num("5", "5", ("desk.2", "5"))], markers=("[desk.2]", "[desk.1]"))  # fmt: skip
+answer_vector("number-canonical-value",
+              "Grouping, a final zero and another minus sign do not change a value. The offsets are bytes.",
+              "The sums are 200000, 2 and -5.",
+              "Café: 2,00,000 for the year, 2.0 for the day, and \u22125 for the loss.", "supported",
+              [num("200000", "200000", ("P1", "2,00,000")), num("2", "2", ("P1", "2.0"), nth=2),
+               num("-5", "-5", ("P1", "\u22125"))])  # fmt: skip
+answer_vector("number-grouping-with-no-value", "12,34 has no value (SPEC §4.1), so it is a form.",
+              "The fee is 12,34 coins.", "The fee is 1234 coins.", "refused",
+              [form("12,34")])  # fmt: skip
+answer_vector("number-words", "Number words are read as their digits.",
+              "Bring twenty-one books, three cards and a two-day pass.",
+              "Bring 21 books and 3 cards. The pass is for 2 days.", "supported",
+              [num("twenty-one", "21", ("P1", "21")), num("three", "3", ("P1", "3")),
+               num("two", "2", ("P1", "2", 2), unit="days")])  # fmt: skip
+answer_vector("number-one-is-not-always-a-number",
+              "'one of the books' does not count, so not_checked lists it. 'one day' is 1 day.",
+              "Return one of the books within one day.", "Return a book within 1 day.", "supported",
+              [num("one", "1", ("P1", "1"), unit="days", nth=2)], not_checked=("one",))  # fmt: skip
+answer_vector("number-scale", "A scale word and a scale suffix give the scaled value.",
+              "The city paid $2 million and $250k.", "It paid $2,000,000 and then $250,000.", "supported",
+              [num("2", "2000000", ("P1", "2,000,000"), unit="USD"),
+               num("250", "250000", ("P1", "250,000"), unit="USD")])  # fmt: skip
+answer_vector("number-unit-differs", "Another unit, or no unit, gives no support.",
+              "The rate is 5, the time is 2 days and the fee is $7.",
+              "The rate is 5%. The time is 2 weeks. The fee is \u20ac7.", "refused",
+              [num("5", "5"), num("2", "2", unit="days"), num("7", "7", unit="USD")])  # fmt: skip
+answer_vector("number-unit-forms", "Each form of one unit is the same unit.",
+              "Pay 2\u20ac, 5 percent, USD 9 and 4 Canadian dollars.",
+              "Pay \u20ac2, 5%, $9 and CAD 4.", "supported",
+              [num("2", "2", ("P1", "2"), unit="EUR"), num("5", "5", ("P1", "5"), unit="%"),
+               num("9", "9", ("P1", "9"), unit="USD"),
+               num("4", "4", ("P1", "4"), unit="CAD")])  # fmt: skip
+answer_vector("number-comparator-differs",
+              "A limit does not support the bare number, and the bare number does not support a limit.",
+              "The fee is $5. You can borrow up to 9 books.",
+              "The fee is at least $5. You can borrow 9 books.", "refused",
+              [num("5", "5", unit="USD"), num("9", "9", comparators=("le",))])  # fmt: skip
+answer_vector("number-comparator-equal", "Two phrases of one comparator are equal.",
+              "You need a minimum of 3 cards.", "You need 3 or more cards.", "supported",
+              [num("3", "3", ("P1", "3"), comparators=("ge",))])  # fmt: skip
+answer_vector("number-range", "Each end of a range has the other end, so the pair must be equal.",
+              "The loan is 3 to 5 days.", "A loan can be for 3 to 5 days.", "supported",
+              [num("3", "3", ("P1", "3"), comparators=("range",), other="5"),
+               num("5", "5", ("P1", "5"), unit="days", comparators=("range",), other="3")])  # fmt: skip
+answer_vector("number-range-of-two-other-ranges",
+              "The passage has 3 to 5 days and 6 to 7 days. The answer has 3 to 7 days.",
+              "The loan is 3 to 7 days.", "A loan is 3 to 5 days. A long loan is 6 to 7 days.", "refused",
+              [num("3", "3", comparators=("range",), other="7"),
+               num("7", "7", unit="days", comparators=("range",), other="3")])  # fmt: skip
+answer_vector("date-supported", "A date supports the same date in another format.",
+              "The rule starts on 1 July 2025.", "In force from 2025-07-01.", "supported",
+              [num("1 July 2025", "2025-07-01", ("P1", "2025-07-01"), kind="date")])  # fmt: skip
+answer_vector("date-not-cited", "No part of a date is a number.",
+              "The rule starts on 2025-07-02. Bring 7 cards.", "In force from 2025-07-01.", "refused",
+              [num("2025-07-02", "2025-07-02", kind="date"), num("7", "7", nth=2)])  # fmt: skip
+answer_vector("form-ambiguous-date",
+              "03/04/2025 is two dates, so it is a form. The same form supports it.",
+              "It starts on 03/04/2025.", "Start: 03/04/2025.", "supported",
+              [form("03/04/2025", ("P1", "03/04/2025"))])  # fmt: skip
+answer_vector("form-supported", "A form supports the same form.",
+              "Use form A4 for 1/2 day, from July 2025, at 6 p.m.",
+              "Form A4 is for 1/2 day. It starts in July 2025, at 6 p.m. each day.", "supported",
+              [form("A4", ("P1", "A4")), form("1/2", ("P1", "1/2"), unit="days"),
+               form("July 2025", ("P1", "July 2025")),
+               form("6 p.m", ("P1", "6 p.m"))])  # fmt: skip
+answer_vector("form-unclear", "No part of a form is a number, in the answer or in a passage.",
+              "Wait 2 days, or 6 p.m., or 1/2 hour.", "Wait 2 1/2 days, or 6 a.m., or 1 or 2 hours.",
+              "refused",
+              [num("2", "2", unit="days"), form("6 p.m"), form("1/2", unit="hours")])  # fmt: skip
+answer_vector("form-superscript", "NFKC reads 10\u00b2 as 102. The report does not.",
+              "The area is 10\u00b2.", "The area is 102.", "refused", [form("10\u00b2")])  # fmt: skip
+answer_vector("form-brackets-and-signs",
+              "(5) can be a loss, and -$5 has its sign outside the token. So neither supports 5.",
+              "The fee is $5 and the count is 5.", "The result is -$5 (5).", "refused",
+              [num("5", "5", unit="USD"), num("5", "5", nth=2)])  # fmt: skip
+answer_vector("form-digit-groups", "The last group of a number with spaces is no number.",
+              "It cost 593 coins.", "It cost 6 857 593 coins.", "refused",
+              [num("593", "593")])  # fmt: skip
+answer_vector("form-count-words", "'two hundred' is a form, and 'half' is one too.",
+              "Two hundred readers paid half.", "Of 2 readers, two hundred paid half.", "refused",
+              [form("Two hundred"), form("half", ("P1", "half"))])  # fmt: skip
+answer_vector("form-per-unit", "A per-unit makes a form (SPEC §4.3).",
+              "Use 10 mg/kg.", "Use 10 mg for each person.", "refused",
+              [form("10 mg/kg")])  # fmt: skip
+answer_vector("number-heading-scale",
+              "A heading scale reaches the number of the passage, so its value is not 12.",
+              "The desk paid 12.", "(in thousands)\nDesk\t12\n", "refused", [num("12", "12")])  # fmt: skip
+answer_vector("labels-of-a-list", "A list label is no number, in the answer or in a passage.",
+              "1. Bring 2 cards.\n2) Pay 1 coin.", "1. Bring 2 cards.\n2. Pay the fee.", "refused",
+              [num("2", "2", ("P1", "2")), num("1", "1", nth=2)],
+              not_checked=("1.", "2)"))  # fmt: skip
+answer_vector("markdown-bold", "Bold marks are not in the core of a run.",
+              "The fee is **$5**.", "The fee is $5.", "supported",
+              [num("5", "5", ("P1", "5"), unit="USD")])  # fmt: skip
+answer_vector("no-numbers", "The answer has no number. The marker is not one.",
+              "The passage gives no fee (S-4.2).", {"S-4.2": "Fee: 2 coins."}, "no_numbers", [],
+              markers=("(S-4.2)",))  # fmt: skip
+answer_vector("marker-with-an-unknown-id", "Only the id of a passage makes a marker.",
+              "The fee is 2 coins (S-4.2).", {"P1": "Fee: 2 coins."}, "refused",
+              [num("2", "2", ("P1", "2")), form("(S-4.2)")])  # fmt: skip
+
+ANSWER_ERRORS: list[dict[str, Any]] = [
+    {"name": f"invalid-{name}", "description": description, "input": given, "expected": {"error": True}}
+    for name, description, given in (
+        ("same-id", "Two passages have one id.",
+         {"answer": "2", "language": "en",
+          "passages": [{"id": "P1", "text": "2"}, {"id": "P1", "text": "3"}]}),
+        ("id-is-a-number", "An id starts with a letter, so a marker never looks like a number.",
+         {"answer": "The fee is (5).", "language": "en", "passages": [{"id": "5", "text": "a"}]}),
+        ("not-nfc", "A text is not NFC.",
+         {"answer": "2", "language": "en", "passages": [{"id": "P1", "text": "Cafe\u0301 2"}]}),
+        ("blank-answer", "The answer is blank.", {"answer": " \n", "language": "en", "passages": []}),
+        ("language", "The language has no word list.",
+         {"answer": "2", "language": "fr", "passages": []}),
+        ("unknown-member", "The input has a member that the format does not know.",
+         {"answer": "2", "language": "en", "passages": [], "strict": True}),
+        ("character-not-settled", "Unicode 13.0 does not settle U+1DF0B (SPEC §2.4).",
+         {"answer": "2 \U0001df0b", "language": "en", "passages": []}),
+    )
+]  # fmt: skip
+
 REVIEW_API: list[dict[str, Any]] = []
 API_NOW = 1795089600  # 2026-11-19T12:00:00Z
 SECRET_A = b"review-api-vector-secret-A-0123456789"
@@ -12461,6 +12661,14 @@ def main() -> None:
         (api_dir / f"{r['name']}.json").write_text(
             json.dumps(r, indent=1, ensure_ascii=False) + "\n"
         )
+    answer_dir = HERE / "answers"
+    answer_dir.mkdir(exist_ok=True)
+    for old in answer_dir.glob("*.json"):
+        old.unlink()
+    for a in ANSWERS + ANSWER_ERRORS:
+        (answer_dir / f"{a['name']}.json").write_text(
+            json.dumps(a, indent=1, ensure_ascii=False) + "\n"
+        )
     receipt_dir = HERE / "receipts"
     receipt_dir.mkdir(exist_ok=True)
     for old in receipt_dir.glob("*.json"):
@@ -12474,7 +12682,8 @@ def main() -> None:
         f"{len(PROFILES)} profile vectors, {len(PINS)} pin vectors, "
         f"{len(PLACES)} places vectors, {len(EXPORTS)} export vectors, "
         f"{len(AUDITS)} audit vectors, {len(EVENTS)} event vectors, "
-        f"{len(REVIEW_API)} review API vectors and {len(RECEIPTS)} receipt vectors"
+        f"{len(REVIEW_API)} review API vectors, {len(RECEIPTS)} receipt vectors "
+        f"and {len(ANSWERS) + len(ANSWER_ERRORS)} answer vectors"
     )
 
 
