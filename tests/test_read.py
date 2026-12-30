@@ -756,7 +756,6 @@ def test_a_tag_with_no_effect_on_the_page_does_not_divide_a_number(page: str) ->
         ("<b><option>10</b>120", "10  120"),
         ("<button><b>10</button>120", "10  120"),
         ("<select>10<select>120", "10  120"),
-        ("10<datalist><option>5</datalist>120", "10  5  120"),
         ("<form>1</form><form>10</form>120", "1  10  120"),
         ("<optgroup><option>10<optgroup>120", "10  120"),
     ],
@@ -781,6 +780,35 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
     cost(100)
     small, large = cost(2_000), cost(16_000)
     assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("10<dialog>x</dialog>120", "10x120"),
+        ("10<dialog open>x</dialog>120", "10x120"),
+        ("10<dialog><button>x</button></dialog>120", "10x120"),
+        ("10<dialog><form><button>x</button></form></dialog>120", "10x120"),
+        ("10<datalist><option>x<option>y</datalist>120", "10xy120"),
+        ("10<button popover>x</button>120", "10x120"),
+        ("10<form popover=auto><button>x</button></form>120", "10x120"),
+        ("10<audio><button>x</button></audio>120", "10x120"),
+        ("10<rp><button></button></rp>120", "10120"),
+        ("10<math><button></button></math>120", "10120"),
+        # The "/" ends an ``svg``.
+        ("<svg/><button>10</button>120", "10  120"),
+        ("<svg><path/></svg><button>10</button>120", "10  120"),
+        ("<ruby>10<rt>12<rp></rp>34</ruby>", "10  12  34"),
+        # The texts in a dialog stand apart when it is open.
+        ("a<dialog><button>10</button><button>12</button></dialog>b", "a10  12b"),
+        # The end of a different element still divides.
+        ("<button>10<dialog>x</button>120", "10x 120"),
+        ("<button>10</button><dialog></dialog>120", "10  120"),
+        ("<button>10</button><dialog>x</dialog>", "10 x"),
+    ],
+)
+def test_a_dialog_does_not_divide_the_text_around_it(page: str, text: str) -> None:
+    assert html_text(page) == text
 
 
 def test_two_choices_in_a_table_row_are_not_one_number() -> None:

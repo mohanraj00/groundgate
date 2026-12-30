@@ -6,10 +6,13 @@ from __future__ import annotations
 # HTML elements that a browser shows apart from the text around them, and that give no line in
 # the text: a new line in a table cell would divide its row.
 APART = {
-    "button", "center", "datalist", "details", "dialog", "dir", "fieldset", "form", "hgroup",
+    "button", "center", "details", "dir", "fieldset", "form", "hgroup",
     "legend", "listing", "marquee", "menu", "meter", "optgroup", "option", "progress", "rt",
     "rtc", "search", "select", "summary", "textarea", "xmp",
 }  # fmt: skip
+# A browser does not show the text of one of these, or it shows it in a different place. So the text
+# joins the text around it, and only a ``dialog`` or a ``popover`` can have gaps in its own text.
+NEVER_SEEN = {"audio", "datalist", "math", "noembed", "noframes", "rp", "svg", "title"}
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -44,6 +47,7 @@ class Nesting:
         # up to it.
         self.open: list[tuple[str, int, int]] = []
         self.at: dict[str, list[int]] = {}
+        self.unseen: list[int] = []  # the places of the elements that do not divide the page
         self.form = False
 
     def _place(self, name: str) -> int:
@@ -58,13 +62,17 @@ class Nesting:
         self.at.setdefault(name, []).append(here)
 
     def _pop(self, place: int) -> bool:
-        """Close each element from ``place``."""
+        """Close each element from ``place``. If this ends the outermost unseen element, no element
+        in it counts."""
         apart = False
+        outer = self.unseen[0] if self.unseen and self.unseen[0] >= place else len(self.open)
         while len(self.open) > place:
             name = self.open.pop()[0]
             if name:
                 self.at[name].pop()
-            apart = apart or name in APART
+            if self.unseen and self.unseen[-1] == len(self.open):
+                self.unseen.pop()
+            apart = apart or (name in APART and len(self.open) < outer)
         return apart
 
     def _forget(self, name: str, place: int) -> None:
@@ -78,7 +86,7 @@ class Nesting:
             place -= 1
         return self._pop(place)
 
-    def start(self, tag: str, void: bool) -> bool:
+    def start(self, tag: str, void: bool, popover: bool) -> bool:
         table = self._place("table")
         if tag in OUTSIDE or (tag in PARTS and table < 0):
             return False
@@ -117,8 +125,10 @@ class Nesting:
         if tag == "form" and self.open and self.open[-1][0] in {"table", "tr"} | GROUPS:
             return closed  # an empty ``form`` between the rows
         if not void:
+            if popover or tag == "dialog" or tag in NEVER_SEEN:
+                self.unseen.append(len(self.open))
             self._push(name)
-        return closed or tag in APART
+        return closed or (tag in APART and not popover)
 
     def _pop_item(self, names: set[str]) -> bool:
         place = self.open[-1][1] if self.open else -1
