@@ -6,7 +6,8 @@ the optional policy member `extra_checks` (§2.4) and the optional field member 
 (§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
 (§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
 member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4)
-and the optional field members `label_any_dash` and `printed_null_words` (§2.3).
+and the optional field members `label_any_dash` and `printed_null_words` (§2.3). The release after 1.5.0
+adds the number report of a cited answer (§4.21), which changes no decision and no receipt.
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which
 was on main only and has no release, with one change (#820, #822, #824). A record with a null member whose
@@ -2941,7 +2942,7 @@ an application that knows the citations of each sentence makes one report for ea
 An `id` matches `[A-Za-z][A-Za-z0-9._:-]{0,127}`, and no two are equal. Each text is a string that is not
 blank, is NFC, and holds only settled characters (§2.4) and no lone surrogate. The answer has at most
 65,536 UTF-8 bytes. The list has at most 128 passages, and their texts have at most 1,048,576 UTF-8
-bytes together. Another input is invalid and gives no report. The text is never folded with NFKC, because
+bytes together. All the texts have at most 10,000 expressions (below) together. Another input is invalid and gives no report. The text is never folded with NFKC, because
 NFKC changes a number: `10²` becomes `102`.
 
 The rules below read the base vocabulary (§4.7) and no other pack. A word matches as a whole word and
@@ -2949,15 +2950,18 @@ case-insensitively (§4). Each offset is a byte offset (§2.2) in the answer or 
 
 **Steps before the numbers.** These steps apply in this order to the answer and to each passage:
 
-1. **Markers**, in the answer only. `(ID)` and `[ID]` with the `id` of a passage are markers. The rules
+1. **Emphasis.** Each `*` and `_` at an edge of a run (below), also between the other code points that the
+   core leaves out there, is removed. So `**$5**.` is read as `$5.`, and `2*3` does not change.
+2. **Markers**, in the answer only. `(ID)` and `[ID]` with the `id` of a passage are markers. The rules
    below read a marker as one space.
-2. **List labels.** One to three digits and then `.` or `)`, at the start of a line after optional spaces
-   and before a space and more text on that line, are a list label. A label is no number.
-3. **Number words.** `zero`, `two` to `nineteen`, `twenty`, `thirty`, `forty`, `fifty`, `sixty`,
+3. **Lists.** A `-` or `+` at the start of a line, after optional spaces and before a space, is read as a
+   space. One to three digits and then `.` or `)`, at that place and before a space and more text on the
+   line, are a **label**. A label is read as a space, so it is no number.
+4. **Number words.** `zero`, `two` to `nineteen`, `twenty`, `thirty`, `forty`, `fifty`, `sixty`,
    `seventy`, `eighty` and `ninety` are read as their digits. So is one of the last eight, then `-` or one
    space, then `one` to `nine`: `twenty-one` is 21. Another `one` is read as 1 only when optional
-   whitespace or a `-`, and then a scale word (§4.1), a unit suffix (§4.3), a count word, a fraction word or
-   a time mark (below) come after it. Each other `one` is no number, because "one of the books" does not
+   whitespace or a `-`, and then a scale word (§4.1), a unit form after a number, a count word, a fraction
+   word or a time mark (all below) come after it. Each other `one` is no number, because "one of the books" does not
    count.
 
 The report lists each label and each `one` that is no number in `not_checked`, so nothing is dropped
@@ -2965,8 +2969,8 @@ without a sign.
 
 **Runs and cores.** A **run** is a maximal sequence of code points that are not whitespace. The **core** of a
 run is the run without these code points at its start: `(`, `[`, `{`, `"`, `'`, `“`, `‘`, `«`, `~`, `≈`,
-`<`, `>`, `≤`, `≥` and `**`, and without these at its end: `)`, `]`, `}`, `"`, `'`, `”`, `’`, `»`, `.`, `,`,
-`;`, `:`, `!`, `?` and `**`. One exception: if `(` is directly before a core and `)` is directly after it,
+`<`, `>`, `≤` and `≥`, and without these at its end: `)`, `]`, `}`, `"`, `'`, `”`, `’`, `»`, `.`, `,`,
+`;`, `:`, `!` and `?`. One exception: if `(` is directly before a core and `)` is directly after it,
 both stay in the core, because `(5)` can be a footnote or a negative amount.
 
 **Joined runs.** Two runs next to each other are joined when one row of this table holds. Nothing that the
@@ -2978,10 +2982,15 @@ core leaves out stands between them, and no blank line does. A **number run** ha
 | a number run | a count word: `hundred`, `hundreds`, `dozen`, `dozens` | "two hundred" |
 | a number run | a fraction word: `half`, `halves`, `third`, `thirds`, `quarter`, `quarters`, `fourths`, `fifths`, `sixths`, `eighths`, `tenths`, `hundredths`, `thousandths` | "two thirds" |
 | a number run | a time mark: `am`, `pm`, `a.m`, `p.m`, `o'clock`, `o’clock` | "6 p.m." |
+| a number run | `/`, `×` or `÷` | "5 / 7" |
+| `/`, `×` or `÷` | a number run | "5 / 7" |
+| a number run | `k`, `m`, `mn`, `bn` or `tn`, in any case | "5 bn" |
 | a number run | a core that is digits, `/` and digits, or that starts with a number character that is no digit | "2 1/2" |
 | a number run | a core that starts with exactly three digits, after one group space (§4.1) | "6 857 593" |
-| a number run | `and`, then `a` or `one`, then a fraction word: the four runs are joined | "2 and a half" |
-| a month name (§4.11) | a number run | "July 2025" |
+| a number run | `and`, then `a`, `one` or `1`, then a fraction word: the four runs are joined | "2 and a half" |
+| a month name (§4.11), and the `.` of an abbreviation | a number run | "July 2025", "Jan. 5" |
+| a count word, or a scale word (also with a final `s`) | a core of one to three digits, or `and` and then such a core | "2 thousand and 5" |
+| a number run | a scale word that is joined to the run after it | "2 thousand and 5" |
 | a number run | a month name | "1 July" |
 | `minus`, `negative` or `point` | a number run | "minus 5" |
 | a number run | `point` | "2 point 5" |
@@ -2994,27 +3003,34 @@ rules apply from the start of the text, and the first one that applies takes the
 1. **`date`.** A date mention in any format of §4.11. If two formats read it as two dates, it is a `form`.
 2. **`number`.** The run is joined with no other run, and its core is, in this order and with nothing
    more: an optional unit prefix (§4.3), a number token with a value (§4.1), an optional scale suffix
-   (§4.1), and an optional unit suffix or currency sign.
+   or scale word (§4.1), and an optional unit suffix or currency sign.
 3. **`form`.** Each other case. The expression is all the joined runs, from the start of the first core
    to the end of the last one, such as `1/2`, `2nd`, `3–5`, `§4.2`, `A4`, `10:30`, `-$5` or `July 2025`.
 
-A count word, a scale word with or without a final `s`, `half`, `halves` or `twice` that is in no other
-expression, and does not follow a `number` as its scale, is also a `form`.
+A count word, a scale word with or without a final `s`, `half`, `halves` or `twice` that is a core, or a part
+of a core between hyphens, is also a `form`, if it is in no other expression and is not the scale of a `number`.
 
-**The unit** of an expression is the first of these: its unit prefix; a unit prefix, or a code of the
-currency table (§4.3) in capitals, that is the run before it; its unit suffix or currency sign; a unit
-suffix, a currency name or a code of the currency table, or a currency sign, that starts the run after it.
-The longest one counts. A unit in another run counts only if the core leaves out nothing between them. With
-none, the unit is null. The scale word of a number stands before its unit. A `date` has no unit. If a
-number has two different units, or if its unit is a per-unit (§4.3), it is a `form`, up to the end of the
-last unit or per-unit.
+**The unit** of an expression comes from these **unit forms**. A `date` has no unit.
+
+- Before it: the unit prefix in the core of a `number`, and a run that is a unit prefix or a code of the
+  currency table (§4.3) in capitals. Such a run is read to its end, so `Rs.` is one.
+- After it: a unit suffix, also `dollar`, `euro`, `rupee` and `per cent`, a currency name, or a code of the currency
+  table in capitals, in the core of a `number` or at the start of the run after the expression and its
+  scale. The longest one counts. A currency sign that is the whole of that place also counts.
+
+A form in another run counts only if nothing but whitespace with no blank line is between it and the
+expression. With no unit form, the unit is null. If an expression has forms of two different units, or if a
+per-unit (§4.3) follows its last form, it is a `form` from its first unit form to the end of the last one
+or of the per-unit, and its unit is null.
 
 **The value** of a `number` is its scaled value if it has one, and its value otherwise, in the canonical
-form (§4.1). The value of a `date` is its date in the normal form. The value of a `form` is its text
-after whitespace normalisation (§4.4). Letter case counts there.
+form (§4.1). If its scale gives no scaled value, it is a `form`. The value of a `date` is its date in the normal
+form. The value of a `form` is its text after the four steps and whitespace normalisation (§4.4), so "Two
+hundred" is `2 hundred`. Letter case counts there.
 
-**The comparators** are the set that §4.2 gives. For this, each expression is read as one number token. When
-an expression is one end of a range, `other` is the value of the other end. An expression with the
+**The comparators** are the set that §4.2 gives. For this, each expression is read as one number token, and a
+sentence is read at most 500 code points before and after it. When an expression is one end of a range,
+`other` is the value of the other end, and otherwise it is null. An expression with the
 comparator `range` and no other end, or with two of them, is a `form`.
 
 **Support.** An expression of a passage supports an expression of the answer when all these are equal:
@@ -3062,7 +3078,7 @@ An expression of a passage gets no code. A form in a passage only gives no other
   gives the same bytes.
 
 **What it does not read.** Ordinal words (`first`), `third` or `quarter` with no number before it, `single`,
-`double`, `a` and `an`, number words of another language, digits other than 0 to 9 as a value (they are a
+`double`, `a` and `an`, `'` and `"` as feet and inches, number words of another language, digits other than 0 to 9 as a value (they are a
 `form`), and a currency that no rule above names. An application that needs one of these must check it
 itself.
 

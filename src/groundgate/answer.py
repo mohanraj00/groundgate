@@ -1,0 +1,578 @@
+"""The number report of a cited answer (SPEC §4.21, #941).
+
+``check_numbers`` says if each number of a model answer is printed in a passage that the answer
+cites. It is apart from ``admit``: it changes no decision and no receipt, and no model is in it.
+"""
+
+from __future__ import annotations
+
+import bisect
+import functools
+import re
+import unicodedata
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import Any
+
+from .admit import _MONTH_ABBREVIATIONS, _MONTH_NAMES, _dates
+from .canonical import Offsets, digest, is_nfc
+from .fold import fold_text, folded_word
+from .model import DATE_FORMATS
+from .text import (
+    BASE_VOCABULARY,
+    Token,
+    _ends_sentence,
+    _name_pattern,
+    canonical,
+    heading_rows,
+    heading_units,
+    normalize_ws,
+    qualifier_spans,
+    scale_span,
+    scaled_value,
+    tokens,
+    using,
+)
+from .unicode13 import first_unsettled
+
+FORMAT = "answer-numbers@1"
+MAX_ANSWER = 65_536  # UTF-8 bytes
+MAX_PASSAGES = 128
+MAX_PASSAGE_BYTES = 1_048_576  # UTF-8 bytes of all the passages together
+MAX_EXPRESSIONS = 10_000  # in the answer and the passages together
+_CONTEXT = 500  # the most code points of a sentence that are read before and after a number
+
+_ID = re.compile(r"[A-Za-z][A-Za-z0-9._:-]{0,127}")
+_BEFORE = "([{\"'\u201c\u2018\u00ab~\u2248<>\u2264\u2265"
+_AFTER = ")]}\"'\u201d\u2019\u00bb.,;:!?"
+_MARKS = "*_"  # the emphasis marks of Markdown
+_BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
+_BULLET = re.compile(r"(?m)^ *([-+])(?= )")
+_LABEL = re.compile(r"(?m)^ *([0-9]{1,3}[.)])(?= +[^\s])")
+_GROUP_SPACES = " \u00a0\u2009\u202f"
+
+_UNITS_OF_TEN = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+_WORDS = {
+    w: n
+    for n, w in enumerate(
+        ("zero", *_UNITS_OF_TEN, "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+         "sixteen", "seventeen", "eighteen", "nineteen")
+    )
+}  # fmt: skip
+_TENS = {
+    w: 10 * n
+    for n, w in enumerate(
+        ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"), 2
+    )
+}
+_COUNTS = frozenset({"hundred", "hundreds", "dozen", "dozens"})
+_FRACTIONS = frozenset(
+    {"half", "halves", "third", "thirds", "quarter", "quarters", "fourths", "fifths", "sixths",
+     "eighths", "tenths", "hundredths", "thousandths"}
+)  # fmt: skip
+_TIMES = frozenset({"am", "pm", "a.m", "p.m", "o'clock", "o\u2019clock"})
+_SHORT_SCALES = frozenset({"k", "m", "mn", "bn", "tn"})  # "5 bn" has no scaled value (SPEC §4.1)
+_SIGNS = frozenset("/\u00d7\u00f7")
+_SCALES = frozenset(w + s for w in BASE_VOCABULARY._SCALE_EXP for s in ("", "s"))
+_ALONE = _COUNTS | _SCALES | {"half", "halves", "twice"}
+
+
+def _whole(words: Iterable[str]) -> str:
+    longest_first = sorted(words, key=len, reverse=True)
+    return rf"(?<![^\W_])(?:{'|'.join(map(folded_word, longest_first))})(?![^\W_])"
+
+
+@dataclass(frozen=True)
+class _Unit:
+    code: str
+    pattern: re.Pattern[str]
+
+
+@functools.cache
+def _units() -> tuple[dict[str, str], tuple[_Unit, ...]]:
+    """The unit prefixes with their codes, and the forms that can stand after a number."""
+    voc = BASE_VOCABULARY
+    prefixes: dict[str, str] = {}
+    after = []
+    for code, (before, suffixes) in voc.units.items():
+        prefixes.update(dict.fromkeys(before, code))
+        forms = set(suffixes)
+        if code in voc.CURRENCY_NAMES:  # "one dollar"
+            forms |= {s[:-1] for s in suffixes if s.islower() and s.endswith("s")}
+        for form in forms:
+            edge = r"(?![A-Za-z0-9])" if form[-1].isalnum() else ""
+            after.append(_Unit(code, re.compile(re.escape(form) + edge)))
+    after.append(_Unit("%", re.compile(r"per[^\S\n]+cent(?![^\W_])")))
+    for code, (names, _) in voc.CURRENCY_NAMES.items():
+        named = "|".join([*map(_name_pattern, names), code])
+        after.append(_Unit(code, re.compile(rf"(?:{named})(?![^\W_])")))
+    return prefixes, tuple(after)
+
+
+@functools.cache
+def _number_words() -> re.Pattern[str]:
+    plain = [w for w in _WORDS if w != "one"]
+    tens, ones = "|".join(map(folded_word, _TENS)), "|".join(map(folded_word, _UNITS_OF_TEN))
+    counted = "|".join([_whole(_COUNTS | _SCALES | _FRACTIONS | _TIMES),
+                        *(u.pattern.pattern for u in _units()[1])])  # fmt: skip
+    return re.compile(
+        rf"(?<![^\W_])(?:(?P<ten>{tens})(?:[- ](?P<unit>{ones}))?|(?P<plain>{_whole(plain)})"
+        rf"|(?P<one>{folded_word('one')})(?![^\W_])(?P<counted>(?=(?:\s*|-)(?:{counted})))?)"
+        r"(?![^\W_])"
+    )
+
+
+class _Text:
+    """A text after the steps of SPEC §4.21, with the place of each code point in the original."""
+
+    def __init__(self, original: str) -> None:
+        self.original = original
+        self.text = original
+        self.starts: Sequence[int] = range(len(original))
+        self.ends: Sequence[int] = range(1, len(original) + 1)
+
+    def replace(self, spans: Iterable[tuple[int, int, str]]) -> None:
+        """Replace each span (start, end, new text). The spans are in order and apart."""
+        text: list[str] = []
+        starts: list[int] = []
+        ends: list[int] = []
+        at = 0
+        for a, b, new in spans:
+            text += (self.text[at:a], new)
+            starts += self.starts[at:a]
+            ends += self.ends[at:a]
+            starts += [self.starts[a]] * len(new)
+            ends += [self.ends[b - 1]] * len(new)
+            at = b
+        if text:
+            self.text = "".join(text) + self.text[at:]
+            self.starts = starts + list(self.starts[at:])
+            self.ends = ends + list(self.ends[at:])
+
+    def place(self, a: int, b: int) -> tuple[int, int]:
+        return self.starts[a], self.ends[b - 1]
+
+
+@dataclass(frozen=True)
+class _Run:
+    start: int
+    end: int
+    core: tuple[int, int]
+    inner: tuple[int, int]  # the core without the brackets that stay in it
+    word: str  # the core, folded
+    number: bool  # whether the core holds a number character
+
+
+@dataclass(frozen=True)
+class _Expression:
+    start: int
+    end: int
+    kind: str
+    value: str
+    unit: str | None = None
+    comparators: tuple[str, ...] = ()
+    other: str | None = None
+
+    @property
+    def key(self) -> tuple[Any, ...]:
+        return self.kind, self.value, self.unit, self.comparators, self.other
+
+
+def _has_number(text: str) -> bool:
+    return any(unicodedata.category(ch)[0] == "N" for ch in text)
+
+
+def _edges(text: str, a: int, b: int, more: str = "") -> tuple[int, int]:
+    while a < b and text[a] in _BEFORE + more:
+        a += 1
+    while b > a and text[b - 1] in _AFTER + more:
+        b -= 1
+    return a, b
+
+
+def _runs(text: str) -> list[_Run]:
+    out = []
+    for m in re.finditer(r"\S+", text):
+        inner = a, b = _edges(text, *m.span())
+        if a < b and a > m.start() and b < m.end() and text[a - 1] + text[b] == "()":
+            a, b = a - 1, b + 1
+        core = text[a:b]
+        out.append(_Run(*m.span(), (a, b), inner, fold_text(core), _has_number(core)))
+    return out
+
+
+def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any], list[Any]]:
+    """The steps before the numbers. ``ids`` is None for a passage. It gives the text, the
+    markers and the parts that are not checked."""
+    t = _Text(original)
+    t.replace(
+        (i, i + 1, "")
+        for m in re.finditer(r"\S+", t.text)
+        for a, b in [_edges(t.text, *m.span(), _MARKS)]
+        for i in (*range(m.start(), a), *range(b, m.end()))
+        if t.text[i] in _MARKS
+    )
+    markers = []
+    if ids:
+        names = "|".join(map(re.escape, sorted(ids, key=len, reverse=True)))
+        found = list(re.finditer(rf"\((?:{names})\)|\[(?:{names})\]", t.text))
+        markers = [(m[0][1:-1], *t.place(*m.span())) for m in found]
+        t.replace((*m.span(), " ") for m in found)
+    t.replace((*m.span(1), " ") for m in _BULLET.finditer(t.text))
+    labels = [m.span(1) for m in _LABEL.finditer(t.text)]
+    dropped = [t.place(*span) for span in labels]
+    t.replace((*span, " ") for span in labels)
+    words = []
+    for m in _number_words().finditer(t.text):
+        if m["one"] is not None and m["counted"] is None:
+            dropped.append(t.place(*m.span()))
+            continue
+        if m["ten"] is not None:
+            n = _TENS[fold_text(m["ten"])] + _WORDS.get(fold_text(m["unit"] or ""), 0)
+        else:
+            n = _WORDS[fold_text(m["plain"] or m["one"])]
+        words.append((*m.span(), str(n)))
+    t.replace(words)
+    return t, markers, sorted(dropped)
+
+
+class _Reader:
+    """The expressions of one text."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.runs = _runs(text)
+        self.used = [False] * len(self.runs)
+
+    def _near(self, i: int) -> bool:
+        """Whether only whitespace with no blank line is between the cores of i and i + 1."""
+        if i + 1 >= len(self.runs):
+            return False
+        gap = self.text[self.runs[i].core[1] : self.runs[i + 1].core[0]]
+        return gap.isspace() and not _BLANK_LINE.search(gap)
+
+    def _month(self, i: int) -> bool:
+        return self.runs[i].word in _MONTH_NAMES or self.runs[i].word in _MONTH_ABBREVIATIONS
+
+    def _small(self, i: int) -> bool:
+        return re.fullmatch(r"[0-9]{1,3}", self.text[slice(*self.runs[i].core)]) is not None
+
+    def _joined(self, i: int) -> int:
+        """The last run of the row of the table "Joined runs" that starts at run i, or i."""
+        a = self.runs[i]
+        if i + 1 >= len(self.runs) or self.used[i] or self.used[i + 1]:
+            return i
+        b = self.runs[i + 1]
+        if a.word in _MONTH_ABBREVIATIONS and b.number:  # "Jan. 5"
+            gap = self.text[a.core[1] : b.core[0]]
+            if gap[:1] == "." and gap[1:].isspace() and not _BLANK_LINE.search(gap):
+                return i + 1
+        if not self._near(i):
+            return i
+        core_a, core_b = (self.text[slice(*r.core)] for r in (a, b))
+        near = [self._near(j) for j in (i + 1, i + 2)]
+        if a.word in _COUNTS | _SCALES:
+            if self._small(i + 1):
+                return i + 1
+            if b.word == "and" and near[0] and self._small(i + 2):
+                return i + 2
+            return i
+        if b.number and (
+            self._month(i)
+            or a.word in {"minus", "negative", "point", *_SIGNS}
+            or (core_a and unicodedata.category(core_a[-1]) == "Sc" and core_a not in _units()[0])
+        ):
+            return i + 1
+        if not a.number:
+            return i
+        if b.word in _SCALES:
+            return i + 1 if self._joined(i + 1) > i + 1 else i
+        if (
+            b.word in _COUNTS | _FRACTIONS | _TIMES | _SHORT_SCALES | _SIGNS
+            or b.word == "point"
+            or self._month(i + 1)
+            or re.fullmatch(r"[0-9]+/[0-9]+", core_b)
+            or (_has_number(core_b[:1]) and not "0" <= core_b[0] <= "9")
+            or (len(core_b) == 1 and unicodedata.category(core_b) == "Sc"
+                and core_b not in BASE_VOCABULARY._CONTINUES)
+        ):  # fmt: skip
+            return i + 1
+        gap = self.text[a.core[1] : b.core[0]]
+        if len(gap) == 1 and gap in _GROUP_SPACES and re.match(r"[0-9]{3}(?![0-9])", core_b):
+            return i + 1
+        if (
+            b.word == "and"
+            and all(near)
+            and self.runs[i + 2].word in ("a", "one", "1")
+            and self.runs[i + 3].word in _FRACTIONS
+        ):
+            return i + 3
+        return i
+
+    def _dates(self) -> Iterator[_Expression]:
+        found: dict[tuple[int, int], set[str]] = {}
+        for fmt in DATE_FORMATS:
+            for a, b, value in _dates(self.text, (0, len(self.text)), fmt):
+                found.setdefault((a, b), set()).add(value)
+        first = {r.inner[0]: i for i, r in enumerate(self.runs)}
+        last = {r.inner[1]: i for i, r in enumerate(self.runs)}
+        for a, b in sorted(found, key=lambda s: (s[0], -s[1])):
+            if a not in first or b not in last:
+                continue
+            i, j = first[a], last[b]
+            if any(self.used[i : j + 1]):
+                continue
+            self.used[i : j + 1] = [True] * (j + 1 - i)
+            values = found[a, b]
+            if len(values) == 1:
+                yield _Expression(a, b, "date", values.pop())
+            else:
+                yield self._form(a, b)
+
+    def _form(self, a: int, b: int, unit: str | None = None) -> _Expression:
+        return _Expression(a, b, "form", normalize_ws(self.text[a:b]), unit)
+
+    def _unit_after(self, at: int) -> tuple[str, int] | None:
+        """The code and the end of the longest unit form at ``at``."""
+        found = [(m.end(), u.code) for u in _units()[1] if (m := u.pattern.match(self.text, at))]
+        return max(found)[::-1] if found else None
+
+    def _number(self, i: int) -> tuple[Token, str, int, list[tuple[str, int, int]]] | None:
+        """Run i as a number: the token, the value, the end of its scale and the units of its
+        core, or None when its core is no number."""
+        text, (a, b) = self.text, self.runs[i].core
+        prefixes = _units()[0]
+        size = max((len(p) for p in prefixes if text.startswith(p, a, b)), default=0)
+        units = [(prefixes[text[a : a + size]], a, a + size)] if size else []
+        tok = next(iter(tokens(text, a + size, b)), None)
+        if tok is None or tok.start != a + size or tok.value is None:
+            return None
+        value, at = tok.value, tok.end
+        if span := scale_span(text, tok):
+            scaled = scaled_value(text, tok)
+            if scaled is None:
+                return None
+            value, at = scaled, span[1]
+        if at < b:
+            unit = self._unit_after(at)
+            if unit is None and text[at:b] in BASE_VOCABULARY._CONTINUES:
+                unit = prefixes[text[at:b]], b
+            if unit is None or unit[1] != b:
+                return None
+            units.append((unit[0], at, b))
+            at = b
+        return tok, canonical(value), at, units
+
+    def _read(self, i: int, j: int) -> _Expression:
+        """The runs i to j as one expression."""
+        text = self.text
+        a, b = self.runs[i].core[0], self.runs[j].core[1]
+        number = self._number(i) if i == j else None
+        units = number[3] if number else []
+        at = number[2] if number else b
+        if i > 0 and not self.used[i - 1]:
+            before = self.runs[i - 1]
+            word = text[before.core[0] : before.end]
+            code = word if word in BASE_VOCABULARY.CURRENCY_NAMES else _units()[0].get(word)
+            if code and before.end + 1 <= a and text[before.end : a].isspace():
+                units.append((code, before.core[0], before.end))
+        k = bisect.bisect_right(self.runs, at, key=lambda r: r.start)
+        if at > self.runs[k - 1].core[0] and at >= self.runs[k - 1].end and k < len(self.runs):
+            after = self.runs[k]
+            if not _BLANK_LINE.search(text, at, after.start) and after.core[0] == after.start:
+                unit = self._unit_after(after.start)
+                sign = text[slice(*after.core)]
+                if unit is None and len(sign) == 1 and sign in BASE_VOCABULARY._CONTINUES:
+                    unit = _units()[0][sign], after.core[1]
+                if unit is not None:
+                    units.append((unit[0], after.start, unit[1]))
+        if number and at > self.runs[j].end:  # the scale word is read
+            self.used[k - 1] = True
+        per = None
+        if units:
+            end = max(e for _, _, e in units)
+            per = BASE_VOCABULARY._PER_UNIT.match(text, end)
+            if per or len({code for code, _, _ in units}) > 1:
+                start = min(a, *(s for _, s, _ in units))
+                return self._form(start, max(b, end, per.end() if per else 0))
+        unit_code = units[0][0] if units else None
+        if number is None:
+            return self._form(a, b, unit_code)
+        return _Expression(number[0].start, number[0].end, "number", number[1], unit_code)
+
+    def read(self) -> list[_Expression]:
+        out = list(self._dates())
+        i = 0
+        while i < len(self.runs):
+            j = i
+            while (k := self._joined(j)) > j:
+                j = k
+            if not self.used[i]:
+                if j > i or self.runs[i].number:
+                    self.used[i : j + 1] = [True] * (j + 1 - i)
+                    self.used[i] = False  # so that the unit before the next one can be read
+                    out.append(self._read(i, j))
+                    self.used[i] = True
+                elif not _ALONE.isdisjoint(self.runs[i].word.split("-")):
+                    out.append(self._form(*self.runs[i].core))
+            i = j + 1
+        return self._compare(sorted(out, key=lambda x: x.start))
+
+    def _compare(self, found: list[_Expression]) -> list[_Expression]:
+        """The expressions with their comparators (SPEC §4.2) and the other ends of ranges."""
+        masked, at = [], 0
+        for x in found:
+            size = x.end - x.start
+            sign = self.text[x.start] if self.text[x.start] in "-\u2212" and size > 1 else ""
+            size -= len(sign)
+            digits = "1" * size if size < 3 else "1." + "1" * (size - 2)
+            masked += [self.text[at : x.start], sign + digits]
+            at = x.end
+        text = "".join(masked) + self.text[at:]
+        breaks = [m.span() for m in re.finditer(r"\.\s|;\s|•|\n[ \t\r]*\n", text)
+                  if _ends_sentence(text, m)]  # fmt: skip
+        starts = [0, *(b for _, b in breaks)]
+        ends = [*(a for a, _ in breaks), len(text)]
+        comparators: list[tuple[str, ...]] = []
+        others: list[set[int]] = [set() for _ in found]
+        for i, x in enumerate(found):
+            k = bisect.bisect_right(starts, x.start) - 1
+            a = max(starts[k], x.start - _CONTEXT)
+            b = min(max(ends[k], x.end), x.end + _CONTEXT)
+            spans = qualifier_spans(text[a:b], Token(x.start - a, x.end - a, None))
+            comparators.append(tuple(sorted({c for c, _, _ in spans})))
+            for c, s, _ in spans:
+                if c != "range":
+                    continue
+                if i + 1 < len(found) and a + s >= x.end:
+                    others[i].add(i + 1)
+                    others[i + 1].add(i)
+                elif i and a + s == found[i - 1].end:
+                    others[i].add(i - 1)
+                    others[i - 1].add(i)
+        out = []
+        for x, got, near in zip(found, comparators, others, strict=True):
+            if "range" in got and len(near) != 1 and x.kind != "form":
+                x = self._form(x.start, x.end, x.unit)
+            out.append(replace(x, comparators=got))
+        return [
+            replace(x, other=out[min(near)].value) if "range" in x.comparators and len(near) == 1
+            else x
+            for x, near in zip(out, others, strict=True)
+        ]  # fmt: skip
+
+
+def _text(name: str, value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{name} must be a string")
+    if not value.strip():
+        raise ValueError(f"{name} is blank")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(f"{name} holds a lone surrogate") from None
+    if first_unsettled(value) is not None:
+        raise ValueError(f"{name} holds a character that Unicode 13.0 does not settle")
+    if not is_nfc(value):
+        raise ValueError(f"{name} is not NFC")
+    return value
+
+
+def _passages(passages: object) -> dict[str, str]:
+    if not isinstance(passages, (list, tuple)):
+        raise ValueError("passages must be a list")
+    if len(passages) > MAX_PASSAGES:
+        raise ValueError(f"there are more than {MAX_PASSAGES} passages")
+    texts: dict[str, str] = {}
+    size = 0
+    for n, item in enumerate(passages):
+        if not isinstance(item, Mapping) or set(item) != {"id", "text"}:
+            raise ValueError(f"passages[{n}] must have the members id and text and no other")
+        name = item["id"]
+        if not isinstance(name, str) or not _ID.fullmatch(name):
+            raise ValueError(f"passages[{n}].id does not match [A-Za-z][A-Za-z0-9._:-]{{0,127}}")
+        if name in texts:
+            raise ValueError(f"two passages have the id {name}")
+        if isinstance(item["text"], str) and len(item["text"]) <= MAX_PASSAGE_BYTES:
+            texts[name] = _text(f"passages[{n}].text", item["text"])
+            size += len(texts[name].encode())
+        elif isinstance(item["text"], str):
+            size = MAX_PASSAGE_BYTES + 1
+        else:
+            raise ValueError(f"passages[{n}].text must be a string")
+        if size > MAX_PASSAGE_BYTES:
+            raise ValueError(f"the passages have more than {MAX_PASSAGE_BYTES} bytes")
+    return texts
+
+
+def check_numbers(
+    answer: str, passages: Sequence[Mapping[str, str]], *, language: str
+) -> dict[str, Any]:
+    """The number report of ``answer`` (SPEC §4.21): whether each of its numbers is printed in one
+    of ``passages``, the passages that it cites, each ``{"id": ..., "text": ...}``.
+
+    The report compares printed numbers only. It does not say that a number is about the right
+    thing. An invalid input raises ``ValueError``."""
+    if language != "en":
+        raise ValueError('language must be "en"')
+    if isinstance(answer, str) and len(answer) > MAX_ANSWER:
+        raise ValueError(f"the answer has more than {MAX_ANSWER} bytes")
+    answer = _text("answer", answer)
+    if len(answer.encode()) > MAX_ANSWER:
+        raise ValueError(f"the answer has more than {MAX_ANSWER} bytes")
+    texts = _passages(passages)
+    with using(BASE_VOCABULARY):
+        return _report(answer, texts, language)
+
+
+def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]:
+    prepared, markers, dropped = _prepare(answer, texts)
+    numbers = _Reader(prepared.text).read()
+    count = len(numbers)
+    support: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for name, text in texts.items():
+        t, _, _ = _prepare(text, None)
+        rows = heading_rows(t.text) + [h.reach for h in heading_units(t.text) if h.reach]
+        reached = sorted(rows)
+        offsets = Offsets(text)
+        found = _Reader(t.text).read()
+        count += len(found)
+        if count > MAX_EXPRESSIONS:
+            raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
+        k, end = 0, -1  # the end of the last reached row that starts before the expression
+        for x in found:
+            while k < len(reached) and reached[k][0] <= x.start:
+                end = max(end, reached[k][1])
+                k += 1
+            if x.start > end and x.key not in support:
+                a, b = map(offsets.to_bytes, t.place(x.start, x.end))
+                support[x.key] = {"id": name, "start": a, "end": b}
+    offsets = Offsets(answer)
+
+    def span(a: int, b: int) -> dict[str, int]:
+        return {"start": offsets.to_bytes(a), "end": offsets.to_bytes(b)}
+
+    lines = []
+    for x in numbers:
+        match = support.get(x.key)
+        code = "number_unclear" if x.kind == "form" else "number_not_cited"
+        lines.append(
+            {**span(*prepared.place(x.start, x.end)), "kind": x.kind, "value": x.value,
+             "unit": x.unit, "comparators": list(x.comparators), "other": x.other,
+             "code": None if match else code, "match": match}
+        )  # fmt: skip
+    status = "no_numbers"
+    if lines:
+        status = "refused" if any(x["code"] for x in lines) else "supported"
+    report = {
+        "format": FORMAT,
+        "language": language,
+        "status": status,
+        "answer_sha256": digest("answer", {"text": answer}),
+        "passages": [{"id": i, "passage_sha256": digest("passage", {"text": t})}
+                     for i, t in texts.items()],
+        "markers": [{"id": i, **span(a, b)} for i, a, b in markers],
+        "numbers": lines,
+        "not_checked": [span(a, b) for a, b in dropped],
+    }  # fmt: skip
+    return {**report, "report_sha256": digest("answer-numbers", report)}

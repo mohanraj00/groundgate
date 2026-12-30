@@ -9849,12 +9849,27 @@ answer_vector("form-brackets-and-signs",
               "(5) can be a loss, and -$5 has its sign outside the token. So neither supports 5.",
               "The fee is $5 and the count is 5.", "The result is -$5 (5).", "refused",
               [num("5", "5", unit="USD"), num("5", "5", nth=2)])  # fmt: skip
+answer_vector("form-signs-and-short-scales", "A sign or a short scale after a space makes a form.",
+              "It has 5 books, 7 cards and 8 pens.", "The share is 5 / 9. It has 7 bn cards. 9 x 8 pens.",
+              "refused",
+              [num("5", "5"), num("7", "7"), num("8", "8", ("P1", "8"))])  # fmt: skip
 answer_vector("form-digit-groups", "The last group of a number with spaces is no number.",
               "It cost 593 coins.", "It cost 6 857 593 coins.", "refused",
               [num("593", "593")])  # fmt: skip
 answer_vector("form-count-words", "'two hundred' is a form, and 'half' is one too.",
-              "Two hundred readers paid half.", "Of 2 readers, two hundred paid half.", "refused",
-              [form("Two hundred"), form("half", ("P1", "half"))])  # fmt: skip
+              "Two hundred readers paid half.", "Of 200 readers, 2 paid half.", "refused",
+              [form("Two hundred", value="2 hundred"), form("half", ("P1", "half"))])  # fmt: skip
+answer_vector("form-of-number-words", "The value of a form has the digits of its number words.",
+              "Two hundred readers paid 2 thousand and five coins.",
+              "Each of the two hundred readers paid. The sum is two thousand and 5 coins.", "supported",
+              [form("Two hundred", ("P1", "two hundred"), value="2 hundred"),
+               form("2 thousand and five", ("P1", "two thousand and 5"),
+                    value="2 thousand and 5")])  # fmt: skip
+answer_vector("form-end-of-a-number-in-words", "The last word of a longer number is no number.",
+              "It cost 5 coins.", "It cost one hundred and five coins.", "refused",
+              [num("5", "5")])  # fmt: skip
+answer_vector("form-month-abbreviation", "The dot of an abbreviation does not divide a date.",
+              "You get 5 books.", "The rule starts on Jan. 5.", "refused", [num("5", "5")])  # fmt: skip
 answer_vector("form-per-unit", "A per-unit makes a form (SPEC §4.3).",
               "Use 10 mg/kg.", "Use 10 mg for each person.", "refused",
               [form("10 mg/kg")])  # fmt: skip
@@ -9865,6 +9880,22 @@ answer_vector("labels-of-a-list", "A list label is no number, in the answer or i
               "1. Bring 2 cards.\n2) Pay 1 coin.", "1. Bring 2 cards.\n2. Pay the fee.", "refused",
               [num("2", "2", ("P1", "2")), num("1", "1", nth=2)],
               not_checked=("1.", "2)"))  # fmt: skip
+answer_vector("form-two-units", "Two units at one number make a form with no unit.",
+              "Pay CAD $5.", "Pay $5.", "refused", [form("CAD $5")])  # fmt: skip
+answer_vector("number-unit-singular", "The singular of a currency form is the same unit.",
+              "It is one dollar.", "It is $1.", "supported",
+              [num("one", "1", ("P1", "1"), unit="USD")])  # fmt: skip
+answer_vector("list-with-dashes", "The dash of a list is no range and no minus sign.",
+              "- The loan is 14 days\n- 3 renewals", "A loan is 14 days. You get 3 renewals.",
+              "supported", [num("14", "14", ("P1", "14"), unit="days"),
+                            num("3", "3", ("P1", "3"))])  # fmt: skip
+answer_vector("markdown-bold-and-unit", "Bold marks do not divide a number and its unit or its range.",
+              "You need **at least 5** days, or **3** to **4** weeks.",
+              "You need at least 5 days, or 3 to 4 weeks.", "supported",
+              [num("5", "5", ("P1", "5"), unit="days", comparators=("ge",)),
+               num("3", "3", ("P1", "3"), comparators=("range",), other="4"),
+               num("4", "4", ("P1", "4"), unit="weeks", comparators=("range",),
+                   other="3")])  # fmt: skip
 answer_vector("markdown-bold", "Bold marks are not in the core of a run.",
               "The fee is **$5**.", "The fee is $5.", "supported",
               [num("5", "5", ("P1", "5"), unit="USD")])  # fmt: skip

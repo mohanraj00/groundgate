@@ -7,7 +7,7 @@
   "passages": [
    {
     "id": "P1",
-    "text": "Of 2 readers, two hundred paid half."
+    "text": "Of 200 readers, 2 paid half."
    }
   ]
  },
@@ -19,7 +19,7 @@
   "passages": [
    {
     "id": "P1",
-    "passage_sha256": "sha256:f84dfa969ff3e64eba699b9084b3ec79a01f31d422ea69b7c75aefbc5dc215a6"
+    "passage_sha256": "sha256:cdb0187ec8cf76018cd781de0a7cde538c229f578790d3b18403e72be37051a5"
    }
   ],
   "markers": [],
@@ -28,7 +28,7 @@
     "start": 0,
     "end": 11,
     "kind": "form",
-    "value": "Two hundred",
+    "value": "2 hundred",
     "unit": null,
     "comparators": [],
     "other": null,
@@ -46,12 +46,12 @@
     "code": null,
     "match": {
      "id": "P1",
-     "start": 31,
-     "end": 35
+     "start": 23,
+     "end": 27
     }
    }
   ],
   "not_checked": [],
-  "report_sha256": "sha256:872db4593f902ff130bdab96de3637805650db912358be780e05c2ddf7bedd18"
+  "report_sha256": "sha256:63402b5b309d41dbac2bb45147855231c2e5bbd3492eaede47600628a50479f8"
  }
 }
