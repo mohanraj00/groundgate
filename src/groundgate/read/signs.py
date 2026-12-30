@@ -492,6 +492,12 @@ class Signs:
         self.tables[-1].slash = self.tables[-1].slash or tag in PARTS
         self.end(tag)
 
+    def close(self, tag: str) -> None:
+        """The end of the last element that started: an ``svg``, a ``math`` or one in them."""
+        if self.raw is None and self.tables[-1].open[-1:] and self.tables[-1].open[-1][0] == tag:
+            self._change(lambda table: table.pop(len(table.open) - 1))
+            self._settle()
+
     def strikes(self, tag: str, attrs: list[tuple[str, str | None]]) -> bool:
         return struck(tag, attrs, tag in FOREIGN or self.tables[-1].foreign())
 

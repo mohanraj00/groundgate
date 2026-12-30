@@ -487,11 +487,56 @@ def test_html(html: str, text: str) -> None:
         ('<r>10<E T="51">9</E>5</r>', "10^9 5"),
         ('<r>H<E T="52">2</E>O</r>', "H_2O"),
         ('<r>see <E T="03">Note 1</E>, 7<E>8</E></r>', "see Note 1, 78"),
-        ('<r>7<note T="51">8</note></r>', "78"),
+        ('<r>7<note T="51">8</note></r>', "7  8"),
     ],
 )  # fmt: skip
 def test_xml(xml: str, text: str) -> None:
     assert xml_text(xml.encode()) == text
+
+
+@pytest.mark.parametrize(
+    ("xml", "text"),
+    [
+        # The reader does not know these names, so each element can be a value.
+        ("<r><min>10</min><max>12</max></r>", "10  12"),
+        ("<r><min>10</min> <max>120</max></r>", "10  120"),
+        ("<r><given>Ann</given><family>Lee</family></r>", "Ann Lee"),
+        ("<r>30.9<footnote>3 times</footnote></r>", "30.9  3 times"),
+        ("<r><min>10</min><max>.5</max></r>", "10 .5"),
+        ("<r><min>10.</min><max>5</max></r>", "10. 5"),
+        ("<r><min>10</min><max>-5</max></r>", "10 -5"),
+        ("<r><min>10</min><x>,</x><max>12</max></r>", "10, 12"),
+        ("<r><min>5</min><max>$10</max></r>", "5 $10"),
+        # A sign or a unit stays at its number.
+        ("<r><value>10</value><unit>%</unit></r>", "10%"),
+        ("<r><value>10</value><unit>mg</unit></r>", "10 mg"),
+        ("<r><currency>$</currency><amount>10</amount></r>", "$10"),
+        ("<r><sign>-</sign><amount>10</amount></r>", "-10"),
+        # A format does not divide a word or a number.
+        ("<r><content>1</content><content>0</content></r>", "10"),
+        ("<r>H<b>2</b>O, <i>1</i>0</r>", "H2O, 10"),
+        ("<r><a>10</a><b>12</b></r>", "10  12"),
+        ('<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:r><w:t>1'
+         "</w:t></w:r><w:r><w:t>0</w:t></w:r></w:p>", "10"),
+        ("<svg><text>10</text><text>12</text></svg>", "10  12"),
+        ("<text><tspan>1</tspan><tspan>0</tspan><tspan x='9'>12</tspan></text>", "10  12"),
+        ("<r><msup> <mn>10</mn> <mn>9</mn> </msup> 5</r>", "10^9 5"),
+        ("<r>3<mfrac><mn>1</mn><mn>2</mn></mfrac></r>", "3 1/2"),
+        ("<r><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></r>", "x_1^2"),
+    ],
+)  # fmt: skip
+def test_two_values_of_an_xml_file_do_not_join(xml: str, text: str) -> None:
+    assert xml_text(xml.encode()) == text
+    assert markup.xml_nodes(xml.encode())[0] == text
+
+
+def test_two_xml_values_are_not_one_number() -> None:
+    text = xml_text(b"<fee><min>10</min><max>120</max></fee>")
+    schema = {"fields": {"fee": {"type": "integer"}}}
+    evidence = {"start": 0, "end": len(text.encode()), "text": text}
+    for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
+        item = {"field": "fee", "value": value, "evidence": evidence}
+        assert gg.admit(text, schema, [item]).decisions[0].codes == codes
 
 
 @pytest.mark.parametrize(
@@ -910,6 +955,97 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
     for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
         item = {"field": "fee", "value": value, "evidence": evidence}
         assert admit(text, schema, [item]).decisions[0].codes == codes
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("<svg><text>10</text><text>12</text></svg>", "10  12"),
+        ("<svg><text>10</text></svg>120", "10  120"),
+        (
+            "<svg viewBox='0 0 9 9'><text x='1' fill='#333'>10</text>"
+            "<g transform='translate(1, 2)'><text>120</text></g></svg>",
+            "10  120",
+        ),
+        ("<svg><text>1<tspan>0</tspan><tspan x='5'>12</tspan></text></svg>", "10  12"),
+        # An ``svg`` can hide a text in many ways, so only a closed list gives a space.
+        *(
+            (f"<svg><g {hidden}><text>10</text><text>120</text></g></svg>", "10120")
+            for hidden in (
+                "display='none'", "visibility='hidden'", "opacity='0'", "fill='none'",
+                "style='d\\69splay:none'", "transform='scale(0)'", "clip-path='url(#a)'",
+            )
+        ),
+        *(
+            (f"<svg><{tag}><text>10</text><text>120</text></{tag}></svg>", "10120")
+            for tag in ("defs", "symbol", "mask", "x-y")
+        ),
+        ("<svg width='0'><text>10</text><text>120</text></svg>", "10120"),
+        ("<div style='x'><svg><text>10</text><text>120</text></svg></div>", "10120"),
+        # It shows no text outside a ``text``, and no ``text`` in a ``text``.
+        ("<svg>10<text>120</text></svg>", "10120"),
+        ("<svg><text>10<text>120</text></text></svg>", "10120"),
+        ("10<img src='a.png'>12", "10  12"),
+        ("10<img src='a.png' width='20'/>12", "10  12"),
+        ("5 <img src='a.png'> mg", "5 mg"),
+        *(
+            (f"10<img {attributes}>120", "10120")
+            for attributes in (
+                "", "alt='x'", "src='a' width='1' height='1'", "src='a' width='00'",
+                "src='a' height='0px'", "src='a' hidden", "src='a' style='x'",
+            )
+        ),
+        ("<div style='x'>10<img src='a.png'>120</div>", "10120"),
+        ("<math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
+        ("<math>\n<msup>\n<mn>10</mn>\n<mn>9</mn>\n</msup>\n</math>5", "10^9 5"),
+        ("<body style='margin:0'><math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
+        ("<math><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></math>", "x_1^2"),
+        ("<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>", "1/2"),
+        ("3<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>5", "3 1/2 5"),
+        # ``1+2/3`` is a different number, and a fraction with no line is no fraction.
+        ("<math><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>3</mn></mfrac></math>",
+         "1+2  3"),
+        ("<math><mfrac linethickness='0'><mn>5</mn><mn>2</mn></mfrac></math>", "5  2"),
+        # A browser can read different tags, so the parts are not known.
+        ("<svg><![CDATA[ > ]]></svg><math><msup><mn>10</mn><mn>9</mn></msup></math>", "109"),
+    ],
+)  # fmt: skip
+def test_svg_texts_images_and_formulas(page: str, text: str) -> None:
+    assert html_text(page) == text
+    assert html_nodes(page)[0] == text
+
+
+@pytest.mark.parametrize("inner", ["</rt>", "<span></rt></span>"])
+def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
+    page = f"<ruby><rt>10<search hidden>{inner}</search>120</rt></ruby>"
+    assert html_text(page) == "10120"
+
+
+def test_each_special_element_of_html_stops_an_end_tag() -> None:
+    from groundgate.read.nesting import SPECIAL
+
+    html = {
+        "address", "applet", "area", "article", "aside", "base", "basefont", "bgsound",
+        "blockquote", "body", "br", "button", "caption", "center", "col", "colgroup", "dd",
+        "details", "dir", "div", "dl", "dt", "embed", "fieldset", "figcaption", "figure",
+        "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head",
+        "header", "hgroup", "hr", "html", "iframe", "img", "input", "keygen", "li", "link",
+        "listing", "main", "marquee", "menu", "meta", "nav", "noembed", "noframes", "noscript",
+        "object", "ol", "p", "param", "plaintext", "pre", "script", "search", "section",
+        "select", "source", "style", "summary", "table", "tbody", "td", "template", "textarea",
+        "tfoot", "th", "thead", "title", "tr", "track", "ul", "wbr", "xmp",
+    }  # fmt: skip
+    no_content = {
+        "area", "base", "basefont", "bgsound", "br", "col", "embed", "hr", "img", "input",
+        "keygen", "link", "meta", "param", "source", "track", "wbr",
+    }  # fmt: skip
+    # The reader keeps no place for these, or reads no tag in them.
+    apart = {
+        "body", "frame", "frameset", "head", "html", "noembed", "noframes", "noscript",
+        "script", "style", "template", "title",
+    }  # fmt: skip
+    headings = {f"h{n}" for n in range(1, 7)}  # one name, ``h``, for the six
+    assert html - no_content - apart - headings == SPECIAL - {"h"}
 
 
 @pytest.mark.parametrize("piece", ["<div>", "<x{}>", "<table><td>"])

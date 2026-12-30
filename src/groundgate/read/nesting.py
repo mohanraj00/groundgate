@@ -3,13 +3,15 @@ no open element, and such a tag must not divide a number (#970)."""
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_left
 
 Attrs = list[tuple[str, "str | None"]]
 
-# The only elements that give a space: the choices, buttons and ruby texts of #970, and the two
-# parts of a ``details``. They give no line, because a new line in a table cell divides its row.
-APART = {"button", "details", "option", "rt", "summary"}
+# The only HTML elements that give a space: the choices, buttons and ruby texts of #970, the two
+# parts of a ``details``, and an image between two texts (#971). They give no line, because a new
+# line in a table cell divides its row.
+APART = {"button", "details", "img", "option", "rt", "summary"}
 # A browser shows the text of each of these in its place. An element with another name, or with an
 # attribute of UNSURE, can hide its text or show a different one. So nothing in it gives a space,
 # and its text joins the text around it, as if the reader did not know these elements.
@@ -23,6 +25,17 @@ SHOWN = APART | {
     "ul", "var",
 }  # fmt: skip
 UNSURE = {"hidden", "popover", "style"}
+# The same for an ``svg``: a ``text`` gives a space, and a ``tspan`` with a place of its own. An SVG
+# attribute can hide a text or move it, so each other attribute, and each other element, gives none.
+DRAWN = {"a", "g", "svg", "text", "tspan"}
+DRAWN_ATTRIBUTES = {
+    "class", "font-family", "font-weight", "height", "href", "id", "role", "text-anchor", "version",
+    "viewbox", "width", "x", "xmlns", "xmlns:xlink", "xlink:href", "y",
+}  # fmt: skip
+_COLOR = re.compile(r"#[0-9a-f]{3}(?:[0-9a-f]{3})?|(?!none|transparent|inherit)[a-z]+", re.I)
+_MOVE = re.compile(r"\s*translate\([-+.,\d\s]*\)\s*", re.I)
+# No size, or one pixel. The value has no whitespace at its ends.
+_NO_SIZE = re.compile(r"-.*|\+?0*1?(?:\.\d*)?\s*[a-z%]*", re.I | re.S)
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -32,10 +45,10 @@ SPECIAL = BOUNDARY | GROUPS | {
     "address", "article", "aside", "blockquote", "button", "center", "colgroup", "dd", "details",
     "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h", "header",
     "hgroup", "iframe", "li", "listing", "main", "menu", "nav", "ol", "p", "plaintext", "pre",
-    "section", "select", "summary", "textarea", "tr", "ul", "xmp",
+    "search", "section", "select", "summary", "textarea", "tr", "ul", "xmp",
 }  # fmt: skip
 # The end tag of one of these reaches its element through each element but a BOUNDARY.
-SCOPED = (SPECIAL | {"dialog", "search"}) - {"iframe", "p"}
+SCOPED = (SPECIAL | {"dialog"}) - {"iframe", "p"}
 CLOSES_P = SCOPED - PARTS - {"applet", "button", "marquee", "object", "select", "textarea"} | {
     "hr", "p",
 }  # fmt: skip
@@ -84,6 +97,10 @@ NO_REOPEN = (SPECIAL - {"applet", "button", "marquee", "object", "select", "xmp"
     "noembed", "noframes", "param", "rb", "rp", "rt", "rtc", "search", "source", "title", "track",
     "base", "link", "meta",
 }  # fmt: skip
+# The signs between the parts of a MathML element. A browser raises, lowers or stacks the parts, so
+# with no sign ``10`` and its exponent ``9`` read as 109.
+MATH = {"mfrac": "/", "msub": "_", "msubsup": "_^", "msup": "^"}
+MATH_TOKENS = {"mi", "mn", "mtext"}
 MAX_ACTIVE = 64  # the open elements of FORMATTING in one cell
 MAX_BLOCKS = 7  # the blocks that one end tag of FORMATTING passes
 MAX_ITEM_DEPTH = 8  # the elements between two items that the search for the open item passes
@@ -95,7 +112,56 @@ def _shown(tag: str, attrs: Attrs) -> bool:
     """Whether a browser shows the text of this element, if it shows the elements around it. It
     shows the ``label`` of an ``option`` in place of its text."""
     names = {name for name, _ in attrs}
-    return tag in SHOWN and not names & UNSURE and not (tag == "option" and "label" in names)
+    if tag == "img" and ("src" not in names or _no_size(attrs)):
+        return False
+    known = tag in SHOWN or tag == "img"
+    return known and not names & UNSURE and not (tag == "option" and "label" in names)
+
+
+def _no_size(attrs: Attrs) -> bool:
+    """Whether an image has no size, or one pixel. Such an image only counts the visits."""
+    return any(
+        name in ("height", "width") and _NO_SIZE.fullmatch((value or "").strip())
+        for name, value in attrs
+    )
+
+
+def _drawn(tag: str, attrs: Attrs) -> bool:
+    """Whether an ``svg`` shows the text of this element in its place."""
+    return (
+        tag in DRAWN
+        and not _no_size(attrs)
+        and all(
+            name in DRAWN_ATTRIBUTES
+            or name.startswith(("aria-", "data-"))
+            or (name == "fill" and _COLOR.fullmatch((value or "").strip()))
+            or (name == "transform" and _MOVE.fullmatch(value or ""))
+            for name, value in attrs
+        )
+    )
+
+
+class Math:
+    """The parts of an open element of MATH."""
+
+    def __init__(self, tag: str, thickness: str | None) -> None:
+        self.tag = tag
+        # A fraction with no line is not a fraction, for example the two numbers of a binomial.
+        self.line = not (thickness or "1").strip().startswith("0")
+        self.parts = 0
+        self.plain = True  # each part so far is one token
+
+    def part(self, tag: str) -> str:
+        """The sign before the next part. A fraction of longer parts gets two spaces and no sign:
+        ``1+2/3`` is a different number from (1+2)/3."""
+        signs = MATH[self.tag]
+        self.parts += 1
+        self.plain = self.plain and tag in MATH_TOKENS
+        if not 1 < self.parts <= len(signs) + 1:
+            return ""
+        if self.tag == "mfrac" and not (self.line and self.plain):
+            return "  "
+        return signs[self.parts - 2]
 
 
 class Nesting:
@@ -118,6 +184,10 @@ class Nesting:
         # No gap from here on: after a ``frameset`` a browser shows no text of the page, and after
         # some rare tags the open elements are not known.
         self.silent = False
+        self.math: list[tuple[int, Math]] = []  # the open elements of MATH and their places
+        self.mark = ""  # the sign before the element that starts, for the reader to take
+        self.fraction = False  # a ``mfrac`` starts
+        self.scripted = False  # an element of MATH ended
         self.restyled = False  # a ``body`` or ``html`` that can hide the page, at any place in it
 
     def _place(self, name: str) -> int:
@@ -143,6 +213,9 @@ class Nesting:
     def _pop(self, place: int) -> bool:
         """Close each element from ``place``."""
         apart = False
+        while self.math and self.math[-1][0] >= place:
+            self.math.pop()
+            self.scripted = True
         while len(self.open) > place:
             name, *_, stands_apart = self.open.pop()
             here = len(self.open)
@@ -179,8 +252,9 @@ class Nesting:
 
     def dark(self) -> bool:
         """Whether a browser can hide a text here, or show it in a different place. It shows no text
-        of a ``select`` outside an ``option``."""
+        of a ``select`` outside an ``option``, and no text of an ``svg`` outside a ``text``."""
         hidden = bool(self.open and self.open[-1][4])
+        hidden = hidden or (self._in_foreign() and self._place(":text") < 0)
         return hidden or self._place("select") > self._place("option")
 
     def _pop_implied(self, names: set[str]) -> bool:
@@ -262,6 +336,40 @@ class Nesting:
         name = self.open[-1][0] if self.open else ""
         return name[:1] == ":" and name not in HTML_POINTS
 
+    def ends(self, tag: str, attrs: Attrs) -> bool:
+        """Whether the "/" of a tag such as ``<g/>`` ends the element. It does so only for an
+        ``svg``, a ``math`` and the elements in them. False if the open elements are not known."""
+        if self.silent or self.raw or self.templates:
+            return False
+        return tag in ("math", "svg") or (self._in_foreign() and not self._leaves(tag, attrs))
+
+    @staticmethod
+    def _leaves(tag: str, attrs: Attrs) -> bool:
+        """Whether a start tag ends the open ``svg`` or ``math``."""
+        font = tag == "font" and any(name in ("color", "face", "size") for name, _ in attrs)
+        return font or tag in LEAVES_FOREIGN
+
+    def between(self) -> bool:
+        """Whether a text here is between two parts of a MathML element, where whitespace has no
+        meaning."""
+        return bool(self.math) and self.math[-1][0] == len(self.open) - 1
+
+    def _foreign(self, tag: str, attrs: Attrs, closed: bool) -> bool:
+        """The start of an element of an ``svg`` or a ``math``."""
+        if self.between():
+            self.mark = self.math[-1][1].part(tag)
+        if closed:
+            return False
+        # A ``text`` has no other ``text`` and no group in it.
+        drawn = _drawn(tag, attrs) and (tag in ("a", "tspan") or self._place(":text") < 0)
+        placed = tag == "tspan" and any(name in ("x", "y") for name, _ in attrs)
+        self._push(":" + tag, tag == "text" or placed, drawn)
+        if tag in MATH and self._place(":math") >= 0:
+            line = dict(reversed(attrs)).get("linethickness")
+            self.math.append((len(self.open) - 1, Math(tag, line)))
+            self.fraction = tag == "mfrac"
+        return self.open[-1][5]
+
     def _leave_foreign(self) -> bool:
         place = len(self.open)
         while place and self.open[place - 1][0][:1] == ":":
@@ -305,16 +413,16 @@ class Nesting:
         seen = seen and _shown(tag, attrs)
         left = False
         if self._in_foreign():
-            if tag in LEAVES_FOREIGN or (tag == "font" and names & {"color", "face", "size"}):
+            if self._leaves(tag, attrs):
                 left = self._leave_foreign()
             else:
                 if tag in CHOICES | {"input", "keygen", "textarea"} and self.at.get("select"):
                     self.silent = True  # the older rules know no ``svg`` in a ``select``
+                apart = self._foreign(tag, attrs, closed)
                 if not closed:
-                    self._push(":" + tag, False)
                     self.raw = tag if tag in RAW else ""
                     self.foreign_raw = bool(self.raw)
-                return False
+                return apart
         if tag == "template":
             self.templates += 1
             return False
@@ -332,7 +440,7 @@ class Nesting:
             self._reopen()
         if tag in ("math", "svg"):
             if not closed:
-                self._push(":" + tag, False, False)
+                self._push(":" + tag, False, _drawn(tag, attrs))
             return False
         if tag in FORMATTING:
             if tag == "a" or (tag == "nobr" and self._place(tag) >= max(self._boundary(), 0)):
@@ -405,7 +513,7 @@ class Nesting:
                 self.form = len(self.open)
             self._push(name, apart, seen)
             apart = self.open[-1][5]
-        return closed or apart
+        return closed or (apart and not self.dark())
 
     def _pop_item(self, names: set[str]) -> bool:
         place = self.open[-1][1] if self.open else -1

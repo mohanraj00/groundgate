@@ -109,6 +109,17 @@ def _table(row: str) -> str:
         # A browser ignores such an attribute on an HTML element.
         ('<p text-decoration="line-through">$12</p>', []),
         ('<svg><text>a</text></svg><p text-decoration="line-through">$12</p>', []),
+        # In an ``svg`` or a ``math``, the "/" ends an element, also a struck one (#988).
+        ('<svg><g text-decoration="line-through"/><text>$12</text></svg><p>$14</p>', []),
+        ('<svg text-decoration="line-through"/><p>$12</p>', []),
+        ('<math><menclose notation="horizontalstrike"/><mn>10</mn></math> 12', []),
+        ('<math style="text-decoration:line-through"/>12', []),
+        (
+            '<svg><g text-decoration="line-through"><path d="M0"/><text>$12</text></g></svg> $14',
+            ["$12"],
+        ),
+        ("<svg><foreignObject><del/>$12</foreignObject></svg>", ["$12"]),
+        ("<del/>$12", ["$12"]),
         ('<svg><foreignObject><p text-decoration="line-through">$12</p></foreignObject></svg>', []),
         ('<menclose notation="updiagonalstrike">$12</menclose>', []),
         ('<p>$12<set attributeName="text-decoration" to="line-through"></set></p>', []),
@@ -411,7 +422,8 @@ def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
 @pytest.mark.parametrize(
     "piece", ["<del>", "<table>", "<td>", "<table><tr><td><del>", "<p>", "<span hidden></span>",
               "<del>a</del> ", "</del>", "<img alt=a>", "<s><p>", "e<del>\u0301</del>",
-              "<!-->", "<!--", "<p a='x' ", "<del><p a=\"", "<script><!--", "<svg><style><"]
+              "<!-->", "<!--", "<p a='x' ", "<del><p a=\"", "<script><!--", "<svg><style><",
+              "<svg><g/>", "<math><msup><mi>"]
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
     from time import process_time

@@ -108,6 +108,15 @@ the choices `10` and `12` read `10  12`, not `1012` (#970). `read` gives no such
 can hide its text: one with a `style`, a `dialog`, a `popover` or an element that it does not know. It
 does not read stylesheets, so it does not see that a stylesheet hides a text.
 
+Two texts of an SVG drawing and two texts with an image between them get the same space (#971). An
+exponent, an index and a fraction of MathML get a sign: `10^9`, `x_1` and `1/2`. A fraction with a longer
+part gets two spaces and no sign, because `1+2/3` is a different number.
+
+In an XML file, `read` puts such a space at the edge of each element that it does not know. So
+`<min>10</min><max>12</max>` reads `10  12`. It gives the space only between two values, so `10` and `%`
+stay `10%`. A name for a format, such as `content` or `emph`, gives no space, so it does not divide a
+word. Some names of one letter, such as `b`, are a format only beside a text.
+
 A table of text cells, such as a question beside its answer, has no number to find its rows. If
 the PDF draws the rules of the table, `read` takes the cells from those rules (#332). Each row of
 cells is one line, with a tab between two cells, and the wrapped lines of one cell are joined with
