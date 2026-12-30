@@ -25,7 +25,8 @@ STRUCK_TAGS = {"del", "s", "strike"}
 CELLS = {"td", "th"}
 GROUPS = {"thead", "tbody", "tfoot"}
 # The full name of the property: a custom property such as ``--text-decoration`` strikes nothing.
-_STRUCK_STYLE = re.compile(r"(?<![\w-])text-decoration(?:-line)?\s*:[^;]*\bline-through\b", re.I)
+_DECORATION = re.compile(r"(?<![\w-])text-decoration(?:-line)?\s*:", re.I)
+_LINE_THROUGH = re.compile(r"\bline-through\b", re.I)
 
 
 @dataclass
@@ -52,9 +53,19 @@ class _Table:
         return bool(self.marks) or self.row or self.group
 
 
+def _struck_style(style: str) -> bool:
+    """Whether a declaration of an inline style strikes the text. One search from the first name
+    in each declaration is sufficient, so the time is linear in the length of the style."""
+    for declaration in style.split(";"):
+        name = _DECORATION.search(declaration)
+        if name and _LINE_THROUGH.search(declaration, name.end()):
+            return True
+    return False
+
+
 def struck(tag: str, attrs: list[tuple[str, str | None]]) -> bool:
     return tag in STRUCK_TAGS or any(
-        name == "style" and value and _STRUCK_STYLE.search(value) for name, value in attrs
+        name == "style" and value and _struck_style(value) for name, value in attrs
     )
 
 

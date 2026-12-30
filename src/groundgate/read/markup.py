@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
-from .signs import Sign, Signs, place
+from .signs import Sign, Signs, place, struck
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -169,7 +169,9 @@ class _HTML(HTMLParser):
         if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
             hidden = _hidden(attrs)
             self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
-            if not hidden:  # the reader reads the element as empty
+            # In HTML, the ``/`` does not end an element, so a struck place stays open. The reader
+            # reads the parts of a table as empty, so such a part has its end tag.
+            if tag in TABLE_PARTS and not hidden and not struck(tag, attrs):
                 self.signs.end(tag)
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
@@ -377,6 +379,7 @@ CLOSES_P = HTML_BLOCKS - {"caption"} | {
 # A hidden element of these can keep its place in the grid (``visibility:hidden``), so the
 # reader cannot place the cells after it.
 GRID_TAGS = {"td", "th", "tr", "thead", "tbody", "tfoot"}
+TABLE_PARTS = GRID_TAGS | {"table"}
 P_SCOPE = {"table", "td", "th", "caption", "html", "button", "object", "template"}
 HEADINGS = {f"h{n}" for n in range(1, 7)}
 

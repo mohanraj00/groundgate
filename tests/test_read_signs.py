@@ -53,6 +53,11 @@ def _table(row: str) -> str:
         ('<p>Fee <b style="x-text-decoration-line:line-through">$10</b></p>', []),
         ('<p>Fee <b style="color:red;text-decoration:line-through">$10</b></p>', ["$10"]),
         ('<p>Fee <b style="color:red; text-decoration:line-through">$10</b></p>', ["$10"]),
+        # The "/" does not end an element of HTML.
+        ("<p>Fee <del/>$10</p>", ["$10"]),
+        ("<p>Fee <del/>$10</del> $12</p>", ["$10"]),
+        ('<p>Fee <b style="text-decoration:line-through"/>$10</b> $12</p>', ["$10"]),
+        ('<p><b style="text-decoration:line-through">a<b/>b</b>c</b>d</p>', ["abc"]),
         ("<p><del>a <s>b</s> c</del> d</p>", ["a b c"]),
         ("<p><del>a <s>b</del> c</s> d</p>", ["a b c"]),
         ("<p><del>a <del>b</del> c</del> d</p>", ["a b c"]),
@@ -107,6 +112,18 @@ def test_a_cell_with_no_end_tag() -> None:
     ]
     assert _signs(_table("<tr><td>1</th><td>2</td></tr>"), "no_end_tag") == [("no_end_tag", "1")]
     assert _signs(_table("<tr><td/><td>2</td></tr>")) == []
+
+
+def test_a_struck_cell_with_a_slash_stays_open_to_the_next_cell() -> None:
+    cell = '<td style="text-decoration:line-through"/>'
+    assert _struck(_table(f"<tr>{cell}1<td>2</td></tr>")) == ["1"]
+
+
+def test_the_search_of_a_long_style_is_linear() -> None:
+    # The search was quadratic: 115 KB of this style took more than 7 seconds.
+    style = "text-decoration:x " * 60_000
+    assert _struck(f'<p>Fee <b style="{style}">$10</b></p>') == []
+    assert _struck(f'<p>Fee <b style="{style}line-through">$10</b></p>') == ["$10"]
 
 
 def test_a_hidden_element_gives_its_place() -> None:
