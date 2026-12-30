@@ -55,6 +55,8 @@ _BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
 _BULLET = re.compile(r"(?m)^ *([-+])(?= )")
 _LABEL = re.compile(r"(?m)^ *([0-9]{1,3}[.)])(?= +[^\s])")
 _DASH = re.compile("[-\u2013]")
+_AFTER_TIME = re.compile(r"\.(\s*)(\S)")
+_TIME_DASH = re.compile(r"([^-\u2013]+?)\.?[-\u2013][0-9][^-\u2013]*")
 _PLAIN = re.compile(r"(?!0[0-9])[0-9]")
 _GROUP_SPACES = " \u00a0\u2009\u202f"
 
@@ -446,12 +448,31 @@ class _Reader:
     def __init__(self, text: str) -> None:
         self.text = text
         dashes = array("i")
-        self.runs = _Runs(part for run in _runs(text) for part in self._divided(run, dashes))
+        self.runs = _Runs(self._parts(text, dashes))
         if dashes:  # so that the "-" of a compact range is no minus sign of its second number
             cuts = zip([0, *(at + 1 for at in dashes)], [*dashes, len(text)], strict=True)
             self.text = "\u2013".join(text[a:b] for a, b in cuts)
         self.runs.text = self.text
         self.used = bytearray(len(self.runs))
+
+    def _parts(self, text: str, dashes: array[int]) -> Iterator[_Run]:
+        number = False
+        for run in _runs(text):
+            yield from self._times(run, dashes) if number else self._divided(run, dashes)
+            number = run.number
+
+    def _times(self, run: _Run, dashes: array[int]) -> tuple[_Run, ...]:
+        """The run after a number: the two parts of "p.m.-8" in "6 p.m.-8 p.m.", or ``_divided``."""
+        a, b = run.core
+        m = _TIME_DASH.fullmatch(self.text, a, b)
+        if m is None or fold_text(m[1]) not in _TIMES:
+            return self._divided(run, dashes)
+        at = m.end(1) + (self.text[m.end(1)] == ".")
+        dashes.append(at)
+        return (
+            _Run(run.start, at, m.span(1), m.span(1), fold_text(m[1]), False),
+            _Run(at + 1, run.end, (at + 1, b), (at + 1, b), fold_text(self.text[at + 1 : b]), True),
+        )
 
     def _divided(self, run: _Run, dashes: array[int]) -> tuple[_Run, ...]:
         """The run, or the two numbers of a compact range such as "3-5"."""
@@ -677,16 +698,28 @@ class _Reader:
             or fold_text(self.text[dash.end() : y.start].strip()) in _units()[0]
         )
 
+    def _stop(self, x: _Expression) -> int:
+        """The end of an expression for the comparators: with the last dot of a time such as
+        "6 p.m.", if that dot does not end a sentence (SPEC §4.21)."""
+        if x.kind != "form" or fold_text(self.text[x.end - 3 : x.end]) not in ("a.m", "p.m"):
+            return x.end
+        m = _AFTER_TIME.match(self.text, x.end)
+        if m is None or _BLANK_LINE.search(m[1]):
+            return x.end
+        goes_on = m[2].islower() or "0" <= m[2] <= "9" or m[2] in BASE_VOCABULARY._CONTINUES
+        return x.end + (m[2] in "-\u2013" or (bool(m[1]) and goes_on))
+
     def _compare(self, found: list[_Expression]) -> list[_Expression]:
         """The expressions with their comparators (SPEC §4.2) and the other ends of ranges."""
         masked, at = [], 0
-        for x in found:
-            size = x.end - x.start
+        stops = [self._stop(x) for x in found]
+        for x, stop in zip(found, stops, strict=True):
+            size = stop - x.start
             sign = self.text[x.start] if self.text[x.start] in "-\u2212" and size > 1 else ""
             size -= len(sign)
             digits = "1" * size if size < 3 else "1." + "1" * (size - 2)
             masked += [self.text[at : x.start], sign + digits]
-            at = x.end
+            at = stop
         text = "".join(masked) + self.text[at:]
         starts, ends = array("i", [0]), array("i")
         for m in re.finditer(r"\.\s|;\s|•|\n[ \t\r]*\n", text):
@@ -696,23 +729,23 @@ class _Reader:
         ends.append(len(text))
         comparators: list[tuple[str, ...]] = []
         others: list[set[int]] = [set() for _ in found]
-        for i, x in enumerate(found):
+        for i, (x, stop) in enumerate(zip(found, stops, strict=True)):
             k = bisect.bisect_right(starts, x.start) - 1
             a = max(starts[k], x.start - _CONTEXT)
-            b = min(max(ends[k], x.end), x.end + _CONTEXT)
+            b = min(max(ends[k], stop), stop + _CONTEXT)
             beside = (
                 max(found[i - 1].start - a, 0) if i else 0,
-                found[i + 1].end - a if i + 1 < len(found) else b - a,
+                stops[i + 1] - a if i + 1 < len(found) else b - a,
             )
-            spans = qualifier_spans(text[a:b], Token(x.start - a, x.end - a, None), beside)
+            spans = qualifier_spans(text[a:b], Token(x.start - a, stop - a, None), beside)
             comparators.append(tuple(sorted({c for c, _, _ in spans})))
             for c, s, _ in spans:
                 if c != "range":
                     continue
-                if i + 1 < len(found) and a + s >= x.end:
+                if i + 1 < len(found) and a + s >= stop:
                     others[i].add(i + 1)
                     others[i + 1].add(i)
-                elif i and a + s == found[i - 1].end:
+                elif i and a + s == stops[i - 1]:
                     others[i].add(i - 1)
                     others[i - 1].add(i)
         for i, (x, y) in enumerate(pairwise(found)):

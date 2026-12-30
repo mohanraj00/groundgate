@@ -289,3 +289,25 @@ def test_no_form_of_a_unit_or_a_scale_supports_the_bare_number() -> None:
         for form in (text, text.upper(), text.lower(), text.title()):
             passage = {"id": "P1", "text": f"The value is {form} here."}
             assert check_numbers("It is 5.", [passage], language="en")["status"] == "refused", form
+
+
+@pytest.mark.parametrize("dash", [" to ", " - ", " \u2013 ", "-", "\u2013"])
+@pytest.mark.parametrize("mark", [" pm", " p.m.", "pm", "p.m.", " A.M.", " o'clock"])
+@pytest.mark.parametrize("hour", ["6", "6:30"])
+def test_one_end_of_a_time_range_has_no_support(hour: str, mark: str, dash: str) -> None:
+    """A dropped end gave support with "p.m.", because its dot looked like the end of a sentence."""
+    first, last = hour + mark, "8" + mark
+    passage = [{"id": "P1", "text": f"Open {first}{dash}{last} each day."}]
+    for answer in (first, last, hour):
+        report = check_numbers(f"It opens at {answer} each day.", passage, language="en")
+        assert report["status"] == "refused", answer
+    same = check_numbers(f"It is open {first}{dash}{last} each day.", passage, language="en")
+    assert same["status"] == "supported"
+
+
+@pytest.mark.parametrize(
+    "text", ["6 p.m. We close at 8 p.m.", "6 p.m.\n\n- 8 p.m.", "6 p.m., 8 p.m."]
+)
+def test_two_times_that_are_no_range(text: str) -> None:
+    report = check_numbers("It is 6 p.m. now.", [{"id": "P1", "text": text}], language="en")
+    assert report["status"] == "supported"
