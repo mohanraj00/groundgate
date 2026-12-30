@@ -1,0 +1,99 @@
+{
+ "name": "number-compact-range",
+ "description": "A range with a dash and no space is the range of its two ends.",
+ "input": {
+  "answer": "The loan is 3 to 5 days, and the fee is $2-$4.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "A loan is 3–5 days. The fee is between $2 and $4."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:a195c23fe1cd1e2f5d92ee4af2a076adc4589e95c2de3cecffebe6b29fadb404",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:8b1d389f34a2e50d64ae7ff679e6038e32a730503ec5a0f941e08b475a8a8013"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "3",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "5",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 10,
+     "end": 11
+    }
+   },
+   {
+    "start": 17,
+    "end": 18,
+    "kind": "number",
+    "value": "5",
+    "unit": "days",
+    "comparators": [
+     "range"
+    ],
+    "other": "3",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 14,
+     "end": 15
+    }
+   },
+   {
+    "start": 41,
+    "end": 42,
+    "kind": "number",
+    "value": "2",
+    "unit": "USD",
+    "comparators": [
+     "range"
+    ],
+    "other": "4",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 42,
+     "end": 43
+    }
+   },
+   {
+    "start": 44,
+    "end": 45,
+    "kind": "number",
+    "value": "4",
+    "unit": "USD",
+    "comparators": [
+     "range"
+    ],
+    "other": "2",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 49,
+     "end": 50
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:7ca39cf7c4a448a48a1c314ddcdd38ea84c6d02518e8edd5c208fa8503b5533f"
+ }
+}

@@ -12,6 +12,7 @@ import re
 import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from typing import Any
 
 from .admit import _MONTH_ABBREVIATIONS, _MONTH_NAMES, _dates
@@ -49,6 +50,8 @@ _MARKS = "*_"  # the emphasis marks of Markdown
 _BLANK_LINE = re.compile(r"\n[ \t\r]*\n")
 _BULLET = re.compile(r"(?m)^ *([-+])(?= )")
 _LABEL = re.compile(r"(?m)^ *([0-9]{1,3}[.)])(?= +[^\s])")
+_DASH = re.compile("[-\u2013]")
+_PLAIN = re.compile(r"(?!0[0-9])[0-9]")
 _GROUP_SPACES = " \u00a0\u2009\u202f"
 
 _UNITS_OF_TEN = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
@@ -215,8 +218,11 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
     markers = []
     if ids:
         names = "|".join(map(re.escape, sorted(ids, key=len, reverse=True)))
-        found = list(re.finditer(rf"\((?:{names})\)|\[(?:{names})\]", t.text))
-        markers = [(m[0][1:-1], *t.place(*m.span())) for m in found]
+        listed = rf"(?:{names})(?: *[,;] *(?:{names}))*"
+        found = list(re.finditer(rf"\({listed}\)|\[{listed}\]", t.text))
+        markers = [
+            (i, *t.place(*m.span())) for m in found for i in re.split(" *[,;] *", m[0][1:-1])
+        ]
         t.replace((*m.span(), " ") for m in found)
     t.replace((*m.span(1), " ") for m in _BULLET.finditer(t.text))
     labels = [m.span(1) for m in _LABEL.finditer(t.text)]
@@ -236,13 +242,72 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
     return t, markers, sorted(dropped)
 
 
+def _unit_after(text: str, at: int) -> tuple[str, int] | None:
+    """The code and the end of the longest unit form at ``at``."""
+    found = [(m.end(), u.code) for u in _units()[1] if (m := u.pattern.match(text, at))]
+    return max(found)[::-1] if found else None
+
+
+def _number(
+    text: str, core: tuple[int, int]
+) -> tuple[Token, str, int, list[tuple[str, int, int]]] | None:
+    """A core as a number: the token, the value, the end of its scale and its units, or None
+    when it is no number."""
+    a, b = core
+    prefixes = _units()[0]
+    size = max((len(p) for p in prefixes if text.startswith(p, a, b)), default=0)
+    units = [(prefixes[text[a : a + size]], a, a + size)] if size else []
+    tok = next(iter(tokens(text, a + size, b)), None)
+    if tok is None or tok.start != a + size or tok.value is None:
+        return None
+    value, at = tok.value, tok.end
+    if span := scale_span(text, tok):
+        scaled = scaled_value(text, tok)
+        if scaled is None:
+            return None
+        value, at = scaled, span[1]
+    if at < b:
+        unit = _unit_after(text, at)
+        if unit is None and text[at:b] in BASE_VOCABULARY._CONTINUES:
+            unit = prefixes[text[at:b]], b
+        if unit is None or unit[1] != b:
+            return None
+        units.append((unit[0], at, b))
+        at = b
+    return tok, canonical(value), at, units
+
+
 class _Reader:
     """The expressions of one text."""
 
     def __init__(self, text: str) -> None:
         self.text = text
-        self.runs = _runs(text)
+        self.runs = [part for run in _runs(text) for part in self._divided(run)]
+        dashes = [a.end for a, b in pairwise(self.runs) if a.end + 1 == b.start
+                  and text[a.end] == "-"]  # fmt: skip
+        if dashes:  # so that the "-" of a compact range is no minus sign of its second number
+            chars = list(text)
+            for at in dashes:
+                chars[at] = "\u2013"
+            self.text = "".join(chars)
         self.used = [False] * len(self.runs)
+
+    def _divided(self, run: _Run) -> tuple[_Run, ...]:
+        """The run, or the two numbers of a compact range such as "3-5"."""
+        a, b = run.core
+        core = self.text[a:b]
+        dash = _DASH.search(core)
+        if run.core != run.inner or dash is None or not run.number:
+            return (run,)
+        at = a + dash.start()
+        for part in (core[: dash.start()], core[dash.end() :]):
+            found = _number(part, (0, len(part)))
+            if found is None or not _PLAIN.match(part, found[0].start):
+                return (run,)
+        return tuple(
+            _Run(s, e, core, core, fold_text(self.text[slice(*core)]), True)
+            for s, e, core in ((run.start, at, (a, at)), (at + 1, run.end, (at + 1, b)))
+        )
 
     def _near(self, i: int) -> bool:
         """Whether only whitespace with no blank line is between the cores of i and i + 1."""
@@ -332,42 +397,11 @@ class _Reader:
     def _form(self, a: int, b: int, unit: str | None = None) -> _Expression:
         return _Expression(a, b, "form", normalize_ws(self.text[a:b]), unit)
 
-    def _unit_after(self, at: int) -> tuple[str, int] | None:
-        """The code and the end of the longest unit form at ``at``."""
-        found = [(m.end(), u.code) for u in _units()[1] if (m := u.pattern.match(self.text, at))]
-        return max(found)[::-1] if found else None
-
-    def _number(self, i: int) -> tuple[Token, str, int, list[tuple[str, int, int]]] | None:
-        """Run i as a number: the token, the value, the end of its scale and the units of its
-        core, or None when its core is no number."""
-        text, (a, b) = self.text, self.runs[i].core
-        prefixes = _units()[0]
-        size = max((len(p) for p in prefixes if text.startswith(p, a, b)), default=0)
-        units = [(prefixes[text[a : a + size]], a, a + size)] if size else []
-        tok = next(iter(tokens(text, a + size, b)), None)
-        if tok is None or tok.start != a + size or tok.value is None:
-            return None
-        value, at = tok.value, tok.end
-        if span := scale_span(text, tok):
-            scaled = scaled_value(text, tok)
-            if scaled is None:
-                return None
-            value, at = scaled, span[1]
-        if at < b:
-            unit = self._unit_after(at)
-            if unit is None and text[at:b] in BASE_VOCABULARY._CONTINUES:
-                unit = prefixes[text[at:b]], b
-            if unit is None or unit[1] != b:
-                return None
-            units.append((unit[0], at, b))
-            at = b
-        return tok, canonical(value), at, units
-
     def _read(self, i: int, j: int) -> _Expression:
         """The runs i to j as one expression."""
         text = self.text
         a, b = self.runs[i].core[0], self.runs[j].core[1]
-        number = self._number(i) if i == j else None
+        number = _number(text, self.runs[i].core) if i == j else None
         units = number[3] if number else []
         at = number[2] if number else b
         if i > 0 and not self.used[i - 1]:
@@ -377,10 +411,13 @@ class _Reader:
             if code and before.end + 1 <= a and text[before.end : a].isspace():
                 units.append((code, before.core[0], before.end))
         k = bisect.bisect_right(self.runs, at, key=lambda r: r.start)
+        if k > j + 1 and self.runs[k - 1].number:  # "5 million(6)"
+            self.used[k - 1] = True
+            return self._form(a, self.runs[k - 1].core[1])
         if at > self.runs[k - 1].core[0] and at >= self.runs[k - 1].end and k < len(self.runs):
             after = self.runs[k]
             if not _BLANK_LINE.search(text, at, after.start) and after.core[0] == after.start:
-                unit = self._unit_after(after.start)
+                unit = _unit_after(text, after.start)
                 sign = text[slice(*after.core)]
                 if unit is None and len(sign) == 1 and sign in BASE_VOCABULARY._CONTINUES:
                     unit = _units()[0][sign], after.core[1]
@@ -394,7 +431,12 @@ class _Reader:
             per = BASE_VOCABULARY._PER_UNIT.match(text, end)
             if per or len({code for code, _, _ in units}) > 1:
                 start = min(a, *(s for _, s, _ in units))
-                return self._form(start, max(b, end, per.end() if per else 0))
+                end = max(b, end, per.end() if per else 0)
+                while k < len(self.runs) and self.runs[k].start < end:
+                    self.used[k] = True
+                    end = max(end, self.runs[k].core[1]) if self.runs[k].number else end
+                    k += 1
+                return self._form(start, end)
         unit_code = units[0][0] if units else None
         if number is None:
             return self._form(a, b, unit_code)
@@ -417,6 +459,24 @@ class _Reader:
                     out.append(self._form(*self.runs[i].core))
             i = j + 1
         return self._compare(sorted(out, key=lambda x: x.start))
+
+    def _dash_between(self, x: _Expression, y: _Expression) -> bool:
+        """Whether only the scale and the unit of x, a dash and the unit of y are between them."""
+        if x.kind != "number" or y.kind != "number" or y.start - x.end > 200:
+            return False
+        at = x.end
+        if span := scale_span(self.text, Token(x.start, x.end, None)):
+            at = span[1]
+        while at < y.start and self.text[at].isspace():
+            at += 1
+        if unit := _unit_after(self.text, at):
+            at = unit[1]
+        elif self.text[at] in BASE_VOCABULARY._CONTINUES:
+            at += 1
+        dash = re.compile(r"\s*[-\u2013]\s*").match(self.text, at)
+        return dash is not None and (
+            dash.end() == y.start or self.text[dash.end() : y.start].strip() in _units()[0]
+        )
 
     def _compare(self, found: list[_Expression]) -> list[_Expression]:
         """The expressions with their comparators (SPEC §4.2) and the other ends of ranges."""
@@ -450,6 +510,12 @@ class _Reader:
                 elif i and a + s == found[i - 1].end:
                     others[i].add(i - 1)
                     others[i - 1].add(i)
+        for i, (x, y) in enumerate(pairwise(found)):
+            if self._dash_between(x, y):
+                others[i].add(i + 1)
+                others[i + 1].add(i)
+                for j in (i, i + 1):
+                    comparators[j] = tuple(sorted({*comparators[j], "range"}))
         out = []
         for x, got, near in zip(found, comparators, others, strict=True):
             if "range" in got and len(near) != 1 and x.kind != "form":

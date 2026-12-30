@@ -1,9 +1,11 @@
 """The number report of a cited answer (SPEC §4.21, #941)."""
 
 import json
+import random
 import re
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -38,7 +40,7 @@ minus 5 books|(5) books|5th book|section 5.1|5:30|5 pm|5 p.m. today|5 o'clock|Ma
 May 5, 2025|2025-05-05|Rs. 5|5 USD|US$5|HK$5|HK$ 5|\u00a55|5 \u00a5|5 days|two-fifths|5\u00d77
 5\u00b2|5 point 2|1 005 books|5 000 books|A5|A-5|#5|5 mg/kg|5 per cent|\u0665 books|\u2464 books
 $5|5+|2*5|5**2|between 5 and 7 books|about 5 books|5. Books|2 thousand and 5|2 thousand 5|5 -7
-between 5"""
+between 5|5 - 7|5 million(6)"""
 
 
 @pytest.mark.parametrize("passage", re.split(r"[|\n]", ANOTHER_NUMBER))
@@ -56,6 +58,8 @@ def test_another_number_does_not_support_5(passage: str) -> None:
         ("5 per cent", "It is 5%."),
         ("5 dollars", "It is $5."),
         ("5\u20137", "5\u20137 books"),
+        ("5%-7%", "It is 5% to 7%."),
+        ("$2 million - $3 million", "It is $2 million to $3 million."),
         ("a dozen", "It has a dozen books."),
         ("- 5 books", "You get 5 books."),
         ("5, books", "5,\nbooks"),
@@ -114,18 +118,32 @@ def test_it_reads_the_base_vocabulary_and_leaves_the_context() -> None:
     assert before is vocabulary() is BASE_VOCABULARY
 
 
-def test_each_number_character_is_in_one_entry() -> None:
+def assert_each_number_in_one_entry(answer: str, report: dict[str, Any]) -> None:
     """Nothing is dropped with no sign: each number of the answer is in ``numbers``, in
     ``markers`` or in ``not_checked``, and no two entries of ``numbers`` overlap."""
-    answer = (
-        "1. **Pay** $5, 2 1/2 days (P1), or 3-4 weeks.\n2) On 1 July 2025 at 6 p.m. use A4.\n"
-        "CAD $7 for one hundred and 5 books, 10 mg/kg, HK$ 9, \u0665, 1e5 and x\u00b2."
-    )
-    report = check_numbers(answer, [{"id": "P1", "text": "a"}], language="en")
-    data = answer.encode()
     spans = [(x["start"], x["end"]) for x in report["numbers"]]
-    assert all(a[1] <= b[0] for a, b in pairwise(spans))
-    rest = bytearray(data)
+    assert all(a[1] <= b[0] for a, b in pairwise(spans)), answer
+    rest = bytearray(answer.encode())
     for x in [*report["numbers"], *report["markers"], *report["not_checked"]]:
         rest[x["start"] : x["end"]] = b" " * (x["end"] - x["start"])
-    assert not any(ch.isnumeric() for ch in rest.decode())
+    assert not any(ch.isnumeric() for ch in rest.decode()), answer
+
+
+PARTS = """5 7 -3 1/2 \u00bd two half hundred million $ USD CAD % mg mg/kg mg/m\u00b2 per kg and to
+- \u2013 between about ( ) (5) 6-7 2025-07-01 July May. 1, 2025 \u00a7 A4 * ** _ 1. (P1) (P1,P2) one
+a point \u00a5 5% $5 \u20ac6 k bn \u0665 , . ; \u2022 at least or more no 000 \u00a3000 \u00a3m 'x'
+3rd p.m. o'clock dozen twice days day""".split()  # noqa: SIM905
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_a_mixed_text_drops_no_number(seed: int) -> None:
+    pick = random.Random(seed)
+    for _ in range(500):
+        answer = "".join(
+            pick.choice(PARTS) + pick.choice([" ", " ", " ", "\n", "\t", "", "  "])
+            for _ in range(pick.randrange(1, 14))
+        )
+        if answer.strip():
+            passages = [{"id": "P1", "text": answer}, {"id": "P2", "text": "a"}]
+            report = check_numbers(answer, passages, language="en")
+            assert_each_number_in_one_entry(answer, report)

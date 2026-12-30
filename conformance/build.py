@@ -9741,7 +9741,8 @@ def answer_vector(name: str, description: str, answer: str, passages: Any, statu
                      | {k: v for k, v in item.items() if k not in ("quote", "nth", "match")}
                      | {"match": found})  # fmt: skip
     dropped = [_place(answer, *(q if isinstance(q, tuple) else (q,))) for q in not_checked]
-    marks = [(m[1:-1], *_place(answer, m)) for m in markers]
+    marks = [(i.strip(), *_place(answer, m)) for m in markers
+             for i in m[1:-1].replace(";", ",").split(",")]  # fmt: skip
     report = {
         "format": "answer-numbers@1", "language": "en", "status": status,
         "answer_sha256": spec_digest("answer", {"text": answer}),
@@ -9818,6 +9819,23 @@ answer_vector("number-range", "Each end of a range has the other end, so the pai
               "The loan is 3 to 5 days.", "A loan can be for 3 to 5 days.", "supported",
               [num("3", "3", ("P1", "3"), comparators=("range",), other="5"),
                num("5", "5", ("P1", "5"), unit="days", comparators=("range",), other="3")])  # fmt: skip
+answer_vector("number-compact-range", "A range with a dash and no space is the range of its two ends.",
+              "The loan is 3 to 5 days, and the fee is $2-$4.",
+              "A loan is 3\u20135 days. The fee is between $2 and $4.", "supported",
+              [num("3", "3", ("P1", "3"), comparators=("range",), other="5"),
+               num("5", "5", ("P1", "5"), unit="days", comparators=("range",), other="3"),
+               num("2", "2", ("P1", "2"), unit="USD", comparators=("range",), other="4"),
+               num("4", "4", ("P1", "4"), unit="USD", comparators=("range",),
+                   other="2")])  # fmt: skip
+answer_vector("number-dash-range-with-units", "A unit before the dash does not stop the range.",
+              "The rate is 5%, or 2 to 4 days.", "The rate is 5%-7%, or 2 days - 4 days.", "refused",
+              [num("5", "5", unit="%"), num("2", "2", comparators=("range",), other="4"),
+               num("4", "4", ("P1", "4"), unit="days", comparators=("range",),
+                   other="2")])  # fmt: skip
+answer_vector("form-codes-with-dashes", "A code with a dash is a form, and one end supports nothing.",
+              "Call 555-0123 or read part 1-2-3 for 5 days.",
+              "Call 555-123. Part 1-2-4 has 5-7 days.", "refused",
+              [form("555-0123"), form("1-2-3"), num("5", "5", unit="days", nth=4)])  # fmt: skip
 answer_vector("number-range-of-two-other-ranges",
               "The passage has 3 to 5 days and 6 to 7 days. The answer has 3 to 7 days.",
               "The loan is 3 to 7 days.", "A loan is 3 to 5 days. A long loan is 6 to 7 days.", "refused",
@@ -9902,6 +9920,13 @@ answer_vector("markdown-bold", "Bold marks are not in the core of a run.",
 answer_vector("no-numbers", "The answer has no number. The marker is not one.",
               "The passage gives no fee (S-4.2).", {"S-4.2": "Fee: 2 coins."}, "no_numbers", [],
               markers=("(S-4.2)",))  # fmt: skip
+answer_vector("marker-with-two-ids", "A list of passage IDs is one marker for each ID.",
+              "The fee is 2 coins (P1, P2) for each day [P2;P1].", {"P1": "Fee: 2 coins.", "P2": "Daily."},
+              "supported", [num("2", "2", ("P1", "2"))],
+              markers=("(P1, P2)", "[P2;P1]"))  # fmt: skip
+answer_vector("form-per-unit-is-one-form", "The runs of a per-unit are in one form.",
+              "Use 60 mg/m\u00b2 each day.", "Use 60 mg/m\u00b2 two times.", "supported",
+              [form("60 mg/m\u00b2", ("P1", "60 mg/m\u00b2"))])  # fmt: skip
 answer_vector("marker-with-an-unknown-id", "Only the id of a passage makes a marker.",
               "The fee is 2 coins (S-4.2).", {"P1": "Fee: 2 coins."}, "refused",
               [num("2", "2", ("P1", "2")), form("(S-4.2)")])  # fmt: skip

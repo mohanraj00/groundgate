@@ -2952,8 +2952,9 @@ case-insensitively (§4). Each offset is a byte offset (§2.2) in the answer or 
 
 1. **Emphasis.** Each `*` and `_` at an edge of a run (below), also between the other code points that the
    core leaves out there, is removed. So `**$5**.` is read as `$5.`, and `2*3` does not change.
-2. **Markers**, in the answer only. `(ID)` and `[ID]` with the `id` of a passage are markers. The rules
-   below read a marker as one space.
+2. **Markers**, in the answer only. `(ID)` and `[ID]` with the `id` of a passage are markers, and so is
+   a list of such IDs in one pair of brackets, with `,` or `;` and optional spaces between them, as
+   `(P1, P2)`. The rules below read a marker as one space.
 3. **Lists.** A `-` or `+` at the start of a line, after optional spaces and before a space, is read as a
    space. One to three digits and then `.` or `)`, at that place and before a space and more text on the
    line, are a **label**. A label is read as a space, so it is no number.
@@ -2972,6 +2973,10 @@ run is the run without these code points at its start: `(`, `[`, `{`, `"`, `'`, 
 `<`, `>`, `≤` and `≥`, and without these at its end: `)`, `]`, `}`, `"`, `'`, `”`, `’`, `»`, `.`, `,`,
 `;`, `:`, `!` and `?`. One exception: if `(` is directly before a core and `)` is directly after it,
 both stay in the core, because `(5)` can be a footnote or a negative amount.
+
+**Compact ranges.** A run is divided into two runs when its core is a `number` (below), one `-` or `–`, and a
+`number`, and when neither token has a sign or starts with `0` and a digit. So `3–5` is a range of 3 and 5,
+as "3 to 5" is. `555-0123` and `1-2-3` are not divided.
 
 **Joined runs.** Two runs next to each other are joined when one row of this table holds. Nothing that the
 core leaves out stands between them, and no blank line does. A **number run** has a number character
@@ -3005,7 +3010,7 @@ rules apply from the start of the text, and the first one that applies takes the
    more: an optional unit prefix (§4.3), a number token with a value (§4.1), an optional scale suffix
    or scale word (§4.1), and an optional unit suffix or currency sign.
 3. **`form`.** Each other case. The expression is all the joined runs, from the start of the first core
-   to the end of the last one, such as `1/2`, `2nd`, `3–5`, `§4.2`, `A4`, `10:30`, `-$5` or `July 2025`.
+   to the end of the last one, such as `1/2`, `2nd`, `1-2-3`, `§4.2`, `A4`, `10:30`, `-$5` or `July 2025`.
 
 A count word, a scale word with or without a final `s`, `half`, `halves` or `twice` that is a core, or a part
 of a core between hyphens, is also a `form`, if it is in no other expression and is not the scale of a `number`.
@@ -3021,15 +3026,19 @@ of a core between hyphens, is also a `form`, if it is in no other expression and
 A form in another run counts only if nothing but whitespace with no blank line is between it and the
 expression. With no unit form, the unit is null. If an expression has forms of two different units, or if a
 per-unit (§4.3) follows its last form, it is a `form` from its first unit form to the end of the last one
-or of the per-unit, and its unit is null.
+or of the per-unit, and its unit is null. If the last run of such a form has a number character, the form
+goes to the end of its core.
 
 **The value** of a `number` is its scaled value if it has one, and its value otherwise, in the canonical
-form (§4.1). If its scale gives no scaled value, it is a `form`. The value of a `date` is its date in the normal
+form (§4.1). If its scale gives no scaled value, or if the run
+of its scale word has a number character, it is a `form`, up to the end of that core. The value of a `date` is its date in the normal
 form. The value of a `form` is its text after the four steps and whitespace normalisation (§4.4), so "Two
 hundred" is `2 hundred`. Letter case counts there.
 
 **The comparators** are the set that §4.2 gives. For this, each expression is read as one number token, and a
-sentence is read at most 500 code points before and after it. When an expression is one end of a range,
+sentence is read at most 500 code points before and after it. Two `number` expressions are also the two ends of
+one range when only the scale and the unit of the first one, one `-` or `–`, the unit prefix of the second one
+and whitespace are between them, as in `5%–7%` and "5 days - 7 days". When an expression is one end of a range,
 `other` is the value of the other end, and otherwise it is null. An expression with the
 comparator `range` and no other end, or with two of them, is a `form`.
 
@@ -3070,7 +3079,8 @@ An expression of a passage gets no code. A form in a passage only gives no other
   compare it with the `passage_sha256` of an admitted fact (§5.1). The report does not check that a passage
   was admitted.
 - `answer_sha256` is the digest (§6) of kind `answer` over `{"text": <the answer>}`.
-- `markers`, `numbers` and `not_checked` are in the order of the answer. An entry of `numbers` holds the
+- `markers`, `numbers` and `not_checked` are in the order of the answer. A list of IDs gives one entry of
+  `markers` for each ID, with the start and the end of the whole list. An entry of `numbers` holds the
   start and the end of the token of a `number`, with its sign, and of the whole `date` or `form`.
   `comparators` is in code point order. `match` is null or `{"id": ..., "start": ..., "end": ...}`, the
   place in the passage. An entry of `not_checked` is `{"start": ..., "end": ...}`.

@@ -1,0 +1,72 @@
+{
+ "name": "number-dash-range-with-units",
+ "description": "A unit before the dash does not stop the range.",
+ "input": {
+  "answer": "The rate is 5%, or 2 to 4 days.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The rate is 5%-7%, or 2 days - 4 days."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:46dcf011cf6fa882a29bcb27dbe4e9f6fbf65cc50726b4baff46832fb1ca523a",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:f55fd01415511527d7f8a6611123c2e9aed0ee16f9352eb31dc26534efeeaecf"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "5",
+    "unit": "%",
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 19,
+    "end": 20,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [
+     "range"
+    ],
+    "other": "4",
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 24,
+    "end": 25,
+    "kind": "number",
+    "value": "4",
+    "unit": "days",
+    "comparators": [
+     "range"
+    ],
+    "other": "2",
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 31,
+     "end": 32
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:b9ce4671b11b82c8090487e2597037e5679b39eb2caeeb570dcb59f8195308f8"
+ }
+}

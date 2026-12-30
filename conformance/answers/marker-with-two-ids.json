@@ -1,0 +1,75 @@
+{
+ "name": "marker-with-two-ids",
+ "description": "A list of passage IDs is one marker for each ID.",
+ "input": {
+  "answer": "The fee is 2 coins (P1, P2) for each day [P2;P1].",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Fee: 2 coins."
+   },
+   {
+    "id": "P2",
+    "text": "Daily."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:f7c9fe9d3d3fc80c01ba6b7aea6ee485d79b817bdb1c0b9a77ca365f7e3b632f",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:ffd64d6b3785294dba99c16ebf4cf417c54d66aa018f11992c399e15a2d2c7ba"
+   },
+   {
+    "id": "P2",
+    "passage_sha256": "sha256:95aa973b249756ffa0f63cee9ba70d9213464645336b8d4703d0ec85cd4069a0"
+   }
+  ],
+  "markers": [
+   {
+    "id": "P1",
+    "start": 19,
+    "end": 27
+   },
+   {
+    "id": "P2",
+    "start": 19,
+    "end": 27
+   },
+   {
+    "id": "P2",
+    "start": 41,
+    "end": 48
+   },
+   {
+    "id": "P1",
+    "start": 41,
+    "end": 48
+   }
+  ],
+  "numbers": [
+   {
+    "start": 11,
+    "end": 12,
+    "kind": "number",
+    "value": "2",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 5,
+     "end": 6
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:763eb4a9692e9b570c146b623a27ae19e3ed6416044b2bc8c8aa4860b4fa75b9"
+ }
+}

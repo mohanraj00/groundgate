@@ -29,7 +29,9 @@ each sentence, make one call for each sentence with its passages.
 ```python
 from groundgate.answer import check_numbers
 
-passages = [{"id": "P1", "text": "You can borrow 5 books for 14 days. The late fee is $2 for each day."}]
+passages = [
+    {"id": "P1", "text": "You can borrow 5 books for 14 days. The late fee is $2 for each day."}
+]
 answer = "You can borrow five books for 21 days (P1). A late day costs $2 (P1)."
 report = check_numbers(answer, passages, language="en")
 print(report["status"])
