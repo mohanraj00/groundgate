@@ -55,9 +55,9 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --python 3.12
       - name: Conformance vectors are up to date
-        run: uv run python conformance/build.py && git diff --exit-code conformance/
+        run: uv run python conformance/build.py && uv run python tools/check_rebuilt.py conformance
       - name: The example rebuilds byte for byte from its cached model runs
-        run: uv run python examples/irs-590a/build.py && git diff --exit-code examples/
+        run: uv run python examples/irs-590a/build.py && uv run python tools/check_rebuilt.py examples
   test:
     needs: changes
     if: needs.changes.outputs.code == 'true'
