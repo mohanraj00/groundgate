@@ -149,3 +149,40 @@ def test_a_mixed_text_drops_no_number(seed: int) -> None:
             passages = [{"id": "P1", "text": answer}, {"id": "P2", "text": "a"}]
             report = check_numbers(answer, passages, language="en")
             assert_each_number_in_one_entry(answer, report)
+
+
+@pytest.mark.parametrize("piece", ["5 ", "5, ", "5-7 ", "up to 5 ", "5 to 7 ", "between 5 and 7 "])
+def test_a_dense_text_reads_only_the_numbers_beside_each_number(
+    piece: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A window of 500 characters can hold 250 numbers, and each one was read for each number."""
+    from groundgate import text as text_module
+
+    read, tokens = 0, text_module.tokens
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal read
+        found = tokens(*args, **kwargs)
+        read += len(found)
+        return found
+
+    monkeypatch.setattr(text_module, "tokens", counted)
+    numbers = check_numbers(piece * 1000, [], language="en")["numbers"]
+    assert len(numbers) >= 1000
+    assert 0 < read <= 4 * len(numbers)
+
+
+def test_the_read_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    from groundgate.answer import MAX_EXPRESSIONS, _Reader
+
+    calls, one = 0, _Reader._read
+
+    def counted(self: Any, i: int, j: int) -> Any:
+        nonlocal calls
+        calls += 1
+        return one(self, i, j)
+
+    monkeypatch.setattr(_Reader, "_read", counted)
+    with pytest.raises(ValueError, match="more than 10000 numbers"):
+        check_numbers("a", [{"id": "P1", "text": "5 " * 200_000}], language="en")
+    assert calls == MAX_EXPRESSIONS + 1

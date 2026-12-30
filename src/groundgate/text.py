@@ -402,11 +402,19 @@ def qualifiers(text: str, tok: Token) -> set[str]:
     return {c for c, _, _ in qualifier_spans(text, tok)}
 
 
-def qualifier_spans(text: str, tok: Token) -> set[tuple[str, int, int]]:
-    """The comparators of ``qualifiers``, each with the span of a text that gives it."""
+def qualifier_spans(
+    text: str, tok: Token, near: tuple[int, int] | None = None
+) -> set[tuple[str, int, int]]:
+    """The comparators of ``qualifiers``, each with the span of a text that gives it. Only the
+    numbers next to ``tok`` count. A caller that knows where they are gives ``near``, from the start
+    of the one before to the end of the one after, so that no other number is read."""
     voc = _VOCAB.get()
     s0, s1 = sentence(text, tok.start, qualifiers=True)
-    nearby, starts, ends = _window_tokens(text, s0, s1)
+    if near is None:
+        nearby, starts, ends = _window_tokens(text, s0, s1)
+    else:
+        nearby = tokens(text, max(s0, near[0]), min(s1, near[1]))
+        starts, ends = [t.start for t in nearby], [t.end for t in nearby]
     i = bisect.bisect_right(ends, tok.start)  # nearby[:i] end at or before the value
     j = bisect.bisect_left(starts, tok.end)  # nearby[j:] start at or after its end
     prev_end = max([s0, tok.start - _WINDOW] + ([ends[i - 1]] if i else []))

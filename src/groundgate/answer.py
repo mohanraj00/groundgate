@@ -443,7 +443,8 @@ class _Reader:
             return self._form(a, b, unit_code)
         return _Expression(number[0].start, number[0].end, "number", number[1], unit_code)
 
-    def read(self) -> list[_Expression]:
+    def read(self, room: int) -> list[_Expression]:
+        """The expressions of the text. More than ``room`` of them raise ``ValueError``."""
         out = list(self._dates())
         i = 0
         while i < len(self.runs):
@@ -458,6 +459,8 @@ class _Reader:
                     self.used[i] = True
                 elif not _ALONE.isdisjoint(self.runs[i].word.split("-")):
                     out.append(self._form(*self.runs[i].core))
+            if len(out) > room:
+                raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
             i = j + 1
         return self._compare(sorted(out, key=lambda x: x.start))
 
@@ -502,7 +505,11 @@ class _Reader:
             k = bisect.bisect_right(starts, x.start) - 1
             a = max(starts[k], x.start - _CONTEXT)
             b = min(max(ends[k], x.end), x.end + _CONTEXT)
-            spans = qualifier_spans(text[a:b], Token(x.start - a, x.end - a, None))
+            beside = (
+                max(found[i - 1].start - a, 0) if i else 0,
+                found[i + 1].end - a if i + 1 < len(found) else b - a,
+            )
+            spans = qualifier_spans(text[a:b], Token(x.start - a, x.end - a, None), beside)
             comparators.append(tuple(sorted({c for c, _, _ in spans})))
             for c, s, _ in spans:
                 if c != "range":
@@ -594,24 +601,18 @@ def check_numbers(
         return _report(answer, texts, language)
 
 
-def _count(count: int, found: list[_Expression]) -> int:
-    if count + len(found) > MAX_EXPRESSIONS:
-        raise ValueError(f"the texts have more than {MAX_EXPRESSIONS} numbers")
-    return count + len(found)
-
-
 def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]:
     prepared, markers, dropped = _prepare(answer, texts)
-    numbers = _Reader(prepared.text).read()
-    count = _count(0, numbers)
+    numbers = _Reader(prepared.text).read(MAX_EXPRESSIONS)
+    room = MAX_EXPRESSIONS - len(numbers)
     support: dict[tuple[Any, ...], dict[str, Any]] = {}
     for name, text in texts.items():
         t, _, _ = _prepare(text, None)
         rows = heading_rows(t.text) + [h.reach for h in heading_units(t.text) if h.reach]
         reached = sorted(rows)
         offsets = Offsets(text)
-        found = _Reader(t.text).read()
-        count = _count(count, found)
+        found = _Reader(t.text).read(room)
+        room -= len(found)
         k, end = 0, -1  # the end of the last reached row that starts before the expression
         for x in found:
             while k < len(reached) and reached[k][0] <= x.start:
