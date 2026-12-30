@@ -228,9 +228,6 @@ with `-S`, read the last paragraph of this section.
   one form of a source prints a label with a hyphen and another form prints it with an en dash.
 - **A printed `None` (#963).** Set `"printed_null_words": true` on a `string` field that holds printed
   words, such as the headings of a table.
-- **What an HTML page does not show in its text (#962).** `read_document(path, signs=True)` gives
-  struck text, images and hidden elements in `signs`, and it puts each struck place in `doubt`. Give
-  the doubt to the gate, and a value on an old price goes to review.
 
 Two corrections of the readers are not optional. In each case the earlier reading can give a wrong
 value, so do a recheck of an old packet of such a file. A stored receipt still verifies, because it
