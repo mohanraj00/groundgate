@@ -29,7 +29,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from typing import Any, NoReturn
 
-from .nesting import Nesting
+from .nesting import Attrs, Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 
 SKIP = {"script", "style", "noscript", "template"}
@@ -47,13 +47,6 @@ SCRIPTS = {"sup": "^", "sub": "_"}
 GPO_TYPES = {"51": "sup", "52": "sub"}  # the ``T`` of an ``E`` in XML of the US GPO
 _WS = re.compile(r"\s+")
 _HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
-# A style that can put an element in the line, or take it out of its place. A ``\\`` can hide
-# the name.
-_LAYOUT = re.compile(
-    r"(?:^|;|\*/)\s*(?:all\s*[:/]|position\s*[:/](?!\s*(?:relative|static|sticky))"
-    r"|display\s*[:/](?!\s*(?:block|flex|flow-root|grid|inline-|list-item|table)))|\\",
-    re.I,
-)
 MAX_HIDDEN = 2**16  # open elements inside a hidden HTML element
 MAX_XML_DEPTH = 512  # the same limit as the XML of a DOCX or XLSX file (office.py)
 
@@ -179,6 +172,7 @@ class _HTML(HTMLParser):
                             "is not read")  # fmt: skip
                 self.hide.append(tag)
                 self.hidden[tag] = self.hidden.get(tag, 0) + 1
+            self._edge(tag, True, attrs, seen=False)
             return
         if tag in SKIP:
             self.skip += 1
@@ -188,7 +182,8 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip:
                 _close_implied(self.nodes, tag)
             self._cell(tag, start=True)
-            self._edge(tag, True, attrs)
+        self._edge(tag, True, attrs)
+        if not self.in_head:
             self.w.start(tag)
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 _open_html(self.nodes, tag, attrs)
@@ -197,12 +192,11 @@ class _HTML(HTMLParser):
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
                 self.nodes.drop_table()
+            self._edge(tag, True, attrs, seen=False, closed=True)
             return
         if self.nodes is not None and not self.skip and tag in HTML_ROLES:
             _close_implied(self.nodes, tag)
-        self._edge(tag, True, attrs)
-        if tag in ("math", "svg"):  # HTML ignores the "/" of each other element
-            self._edge(tag, False, [])
+        self._edge(tag, True, attrs, closed=True)
         if tag in PARAGRAPH | LINE:
             self.w.start(tag)
         if (
@@ -222,6 +216,7 @@ class _HTML(HTMLParser):
                     self.hidden[top] -= 1
                     if top == tag:
                         break
+            self._edge(tag, False, [])
             return
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
@@ -231,7 +226,8 @@ class _HTML(HTMLParser):
             if self.nodes is not None and not self.skip and tag in HTML_ROLES:
                 self.nodes.close(tag)
             self._cell(tag, start=False)
-            self._edge(tag, False, [])
+        self._edge(tag, False, [])
+        if not self.in_head:
             self.w.end(tag)
 
     def _cell(self, tag: str, start: bool) -> None:
@@ -251,18 +247,14 @@ class _HTML(HTMLParser):
         elif tag in ("tr", "thead", "tbody", "tfoot"):
             self.cells[-1] = False
 
-    def _edge(self, tag: str, start: bool, attrs: list[tuple[str, str | None]]) -> None:
-        if self.skip:
-            return
+    def _edge(
+        self, tag: str, start: bool, attrs: Attrs, seen: bool = True, closed: bool = False
+    ) -> None:
         near, page = self.nesting, not self.nesting.unseen
         fallback = near.in_fallback()
-        if start:
-            popover = any(name == "popover" for name, _ in attrs)
-            styled = any(name == "style" and _LAYOUT.search(value or "") for name, value in attrs)
-            edge = near.start(tag, tag in VOID, popover, styled)
-        else:
-            edge = near.end(tag)
-        edge = edge and not (near.frames or (fallback and near.in_fallback()))
+        void = tag in VOID
+        edge = near.start(tag, attrs, void, seen, closed) if start else near.end(tag)
+        edge = edge and not (fallback and near.in_fallback())
         if page and near.unseen:
             self.border = self.w.size
         if page or not near.unseen:
@@ -270,14 +262,25 @@ class _HTML(HTMLParser):
                 self.w.apart = True
             elif not page and self.border != self.w.size:
                 self.w.apart = False
-        elif edge and self.border != self.w.size:
+        elif edge and self.border != self.w.size and len(near.unseen) == 1:
             self.w.apart = True
 
+    def handle_comment(self, data: str) -> None:
+        self.nesting.inside(data)
+
+    def handle_decl(self, decl: str) -> None:
+        self.nesting.inside(decl)
+
+    def handle_pi(self, data: str) -> None:
+        self.nesting.inside(data)
+
+    def unknown_decl(self, data: str) -> None:
+        self.nesting.inside(data)
+
     def handle_data(self, data: str) -> None:
+        if not self.in_head:
+            self.nesting.text(data)
         if not (self.skip or self.in_head or self.hide):
-            near = self.nesting
-            if not (near.body or near.at.get("title") or near.at.get("noframes")):
-                near.body = bool(data.strip("\t\n\f\r "))
             self.w.text(data, pre=bool(self.pre))
 
 
