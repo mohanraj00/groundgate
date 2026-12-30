@@ -503,6 +503,34 @@ def test_planted_currency_signs() -> None:
     )
 
 
+def test_currency_code_before_amount_needs_a_unit_prefix_or_field_evidence() -> None:
+    import signed_amounts
+
+    import groundgate as gg
+
+    # SPEC §4.3 lists USD in the built-in suffixes, not prefixes. The candidate below
+    # has only numeric evidence, so without a declared prefix or a field item the unit
+    # is missing. The fixture's independent schema declares the printed prefix.
+    text = "Debit account\t-USD 95"
+    start = text.index("95")
+    candidate = {
+        "id": "debit",
+        "field": "amount",
+        "value": "95",
+        "unit": "USD",
+        "evidence": [{"start": start, "end": start + 2}],
+    }
+    schema = {"fields": {"amount": {"type": "number", "unit": "USD"}}}
+    plain = gg.admit(text, schema, [candidate]).decisions[0]
+    assert plain.outcome == "needs_verification" and "unit" in plain.missing
+    declared = {**schema, "units": signed_amounts.SIGNED_UNITS}
+    assert gg.admit(text, declared, [candidate]).decisions[0].outcome == "admitted"
+    checked = gg.admit(
+        text, declared, [candidate], {"extra_checks": ["signed_currency"]}
+    ).decisions[0]
+    assert checked.outcome == "needs_verification" and "SIGN_DROPPED" in checked.codes
+
+
 @pytest.mark.skipif(
     os.environ.get("GITHUB_JOB") != "readers", reason="record only in CI reader job"
 )

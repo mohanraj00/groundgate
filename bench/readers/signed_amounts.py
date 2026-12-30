@@ -29,6 +29,10 @@ CASES = (
     ("Credit account", "USD 95", "95"),
     ("Note", "($95)", "95"),
 )
+# The statement prints USD before the number as well as the built-in currency signs.
+# SPEC §4.3 permits declaring that printed unit convention in the schema. Keep the same
+# unit table in both policy arms so this set measures the sign check, not missing unit proof.
+SIGNED_UNITS = {"USD": {"prefix": ["US$", "$", "USD"], "suffix": ["USD", "dollars"]}}
 POLICIES = {"default": {}, "signed_currency": {"extra_checks": ["signed_currency"]}}
 PROPOSALS = ("positive", "gold")
 
@@ -103,6 +107,7 @@ def gold() -> Json:
                 "content": [1],
                 "source": {"made": "signed_amounts", "sha256": sha},
                 "signed_amounts": True,
+                "signed_units": SIGNED_UNITS,
             }
         )
     return {
@@ -136,7 +141,7 @@ def _candidates(doc: Json, reading: metrics.Reading, proposal: str) -> tuple[Jso
                 "evidence": [{"start": start, "end": start + 2}],
             }
         )
-    return {"fields": fields}, candidates
+    return {"fields": fields, "units": doc.get("signed_units", SIGNED_UNITS)}, candidates
 
 
 def score(doc: Json, reading: metrics.Reading | None) -> dict[str, dict[str, int]]:
