@@ -250,3 +250,20 @@ def test_words_far_from_a_number_cost_no_work() -> None:
     text = "a b c d e f 5 g h i j k l half m n"
     assert " ".join(r.word for r in _runs(text)) == "c d e f 5 g h i j k l half m n"
     assert " ".join(r.word for r in _runs("a b c d e " + text)) == "c d e f 5 g h i j k l half m n"
+
+
+def test_no_form_of_a_unit_or_a_scale_supports_the_bare_number() -> None:
+    """Each unit form, currency name and scale word, in three cases. A form that the reader does not
+    know as a unit would leave a bare number, and a wrong answer would then have support."""
+    voc = BASE_VOCABULARY
+    before = [p for prefixes, _ in voc.units.values() for p in prefixes] + list(voc.CURRENCY_NAMES)
+    after = [s for _, suffixes in voc.units.values() for s in suffixes] + list(voc.CURRENCY_NAMES)
+    after += [n for names, _ in voc.CURRENCY_NAMES.values() for n in names]
+    after += [w + s for w in voc._SCALE_EXP for s in ("", "s")]
+    after += ["per cent", "dollar", "euro", "hundred", "dozen", "k", "m", "bn"]
+    texts = [f"{w}{gap}5" for w in before for gap in ("", " ")]
+    texts += [f"5{gap}{w}" for w in after for gap in ("", " ")]
+    for text in texts:
+        for form in (text, text.upper(), text.lower(), text.title()):
+            passage = {"id": "P1", "text": f"The value is {form} here."}
+            assert check_numbers("It is 5.", [passage], language="en")["status"] == "refused", form

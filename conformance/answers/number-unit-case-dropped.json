@@ -1,0 +1,53 @@
+{
+ "name": "number-unit-case-dropped",
+ "description": "An answer that drops a unit has no support, also if the unit is in capitals.",
+ "input": {
+  "answer": "The dose is 5. The fee is 20.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "The dose is 5 MG. The fee is usd 20."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:21bbb775bf0d6a28b6be6a8211ce08f4349de1c7a06f03ce4b5cafff975ff110",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:139d854bb84062507847e6e01de896a626718b95602773839b9f7ad8e1148974"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 12,
+    "end": 13,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   },
+   {
+    "start": 26,
+    "end": 28,
+    "kind": "number",
+    "value": "20",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:f8543fcd93c6a316de90c8adfccb6bef0128bc96227ed563ac2a98d29bb8d5d7"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "name": "form-scale-word-plural",
+ "description": "A scale word with a final s is no scale, so the number before it is not read alone.",
+ "input": {
+  "answer": "It costs 5.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "It costs 5 thousands."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "refused",
+  "answer_sha256": "sha256:04ed1809b456dcc6f63e12d026260f9c66c2225b3d36926771364cd10f4115fe",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:cb08f6511935f07dec837cc6d3b3ac0321bffe3a5336f8cef58d62b2b38ebdd4"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 9,
+    "end": 10,
+    "kind": "number",
+    "value": "5",
+    "unit": null,
+    "comparators": [],
+    "other": null,
+    "code": "number_not_cited",
+    "match": null
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:410a10ad79addf9af91232950a89a93a8ff43fe2ac48d9a3732aeee086f96c89"
+ }
+}

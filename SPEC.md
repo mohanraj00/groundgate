@@ -2996,6 +2996,7 @@ core leaves out stands between them, and no blank line does. A **number run** ha
 | a month name (§4.11), and the `.` of an abbreviation | a number run | "July 2025", "Jan. 5" |
 | a count word, or a scale word (also with a final `s`) | a core of one to three digits, or `and` and then such a core | "2 thousand and 5" |
 | a number run | a scale word that is joined to the run after it | "2 thousand and 5" |
+| a number run | a scale word with a final `s` | "5 thousands" |
 | a number run | a month name | "1 July" |
 | `minus`, `negative` or `point` | a number run | "minus 5" |
 | a number run | `point` | "2 point 5" |
@@ -3015,12 +3016,13 @@ rules apply from the start of the text, and the first one that applies takes the
 A count word, a scale word with or without a final `s`, `half`, `halves` or `twice` that is a core, or a part
 of a core between hyphens, is also a `form`, if it is in no other expression and is not the scale of a `number`.
 
-**The unit** of an expression comes from these **unit forms**. A `date` has no unit.
+**The unit** of an expression comes from these **unit forms**. A `date` has no unit. A unit form here
+matches case-insensitively (§4), and not only as the unit table writes it: `5 MG` has the unit `mg`.
 
 - Before it: the unit prefix in the core of a `number`, and a run that is a unit prefix or a code of the
-  currency table (§4.3) in capitals. Such a run is read to its end, so `Rs.` is one.
+  currency table (§4.3). Such a run is read to its end, so `Rs.` is one.
 - After it: a unit suffix, also `dollar`, `euro`, `rupee` and `per cent`, a currency name, or a code of the currency
-  table in capitals, in the core of a `number` or at the start of the run after the expression and its
+  table, in the core of a `number` or at the start of the run after the expression and its
   scale. The longest one counts. A currency sign that is the whole of that place also counts.
 
 A form in another run counts only if nothing but whitespace with no blank line is between it and the

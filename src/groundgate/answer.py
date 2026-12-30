@@ -96,21 +96,21 @@ class _Unit:
 
 @functools.cache
 def _units() -> tuple[dict[str, str], tuple[_Unit, ...]]:
-    """The unit prefixes with their codes, and the forms that can stand after a number."""
+    """The folds of the unit prefixes with their codes, and the forms after a number."""
     voc = BASE_VOCABULARY
     prefixes: dict[str, str] = {}
     after = []
     for code, (before, suffixes) in voc.units.items():
-        prefixes.update(dict.fromkeys(before, code))
+        prefixes.update(dict.fromkeys(map(fold_text, before), code))
         forms = set(suffixes)
         if code in voc.CURRENCY_NAMES:  # "one dollar"
             forms |= {s[:-1] for s in suffixes if s.islower() and s.endswith("s")}
         for form in forms:
             edge = r"(?![A-Za-z0-9])" if form[-1].isalnum() else ""
-            after.append(_Unit(code, re.compile(re.escape(form) + edge)))
-    after.append(_Unit("%", re.compile(r"per[^\S\n]+cent(?![^\W_])")))
+            after.append(_Unit(code, re.compile(folded_word(form) + edge)))
+    after.append(_Unit("%", re.compile(rf"{_name_pattern('per cent')}(?![^\W_])")))
     for code, (names, _) in voc.CURRENCY_NAMES.items():
-        named = "|".join([*map(_name_pattern, names), code])
+        named = "|".join(map(_name_pattern, [*names, code]))
         after.append(_Unit(code, re.compile(rf"(?:{named})(?![^\W_])")))
     return prefixes, tuple(after)
 
@@ -332,8 +332,9 @@ def _number(
     when it is no number."""
     a, b = core
     prefixes = _units()[0]
-    size = max((len(p) for p in prefixes if text.startswith(p, a, b)), default=0)
-    units = [(prefixes[text[a : a + size]], a, a + size)] if size else []
+    start = fold_text(text[a : min(b, a + max(map(len, prefixes)))])
+    size = max((len(p) for p in prefixes if start.startswith(p)), default=0)
+    units = [(prefixes[start[:size]], a, a + size)] if size else []
     tok = next(iter(tokens(text, a + size, b)), None)
     if tok is None or tok.start != a + size or tok.value is None:
         return None
@@ -421,13 +422,18 @@ class _Reader:
         if b.number and (
             self._month(i)
             or a.word in {"minus", "negative", "point", *_SIGNS}
-            or (core_a and unicodedata.category(core_a[-1]) == "Sc" and core_a not in _units()[0])
+            or (
+                core_a
+                and unicodedata.category(core_a[-1]) == "Sc"
+                and fold_text(core_a) not in _units()[0]
+            )
         ):
             return i + 1
         if not a.number:
             return i
         if b.word in _SCALES:
-            return i + 1 if self._joined(i + 1) > i + 1 else i
+            plural = b.word not in BASE_VOCABULARY._SCALE_EXP
+            return i + 1 if plural or self._joined(i + 1) > i + 1 else i
         if (
             b.word in _COUNTS | _FRACTIONS | _TIMES | _SHORT_SCALES | _SIGNS
             or b.word == "point"
@@ -478,8 +484,9 @@ class _Reader:
         at = number[2] if number else b
         if i > 0 and not self.used[i - 1]:
             before = self.runs[i - 1]
-            word = text[before.core[0] : before.end]
-            code = word if word in BASE_VOCABULARY.CURRENCY_NAMES else _units()[0].get(word)
+            word = fold_text(text[before.core[0] : before.end])
+            code = word.upper() if word.upper() in BASE_VOCABULARY.CURRENCY_NAMES else None
+            code = code or _units()[0].get(word)
             gap = text[before.end : a]
             if code and gap.isspace() and not _BLANK_LINE.search(gap):
                 units.append((code, before.core[0], before.end))
@@ -560,7 +567,8 @@ class _Reader:
             at += 1
         dash = re.compile(r"\s*[-\u2013]\s*").match(self.text, at)
         return dash is not None and (
-            dash.end() == y.start or self.text[dash.end() : y.start].strip() in _units()[0]
+            dash.end() == y.start
+            or fold_text(self.text[dash.end() : y.start].strip()) in _units()[0]
         )
 
     def _compare(self, found: list[_Expression]) -> list[_Expression]:

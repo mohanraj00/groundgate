@@ -1,0 +1,121 @@
+{
+ "name": "number-unit-case",
+ "description": "A unit form matches in any case.",
+ "input": {
+  "answer": "Take 5 mg, or 2ML in 3 HOURS. Pay rs. 500, us$7 or 20 usd.",
+  "language": "en",
+  "passages": [
+   {
+    "id": "P1",
+    "text": "Take 5 MG, or 2 mL in 3 hours. Pay RS. 500, US$7 or USD 20."
+   }
+  ]
+ },
+ "expected": {
+  "format": "answer-numbers@1",
+  "language": "en",
+  "status": "supported",
+  "answer_sha256": "sha256:7a1959cd948d3e25e003af923c982ed7ec5368fcd95a681e281b06ad4eb82a1f",
+  "passages": [
+   {
+    "id": "P1",
+    "passage_sha256": "sha256:794c037ba83996964667fa4570d63ee86f0f59b16cc74b80ed46fc8798932070"
+   }
+  ],
+  "markers": [],
+  "numbers": [
+   {
+    "start": 5,
+    "end": 6,
+    "kind": "number",
+    "value": "5",
+    "unit": "mg",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 5,
+     "end": 6
+    }
+   },
+   {
+    "start": 14,
+    "end": 15,
+    "kind": "number",
+    "value": "2",
+    "unit": "mL",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 14,
+     "end": 15
+    }
+   },
+   {
+    "start": 21,
+    "end": 22,
+    "kind": "number",
+    "value": "3",
+    "unit": "hours",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 22,
+     "end": 23
+    }
+   },
+   {
+    "start": 38,
+    "end": 41,
+    "kind": "number",
+    "value": "500",
+    "unit": "INR",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 39,
+     "end": 42
+    }
+   },
+   {
+    "start": 46,
+    "end": 47,
+    "kind": "number",
+    "value": "7",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 47,
+     "end": 48
+    }
+   },
+   {
+    "start": 51,
+    "end": 53,
+    "kind": "number",
+    "value": "20",
+    "unit": "USD",
+    "comparators": [],
+    "other": null,
+    "code": null,
+    "match": {
+     "id": "P1",
+     "start": 56,
+     "end": 58
+    }
+   }
+  ],
+  "not_checked": [],
+  "report_sha256": "sha256:336948aabe92ab1d94b89ddec04e1d8abae620cc50dbd47f2ef827662fbb4740"
+ }
+}

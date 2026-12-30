@@ -9801,6 +9801,23 @@ answer_vector("number-unit-differs", "Another unit, or no unit, gives no support
               "The rate is 5, the time is 2 days and the fee is $7.",
               "The rate is 5%. The time is 2 weeks. The fee is \u20ac7.", "refused",
               [num("5", "5"), num("2", "2", unit="days"), num("7", "7", unit="USD")])  # fmt: skip
+answer_vector("number-unit-case", "A unit form matches in any case.",
+              "Take 5 mg, or 2ML in 3 HOURS. Pay rs. 500, us$7 or 20 usd.",
+              "Take 5 MG, or 2 mL in 3 hours. Pay RS. 500, US$7 or USD 20.", "supported",
+              [num("5", "5", ("P1", "5"), unit="mg"), num("2", "2", ("P1", "2"), unit="mL"),
+               num("3", "3", ("P1", "3"), unit="hours"),
+               num("500", "500", ("P1", "500"), unit="INR"),
+               num("7", "7", ("P1", "7"), unit="USD"),
+               num("20", "20", ("P1", "20"), unit="USD")])  # fmt: skip
+answer_vector("number-unit-case-dropped",
+              "An answer that drops a unit has no support, also if the unit is in capitals.",
+              "The dose is 5. The fee is 20.", "The dose is 5 MG. The fee is usd 20.", "refused",
+              [num("5", "5"), num("20", "20")])  # fmt: skip
+answer_vector("form-scale-word-plural",
+              "A scale word with a final s is no scale, so the number before it is not read alone.",
+              "It costs 5.", "It costs 5 thousands.", "refused", [num("5", "5")])  # fmt: skip
+answer_vector("form-per-unit-case", "The unit before a per-unit matches in any case.",
+              "Take 5 mg.", "Take 5 MG/KG.", "refused", [num("5", "5", unit="mg")])  # fmt: skip
 answer_vector("number-unit-across-a-blank-line",
               "A unit does not cross a blank line, before the number or after it.",
               "The fees are $5, $7 and $9.", "Fees in USD\n\n5 books, 7\n\nUSD, and USD\n9 more.",
