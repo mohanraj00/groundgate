@@ -1062,6 +1062,8 @@ def test_only_a_shown_formula_gives_a_space(page: str, text: str) -> None:
         ("<ul><li style='x'><ul>0</li>10<button>12</button>", "0\n1012"),
         # The first of four equal elements ends at its own end tag.
         ("<b style='x'><b><b><b><b>1</b></b></b></b>0<button>12</button></b>", "1012"),
+        ("<p><b>10</p></b><button>12</button>", "10\n\n12"),  # no element is open at ``</b>``
+        ("<a>1<x-y><table><a></a></table><a>0</a><button>12</button></x-y>", "1\n\n012"),
         # A browser that does not know ``search`` ends the ``option`` in it.
         ("<search><button>10</button>12</search>", "10  12"),
         ("<option>10<search>1</option></search>5</option>12", "101512"),

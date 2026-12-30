@@ -332,11 +332,12 @@ class Nesting:
     def _unformat(self, tag: str) -> bool | None:
         """The end tag of an element of FORMATTING: it ends the element in each block that is open
         in it, and the blocks stay open. None if there is no such element."""
-        here = len(self.open) - 1
         i = next((i for i in self._since_mark() if self.active[i][0] == tag), None)
         if i is None:
             return None
-        if self.open[-1][0] == tag and all(self.active[i][2] != here for i in self._since_mark()):
+        here = len(self.open) - 1
+        last = self.open[here][0] if self.open else ""
+        if last == tag and all(self.active[i][2] != here for i in self._since_mark()):
             return self._pop(here)  # ``_format`` took it out of ``active``
         place = self.active[i][2]
         if place < 0:
@@ -497,6 +498,9 @@ class Nesting:
         if tag in FORMATTING:
             if tag == "a" or (tag == "nobr" and self._place(tag) >= max(self._boundary(), 0)):
                 left = self._unformat(tag) or left
+                if any(self.active[i][0] == tag for i in self._since_mark()):
+                    self.silent = True  # an ``a`` around the open table: a browser moves it
+                    return False
                 self._reopen()
             self._format(tag, attrs, seen)
             return left
