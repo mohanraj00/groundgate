@@ -192,7 +192,7 @@ def test_the_read_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     "piece",
     ["a ", "5-7 ", "two ", "*5* ", "\n", "\t\n", "5\n", "May 5, 2024 ", "a. ", "1. a\n",
-     "(in millions)\n\t\n"],
+     "(in millions)\n\t\n", "$m\t\n", "*", "x"],
 )  # fmt: skip
 def test_a_text_of_many_words_needs_little_memory(piece: str) -> None:
     """One object for each word took about 600 bytes, so a text of 1 MB took 330 MB."""
@@ -208,6 +208,20 @@ def test_a_text_of_many_words_needs_little_memory(piece: str) -> None:
     finally:
         tracemalloc.stop()
     assert peak < 100 * len(text)
+
+
+def test_a_row_that_many_headings_reach_needs_little_memory() -> None:
+    import tracemalloc
+
+    text = "5\n" + "$m " * 40_000 + "\n\t5\n"
+    tracemalloc.start()
+    try:
+        report = check_numbers("5", [{"id": "P1", "text": text}], language="en")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert report["numbers"][0]["match"] == {"id": "P1", "start": 0, "end": 1}
+    assert peak < 40 * len(text)
 
 
 def test_the_search_for_dates_stops_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:

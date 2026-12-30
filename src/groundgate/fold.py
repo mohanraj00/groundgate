@@ -24,6 +24,8 @@ def fold(ch: str) -> str:
 
 def fold_text(text: str) -> str:
     """The text with each character folded. It has as many code points as the text."""
+    if text.isascii():
+        return text.lower()  # the same, with no string for each character
     return "".join(map(fold, text))
 
 

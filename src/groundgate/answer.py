@@ -9,12 +9,13 @@ from __future__ import annotations
 import bisect
 import functools
 import heapq
+import io
 import re
 import unicodedata
 from array import array
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
-from itertools import groupby, pairwise
+from itertools import chain, groupby, pairwise
 from typing import Any
 
 from .admit import _MONTH_ABBREVIATIONS, _MONTH_NAMES, _dates
@@ -27,8 +28,7 @@ from .text import (
     _ends_sentence,
     _name_pattern,
     canonical,
-    heading_rows,
-    heading_units,
+    heading_reach,
     normalize_ws,
     qualifier_spans,
     scale_span,
@@ -138,18 +138,19 @@ class _Text:
 
     def replace(self, spans: Iterable[tuple[int, int, str]]) -> None:
         """Replace each span (start, end, new text). The spans are in order and apart."""
-        text: list[str] = []
+        text = io.StringIO()
         starts, ends = array("i"), array("i")
         at = 0
         for a, b, new in spans:
-            text += (self.text[at:a], new)
+            text.write(self.text[at:a])
+            text.write(new)
             starts.extend(self.starts[at:a])
             ends.extend(self.ends[at:a])
             starts.extend([self.starts[a]] * len(new))
             ends.extend([self.ends[b - 1]] * len(new))
             at = b
-        if text:
-            self.text = "".join(text) + self.text[at:]
+        if at:
+            self.text = text.getvalue() + self.text[at:]
             starts.extend(self.starts[at:])
             ends.extend(self.ends[at:])
             self.starts, self.ends = starts, ends
@@ -245,7 +246,7 @@ def _prepare(original: str, ids: Iterable[str] | None) -> tuple[_Text, list[Any]
         (i, i + 1, "")
         for m in re.finditer(r"\S+", t.text)
         for a, b in [_edges(t.text, *m.span(), _MARKS)]
-        for i in (*range(m.start(), a), *range(b, m.end()))
+        for i in chain(range(m.start(), a), range(b, m.end()))
         if t.text[i] in _MARKS
     )
     markers = []
@@ -653,15 +654,13 @@ def _report(answer: str, texts: dict[str, str], language: str) -> dict[str, Any]
         room -= len(found)
         if not found:
             continue
-        reached = sorted(
-            {*heading_rows(t.text), *(h.reach for h in heading_units(t.text) if h.reach)}
-        )
+        reached = heading_reach(t.text)
         offsets = Offsets(text)
-        k, end = 0, -1  # the end of the last reached row that starts before the expression
+        # the end of the last reached row that starts before the expression, and the next rows
+        end, rows = -1, next(reached, None)
         for x in found:
-            while k < len(reached) and reached[k][0] <= x.start:
-                end = max(end, reached[k][1])
-                k += 1
+            while rows is not None and rows[0] <= x.start:
+                end, rows = max(end, rows[1]), next(reached, None)
             if x.start > end and x.key not in support:
                 a, b = map(offsets.to_bytes, t.place(x.start, x.end))
                 support[x.key] = {"id": name, "start": a, "end": b}

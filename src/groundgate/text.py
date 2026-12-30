@@ -1114,20 +1114,27 @@ def _lines(text: str) -> Iterator[tuple[int, int]]:
 
 
 def heading_rows(text: str) -> list[tuple[int, int]]:
+    """The spans of the table rows that a heading scale reaches, as ``_heading_rows`` gives them."""
+    return list(_heading_rows(text))
+
+
+def _heading_rows(text: str) -> Iterator[tuple[int, int]]:
     """The spans of the table rows that a heading scale reaches (SPEC §4.1), in order and
     merged, in one pass: a line with no tab that holds "in" and a scale word, or any line that
     holds a currency scale, then any blank lines, then the lines with tabs up to the first line
     with no tab."""
     voc = _VOCAB.get()
-    out: list[tuple[int, int]] = []
+    rows: tuple[int, int] | None = None
     state = None  # "heading" after a heading line, "table" in its rows
     for start, end in _lines(text):
         line = text[start:end]
         if "\t" in line:
-            if state == "table":
-                out[-1] = (out[-1][0], end)
+            if state == "table" and rows is not None:
+                rows = rows[0], end
             elif state == "heading":
-                out.append((start, end))
+                if rows is not None:
+                    yield rows
+                rows = start, end
             if state is not None:
                 state = "table"
         elif not line.strip():
@@ -1137,7 +1144,8 @@ def heading_rows(text: str) -> list[tuple[int, int]]:
             state = "heading" if in_scale(line, 0, len(line)) else None
         if voc._CURRENCY_SCALE.search(line):  # a currency scale, with or without a tab (spec 0.10)
             state = "heading"
-    return out
+    if rows is not None:
+        yield rows
 
 
 def _name_pattern(name: str) -> str:
@@ -1212,23 +1220,36 @@ def heading_units(text: str) -> list[HeadingUnit]:
     """The heading units of the text (SPEC §4.3, spec 0.10, #315). Each one reaches the rows that
     a heading scale on its line reaches (SPEC §4.1): after its line and any blank lines, the lines
     with a tab up to the first line with no tab."""
+    return [*_currency_headers(text), *_currency_statements(text)]
+
+
+def heading_reach(text: str) -> Iterator[tuple[int, int]]:
+    """The rows that each heading scale and each heading unit reaches, in the order of their
+    starts and with no list of them, because a text of 1 MB can have 500,000 headings."""
+    units = [_currency_headers(text), _currency_statements(text)]
+    return heapq.merge(_heading_rows(text), *((h.reach for h in u if h.reach) for u in units))
+
+
+def _currency_headers(text: str) -> Iterator[HeadingUnit]:
     voc = _VOCAB.get()
-    out: list[HeadingUnit] = []
     reach = _Reach(text)
     for m in voc._CURRENCY_SCALE.finditer(text):
         a = m.start()
         while a > 0 and unicodedata.category(text[a - 1]).startswith("L"):
             a -= 1
         rows = reach.at(m.start())[1]
-        out.append(HeadingUnit(a, m.end(), None, text[a : m.start() + 1], rows))
+        yield HeadingUnit(a, m.end(), None, text[a : m.start() + 1], rows)
+
+
+def _currency_statements(text: str) -> Iterator[HeadingUnit]:
+    voc = _VOCAB.get()
     reach = _Reach(text)
     for m in voc._STATEMENT.finditer(text):
         tab, rows = reach.at(m.start())
         if tab:
             continue  # a statement is on a line with no tab
         code = next(c for c in voc.CURRENCY_NAMES if m.group(c) is not None)
-        out.append(HeadingUnit(m.start(), m.end(), code, "", rows))
-    return out
+        yield HeadingUnit(m.start(), m.end(), code, "", rows)
 
 
 Units = dict[str, tuple[list[str], list[str]]]
