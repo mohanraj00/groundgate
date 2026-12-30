@@ -696,9 +696,8 @@ def test_other_elements_with_no_end_tag_stay_apart(page: str, text: str) -> None
         ("<select><option>10<option>12</select>34", "10  12  34"),
         ("<button>10</button><button>12</button>", "10  12"),
         ("<ruby>10<rt>12</rt></ruby>34", "10  12  34"),
-        ("<form>10</form><form>12</form>", "10  12"),
         ("<details><summary>10</summary>12</details>", "10  12"),
-        ("10<textarea>12</textarea>", "10  12"),
+        ("10<details><summary>x</summary>120</details>5", "10 x 120  5"),
         ("10<sup>9</sup><button>5</button>", "10^9  5"),
         ("10 <button>120</button>", "10  120"),  # one space can group the digits of a number
         ("10<button> 120</button>", "10  120"),
@@ -751,12 +750,11 @@ def test_a_tag_with_no_effect_on_the_page_does_not_divide_a_number(page: str) ->
     ("page", "text"),
     [
         ("<button/>10</button>120", "10  120"),
-        ("<form><p>1</p>10</form>120", "1\n\n10  120"),
+        ("<details><p>1</p>10</details>120", "1\n\n10  120"),
         ("<ruby>a<rt>10</ruby>120", "a 10  120"),
         ("<b><option>10</b>120", "10  120"),
         ("<button><b>10</button>120", "10  120"),
         ("<select><option>10<select>120", "10  120"),
-        ("<form>1</form><form>10</form>120", "1  10  120"),
         ("<optgroup><option>10<optgroup>120", "10  120"),
     ],
 )
@@ -800,12 +798,12 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         # A browser shows the label of an option, and no text of a list outside an option.
         ("10<select><option label=choice>120</option></select>5", "101205"),
         ("10<select><option label=a>120<option label=b>7</select>5", "1012075"),
-        ("<select><option label=' 10 '>10\n<option label=''>12<option>14</select>", "10  12  14"),
+        ("<select><option label=10>10<option>12<option>14</select>", "1012  14"),
         ("10<select>120</select>5", "101205"),
         ("<select>10<option>120</option>7</select>5", "1012075"),
         ("<select><optgroup label=a>10<option>120</select>5", "10120  5"),
         ("<option>10</option><select></select>120<option>5</option>", "10  120  5"),
-        ("10<meter></meter>120", "10  120"),
+        ("10<meter></meter>120", "10120"),
         *(
             (page.format(tag), "105120")
             for tag in ("canvas", "meter", "object", "progress", "video")
@@ -826,8 +824,8 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         ("<select><option>10<b><input>120</b></select>5", "10  1205"),
         ("<select><option>10<object><input>120</object>7</select>5", "1012075"),
         # Browsers have two sets of rules for an element in a list.
-        ("<select><option>10<textarea>120</textarea></select>5", "10  120  5"),
-        ("<select><option>10<textarea></textarea>120</select>5", "10  1205"),
+        ("<select><option>10<textarea>120</textarea></select>5", "101205"),
+        ("<select><option>10<textarea></textarea>120</select>5", "101205"),
         ("<select><option>10<textarea hidden></textarea>120</select>5", "101205"),
         ("<select><option>10<keygen>120</select>5", "101205"),
         ("<select><object></select>10</object>120</select>5", "101205"),
@@ -847,43 +845,55 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         ("<button>10<noscript></button></noscript>120</button>5", "10120  5"),
         ("<button>10<noscript><iframe></noscript></iframe></noscript>120</button>5", "101205"),
         ("<button>10<noscript><!--</noscript></button>--></noscript>120</button>5", "101205"),
-        ("<button>10<textarea/></button></textarea>120</button>5", "10  120  5"),
+        ("<button>10<textarea/></button></textarea>120</button>5", "10120  5"),
         # An ``svg`` or a ``math`` has its own elements.
         ("<button>10<svg><button></button></svg>120</button>5", "10120  5"),
         ("<button>10<svg></button>120</svg></button>5", "10  1205"),
         ("<button>10<svg><g><p></svg></button>120</button>5", "10\n\n1205"),
         ("<button>10<svg><desc></button></desc></svg>120</button>5", "10120  5"),
-        ("<svg><style>a<b</style></svg>10<form></form>120", "10120"),
+        ("<svg><style>a<b</style></svg>10<button></button>120", "10120"),
         # A browser opens a ``b`` again after a block closed it.
         ("<button>10<b></button><rt>120</b>1</rt>5", "10  1201  5"),
         ("10<b><rt><div></b></div>120</rt>5", "10\n1205"),
-        ("<table><form>10</form><tr><td>1<form>120</form>5</table>", "10\n1  120  5"),
-        ("<html><frameset><frame>10<form></form>120</frameset>", "10120"),
+        ("<table><form>10</form><tr><td>1<button>120</button>5</table>", "10\n1  120  5"),
+        ("<html><frameset><frame>10<button></button>120</frameset>", "10120"),
         ("<title>a</title><p></p><frameset>10<button></button>120</frameset>", "a\n\n10120"),
         ("<frameset></frameset>10<button>120</button>", "10120"),
         ("<body><frameset>10<button>120</button></frameset>", "10  120"),
         ("10<frameset><button>120</button></frameset>", "10  120"),
         ("<br><frameset>10<button>120</button></frameset>", "10  120"),
-        ('10<form style="display:inline">120</form>', "10120"),
-        ('10<form style="margin:0; DISPLAY : inline">120</form>', "10120"),
-        ('10<form style="d\\69splay:inline">120</form>', "10120"),
-        ('10<form style="/**/display/**/:contents">120</form>', "10120"),
-        ('10<button style="position:absolute">120</button>', "10120"),
-        ('10<button style="all:unset">120</button>', "10120"),
-        ('10<button style="display:inline-block">120</button>', "10  120"),
-        ('10<button style="transition: all 1s; position: relative">120</button>', "10  120"),
+        # A style can hide a text or move it, so an element with a style gives no space, and
+        # nothing in it does. The same holds for a dialog, a popover and each unknown element.
+        *(
+            (f"{start}<button>10</button><button>120</button>{end}", "10120")
+            for start, end in (
+                ('<div style="d\\69splay:none">', "</div>"),
+                ('<span style="opacity:0">', "</span>"),
+                ("<b style=font-size:0><i>", "</i></b>"),
+                ("<div popover>", "</div>"),
+                ("<dialog>", "</dialog>"),
+                ("<dialog open>", "</dialog>"),
+                ("<x-y>", "</x-y>"),
+                ("<marquee>", "</marquee>"),
+                ("<body style=opacity:0>", ""),
+                ("", "<body style=opacity:0>"),
+            )
+        ),
+        ('10<button style="all:unset">120</button>5', "101205"),
+        ("<button><b style=opacity:0></button>10<button>5</button>", "105"),
+        # These give no space either, as before #970.
+        ("<form>10</form><form>120</form>", "10120"),
+        ("10<textarea>120</textarea><fieldset>5</fieldset>", "101205"),
         ("10<rp><button></button></rp>120", "10120"),
         ("10<math><button></button></math>120", "10120"),
         # The "/" ends an ``svg``.
         ("<svg/><button>10</button>120", "10  120"),
         ("<svg><path/></svg><button>10</button>120", "10  120"),
         ("<ruby>10<rt>12<rp></rp>34</ruby>", "10  12  34"),
-        # The texts in a dialog stand apart when it is open.
-        ("a<dialog><button>10</button><button>12</button></dialog>b", "a10  12b"),
-        # The end of a different element still divides.
-        ("<button>10<dialog>x</button>120", "10x 120"),
+        ("a<dialog><button>10</button><button>12</button></dialog>b", "a1012b"),
+        ("<button>10<dialog>x</button>120", "10x120"),
         ("<button>10</button><dialog></dialog>120", "10  120"),
-        ("<button>10</button><dialog>x</dialog>", "10 x"),
+        ("<button>10</button><dialog>x</dialog>", "10x"),
     ],
 )
 def test_a_dialog_does_not_divide_the_text_around_it(page: str, text: str) -> None:
@@ -937,4 +947,4 @@ def test_a_comment_that_a_browser_ends_early_gives_no_space() -> None:
 
 
 def test_closed_elements_do_not_count_for_the_limit() -> None:
-    assert html_text("<x><button>5</button></x>" * 70_000).split() == ["5"] * 70_000
+    assert html_text("<span><button>5</button></span>" * 70_000).split() == ["5"] * 70_000

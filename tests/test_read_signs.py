@@ -78,7 +78,7 @@ def _table(row: str) -> str:
         ("<li style='text-decoration:line-through'><ul></li></ul>$10</li>$12", ["$10"]),
         ("<h1 style='text-decoration:line-through'><h2>a</h1>$10</h1>$12", ["a\n\n$10"]),
         ("<ul><li style='text-decoration:line-through'>$10<li>$12</ul>", ["$10"]),
-        ("<form style='text-decoration:line-through'><p>$10</form>$12", ["$10 $12"]),
+        ("<form style='text-decoration:line-through'><p>$10</form>$12", ["$10$12"]),
         ("<form style='text-decoration:line-through'>$10</form>$12", ["$10"]),
         # SVG and MathML can strike a text with an attribute.
         ('<svg><text text-decoration="line-through">$10</text></svg> $12', ["$10"]),

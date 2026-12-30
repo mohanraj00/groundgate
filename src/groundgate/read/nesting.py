@@ -3,27 +3,26 @@ no open element, and such a tag must not divide a number (#970)."""
 
 from __future__ import annotations
 
-import re
 from bisect import bisect_left
 
 Attrs = list[tuple[str, "str | None"]]
 
-# HTML elements that a browser shows apart from the text around them, and that give no line in
-# the text: a new line in a table cell would divide its row.
-APART = {
-    "button", "center", "details", "dir", "fieldset", "form", "hgroup",
-    "legend", "listing", "marquee", "menu", "meter", "optgroup", "option", "progress", "rt",
-    "rtc", "search", "select", "summary", "textarea", "xmp",
+# The only elements that give a space: the choices, buttons and ruby texts of #970, and the two
+# parts of a ``details``. They give no line, because a new line in a table cell divides its row.
+APART = {"button", "details", "option", "rt", "summary"}
+# A browser shows the text of each of these in its place. An element with another name, or with an
+# attribute of UNSURE, can hide its text or show a different one. So nothing in it gives a space,
+# and its text joins the text around it, as if the reader did not know these elements.
+SHOWN = APART | {
+    "a", "abbr", "address", "article", "aside", "b", "bdi", "bdo", "big", "blockquote", "caption",
+    "center", "cite", "code", "dd", "del", "dfn", "div", "dl", "dt", "em", "fieldset", "figcaption",
+    "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "i", "ins",
+    "kbd", "label", "legend", "li", "main", "mark", "menu", "nav", "nobr", "ol", "optgroup", "p",
+    "pre", "q", "ruby", "s", "samp", "search", "section", "select", "small", "span", "strike",
+    "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "time", "tr", "tt", "u",
+    "ul", "var",
 }  # fmt: skip
-# A browser does not show the text of one of these, or it shows it in a different place. So the text
-# joins the text around it, and only a ``dialog`` or a ``popover`` can have gaps in its own text.
-NEVER_SEEN = {
-    "audio", "canvas", "datalist", "iframe", "noembed", "noframes", "object", "rp", "title",
-    "video",
-}  # fmt: skip
-# The content of one of these is for a browser that does not know the element.
-NEVER_READ = NEVER_SEEN | {"meter", "progress"}
-FALLBACK = NEVER_READ | {":math", ":svg"}
+UNSURE = {"hidden", "popover", "style"}
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -76,13 +75,6 @@ HTML_POINTS = {
     ":annotation-xml", ":desc", ":foreignobject", ":mi", ":mn", ":mo", ":ms", ":mtext", ":title",
 }  # fmt: skip
 OUTSIDE = {"body", "frame", "frameset", "head", "html"}
-# A style that can put an element in the line, or take it out of its place. A ``\\`` can hide
-# the name.
-_LAYOUT = re.compile(
-    r"(?:^|;|\*/)\s*(?:all\s*[:/]|position\s*[:/](?!\s*(?:relative|static|sticky))"
-    r"|display\s*[:/](?!\s*(?:block|flex|flow-root|grid|inline-|list-item|table)))|\\",
-    re.I,
-)
 MAX_OPEN = 2**16  # the open elements that a page can have
 # A browser keeps the elements of FORMATTING in one of these apart from the others.
 MARKS = {"applet", "caption", "marquee", "object", "td", "th"}
@@ -99,20 +91,25 @@ MAX_ITEM_DEPTH = 8  # the elements between two items that the search for the ope
 _NOTHING = ("", -1, -1, -1, False, False)
 
 
+def _shown(tag: str, attrs: Attrs) -> bool:
+    """Whether a browser shows the text of this element, if it shows the elements around it. It
+    shows the ``label`` of an ``option`` in place of its text."""
+    names = {name for name, _ in attrs}
+    return tag in SHOWN and not names & UNSURE and not (tag == "option" and "label" in names)
+
+
 class Nesting:
     """``start`` and ``end`` give True if an element of APART starts or ends at the tag."""
 
     def __init__(self) -> None:
         # The name of each open element, the place of the last SPECIAL, BOUNDARY and HTML element up
-        # to it, whether it is hidden, and whether it stands apart.
+        # to it, whether its text can be hidden (``dark``), and whether it stands apart.
         self.open: list[tuple[str, int, int, int, bool, bool]] = []
         self.at: dict[str, list[int]] = {}
-        self.unseen: list[int] = []  # the places of the elements that do not divide the page
-        # The elements of FORMATTING with no end tag: the name, the attributes and the place, or -1
-        # if a block closed it. A browser opens such an element again at the next text.
-        self.active: list[tuple[str, frozenset[tuple[str, str | None]], int]] = []
+        # The elements of FORMATTING with no end tag: the name, the attributes, the place, or -1 if
+        # a block closed it, and ``_shown``. A browser opens such an element again at the next text.
+        self.active: list[tuple[str, frozenset[tuple[str, str | None]], int, bool]] = []
         self.marks: list[int] = []  # for each open element of MARKS, the size of ``active``
-        self.labels: list[tuple[int, str]] = []  # the place and the ``label`` of open options
         self.raw = ""  # the open element of RAW
         self.foreign_raw = False
         self.templates = 0  # the open ``template`` elements: a tag in one changes nothing outside
@@ -121,8 +118,7 @@ class Nesting:
         # No gap from here on: after a ``frameset`` a browser shows no text of the page, and after
         # some rare tags the open elements are not known.
         self.silent = False
-        # For a ``textarea`` in a ``select``: whether its end gives a gap, which is the last one.
-        self.last: bool | None = None
+        self.restyled = False  # a ``body`` or ``html`` that can hide the page, at any place in it
 
     def _place(self, name: str) -> int:
         places = self.at.get(name)
@@ -145,11 +141,8 @@ class Nesting:
             self.marks.append(len(self.active))
 
     def _pop(self, place: int) -> bool:
-        """Close each element from ``place``. An element in an unseen one that this ends does not
-        count."""
+        """Close each element from ``place``."""
         apart = False
-        first = bisect_left(self.unseen, place)
-        outer = self.unseen[first] if first < len(self.unseen) else len(self.open)
         while len(self.open) > place:
             name, *_, stands_apart = self.open.pop()
             here = len(self.open)
@@ -163,11 +156,7 @@ class Nesting:
             elif name == "form" and self.form == here:
                 self.form = -1
                 self.silent = self.silent or bool(self.at.get("select"))
-            if self.unseen and self.unseen[-1] == here:
-                self.unseen.pop()
-            if self.labels and self.labels[-1][0] == here:
-                self.labels.pop()
-            apart = apart or (stands_apart and here < outer)
+            apart = apart or stands_apart
         return apart
 
     def _forget(self, place: int) -> None:
@@ -188,17 +177,11 @@ class Nesting:
         if not places:
             del self.at[name]
 
-    def in_fallback(self) -> bool:
-        return any(map(self.at.get, FALLBACK))
-
-    def never_read(self, data: str) -> bool:
-        """Whether a browser shows the text ``data`` here at no time. It shows the ``label`` of an
-        ``option`` in place of its text, and no text of a ``select`` outside an ``option``."""
-        return (
-            any(map(self.at.get, NEVER_READ))
-            or self._place("select") > self._place("option")
-            or bool(self.labels and self.labels[-1][1] != " ".join(data.split()))
-        )
+    def dark(self) -> bool:
+        """Whether a browser can hide a text here, or show it in a different place. It shows no text
+        of a ``select`` outside an ``option``."""
+        hidden = bool(self.open and self.open[-1][4])
+        return hidden or self._place("select") > self._place("option")
 
     def _pop_implied(self, names: set[str]) -> bool:
         place = len(self.open)
@@ -213,7 +196,7 @@ class Nesting:
     def _close_active(self, place: int) -> bool:
         for i in self._since_mark():
             if self.active[i][2] == place:
-                self.active[i] = (*self.active[i][:2], -1)
+                self.active[i] = (*self.active[i][:2], -1, self.active[i][3])
                 return True
         return False
 
@@ -224,9 +207,9 @@ class Nesting:
                 break
             closed.append(i)
         for i in reversed(closed):
-            name, attrs, _ = self.active[i]
-            self.active[i] = (name, attrs, len(self.open))
-            self._push(name, False)
+            name, attrs, _, seen = self.active[i]
+            self.active[i] = (name, attrs, len(self.open), seen)
+            self._push(name, False, seen)
 
     def _format(self, tag: str, attrs: Attrs, seen: bool) -> None:
         """Open an element of FORMATTING. A browser keeps at most three equal ones."""
@@ -237,7 +220,7 @@ class Nesting:
         if len(self._since_mark()) >= MAX_ACTIVE:
             self.silent = True
             return
-        self.active.append((tag, key, len(self.open)))
+        self.active.append((tag, key, len(self.open), seen))
         self._push(tag, False, seen)
 
     def _unformat(self, tag: str) -> bool | None:
@@ -311,13 +294,15 @@ class Nesting:
     ) -> bool:
         """An element that is not ``seen`` gives no gap, but it can end one that gives a gap. A
         ``closed`` tag has a "/" at its end, which counts only in an ``svg`` or a ``math``."""
+        names = {name for name, _ in attrs}
+        self.restyled = self.restyled or (tag in ("body", "html") and bool(names & UNSURE))
         if self.raw:
             self.silent = self.silent or self.foreign_raw
             for _, value in attrs:
                 self.inside(value or "")
         if self.silent or self.raw or (self.templates and tag != "template"):
             return False
-        names = {name for name, _ in attrs}
+        seen = seen and _shown(tag, attrs)
         left = False
         if self._in_foreign():
             if tag in LEAVES_FOREIGN or (tag == "font" and names & {"color", "face", "size"}):
@@ -339,16 +324,15 @@ class Nesting:
         if tag in RAW:
             self.raw, self.foreign_raw = tag, False
             if tag == "textarea" and self.at.get("select"):
-                self.last = seen and not self.open[-1][4]
-                return self.last
+                self.silent = True  # the older and the newer rules differ after it
+                return False
             if tag in NO_TEXT:
                 return False
         if tag not in NO_REOPEN:
             self._reopen()
         if tag in ("math", "svg"):
             if not closed:
-                self.unseen.append(len(self.open))
-                self._push(":" + tag, False)
+                self._push(":" + tag, False, False)
             return False
         if tag in FORMATTING:
             if tag == "a" or (tag == "nobr" and self._place(tag) >= max(self._boundary(), 0)):
@@ -356,15 +340,7 @@ class Nesting:
                 self._reopen()
             self._format(tag, attrs, seen)
             return left
-        # An element with such a style can stand in the line.
-        styled = any(name == "style" and _LAYOUT.search(value or "") for name, value in attrs)
-        void = void or tag == "keygen"
-        apart = self._start(tag, void, "popover" in names, styled, seen) or left
-        if tag == "option" and self._place(tag) == len(self.open) - 1:
-            label = next((value for name, value in attrs if name == "label"), None)
-            if label:
-                self.labels.append((len(self.open) - 1, " ".join(label.split())))
-        return apart
+        return self._start(tag, void or tag == "keygen", seen) or left
 
     def _unsure_in_select(self, tag: str) -> bool:
         """Whether the older and the newer rules of HTML can have different open elements after the
@@ -376,9 +352,8 @@ class Nesting:
     def _boundary(self) -> int:
         return self.open[-1][2] if self.open else -1
 
-    def _start(self, tag: str, void: bool, popover: bool, styled: bool, seen: bool) -> bool:
-        seen = seen and not (self.open and self.open[-1][4])
-        apart = seen and tag in APART and not (popover or styled)
+    def _start(self, tag: str, void: bool, seen: bool) -> bool:
+        apart = seen and tag in APART
         if self.at.get("select"):
             apart = apart and tag in CHOICES
         if tag == "frameset" and not self.body:
@@ -428,9 +403,8 @@ class Nesting:
         if not void:
             if tag == "form":
                 self.form = len(self.open)
-            if popover or tag == "dialog" or tag in NEVER_SEEN:
-                self.unseen.append(len(self.open))
             self._push(name, apart, seen)
+            apart = self.open[-1][5]
         return closed or apart
 
     def _pop_item(self, names: set[str]) -> bool:
@@ -451,9 +425,6 @@ class Nesting:
                 self.silent = self.silent or self.foreign_raw
                 return False
             self.raw = ""
-            if self.last is not None:
-                self.silent = True
-                return self.last
         if self.templates:
             self.templates -= tag == "template"
             return False

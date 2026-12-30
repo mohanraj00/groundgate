@@ -160,8 +160,7 @@ class _HTML(HTMLParser):
         self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
         self.nesting = Nesting()
-        self.border = 0  # the size of the text at the start of the outermost unseen element
-        self.unread = False  # whether the last text was in an element of ``nesting.NEVER_READ``
+        self.dark = False  # whether a browser can hide the last text (``nesting.dark``)
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
@@ -294,20 +293,9 @@ class _HTML(HTMLParser):
     def _edge(
         self, tag: str, start: bool, attrs: Attrs, seen: bool = True, closed: bool = False
     ) -> None:
-        near, page = self.nesting, not self.nesting.unseen
-        fallback = near.in_fallback()
-        void = tag in VOID
-        edge = near.start(tag, attrs, void, seen, closed) if start else near.end(tag)
-        edge = edge and not (fallback and near.in_fallback())
-        if page and near.unseen:
-            self.border = self.w.size
-        if page or not near.unseen:
-            if edge:
-                self.w.apart = True
-            elif not page and self.border != self.w.size:
-                self.w.apart = False
-        elif edge and self.border != self.w.size and len(near.unseen) == 1:
-            self.w.apart = True
+        near = self.nesting
+        edge = near.start(tag, attrs, tag in VOID, seen, closed) if start else near.end(tag)
+        self.w.apart = self.w.apart or edge
 
     def handle_comment(self, data: str) -> None:
         self.nesting.inside(data)
@@ -328,9 +316,9 @@ class _HTML(HTMLParser):
             self.signs.unread()
         if not (self.skip or self.in_head or self.hide):
             if data.strip():
-                # A text that a browser never shows gets no space, so its number is not alone.
-                last, self.unread = self.unread, self.nesting.never_read(data)
-                self.w.apart = self.w.apart and not (last or self.unread)
+                # A text that a browser can hide gets no space, so its number is not alone.
+                last, self.dark = self.dark, self.nesting.dark()
+                self.w.apart = self.w.apart and not (last or self.dark)
             self.w.text(data, pre=bool(self.pre))
 
 
@@ -338,8 +326,9 @@ def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
     p = _HTML(nodes, signs)
     p.feed(source)
     p.close()
-    if p.w.gaps and differ(source, p.shown):
-        # A browser reads different tags, so the open elements are not known: give no space.
+    if p.w.gaps and (p.nesting.restyled or differ(source, p.shown)):
+        # The page can be hidden, or a browser reads different tags, so the open elements are not
+        # known: give no space.
         p = _HTML(nodes, signs)
         p.nesting.silent = True
         p.feed(source)
