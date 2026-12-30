@@ -329,7 +329,7 @@ class _HTML(HTMLParser):
         if not (self.skip or self.in_head or self.hide):
             if data.strip():
                 # A text that a browser never shows gets no space, so its number is not alone.
-                last, self.unread = self.unread, self.nesting.never_read()
+                last, self.unread = self.unread, self.nesting.never_read(data)
                 self.w.apart = self.w.apart and not (last or self.unread)
             self.w.text(data, pre=bool(self.pre))
 

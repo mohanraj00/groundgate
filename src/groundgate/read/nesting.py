@@ -112,6 +112,7 @@ class Nesting:
         # if a block closed it. A browser opens such an element again at the next text.
         self.active: list[tuple[str, frozenset[tuple[str, str | None]], int]] = []
         self.marks: list[int] = []  # for each open element of MARKS, the size of ``active``
+        self.labels: list[tuple[int, str]] = []  # the place and the ``label`` of open options
         self.raw = ""  # the open element of RAW
         self.foreign_raw = False
         self.templates = 0  # the open ``template`` elements: a tag in one changes nothing outside
@@ -164,6 +165,8 @@ class Nesting:
                 self.silent = self.silent or bool(self.at.get("select"))
             if self.unseen and self.unseen[-1] == here:
                 self.unseen.pop()
+            if self.labels and self.labels[-1][0] == here:
+                self.labels.pop()
             apart = apart or (stands_apart and here < outer)
         return apart
 
@@ -188,9 +191,14 @@ class Nesting:
     def in_fallback(self) -> bool:
         return any(map(self.at.get, FALLBACK))
 
-    def never_read(self) -> bool:
-        """Whether a browser shows no text here at any time."""
-        return any(map(self.at.get, NEVER_READ))
+    def never_read(self, data: str) -> bool:
+        """Whether a browser shows the text ``data`` here at no time. It shows the ``label`` of an
+        ``option`` in place of its text, and no text of a ``select`` outside an ``option``."""
+        return (
+            any(map(self.at.get, NEVER_READ))
+            or self._place("select") > self._place("option")
+            or bool(self.labels and self.labels[-1][1] != " ".join(data.split()))
+        )
 
     def _pop_implied(self, names: set[str]) -> bool:
         place = len(self.open)
@@ -351,7 +359,12 @@ class Nesting:
         # An element with such a style can stand in the line.
         styled = any(name == "style" and _LAYOUT.search(value or "") for name, value in attrs)
         void = void or tag == "keygen"
-        return self._start(tag, void, "popover" in names, styled, seen) or left
+        apart = self._start(tag, void, "popover" in names, styled, seen) or left
+        if tag == "option" and self._place(tag) == len(self.open) - 1:
+            label = next((value for name, value in attrs if name == "label"), None)
+            if label:
+                self.labels.append((len(self.open) - 1, " ".join(label.split())))
+        return apart
 
     def _unsure_in_select(self, tag: str) -> bool:
         """Whether the older and the newer rules of HTML can have different open elements after the

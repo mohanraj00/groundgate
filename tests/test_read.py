@@ -755,7 +755,7 @@ def test_a_tag_with_no_effect_on_the_page_does_not_divide_a_number(page: str) ->
         ("<ruby>a<rt>10</ruby>120", "a 10  120"),
         ("<b><option>10</b>120", "10  120"),
         ("<button><b>10</button>120", "10  120"),
-        ("<select>10<select>120", "10  120"),
+        ("<select><option>10<select>120", "10  120"),
         ("<form>1</form><form>10</form>120", "1  10  120"),
         ("<optgroup><option>10<optgroup>120", "10  120"),
     ],
@@ -797,6 +797,14 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
             (f"<{tag}><button>10</button><button>120</button></{tag}>", "10120")
             for tag in ("audio", "canvas", "meter", "object", "progress", "video")
         ),
+        # A browser shows the label of an option, and no text of a list outside an option.
+        ("10<select><option label=choice>120</option></select>5", "101205"),
+        ("10<select><option label=a>120<option label=b>7</select>5", "1012075"),
+        ("<select><option label=' 10 '>10\n<option label=''>12<option>14</select>", "10  12  14"),
+        ("10<select>120</select>5", "101205"),
+        ("<select>10<option>120</option>7</select>5", "1012075"),
+        ("<select><optgroup label=a>10<option>120</select>5", "10120  5"),
+        ("<option>10</option><select></select>120<option>5</option>", "10  120  5"),
         ("10<meter></meter>120", "10  120"),
         *(
             (page.format(tag), "105120")
@@ -827,7 +835,7 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         ("<select><svg><select></select>10</svg>120</select>5", "101205"),
         ("<select><option>10<div>1</div>20</select>5", "10\n1\n20  5"),
         ("<input>10<select><option>120</select>5", "10  120  5"),
-        ("<select><optgroup>10<optgroup></optgroup>120</optgroup>5</select>", "10  1205"),
+        ("<select><optgroup>10<optgroup></optgroup>120</optgroup>5</select>", "101205"),
         ("<dialog>10<dialog><form></dialog>120</dialog>", "10120"),
         # A tag in a hidden element, a template or a raw text.
         ("<button>10<div hidden></button></div>120</button>5", "10  1205"),
