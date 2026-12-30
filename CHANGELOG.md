@@ -9,7 +9,9 @@ spec version, and receipts name the spec version they were decided under.
 
 Spec 1.0 stays. Release 1.5.0 adds three optional inputs that 1.4.0 refuses, and it corrects packets
 that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accepts does not change
-(SPEC §5 and §8.1). The process that reads an untrusted document starts with less.
+(SPEC §5 and §8.1). Two faults of the markup reader let the gate admit a wrong value, and this release
+corrects them: a span in capital letters in XML (#966), and HTML cells with no end tag (#967). A new
+reading of such a file differs from the old one. The HTML reader can also show struck text (#962).
 `docs/stability.md` gives the upgrade steps from 1.4.0.
 
 | Input | Where | What it does |
@@ -50,6 +52,20 @@ that stopped 1.4.0 with an error. So the receipt of each packet that 1.4.0 accep
   extractor often writes it for a value that is not there. But a table can print the word as a
   heading. With `"printed_null_words": true` on a `string` field, the value passes when the cited
   text is exactly that word. Without the member, nothing changes (#963).
+- **XML table attributes count in each letter case.** The XML reader took `<TD>` as a cell, but it did
+  not read `COLSPAN`, `ROWSPAN`, `SCOPE` and `HEADERS` in capital letters. So a value could go to a
+  wrong column heading, and the gate admitted it. The text does not change. The cell places in the
+  `document@1` object of such a file change, so do a recheck of an old packet of it (#966).
+- **HTML cells with no end tag stay apart.** HTML lets a page leave out `</td>` and `</th>`. The reader
+  joined the text of two such cells, so `10` and `12` became the one number `1012`, and the gate could
+  admit it. Now the next cell of the row ends the open cell. The text and the digest of such a page
+  change, so do a recheck of an old packet of it. A page with its end tags does not change (#967).
+- **The HTML reader can show what the text does not show.** A page can print an old price with a line
+  through it, and the text of the page does not show the line. With `read_document(path, signs=True)`
+  or `groundgate read --signs --document FILE`, `document@1` gives each struck place, each table cell
+  with no end tag, each hidden element, each image with its `alt` text, and the text of each `title`
+  and `summary` attribute in `signs`. A struck place also goes to `doubt`, so a value on it goes to
+  review with `READ_DOUBT`. The option is off by default. Without it, no document changes (#962).
 - **The reader child starts with less.** The child process that reads a document, and the child that
   renders a crop, now start with `python -I -S -B`. They run no `.pth` file of the site folders and
   write no bytecode file. They get the site folders from `sys.path` of the caller, so the optional

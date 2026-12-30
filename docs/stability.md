@@ -228,6 +228,18 @@ with `-S`, read the last paragraph of this section.
   one form of a source prints a label with a hyphen and another form prints it with an en dash.
 - **A printed `None` (#963).** Set `"printed_null_words": true` on a `string` field that holds printed
   words, such as the headings of a table.
+- **What an HTML page does not show in its text (#962).** `read_document(path, signs=True)` gives
+  struck text, images and hidden elements in `signs`, and it puts each struck place in `doubt`. Give
+  the doubt to the gate, and a value on an old price goes to review.
+
+Two corrections of the readers are not optional. In each case the earlier reading can give a wrong
+value, so do a recheck of an old packet of such a file. A stored receipt still verifies, because it
+verifies against its stored text.
+
+- **XML with table attributes in capital letters (#966).** `COLSPAN` and `ROWSPAN` now count, so the
+  cell places in `document@1` change. The text does not change.
+- **HTML with no `</td>` or `</th>` (#967).** Two such cells no longer join, as `10` and `12` did in
+  `1012`. The text and its digest change.
 
 Three kinds of packet that stopped 1.4.0 with another error now give a receipt or `PacketError`
 (#955). `store check` compares the edition marker of a pin with the same dash rule, so a finding
