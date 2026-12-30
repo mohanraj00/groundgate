@@ -942,7 +942,7 @@ def test_a_comment_that_a_browser_ends_early_gives_no_space() -> None:
     Some versions of ``html.parser`` read a button there."""
     assert html_text("10<!--><xmp>--><button>20</button></xmp>") in (
         "1020",
-        "10 --><button>20</button>",
+        "10--><button>20</button>",
     )
 
 
