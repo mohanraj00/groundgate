@@ -166,15 +166,17 @@ class _HTML(HTMLParser):
                 _open_html(self.nodes, tag, attrs)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
+            hidden = _hidden(attrs)
+            self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
+            if not hidden:  # the reader reads the element as empty
+                self.signs.end(tag)
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
                 self.nodes.drop_table()
             return
         if self.nodes is not None and not self.skip and tag in HTML_ROLES:
             _close_implied(self.nodes, tag)
-        if self.signs is not None and not self.skip:  # the reader reads the element as empty
-            self.signs.start(tag, attrs, tag in CLOSES_P, False, tag in VOID)
-            self.signs.end(tag)
         if tag in PARAGRAPH | LINE:
             self.w.start(tag)
         if (

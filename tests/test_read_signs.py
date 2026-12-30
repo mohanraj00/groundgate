@@ -49,6 +49,10 @@ def _table(row: str) -> str:
         ('<p>Fee <b style="TEXT-DECORATION-LINE:underline line-through">$10</b> 12', ["$10"]),
         ('<p>Fee <b style="text-decoration:underline">$10</b></p>', []),
         ('<p>Fee <b style="text-decoration:none;x:line-through">$10</b></p>', []),
+        ('<p>Fee <b style="--text-decoration:line-through">$10</b></p>', []),
+        ('<p>Fee <b style="x-text-decoration-line:line-through">$10</b></p>', []),
+        ('<p>Fee <b style="color:red;text-decoration:line-through">$10</b></p>', ["$10"]),
+        ('<p>Fee <b style="color:red; text-decoration:line-through">$10</b></p>', ["$10"]),
         ("<p><del>a <s>b</s> c</del> d</p>", ["a b c"]),
         ("<p><del>a <s>b</del> c</s> d</p>", ["a b c"]),
         ("<p><del>a <del>b</del> c</del> d</p>", ["a b c"]),
@@ -112,6 +116,19 @@ def test_a_hidden_element_gives_its_place() -> None:
     assert model.signs == [{"start": 6, "end": 6, "reason": "hidden"}]
     assert model.doubt == []
     assert _signs("<p hidden>a<p>b</p></p><p>c</p>") == [("hidden", "")]
+
+
+@pytest.mark.parametrize("end", [">", "/>"])
+def test_a_hidden_image_gives_its_place_in_each_form(end: str) -> None:
+    assert _signs(f"<p>A<img hidden{end}B</p>") == [("hidden", "")]
+    assert _signs(f"<p>A<img hidden alt='x' title='y'{end}B</p>") == [("hidden", "")]
+    assert _signs(f"<p>A<span hidden>x<img hidden{end}</span>B</p>") == [("hidden", "")]
+    assert _signs(f"<p>A<br hidden{end}B</p>") == []
+
+
+def test_a_hidden_self_closing_element_gives_its_place() -> None:
+    assert _signs("<p>A<span hidden/>B</p>") == [("hidden", "")]
+    assert _signs("<table><tr><td>1</td><td hidden/><td>2</td></tr></table>") == [("hidden", "")]
 
 
 def test_an_image_and_an_attribute_give_their_text_in_source_order() -> None:

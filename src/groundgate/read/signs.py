@@ -24,7 +24,8 @@ WITH_TEXT = {"attribute_text", "image"}  # the reasons whose sign has the member
 STRUCK_TAGS = {"del", "s", "strike"}
 CELLS = {"td", "th"}
 GROUPS = {"thead", "tbody", "tfoot"}
-_STRUCK_STYLE = re.compile(r"text-decoration(?:-line)?\s*:[^;]*\bline-through\b", re.I)
+# The full name of the property: a custom property such as ``--text-decoration`` strikes nothing.
+_STRUCK_STYLE = re.compile(r"(?<![\w-])text-decoration(?:-line)?\s*:[^;]*\bline-through\b", re.I)
 
 
 @dataclass
