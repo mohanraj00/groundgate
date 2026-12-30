@@ -3,15 +3,15 @@ no open element, and such a tag must not divide a number (#970)."""
 
 from __future__ import annotations
 
-import re
 from bisect import bisect_left
 
 Attrs = list[tuple[str, "str | None"]]
 
-# The only HTML elements that give a space: the choices, buttons and ruby texts of #970, the two
-# parts of a ``details``, and an image between two texts (#971). They give no line, because a new
-# line in a table cell divides its row.
-APART = {"button", "details", "img", "option", "rt", "summary"}
+# The only HTML elements that give a space: the choices, buttons and ruby texts of #970, and the two
+# parts of a ``details``. They give no line, because a new line in a table cell divides its row. An
+# ``img`` and a ``text`` of an ``svg`` give no space (#971): an image can fail to load and leave no
+# gap, and a text can be outside the drawing or behind a shape.
+APART = {"button", "details", "option", "rt", "summary"}
 # A browser shows the text of each of these in its place. An element with another name, or with an
 # attribute of UNSURE, can hide its text or show a different one. So nothing in it gives a space,
 # and its text joins the text around it, as if the reader did not know these elements.
@@ -25,17 +25,6 @@ SHOWN = APART | {
     "ul", "var",
 }  # fmt: skip
 UNSURE = {"hidden", "popover", "style"}
-# The same for an ``svg``: a ``text`` gives a space, and a ``tspan`` with a place of its own. An SVG
-# attribute can hide a text or move it, so each other attribute, and each other element, gives none.
-DRAWN = {"a", "g", "svg", "text", "tspan"}
-DRAWN_ATTRIBUTES = {
-    "class", "font-family", "font-weight", "height", "href", "id", "role", "text-anchor", "version",
-    "viewbox", "width", "x", "xmlns", "xmlns:xlink", "xlink:href", "y",
-}  # fmt: skip
-_COLOR = re.compile(r"#[0-9a-f]{3}(?:[0-9a-f]{3})?|(?!none|transparent|inherit)[a-z]+", re.I)
-_MOVE = re.compile(r"\s*translate\([-+.,\d\s]*\)\s*", re.I)
-# No size, or one pixel. The value has no whitespace at its ends.
-_NO_SIZE = re.compile(r"-.*|\+?0*1?(?:\.\d*)?\s*[a-z%]*", re.I | re.S)
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -125,33 +114,7 @@ def _shown(tag: str, attrs: Attrs) -> bool:
     """Whether a browser shows the text of this element, if it shows the elements around it. It
     shows the ``label`` of an ``option`` in place of its text."""
     names = {name for name, _ in attrs}
-    if tag == "img" and ("src" not in names or _no_size(attrs)):
-        return False
-    known = tag in SHOWN or tag == "img"
-    return known and not names & UNSURE and not (tag == "option" and "label" in names)
-
-
-def _no_size(attrs: Attrs) -> bool:
-    """Whether an image has no size, or one pixel. Such an image only counts the visits."""
-    return any(
-        name in ("height", "width") and _NO_SIZE.fullmatch((value or "").strip())
-        for name, value in attrs
-    )
-
-
-def _drawn(tag: str, attrs: Attrs) -> bool:
-    """Whether an ``svg`` shows the text of this element in its place."""
-    return (
-        tag in DRAWN
-        and not _no_size(attrs)
-        and all(
-            name in DRAWN_ATTRIBUTES
-            or name.startswith(("aria-", "data-"))
-            or (name == "fill" and _COLOR.fullmatch((value or "").strip()))
-            or (name == "transform" and _MOVE.fullmatch(value or ""))
-            for name, value in attrs
-        )
-    )
+    return tag in SHOWN and not names & UNSURE and not (tag == "option" and "label" in names)
 
 
 def _formula(tag: str, attrs: Attrs) -> bool:
@@ -284,9 +247,8 @@ class Nesting:
 
     def dark(self) -> bool:
         """Whether a browser can hide a text here, or show it in a different place. It shows no text
-        of a ``select`` outside an ``option``, and no text of an ``svg`` outside a ``text``."""
+        of a ``select`` outside an ``option``."""
         hidden = bool(self.open and self.open[-1][4])
-        hidden = hidden or (self._in_foreign() and self._place(":text") < 0)
         return hidden or self._place("select") > self._place("option")
 
     def _pop_implied(self, names: set[str]) -> bool:
@@ -390,21 +352,18 @@ class Nesting:
         meaning."""
         return bool(self.math) and self.math[-1][0] == len(self.open) - 1
 
-    def _foreign(self, tag: str, attrs: Attrs, closed: bool) -> bool:
-        """The start of an element of an ``svg`` or a ``math``."""
+    def _foreign(self, tag: str, attrs: Attrs, closed: bool) -> None:
+        """The start of an element of an ``svg`` or a ``math``. It gives no gap."""
         if self.between():
             self.mark = self.math[-1][1].part(tag)
         if closed:
-            return False
-        # A ``text`` has no other ``text`` and no group in it.
-        drawn = _drawn(tag, attrs) and (tag in ("a", "tspan") or self._place(":text") < 0)
-        placed = tag == "tspan" and any(name in ("x", "y") for name, _ in attrs)
+            return
         here = len(self.open)
         formula = _formula(tag, attrs)
         shown = formula and self.formula == here - 1
         shown = shown and (self.open[-1][0] != ":semantics" or self.first == here - 1)
         point = tag in HTML_POINTS[self.roots[-1][1]]
-        self._push(":" + tag, tag == "text" or placed, drawn, point)
+        self._push(":" + tag, False, False, point)
         if tag == "svg" and self.open[here - 1][0] == ":annotation-xml":
             self.roots.append((here, tag))
         encoding = dict(reversed(attrs)).get("encoding") or ""
@@ -415,7 +374,6 @@ class Nesting:
             line = dict(reversed(attrs)).get("linethickness")
             self.math.append((here, Math(tag, line, shown)))
             self.fraction = shown and tag == "mfrac"
-        return self.open[-1][5]
 
     def _shows(self, here: int, tag: str, shown: bool) -> None:
         self.formula = here if shown else self.formula
@@ -468,11 +426,11 @@ class Nesting:
             else:
                 if tag in CHOICES | {"input", "keygen", "textarea"} and self.at.get("select"):
                     self.silent = True  # the older rules know no ``svg`` in a ``select``
-                apart = self._foreign(tag, attrs, closed)
+                self._foreign(tag, attrs, closed)
                 if not closed:
                     self.raw = tag if tag in RAW else ""
                     self.foreign_raw = bool(self.raw)
-                return apart
+                return False
         if tag == "template":
             self.templates += 1
             return False
@@ -491,7 +449,7 @@ class Nesting:
         if tag in ("math", "svg"):
             if not closed:
                 here, shown = len(self.open), tag == "math" and not self.dark()
-                self._push(":" + tag, False, _drawn(tag, attrs))
+                self._push(":" + tag, False, False)
                 self.roots.append((here, tag))
                 self._shows(here, tag, shown and _formula(tag, attrs))
             return False

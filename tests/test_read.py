@@ -960,42 +960,15 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
 @pytest.mark.parametrize(
     ("page", "text"),
     [
-        ("<svg><text>10</text><text>12</text></svg>", "10  12"),
-        ("<svg><text>10</text></svg>120", "10  120"),
-        (
-            "<svg viewBox='0 0 9 9'><text x='1' fill='#333'>10</text>"
-            "<g transform='translate(1, 2)'><text>120</text></g></svg>",
-            "10  120",
-        ),
-        ("<svg><text>1<tspan>0</tspan><tspan x='5'>12</tspan></text></svg>", "10  12"),
-        # An ``svg`` can hide a text in many ways, so only a closed list gives a space.
-        *(
-            (f"<svg><g {hidden}><text>10</text><text>120</text></g></svg>", "10120")
-            for hidden in (
-                "display='none'", "visibility='hidden'", "opacity='0'", "fill='none'",
-                "style='d\\69splay:none'", "transform='scale(0)'", "clip-path='url(#a)'",
-            )
-        ),
-        *(
-            (f"<svg><{tag}><text>10</text><text>120</text></{tag}></svg>", "10120")
-            for tag in ("defs", "symbol", "mask", "x-y")
-        ),
-        ("<svg width='0'><text>10</text><text>120</text></svg>", "10120"),
-        ("<div style='x'><svg><text>10</text><text>120</text></svg></div>", "10120"),
-        # It shows no text outside a ``text``, and no ``text`` in a ``text``.
-        ("<svg>10<text>120</text></svg>", "10120"),
-        ("<svg><text>10<text>120</text></text></svg>", "10120"),
-        ("10<img src='a.png'>12", "10  12"),
-        ("10<img src='a.png' width='20'/>12", "10  12"),
+        # The reader cannot know that a browser shows a text of a drawing or an image, so the two
+        # numbers join and the gate admits no part of the result.
+        ("<svg><text>10</text><text>12</text></svg>", "1012"),
+        ("<svg viewBox='0 0 9 9'><text x='-9999' y='5'>20</text><text y='5'>1</text></svg>", "201"),
+        ("<svg><text>10</text></svg>120", "10120"),
+        ("<svg><text>1<tspan>0</tspan><tspan x='5'>12</tspan></text></svg>", "1012"),
+        ("10<img src='a.png' alt=''>12", "1012"),
+        ("10<img src='a.png' width='20'/>12", "1012"),
         ("5 <img src='a.png'> mg", "5 mg"),
-        *(
-            (f"10<img {attributes}>120", "10120")
-            for attributes in (
-                "", "alt='x'", "src='a' width='1' height='1'", "src='a' width='00'",
-                "src='a' height='0px'", "src='a' hidden", "src='a' style='x'",
-            )
-        ),
-        ("<div style='x'>10<img src='a.png'>120</div>", "10120"),
         ("<math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
         ("<math>\n<msup>\n<mn>10</mn>\n<mn>9</mn>\n</msup>\n</math>5", "10^9 5"),
         ("<body style='margin:0'><math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
