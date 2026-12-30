@@ -278,6 +278,8 @@ class Signs:
         self.position = position
         self.found: list[Sign] = []
         self.tables = [_Table()]
+        self.svg_text = False  # an ``svg`` has text
+        self.struck_use = False  # a ``use`` in a struck place, which can show such a text again
         self.struck_tables = 0  # the entries of ``tables`` with a struck place
         self.open_struck: Sign | None = None
         self.raw: str | None = None  # the open element of ``RAW``
@@ -326,7 +328,10 @@ class Signs:
         if hidden and void and tag != "img":
             return
         mark = self.strikes(tag, attrs) and not hidden and not void
-        self.page = self.page or (self.tables[-1].foreign() and _animated(tag, attrs))
+        if self.tables[-1].foreign():
+            self.page = self.page or _animated(tag, attrs)
+            self.svg_text = self.svg_text or tag in ("foreignobject", "text")
+            self.struck_use = self.struck_use or (tag == "use" and (mark or self.struck_tables > 0))
 
         table = self.tables[-1]
         if (
@@ -489,7 +494,7 @@ class Signs:
         self._change(lambda table: table.loose.clear())
         self._settle()
         found = [s for s in self.found if s.reason]
-        if self.page:
+        if self.page or (self.struck_use and self.svg_text):
             found = [s for s in found if s.reason != "struck"]
             found.insert(0, Sign(0, self.position(), "struck"))
         return found

@@ -110,7 +110,9 @@ in an evidence item and a chunk plan entry (runner.md §8).
 | `attribute_text` | The text of a `title` attribute, or of the `summary` of a table. `start` and `end` are equal, at the start of the element. The sign also has `text`. |
 
   The reader evaluates no stylesheet, so it does not find text that only a stylesheet strikes or
-  hides. The text and the nodes are the same with and without the option.
+  hides. It also does not find a line that a drawing puts over a text. If an SVG `use` in a struck
+  place can show an SVG text again, all the text is one struck place. The text and the nodes are the
+  same with and without the option.
 
 ### 4.2 The node rules
 

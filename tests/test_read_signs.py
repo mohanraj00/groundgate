@@ -89,6 +89,22 @@ def _table(row: str) -> str:
             "</table>",
             ["$10"],
         ),
+        # A ``use`` can show a text of the page again, in a struck place.
+        (
+            '<svg><defs><text id="p">$10</text></defs><g text-decoration="line-through">'
+            '<use href="#p"></use></g></svg>',
+            ["$10"],
+        ),
+        (
+            '<p>a</p><svg><use text-decoration="line-through"/><text id="p">$10</text></svg>',
+            ["a\n\n$10"],
+        ),
+        (
+            '<p>a</p><del><svg><use href="#p"/></svg></del><svg><text id="p">$10</text></svg>',
+            ["a\n\n$10"],
+        ),
+        ('<svg><text id="p">$10</text><use href="#p"/></svg><del>$5</del>', ["$5"]),
+        ('<p>$12</p><del><svg><use href="#icon"/></svg>$10</del>', ["$10"]),
         # A browser ignores such an attribute on an HTML element.
         ('<p text-decoration="line-through">$12</p>', []),
         ('<svg><text>a</text></svg><p text-decoration="line-through">$12</p>', []),
