@@ -29,7 +29,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from typing import Any, NoReturn
 
-from .nesting import NEVER_SEEN, Nesting
+from .nesting import Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 
 SKIP = {"script", "style", "noscript", "template"}
@@ -47,6 +47,13 @@ SCRIPTS = {"sup": "^", "sub": "_"}
 GPO_TYPES = {"51": "sup", "52": "sub"}  # the ``T`` of an ``E`` in XML of the US GPO
 _WS = re.compile(r"\s+")
 _HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
+# A style that can put an element in the line, or take it out of its place. A ``\\`` can hide
+# the name.
+_LAYOUT = re.compile(
+    r"(?:^|;|\*/)\s*(?:all\s*[:/]|position\s*[:/](?!\s*(?:relative|static|sticky))"
+    r"|display\s*[:/](?!\s*(?:block|flex|flow-root|grid|inline-|list-item|table)))|\\",
+    re.I,
+)
 MAX_HIDDEN = 2**16  # open elements inside a hidden HTML element
 MAX_XML_DEPTH = 512  # the same limit as the XML of a DOCX or XLSX file (office.py)
 
@@ -248,8 +255,14 @@ class _HTML(HTMLParser):
         if self.skip:
             return
         near, page = self.nesting, not self.nesting.unseen
-        popover = any(name == "popover" for name, _ in attrs)
-        edge = near.start(tag, tag in VOID, popover) if start else near.end(tag)
+        fallback = near.in_fallback()
+        if start:
+            popover = any(name == "popover" for name, _ in attrs)
+            styled = any(name == "style" and _LAYOUT.search(value or "") for name, value in attrs)
+            edge = near.start(tag, tag in VOID, popover, styled)
+        else:
+            edge = near.end(tag)
+        edge = edge and not (fallback and near.in_fallback())
         if page and near.unseen:
             self.border = self.w.size
         if page or not near.unseen:
@@ -257,7 +270,7 @@ class _HTML(HTMLParser):
                 self.w.apart = True
             elif not page and self.border != self.w.size:
                 self.w.apart = False
-        elif edge and self.border != self.w.size and not any(map(near.at.get, NEVER_SEEN)):
+        elif edge and self.border != self.w.size:
             self.w.apart = True
 
     def handle_data(self, data: str) -> None:

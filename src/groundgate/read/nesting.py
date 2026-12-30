@@ -12,7 +12,12 @@ APART = {
 }  # fmt: skip
 # A browser does not show the text of one of these, or it shows it in a different place. So the text
 # joins the text around it, and only a ``dialog`` or a ``popover`` can have gaps in its own text.
-NEVER_SEEN = {"audio", "datalist", "math", "noembed", "noframes", "rp", "svg", "title"}
+NEVER_SEEN = {
+    "audio", "canvas", "datalist", "iframe", "math", "noembed", "noframes", "object", "rp", "svg",
+    "title", "video",
+}  # fmt: skip
+# The content of one of these is for a browser that does not know the element.
+FALLBACK = NEVER_SEEN | {"meter", "progress"}
 GROUPS = {"tbody", "tfoot", "thead"}
 PARTS = {"caption", "col", "colgroup", "td", "th", "tr"} | GROUPS
 # An end tag does not reach an element outside one of these.
@@ -43,9 +48,9 @@ class Nesting:
     """``start`` and ``end`` give True if an element of APART starts or ends at the tag."""
 
     def __init__(self) -> None:
-        # The name of each open element, and the place of the last SPECIAL and BOUNDARY element
-        # up to it.
-        self.open: list[tuple[str, int, int]] = []
+        # The name of each open element, the place of the last SPECIAL and BOUNDARY element up to
+        # it, and whether it stands apart.
+        self.open: list[tuple[str, int, int, bool]] = []
         self.at: dict[str, list[int]] = {}
         self.unseen: list[int] = []  # the places of the elements that do not divide the page
         self.form = False
@@ -54,11 +59,11 @@ class Nesting:
         places = self.at.get(name)
         return places[-1] if places else -1
 
-    def _push(self, name: str) -> None:
+    def _push(self, name: str, apart: bool) -> None:
         here = len(self.open)
-        _, special, boundary = self.open[-1] if self.open else ("", -1, -1)
+        _, special, boundary, _ = self.open[-1] if self.open else ("", -1, -1, False)
         special = here if name in SPECIAL else special
-        self.open.append((name, special, here if name in BOUNDARY else boundary))
+        self.open.append((name, special, here if name in BOUNDARY else boundary, apart))
         self.at.setdefault(name, []).append(here)
 
     def _pop(self, place: int) -> bool:
@@ -67,12 +72,12 @@ class Nesting:
         apart = False
         outer = self.unseen[0] if self.unseen and self.unseen[0] >= place else len(self.open)
         while len(self.open) > place:
-            name = self.open.pop()[0]
+            name, _, _, stands_apart = self.open.pop()
             if name:
                 self.at[name].pop()
             if self.unseen and self.unseen[-1] == len(self.open):
                 self.unseen.pop()
-            apart = apart or (name in APART and len(self.open) < outer)
+            apart = apart or (stands_apart and len(self.open) < outer)
         return apart
 
     def _forget(self, name: str, place: int) -> None:
@@ -80,13 +85,18 @@ class Nesting:
         self.at[name].pop()
         self.open[place] = ("", *self.open[place][1:])
 
+    def in_fallback(self) -> bool:
+        return any(map(self.at.get, FALLBACK))
+
     def _pop_implied(self, names: set[str]) -> bool:
         place = len(self.open)
         while place and self.open[place - 1][0] in names:
             place -= 1
         return self._pop(place)
 
-    def start(self, tag: str, void: bool, popover: bool) -> bool:
+    def start(self, tag: str, void: bool, popover: bool, styled: bool) -> bool:
+        """An element that is ``styled`` can stand in the line, so it gives no gap."""
+        apart = tag in APART and not (popover or styled)
         table = self._place("table")
         if tag in OUTSIDE or (tag in PARTS and table < 0):
             return False
@@ -127,8 +137,8 @@ class Nesting:
         if not void:
             if popover or tag == "dialog" or tag in NEVER_SEEN:
                 self.unseen.append(len(self.open))
-            self._push(name)
-        return closed or (tag in APART and not popover)
+            self._push(name, apart)
+        return closed or apart
 
     def _pop_item(self, names: set[str]) -> bool:
         place = self.open[-1][1] if self.open else -1
@@ -151,7 +161,7 @@ class Nesting:
                 return False
         if place < 0:
             return False
-        _, special, boundary = self.open[-1]
+        _, special, boundary, _ = self.open[-1]
         if tag == "table" or tag in PARTS:
             return place >= self._place("table") and self._pop(place)
         if name in SCOPED:

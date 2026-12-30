@@ -793,6 +793,19 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         ("10<button popover>x</button>120", "10x120"),
         ("10<form popover=auto><button>x</button></form>120", "10x120"),
         ("10<audio><button>x</button></audio>120", "10x120"),
+        *(
+            (f"<{tag}><button>10</button><button>120</button></{tag}>", "10120")
+            for tag in ("audio", "canvas", "meter", "object", "progress", "video")
+        ),
+        ("10<meter>x</meter>120", "10 x 120"),
+        ('10<form style="display:inline">120</form>', "10120"),
+        ('10<form style="margin:0; DISPLAY : inline">120</form>', "10120"),
+        ('10<form style="d\\69splay:inline">120</form>', "10120"),
+        ('10<form style="/**/display/**/:contents">120</form>', "10120"),
+        ('10<button style="position:absolute">120</button>', "10120"),
+        ('10<button style="all:unset">120</button>', "10120"),
+        ('10<button style="display:inline-block">120</button>', "10  120"),
+        ('10<button style="transition: all 1s; position: relative">120</button>', "10  120"),
         ("10<rp><button></button></rp>120", "10120"),
         ("10<math><button></button></math>120", "10120"),
         # The "/" ends an ``svg``.
