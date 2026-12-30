@@ -6,8 +6,10 @@ reader does not evaluate a stylesheet, so it finds only ``del``, ``s``, ``strike
 ``line-through``.
 
 A struck place ends at its end tag, or at the end of its table cell. With no end tag and no cell, it
-goes on to the end of the page. So a fault in the markup gives a place that is too long, and not a
-struck amount with no sign.
+goes on to the end of the page. A browser ignores some tags of a page with wrong nesting, such as
+the first ``</del>`` of ``<del><button></del></button>``. This module does not build the tree of a
+browser. It ends a place only when no open element can make the browser ignore the tag. So a fault
+in the markup gives a place that is too long, and not a struck amount with no sign.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .nodes import Kept, nfc_map
 
@@ -24,6 +26,38 @@ WITH_TEXT = {"attribute_text", "image"}  # the reasons whose sign has the member
 STRUCK_TAGS = {"del", "s", "strike"}
 CELLS = {"td", "th"}
 GROUPS = {"thead", "tbody", "tfoot"}
+PARTS = CELLS | GROUPS | {"tr"}
+OUTSIDE = {"caption", "col", "colgroup"}  # the parts of a table that are in no row
+# A browser opens these again when another end tag closed them (the "formatting" elements).
+FORMATTING = {
+    "a", "b", "big", "code", "em", "font", "i", "nobr", "s", "small", "strike", "strong", "tt", "u",
+}  # fmt: skip
+MARKERS = {"applet", "caption", "marquee", "object", "td", "template", "th"}
+# More start tags that close a ``p``. The text of a page does not depend on them.
+ALSO_CLOSES_P = {"address", "center", "dir", "listing", "plaintext", "summary", "xmp"}
+ITEMS = {"li": {"li"}, "dd": {"dd", "dt"}, "dt": {"dd", "dt"}}
+HEADINGS = {f"h{n}" for n in range(1, 7)}
+RAW = {"textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"}  # no tags in these
+FOREIGN = {"svg", "math"}
+# These are special only in an ``svg`` or a ``math``, and another element in the page.
+SOMETIMES = FOREIGN | {
+    "annotation-xml", "desc", "foreignobject", "mi", "mn", "mo", "ms", "mtext", "title",
+}  # fmt: skip
+# An open element of these between an element and its end tag can make a browser ignore that tag. It
+# is the union of the scopes of the HTML parsing rules, with the elements that hold no HTML.
+BOUNDARY = RAW | SOMETIMES | {
+    "applet", "button", "caption", "html", "marquee", "object", "ol", "select", "table", "td", "th",
+    "ul",
+}  # fmt: skip
+# The "special" elements of the HTML parsing rules that have an end tag. An open one of these stops
+# the end tag of an element that is not special, such as ``del``.
+SPECIAL = BOUNDARY | GROUPS | {
+    "address", "article", "aside", "blockquote", "body", "center", "colgroup", "dd", "details",
+    "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "frameset",
+    "head",
+    "header", "heading", "hgroup", "li", "listing", "main", "menu", "nav", "p", "pre", "search",
+    "section", "summary", "tr",
+}  # fmt: skip
 # The full name of the property: a custom property such as ``--text-decoration`` strikes nothing.
 _DECORATION = re.compile(r"(?<![\w-])(?:-webkit-|-moz-)?text-decoration(?:-line)?(?![\w-])", re.I)
 # The value can also come from another place, such as ``var(--old)``. That is then a struck place.
@@ -42,17 +76,142 @@ class Sign:
     text: str | None = None  # the ``alt`` of an image or the text of the attribute
 
 
-@dataclass
-class _Table:
-    """The open places of one table. The first one is for the page outside a table."""
+def _sum(a: dict[str, int], b: dict[str, int]) -> dict[str, int]:
+    """The two counts together. It changes the longer one, so many small sums stay fast."""
+    if len(a) < len(b):
+        a, b = b, a
+    for tag, n in b.items():
+        a[tag] = a.get(tag, 0) + n
+    return a
 
-    marks: dict[str, int] = field(default_factory=dict)  # open tags in a struck element, by name
-    row: bool = False  # the open row is struck
-    group: bool = False  # the open row group is struck
-    cell: tuple[str, Sign] | None = None  # the open cell: its tag, and its sign with no end tag
+
+class _Table:
+    """The open elements of one table cell, and the struck row and group. The first one is for the
+    page outside a table."""
+
+    def __init__(self) -> None:
+        self.open: list[tuple[str, bool]] = []  # each open element: its name, and if it is struck
+        self.at: dict[str, list[int]] = {}  # the places in ``open`` of each name
+        self.special: list[int] = []  # the places in ``open`` of the special elements
+        self.boundary: list[int] = []
+        self.marked = 0  # the struck elements in ``open``
+        # The elements that another end tag closed, by name. A browser can open them again, so a
+        # struck one goes on. ``again`` has the ones with no strike: an end tag closes these first.
+        self.loose: dict[str, int] = {}
+        self.again: dict[str, int] = {}
+        self.depth = 0  # the smallest length of ``open`` while ``loose`` has an entry
+        self.outside: tuple[dict[str, int], dict[str, int]] = {}, {}  # the two outside the cell
+        self.row = False  # the open row is struck
+        self.group: str | None = None  # the open row group
+        self.struck_group = False
+        self.cell: tuple[str, Sign] | None = None  # the open cell: its tag, and its sign
+        self.struck_cell = False
+        self.stray = False  # the page had two forms, or a ``</form>`` that ended no form
+        self.slash = False  # a part was ``<td/>``: the reader ends it, and a browser does not
 
     def struck(self) -> bool:
-        return bool(self.marks) or self.row or self.group
+        parts = self.row or self.struck_group or self.struck_cell
+        return bool(self.marked or self.loose or self.outside[0] or parts)
+
+    def push(self, tag: str, mark: bool) -> None:
+        at = len(self.open)
+        self.open.append((tag, mark))
+        self.at.setdefault(tag, []).append(at)
+        if tag in SPECIAL:
+            self.special.append(at)
+        if tag in BOUNDARY:
+            self.boundary.append(at)
+        self.marked += mark
+
+    def pop(self, at: int) -> None:
+        """Close the element at ``at`` and each element in it."""
+        closed = [self._pop() for _ in range(len(self.open) - at)][:-1]
+        for tag, mark in closed:
+            if mark:
+                self.loosen({tag: 1})
+        for tag, mark in closed:
+            if not mark and (tag in FORMATTING or tag in self.loose):
+                self.loosen({tag: 1}, mark=False)
+        self.depth = min(self.depth, at)
+
+    def _pop(self) -> tuple[str, bool]:
+        tag, mark = self.open.pop()
+        self.at[tag].pop()
+        for places in (self.special, self.boundary):
+            if places and places[-1] == len(self.open):
+                places.pop()
+        self.marked -= mark
+        return tag, mark
+
+    def loosen(self, tags: dict[str, int], mark: bool = True) -> None:
+        if mark:
+            self.depth = min(self.depth, len(self.open)) if self.loose else len(self.open)
+            self.loose = _sum(self.loose, tags)
+        else:
+            self.again = _sum(self.again, tags)
+
+    def place(self, tag: str) -> int | None:
+        return self.at[tag][-1] if self.at.get(tag) else None
+
+    def foreign(self) -> bool:
+        return any(self.at.get(tag) for tag in FOREIGN)
+
+    def end(self, tag: str) -> None:
+        """An end tag, if no open element can make a browser ignore it."""
+        scoped = tag in SPECIAL and tag not in SOMETIMES and tag != "p"
+        stops = self.boundary if scoped else self.special
+        at = self.place(tag)
+        if self.again.get(tag):
+            self.again[tag] -= 1
+        elif at is not None:
+            if tag == "form":  # it ends no element in it, and these stay in it
+                self.at[tag].pop()
+                self.at.setdefault("", []).append(at)
+                self.open[at] = ("", self.open[at][1])  # no end tag has this name
+                # A browser can put an open formatting element into the form
+                moved = (
+                    self.stray
+                    or any(self.again.values())
+                    or any(self.at.get(t) for t in FORMATTING)
+                )
+                if at == len(self.open) - 1 and not (moved and self.open[at][1]):
+                    self.pop(at)
+            elif stops[-1:] <= [at]:
+                self.pop(at)
+        elif tag in self.loose and self.special[-1:] < [self.depth]:
+            self.loose[tag] -= 1
+            if not self.loose[tag]:
+                del self.loose[tag]
+
+    def next_item(self, names: set[str]) -> None:
+        """A start tag of a list item closes the open item, also from a ``div`` in it."""
+        for at in self.special[:-9:-1]:
+            name = self.open[at][0]
+            if name in names:
+                self.pop(at)
+            if name not in ("address", "div", "p"):
+                return
+
+    def enter(self, cell: tuple[str, Sign], mark: bool) -> None:
+        self.cell, self.struck_cell = cell, mark
+        self.outside = self.loose, self.again
+        self.loose, self.again = {}, {}
+
+    def leave(self) -> None:
+        """The end of the cell. An element that is open in the table and in no cell stays struck: a
+        browser moves it out of the table."""
+        if self.cell is None:
+            while self.open:
+                tag, mark = self._pop()
+                self.loosen({tag: 1}, mark)
+            self.depth = 0
+            return
+        while self.open:
+            self._pop()
+        self.cell, self.struck_cell = None, False
+        self.loose, self.again = self.outside
+        self.outside = {}, {}
+        self.depth = 0
 
 
 def _css_character(escape: re.Match[str]) -> str:
@@ -95,6 +254,13 @@ class Signs:
         self.tables = [_Table()]
         self.struck_tables = 0  # the entries of ``tables`` with a struck place
         self.open_struck: Sign | None = None
+        self.raw: str | None = None  # the open element of ``RAW``
+        self.inner: dict[str, int] = {}  # the struck elements in an element that is left out
+        self.inner_foreign = False  # it had an ``svg`` or a ``math``
+        self.odd = False  # a tag such as ``<textarea/>``: the parser reads the tags after it
+        self.stray = False
+        self.forms = False  # the page had a ``form``
+        self.page = False  # the ``body`` is struck, also by the attributes of a second start tag
 
     def _change(self, change: Callable[[_Table], None]) -> None:
         """Change the innermost table, and open or close the struck place."""
@@ -119,8 +285,7 @@ class Signs:
         if table.cell is not None:
             table.cell[1].end = self.position()
             table.cell[1].reason = "no_end_tag"
-            table.cell = None
-        table.marks.clear()
+        table.leave()
 
     def start(
         self,
@@ -136,26 +301,71 @@ class Signs:
             return
         mark = struck(tag, attrs) and not hidden and not void
 
+        table = self.tables[-1]
+        if (
+            tag == "table"
+            and len(self.tables) > 1
+            and table.cell is None
+            and not table.slash
+            and not (self.raw or table.foreign() or table.place("caption") is not None)
+        ):
+            self.end("table")  # a table in no cell and in no caption ends the open table
+        if tag in ("html", "body"):
+            self.page = self.page or struck(tag, attrs)
+            mark = False
+        name = "heading" if tag in HEADINGS else tag
+        # A page in quirks mode keeps a table in its ``p``. A browser ignores a ``form`` in a form,
+        # and a ``form`` in a table and in no cell is empty.
+        closes_p = closes_p or tag in ALSO_CLOSES_P
+        only = self.forms or (len(self.tables) > 1 and table.cell is None)
+        closes_p = closes_p and tag != "table" and not (tag == "form" and only)
+        self.stray = self.stray or (self.forms and tag == "form")
+        self.forms = self.forms or tag == "form"
+        in_text = self.raw is not None or self.tables[-1].foreign()
+        part = tag in PARTS | OUTSIDE and not in_text
+
         def change(table: _Table) -> None:
-            if len(self.tables) > 1 and tag in CELLS | GROUPS | {"tr"}:
+            if part and len(self.tables) == 1:  # a browser ignores the tag
+                if mark:
+                    table.loosen({tag: 1})
+                return
+            if part:
                 self._leave_cell(table)
+                if tag in OUTSIDE:
+                    table.row, table.struck_group, table.group = False, False, None
+                    if not (hidden or void):
+                        table.push(tag, mark)
+                    return
+                if tag in GROUPS:
+                    table.row, table.struck_group = False, mark
+                    table.group = None if hidden else tag
+                    return
+                table.group = table.group or "tbody"
                 if tag == "tr":
                     table.row = mark
-                elif tag in GROUPS:
-                    table.row, table.group = False, mark
                 elif not hidden:
-                    table.cell = (tag, self._here(""))
-                    if mark:
-                        table.marks[tag] = 1
+                    table.enter((tag, self._here("")), mark)
                 return
-            if closes_p and tag != "table":  # a page in quirks mode keeps a table in its ``p``
-                table.marks.pop("p", None)
-            if mark or (tag in table.marks and not hidden and not void):
-                table.marks[tag] = table.marks.get(tag, 0) + 1
+            p = table.place("p")
+            if closes_p and tag not in PARTS and p is not None and table.special[-1:] <= [p]:
+                table.pop(p)
+            if tag == "select" and table.at.get(tag) and not in_text:  # it ends the open one
+                table.end(tag)
+                if not table.at[tag]:
+                    if mark:
+                        table.loosen({tag: 1})
+                    return
+            if tag in ITEMS:
+                table.next_item(ITEMS[tag])
+            if not (hidden or void):
+                table.push(name, mark)
 
         self._change(change)
-        if tag == "table" and not hidden:
-            self.tables.append(_Table())
+        if not hidden and self.raw is None:
+            if tag == "table":
+                self.tables.append(_Table())
+            elif tag in RAW and not in_text:
+                self.raw = tag
         self._settle()
         if hidden:
             self._here("hidden")
@@ -171,41 +381,88 @@ class Signs:
 
     def end(self, tag: str) -> None:
         """An end tag outside a hidden element."""
+        if tag in ("html", "body") or self.raw == "plaintext" or self.raw not in (None, tag):
+            return  # the text after ``</body>`` is in the ``body``
+        if self.raw is not None:
+            self.raw = None
+            self._change(lambda table: table.pop(table.at[tag][-1]))
+            self._settle()
+            return
         if tag == "table" and len(self.tables) > 1:
-            self._change(lambda table: self._end_table(table))
-            self.tables.pop()
+            self._change(self._end_table)
+            self._leave_table()
+
+        table = self.tables[-1]
+        self.stray = self.stray or (tag == "form" and table.place(tag) is None)
+        table.stray = self.stray
 
         def change(table: _Table) -> None:
-            if len(self.tables) > 1 and tag in CELLS | GROUPS | {"tr"}:
-                if tag in CELLS:
-                    if table.cell is None or table.cell[0] != tag:
-                        return  # a browser ignores the end tag of a cell that is not open
-                    table.cell = None  # its sign keeps no reason, so ``done`` leaves it out
+            if tag not in PARTS or len(self.tables) == 1 or table.place(tag) is not None:
+                table.end("heading" if tag in HEADINGS else tag)
+            elif table.place("caption") is not None:
+                return
+            elif tag in CELLS:
+                if table.cell is not None and table.cell[0] == tag:
+                    table.leave()  # its sign keeps no reason, so ``done`` leaves it out
+            elif tag == "tr" or tag == table.group:  # a browser ignores the end of another group
                 self._leave_cell(table)
-                if tag not in CELLS:
-                    table.row = False
+                table.row = False
                 if tag in GROUPS:
-                    table.group = False
-            elif tag in table.marks:
-                table.marks[tag] -= 1
-                if not table.marks[tag]:
-                    del table.marks[tag]
+                    table.group, table.struck_group = None, False
 
         self._change(change)
         self._settle()
 
+    def _leave_table(self) -> None:
+        """Close the innermost table. What is still loose in it goes on after the table."""
+        loose, again = self.tables[-1].loose, self.tables[-1].again
+        self.struck_tables -= self.tables.pop().struck()
+        if loose:
+            self._change(lambda table: table.loosen(loose))
+        self.tables[-1].loosen(again, mark=False)
+
+    def empty(self, tag: str) -> None:
+        """The end of a tag such as ``<td/>``."""
+        self.tables[-1].slash = self.tables[-1].slash or tag in PARTS
+        self.end(tag)
+
+    def skipped(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """A start tag in an element that the reader leaves out, such as a ``template``. With one of
+        ``MARKERS`` in it, a struck element can go on after it."""
+        self.inner_foreign = self.inner_foreign or tag in FOREIGN
+        if (tag in MARKERS and self.inner) or (tag == "template" and self.inner_foreign):
+            self.page = True
+        if struck(tag, attrs):
+            self.inner[tag] = self.inner.get(tag, 0) + 1
+
+    def skipped_end(self, tag: str) -> None:
+        if tag in self.inner:
+            self.inner[tag] -= 1
+            if not self.inner[tag]:
+                del self.inner[tag]
+
+    def unread(self) -> None:
+        """Markup that the reader takes as text or leaves out. In an ``svg`` or a ``math``, a
+        browser reads the tags in it, and one of them can strike each part of the page."""
+        self.page = self.page or self.odd or self.tables[-1].foreign()
+
     def _end_table(self, table: _Table) -> None:
         self._leave_cell(table)
-        table.row = table.group = False
+        table.row = table.struck_group = False
 
     def done(self) -> list[Sign]:
         """The signs at the end of the page, as places of the collected text."""
         while len(self.tables) > 1:
             self._change(self._end_table)
-            self.tables.pop()
+            self._leave_table()
         self._change(self._end_table)
+        self._change(lambda table: table.loose.clear())
         self._settle()
-        return [s for s in self.found if s.reason]
+        found = [s for s in self.found if s.reason]
+        if self.page:
+            found = [s for s in found if s.reason != "struck"]
+            found.insert(0, Sign(0, self.position(), "struck"))
+        return found
 
 
 def place(raw: str, text: str, found: list[Sign]) -> list[Sign]:

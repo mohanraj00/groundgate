@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
-from .signs import Sign, Signs, place, struck
+from .signs import RAW, Sign, Signs, place, struck
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -147,6 +147,8 @@ class _HTML(HTMLParser):
             self.in_head = False  # </head> is optional in HTML
         if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
             self.signs.start(tag, attrs, tag in CLOSES_P, _hidden(attrs), tag in VOID)
+        elif self.signs is not None and self.skip and not self.hide and not self.signs.page:
+            self.signs.skipped(tag, attrs)
         if self.hide or (_hidden(attrs) and tag not in VOID):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None:
                 self.nodes.drop_table()  # the hidden part can keep its place in the grid
@@ -159,6 +161,8 @@ class _HTML(HTMLParser):
             return
         if tag in SKIP:
             self.skip += 1
+            if self.signs is not None and tag in ("template", "noscript"):
+                self.signs.unread()
         elif tag == "pre":
             self.pre += 1
         if not self.in_head:
@@ -170,13 +174,19 @@ class _HTML(HTMLParser):
                 _open_html(self.nodes, tag, attrs)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.signs is not None and tag == "template":
+            self.signs.page = True  # the reader takes its text, and a browser does not end it here
+        if self.signs is not None and self.skip and not self.hide:
+            self.signs.skipped(tag, attrs)
         if self.signs is not None and not (self.hide or self.in_head or self.skip or tag in SKIP):
             hidden = _hidden(attrs)
             self.signs.start(tag, attrs, tag in CLOSES_P, hidden, tag in VOID)
-            # In HTML, the ``/`` does not end an element, so a struck place stays open. The reader
-            # reads the parts of a table as empty, so such a part has its end tag.
-            if tag in TABLE_PARTS and not hidden and not struck(tag, attrs):
-                self.signs.end(tag)
+            # In HTML, the ``/`` does not end an element, so a struck place and a table stay open.
+            # The reader reads the parts of a table as empty, so such a part has its end tag. The
+            # ``/`` ends an ``svg`` and a ``math``.
+            self.signs.odd = self.signs.odd or tag in RAW | {"title"}
+            if tag in GRID_TAGS | {"svg", "math"} and not hidden and not struck(tag, attrs):
+                self.signs.empty(tag)
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
                 self.nodes.drop_table()
@@ -205,6 +215,8 @@ class _HTML(HTMLParser):
             return
         if self.signs is not None and not (self.in_head or self.skip or tag in SKIP):
             self.signs.end(tag)
+        elif self.signs is not None and self.skip:
+            self.signs.skipped_end(tag)
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
         elif tag == "pre":
@@ -233,6 +245,8 @@ class _HTML(HTMLParser):
             self.cells[-1] = False
 
     def handle_data(self, data: str) -> None:
+        if self.signs is not None and "<" in data:
+            self.signs.unread()
         if not (self.skip or self.in_head or self.hide):
             self.w.text(data, pre=bool(self.pre))
 
@@ -423,7 +437,6 @@ CLOSES_P = HTML_BLOCKS - {"caption"} | {
 # A hidden element of these can keep its place in the grid (``visibility:hidden``), so the
 # reader cannot place the cells after it.
 GRID_TAGS = {"td", "th", "tr", "thead", "tbody", "tfoot"}
-TABLE_PARTS = GRID_TAGS | {"table"}
 P_SCOPE = {"table", "td", "th", "caption", "html", "button", "object", "template"}
 HEADINGS = {f"h{n}" for n in range(1, 7)}
 

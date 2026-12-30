@@ -12,6 +12,7 @@ from groundgate.cli import main
 from groundgate.model import PacketError
 from groundgate.read import read
 from groundgate.read.document import Document, DocumentError, _read_document_here, read_document
+from groundgate.read.markup import html_text
 from groundgate.store import FolderStore
 from groundgate.store.packets import admit_packet, put_reading
 
@@ -68,6 +69,23 @@ def _table(row: str) -> str:
         ("<p>a <del>b</p><p>c</p>", ["b\n\nc"]),
         ("<del><p>a</p><p>b</p></del><p>c</p>", ["a\n\nb"]),
         ("<p><del><br style='text-decoration:line-through'>a</del> b</p>", ["a"]),
+        # A browser ignores an end tag, or a start tag, because of an element that is open.
+        ("<del><button></del></button>$10</del> $12", ["$10"]),
+        ("<del><div></del></div>$10</del> $12", ["$10"]),
+        ("<form><p style='text-decoration:line-through'><form>$10</p></form>$12", ["$10\n\n$12"]),
+        ("<p style='text-decoration:line-through'><button><div>$10</button></p>$12", ["$10"]),
+        ("<li style='text-decoration:line-through'><ul></li></ul>$10</li>$12", ["$10"]),
+        ("<h1 style='text-decoration:line-through'><h2>a</h1>$10</h1>$12", ["a\n\n$10"]),
+        ("<ul><li style='text-decoration:line-through'>$10<li>$12</ul>", ["$10"]),
+        ("<form style='text-decoration:line-through'><p>$10</form>$12", ["$10$12"]),
+        ("<form style='text-decoration:line-through'>$10</form>$12", ["$10"]),
+        # A browser opens the element again, or moves it out of the table.
+        ("<p><s>a</p><p>$10</p>", ["a\n\n$10"]),
+        ("<table><s><tr><td>a</td></tr></table>$10</s>$12", ["a\n\n$10"]),
+        ("a<body style='text-decoration:line-through'>$10", ["a$10"]),
+        ("<svg><title>Icon</title></svg><del>$10</del> $12", ["$10"]),
+        ("<svg><template><del></template></svg>$10", ["$10"]),
+        ("<del>$10 <svg/></del> $12", ["$10"]),
         ("<p>x <ins>new</ins></p>", []),
         ("<script>'<del>'</script><p>a</p>", []),
         ("<noscript><del></noscript><p>a</p>", []),
@@ -296,6 +314,20 @@ def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert "--signs needs --document" in capsys.readouterr().err
     assert main(["read", str(file), "--signs", "--document", str(out)]) == 0
     assert [s["reason"] for s in json.loads(out.read_text())["signs"]] == ["struck"]
+
+
+def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
+    """Pages with wrong nesting, each with the marks (``@0@``) that a browser shows as struck. A
+    place can be too long, but it cannot be absent. ``~`` is the inline style."""
+    cases = json.loads((Path(__file__).parent / "fixtures" / "struck-tree.json").read_text())
+    assert len(cases) > 250
+    for page, struck in cases:
+        html = page.replace("~>", " style='text-decoration:line-through'>")
+        html = html.replace("~/>", " style='text-decoration:line-through'/>")
+        found = " ".join(_struck("<!doctype html><body>" + html))
+        text = html_text(html)
+        missed = [n for n in struck if f"@{n}@" in text and f"@{n}@" not in found]
+        assert not missed, (page, missed)
 
 
 @pytest.mark.parametrize(
