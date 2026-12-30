@@ -40,6 +40,13 @@ HEADINGS = {f"h{n}" for n in range(1, 7)}
 RAW = {"textarea", "xmp", "iframe", "noembed", "noframes", "plaintext"}  # no tags in these
 FOREIGN = {"svg", "math"}
 # These are special only in an ``svg`` or a ``math``, and another element in the page.
+# The start tags that end an ``svg`` or a ``math``, so these are never an element of it.
+ALWAYS_HTML = {
+    "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em",
+    "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu",
+    "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strike", "strong", "sub",
+    "sup", "table", "tt", "u", "ul", "var",
+}  # fmt: skip
 SOMETIMES = FOREIGN | {
     "annotation-xml", "desc", "foreignobject", "mi", "mn", "mo", "ms", "mtext", "title",
 }  # fmt: skip
@@ -239,15 +246,17 @@ def _struck_style(style: str) -> bool:
     return False
 
 
-def struck(tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+def struck(tag: str, attrs: list[tuple[str, str | None]], foreign: bool) -> bool:
     """Whether an element strikes its text. An SVG element can do it with an attribute that has the
-    name of the style, and a ``menclose`` of MathML with its ``notation``."""
+    name of the style, and a ``menclose`` of MathML with its ``notation``. These have no effect on
+    an HTML element, so they count only with ``foreign``: an ``svg`` or a ``math`` is open."""
+    foreign = foreign and tag not in ALWAYS_HTML
     return tag in STRUCK_TAGS or any(
         value
         and (
             (name == "style" and _struck_style(value))
-            or (name in DECORATIONS and _struck_style(f"{name}:{value}"))
-            or (name == "notation" and tag == "menclose" and "strike" in value.lower())
+            or (foreign and name in DECORATIONS and _struck_style(f"{name}:{value}"))
+            or (foreign and name == "notation" and tag == "menclose" and "strike" in value.lower())
         )
         for name, value in attrs
     )
@@ -316,8 +325,8 @@ class Signs:
         and gives no tag in it to this class. An element that is ``void`` has no end tag."""
         if hidden and void and tag != "img":
             return
-        mark = struck(tag, attrs) and not hidden and not void
-        self.page = self.page or _animated(tag, attrs)
+        mark = self.strikes(tag, attrs) and not hidden and not void
+        self.page = self.page or (self.tables[-1].foreign() and _animated(tag, attrs))
 
         table = self.tables[-1]
         if (
@@ -329,7 +338,7 @@ class Signs:
         ):
             self.end("table")  # a table in no cell and in no caption ends the open table
         if tag in ("html", "body"):
-            self.page = self.page or struck(tag, attrs)
+            self.page = self.page or self.strikes(tag, attrs)
             mark = False
         name = "heading" if tag in HEADINGS else tag
         # A page in quirks mode keeps a table in its ``p``. A browser ignores a ``form`` in a form,
@@ -444,13 +453,16 @@ class Signs:
         self.tables[-1].slash = self.tables[-1].slash or tag in PARTS
         self.end(tag)
 
+    def strikes(self, tag: str, attrs: list[tuple[str, str | None]]) -> bool:
+        return struck(tag, attrs, tag in FOREIGN or self.tables[-1].foreign())
+
     def skipped(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """A start tag in an element that the reader leaves out, such as a ``template``. With one of
         ``MARKERS`` in it, a struck element can go on after it."""
         self.inner_foreign = self.inner_foreign or tag in FOREIGN
         if (tag in MARKERS and self.inner) or (tag == "template" and self.inner_foreign):
             self.page = True
-        if struck(tag, attrs):
+        if struck(tag, attrs, self.inner_foreign):
             self.inner[tag] = self.inner.get(tag, 0) + 1
 
     def skipped_end(self, tag: str) -> None:

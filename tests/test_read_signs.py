@@ -83,6 +83,18 @@ def _table(row: str) -> str:
         ('<svg><text text-decoration="line-through">$10</text></svg> $12', ["$10"]),
         ('<svg><g text-decoration=" Line-Through "><text>$10</text></g></svg> $12', ["$10"]),
         ('<svg><text text-decoration="line-\\74hrough">$10</text></svg> $12', ["$10"]),
+        ('<svg text-decoration="line-through"><text>$10</text></svg> $12', ["$10"]),
+        (
+            '<table><tr><td><svg><text text-decoration="line-through">$10</text></svg></td></tr>'
+            "</table>",
+            ["$10"],
+        ),
+        # A browser ignores such an attribute on an HTML element.
+        ('<p text-decoration="line-through">$12</p>', []),
+        ('<svg><text>a</text></svg><p text-decoration="line-through">$12</p>', []),
+        ('<svg><foreignObject><p text-decoration="line-through">$12</p></foreignObject></svg>', []),
+        ('<menclose notation="updiagonalstrike">$12</menclose>', []),
+        ('<p>$12<set attributeName="text-decoration" to="line-through"></set></p>', []),
         ('<svg><text text-decoration="underline">$10</text></svg> $12', []),
         ('<math><menclose notation="horizontalstrike"><mn>10</mn></menclose></math> 12', ["10"]),
         ('<math><menclose notation="box"><mn>10</mn></menclose></math> 12', []),

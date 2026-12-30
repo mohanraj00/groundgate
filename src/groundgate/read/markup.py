@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
-from .signs import RAW, Sign, Signs, place, struck
+from .signs import RAW, Sign, Signs, place
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -185,7 +185,11 @@ class _HTML(HTMLParser):
             # The reader reads the parts of a table as empty, so such a part has its end tag. The
             # ``/`` ends an ``svg`` and a ``math``.
             self.signs.odd = self.signs.odd or tag in RAW | {"title"}
-            if tag in GRID_TAGS | {"svg", "math"} and not hidden and not struck(tag, attrs):
+            if (
+                tag in GRID_TAGS | {"svg", "math"}
+                and not hidden
+                and not self.signs.strikes(tag, attrs)
+            ):
                 self.signs.empty(tag)
         if self.hide or self.in_head or _hidden(attrs):
             if not self.hide and tag in GRID_TAGS and self.nodes is not None and _hidden(attrs):
