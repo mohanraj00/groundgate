@@ -17,8 +17,9 @@ The nightly job uses it for the pinned and the newest version of an outside pack
 files. An outside reader has its own environment, so it has its own run. The result of the reader
 names the commit and the host of that run.
 
-A document that is not available is listed under ``not_available`` and is in no count. A refusal
-of a reader is a result: its values count as missing.
+A document that is not available is listed under ``not_available`` and contributes no reading
+or ordinary gate counts. The planted sign comparison keeps its gold facts as source-missing and
+without candidates. A refusal of a reader is a result: its values count as missing.
 """
 
 from __future__ import annotations

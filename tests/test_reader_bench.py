@@ -532,25 +532,11 @@ def test_currency_code_before_amount_needs_a_unit_prefix_or_field_evidence() -> 
 
 
 @pytest.mark.skipif(
-    os.environ.get("GITHUB_JOB") != "readers", reason="record only in CI reader job"
+    os.environ.get("GITHUB_JOB") != "readers", reason="CI reader job has the OCR program"
 )
-def test_signed_amounts_ci_record(
+def test_signed_amounts_readers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ) -> None:
-    import signed_amounts
-
-    pin = READERS / "sets" / "signed_amounts.json"
-    if not pin.exists():
-        # Freeze independent expectations in a separate CI head before any reader measurement.
-        expected = {
-            "format": goldset.FORMAT,
-            "name": "signed_amounts",
-            "made": "signed_amounts",
-            "gold_sha256": goldset.digest(signed_amounts.gold()),
-        }
-        with capsys.disabled():
-            print("SIGNED_AMOUNTS_PIN " + json.dumps(expected, separators=(",", ":")))
-        return
     gold = goldset.load("signed_amounts")
     frozen = {d["id"]: goldset.source(d) for d in gold["documents"]}
     with capsys.disabled():
@@ -563,4 +549,24 @@ def test_signed_amounts_ci_record(
     result = bench.run(["signed_amounts"], ["pdf", "ocr", "audit"], tmp_path)
     with capsys.disabled():
         print("SIGNED_AMOUNTS_RESULTS " + json.dumps(result, separators=(",", ":")))
-    assert result["sets"]["signed_amounts"]["not_available"] == []
+    measured = result["sets"]["signed_amounts"]
+    assert measured["not_available"] == []
+    assert measured["documents"] == 2 and measured["values"] == 16
+    for reader in ("pdf", "ocr", "audit"):
+        groups = measured["readers"][reader]["groups"]
+        # The digital page has four negative facts and four positive controls.
+        # The independently keyed case table establishes these counts for each reader.
+        digital = groups["digital"]["signed_amounts"]
+        plain, checked = (digital[f"positive/{name}"] for name in ("default", "signed_currency"))
+        assert plain["facts"] == checked["facts"] == 8
+        assert plain["negative_facts"] == checked["negative_facts"] == 4
+        assert plain["proposed"] == checked["proposed"] == 8
+        assert plain["wrong_sign"] == 4 and checked["wrong_sign"] == 0
+        assert plain["right"] == checked["right"] == 4
+        assert checked["review"] + checked["rejected"] == 4
+        # The scan can be in doubt or missing. Retain these facts in every arm.
+        for row in groups["all"]["signed_amounts"].values():
+            assert row["facts"] == 16
+            assert row["facts"] == row["proposed"] + row["no_candidate"]
+            decided = row["right"] + row["wrong_sign"] + row["review"] + row["rejected"]
+            assert row["proposed"] == decided
