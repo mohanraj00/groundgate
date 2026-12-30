@@ -49,6 +49,7 @@ NO_FRAMESET = {
     "listing", "marquee", "object", "pre", "select", "table", "textarea", "wbr", "xmp",
 }  # fmt: skip
 OUTSIDE = {"body", "frame", "frameset", "head", "html"}
+MAX_OPEN = 2**16  # the open elements that a page can have
 MAX_ITEM_DEPTH = 8  # the elements between two items that the search for the open item passes
 
 
@@ -71,6 +72,10 @@ class Nesting:
 
     def _push(self, name: str, apart: bool) -> None:
         here = len(self.open)
+        if here == MAX_OPEN:
+            from . import ReadError  # read/__init__.py imports this module
+
+            raise ReadError(f"HTML with more than {MAX_OPEN} open elements is not read")
         _, special, boundary, _ = self.open[-1] if self.open else ("", -1, -1, False)
         special = here if name in SPECIAL else special
         self.open.append((name, special, here if name in BOUNDARY else boundary, apart))
@@ -84,7 +89,7 @@ class Nesting:
         while len(self.open) > place:
             name, _, _, stands_apart = self.open.pop()
             if name:
-                self.at[name].pop()
+                self._drop(name)
             if self.unseen and self.unseen[-1] == len(self.open):
                 self.unseen.pop()
             apart = apart or (stands_apart and len(self.open) < outer)
@@ -92,8 +97,14 @@ class Nesting:
 
     def _forget(self, name: str, place: int) -> None:
         """Take the last open ``name`` out, and keep the elements in it open."""
-        self.at[name].pop()
+        self._drop(name)
         self.open[place] = ("", *self.open[place][1:])
+
+    def _drop(self, name: str) -> None:
+        """Take out the last place of ``name``. A name with no place needs no memory."""
+        self.at[name].pop()
+        if not self.at[name]:
+            del self.at[name]
 
     def in_fallback(self) -> bool:
         return any(map(self.at.get, FALLBACK))

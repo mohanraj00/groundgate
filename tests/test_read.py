@@ -846,3 +846,18 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
     for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
         item = {"field": "fee", "value": value, "evidence": evidence}
         assert admit(text, schema, [item]).decisions[0].codes == codes
+
+
+@pytest.mark.parametrize("piece", ["<div>", "<x{}>", "<table><td>"])
+def test_the_open_elements_of_a_page_have_a_limit(piece: str) -> None:
+    from groundgate.read.nesting import MAX_OPEN
+
+    page = "".join(piece.format(n) for n in range(MAX_OPEN))
+    if piece != "<table><td>":
+        assert html_text(page + "10") == "10"
+    with pytest.raises(ReadError, match="more than 65536 open elements"):
+        html_text(page + "<b>10")
+
+
+def test_closed_elements_do_not_count_for_the_limit() -> None:
+    assert html_text("<x><button>5</button></x>" * 70_000).split() == ["5"] * 70_000

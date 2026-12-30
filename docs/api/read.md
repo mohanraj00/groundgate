@@ -165,6 +165,7 @@ The HTML and XML readers (`read/markup.py`) have these counts:
 
 | Limit | Value | Refusal |
 |---|---|---|
+| Open elements of an HTML page | 65,536 | `x.html: HTML with more than 65536 open elements is not read` |
 | Open elements inside a hidden HTML element | 65,536 | `x.html: HTML with more than 65536 open elements in a hidden element is not read` |
 | XML depth | 512 elements | `x.xml: XML deeper than 512 elements is not read` |
 | XML DOCTYPE | none | `x.xml: XML with a DOCTYPE is not read` |
