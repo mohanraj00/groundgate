@@ -119,11 +119,41 @@ def test_a_struck_cell_with_a_slash_stays_open_to_the_next_cell() -> None:
     assert _struck(_table(f"<tr>{cell}1<td>2</td></tr>")) == ["1"]
 
 
+@pytest.mark.parametrize(
+    ("style", "struck"),
+    [
+        (r"text-decoration:line\-through", True),
+        (r"text-decoration:l\69ne-through", True),
+        (r"text-decoration:\6c ine-through", True),
+        (r"text-decoration:\00006cine-through", True),
+        (r"t\65xt-decoration:line-through", True),
+        (r"x:\;;text-decoration:line\-through", True),
+        ("text-decoration/* a */:line-through", True),
+        ("text-decoration:/* ; */line-through", True),
+        ("content:'/*';text-decoration:line-through", True),
+        ("background:url(/*);text-decoration:line-through", True),
+        ("/* a */text-decoration:line-through", True),
+        ("-webkit-text-decoration:line-through", True),
+        ("text-decoration:var(--old)", True),
+        (r"text-decoration:line-through\41", False),
+        (r"\-text-decoration:line-through", False),
+        (r"text-decoration:\110000 \0 \d800 none", False),
+        ("text-decoration-color:red;x:line-through", False),
+        ("text-decoration:underline rgb(1, 2, 3)", False),
+        ("color:red/* old */", False),
+    ],
+)
+def test_a_style_with_an_escape_or_a_comment(style: str, struck: bool) -> None:
+    assert _struck(f'<p>Fee <b style="{style}">$10</b></p>') == (["$10"] if struck else [])
+
+
 def test_the_search_of_a_long_style_is_linear() -> None:
     # The search was quadratic: 115 KB of this style took more than 7 seconds.
     style = "text-decoration:x " * 60_000
     assert _struck(f'<p>Fee <b style="{style}">$10</b></p>') == []
     assert _struck(f'<p>Fee <b style="{style}line-through">$10</b></p>') == ["$10"]
+    for piece in ("/*", "\\", "\\41 ", "text-decoration:/*"):
+        assert _struck(f'<p>Fee <b style="{piece * 60_000}">$10</b></p>') == []
 
 
 def test_a_hidden_element_gives_its_place() -> None:

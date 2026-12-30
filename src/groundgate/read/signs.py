@@ -25,8 +25,10 @@ STRUCK_TAGS = {"del", "s", "strike"}
 CELLS = {"td", "th"}
 GROUPS = {"thead", "tbody", "tfoot"}
 # The full name of the property: a custom property such as ``--text-decoration`` strikes nothing.
-_DECORATION = re.compile(r"(?<![\w-])text-decoration(?:-line)?\s*:", re.I)
-_LINE_THROUGH = re.compile(r"\bline-through\b", re.I)
+_DECORATION = re.compile(r"(?<![\w-])(?:-webkit-|-moz-)?text-decoration(?:-line)?(?![\w-])", re.I)
+# The value can also come from another place, such as ``var(--old)``. That is then a struck place.
+_LINE_THROUGH = re.compile(r"\b(?:line-through\b|(?:var|env|attr|if)\()", re.I)
+_CSS_ESCAPE = re.compile(r"\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f]))", re.I)
 
 
 @dataclass
@@ -53,12 +55,26 @@ class _Table:
         return bool(self.marks) or self.row or self.group
 
 
+def _css_character(escape: re.Match[str]) -> str:
+    if escape[1] is None:
+        return escape[2]
+    code = int(escape[1], 16)
+    valid = 0 < code < 0x110000 and not 0xD800 <= code < 0xE000
+    return chr(code) if valid else "\ufffd"
+
+
 def _struck_style(style: str) -> bool:
-    """Whether a declaration of an inline style strikes the text. One search from the first name
-    in each declaration is sufficient, so the time is linear in the length of the style."""
-    for declaration in style.split(";"):
-        name = _DECORATION.search(declaration)
-        if name and _LINE_THROUGH.search(declaration, name.end()):
+    """Whether an inline style strikes the text. One search from the first name in each part is
+    sufficient, so the time is linear in the length of the style. A ``;`` in a comment or after a
+    ``\\`` ends no declaration. So a style with one of these is one part, and it can give a
+    struck place that a browser does not show, but it cannot hide one."""
+    if "\\" in style or "/*" in style:
+        parts = [_CSS_ESCAPE.sub(_css_character, style)]
+    else:
+        parts = style.split(";")
+    for part in parts:
+        name = _DECORATION.search(part)
+        if name and _LINE_THROUGH.search(part, name.end()):
             return True
     return False
 
