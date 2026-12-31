@@ -658,7 +658,7 @@ Docling: not measured.
 
 ## `long_statements`
 
-Long invented statements with repeated headings, subtotals and a split row. The measurements use the released 1.5.0 reader on a single Linux CPU host. Docling is not measured on this set.
+Long invented statements with repeated headings, subtotals and a split row. The readers pdf, ocr and audit are the released 1.5.0, and docling-ocr is the 1.6.0 adapter, each on a Linux CPU host. Docling without OCR is not measured on this set.
 
 4 documents, 7778 values, gold `sha256:20a57a4e117bdff0214ca8240910b761291f56b65dd53c47c44e66373c7c5ee9`.
 

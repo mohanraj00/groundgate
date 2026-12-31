@@ -39090,7 +39090,7 @@
    ]
   },
   "long_statements": {
-   "about": "Long invented statements with repeated headings, subtotals and a split row. The measurements use the released 1.5.0 reader on a single Linux CPU host. Docling is not measured on this set.",
+   "about": "Long invented statements with repeated headings, subtotals and a split row. The readers pdf, ocr and audit are the released 1.5.0, and docling-ocr is the 1.6.0 adapter, each on a Linux CPU host. Docling without OCR is not measured on this set.",
    "gold_sha256": "sha256:20a57a4e117bdff0214ca8240910b761291f56b65dd53c47c44e66373c7c5ee9",
    "files_sha256": "sha256:4da409527b315470e9eee3bfce6c65bfe8fd994b8dc9f31034276841ba364e2e",
    "documents": 4,
@@ -41079,7 +41079,7 @@
     },
     "other_readers": {
      "docling": "not measured",
-     "docling-ocr": "not measured"
+     "docling-ocr": "measured in a separate run, see its entry in readers"
     },
     "measurement_receipt": "https://github.com/mohanraj00/groundgate/issues/884#issuecomment-8232681385"
    }
