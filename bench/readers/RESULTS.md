@@ -40,6 +40,24 @@ These are separate runs. A matching gold pin does not establish matching bytes o
 | `fields`, all | observed, Linux x86_64 | same | same set bytes | 30/30 | 95.1% (116/122) | n/a | 8.181 | 28.731 | 3015 | incomplete | 0 | 1 | 1 |
 
 
+### The part of the host that changes the cells
+
+[Issue 932](https://github.com/mohanraj00/groundgate/issues/932), 2026-12-31: `docling` read four documents of `reports` on one Linux x86_64 host, one time for each change. The documents: `small-1` (`ec95f0e6506b`), `small-2` (`d249f4a97c78`), `turned-1` (`ab837ff4feb6`), `turned-2` (`0ff9c75ac706`). Evidence, SHA-256: `fefab13b3b9dca50dcfd7098ccaf83631095ac0728c994ecfb4e85b4d2bacc66`, `ce726d529c22ea4dc28f5e2fa58f6d052169e43ebab269523c4ec81665e2dc82`.
+
+| Change | `small-1` | `small-2` | `turned-1` | `turned-2` | R1 reach | R4 cells |
+|---|---:|---:|---:|---:|---:|---:|
+| no change | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| OpenCV without IPP | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| Torch without its wide processor instructions | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| Torch without oneDNN | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the three changes together | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| one thread | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| no change, second read | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the page images that docling-parse drew on Linux | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the page images that docling-parse drew on Darwin | 98/98 | 0/98 | 54/54 | 0/54 | 100.0% (304/304) | 50.0% (152/304) |
+
+With the page images of Darwin, the layout model finds a table in: `small-1` (confidence 0.50), `turned-1` (confidence 0.56). It finds none in the other reads.
+
 ## `faults`
 
 Documents with a planted defect that a reader can hide: a wrong font map, hidden text, an image page, a blank page, and a page with only lines and shapes (bench/readers/faults.py).

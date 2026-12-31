@@ -191,15 +191,9 @@ A second test on 31 December 2026 isolated the cause for four of the digital `re
 two small tables and two turned pages, with 304 cells. The published Darwin run gives 152 of these
 cells. Linux gives 0.
 
-| Change on one Linux x86-64 host | Values in the right cell |
-|---|---:|
-| none, two times | 0 of 304 each time |
-| OpenCV without IPP | 0 of 304 |
-| Torch without its wide processor instructions | 0 of 304 |
-| Torch without oneDNN | 0 of 304 |
-| these three together | 0 of 304 |
-| one thread | 0 of 304 |
-| the page images that docling-parse draws on Darwin, in place of those of Linux | 152 of 304 |
+[RESULTS.md](RESULTS.md#the-part-of-the-host-that-changes-the-cells) has the count of each read. No
+change of the processor paths of OpenCV and Torch, and no change of the thread count, gives a cell.
+The page images that docling-parse draws on Darwin give the Darwin count on the same Linux host.
 
 So the page image is the complete cause in these documents, and the processor is not a cause. The
 files name standard fonts, for example `Helvetica`, and do not contain them. docling-parse then draws

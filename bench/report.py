@@ -1339,6 +1339,43 @@ def render_host_observation(observation: dict[str, Any]) -> list[str]:
     return lines
 
 
+def render_host_cause(cause: dict[str, Any]) -> list[str]:
+    """The controlled reads that isolate the part of the host that changes the cells."""
+    documents = cause["documents"]
+    values = [d["values"] for d in documents]
+    host, evidence = cause["host"], ", ".join(f"`{h}`" for h in cause["evidence_sha256"])
+    names = ", ".join(f"`{d['id']}` (`{d['sha256'][:12]}`)" for d in documents)
+    return [
+        "### The part of the host that changes the cells",
+        "",
+        f"[Issue {cause['issue']}]"
+        f"(https://github.com/mohanraj00/groundgate/issues/{cause['issue']}), "
+        f"{cause['date']}: `{cause['reader']}` read four documents of `reports` on one "
+        f"{host['system']} {host['machine']} host, one time for each change. "
+        f"The documents: {names}. "
+        f"Evidence, SHA-256: {evidence}.",
+        "",
+        *table(
+            ["Change", *(f"`{d['id']}`" for d in documents), "R1 reach", "R4 cells"],
+            [
+                [
+                    arm["change"],
+                    *(f"{n}/{v}" for n, v in zip(arm["R4_cell"], values, strict=True)),
+                    ratio(sum(arm["R1_reach"]), sum(values)),
+                    ratio(sum(arm["R4_cell"]), sum(values)),
+                ]
+                for arm in cause["arms"]
+            ],
+        ),
+        *(
+            f"With {arm}, the layout model finds a table in: "
+            + ", ".join(f"`{doc}` (confidence {value:.2f})" for doc, value in found.items())
+            + ". It finds none in the other reads."
+            for arm, found in cause["table_confidence"].items()
+        ),
+    ]
+
+
 def render_readers(results: dict[str, Any]) -> str:
     """The tables of the reader bench; all numbers come from results.json."""
     joined: dict[str, dict[str, list[str]]] = {}  # the readers of each joined run, with its sets
@@ -1366,6 +1403,8 @@ def render_readers(results: dict[str, Any]) -> str:
     ]
     for observation in results.get("host_observations", []):
         lines += ["", *render_host_observation(observation)]
+    if "host_cause" in results:
+        lines += render_host_cause(results["host_cause"])
     for name, found in results["sets"].items():
         readers = found["readers"]
         lines += [*([] if lines[-1] == "" else [""]), f"## `{name}`", "", found["about"], ""]

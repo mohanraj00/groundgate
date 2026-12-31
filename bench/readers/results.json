@@ -40560,5 +40560,193 @@
     }
    ]
   }
- ]
+ ],
+ "host_cause": {
+  "format": "reader-host-cause@1",
+  "reader": "docling",
+  "issue": 932,
+  "date": "2026-12-31",
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64"
+  },
+  "evidence_sha256": [
+   "fefab13b3b9dca50dcfd7098ccaf83631095ac0728c994ecfb4e85b4d2bacc66",
+   "ce726d529c22ea4dc28f5e2fa58f6d052169e43ebab269523c4ec81665e2dc82"
+  ],
+  "documents": [
+   {
+    "id": "small-1",
+    "values": 98,
+    "sha256": "ec95f0e6506b410a868bcfeed093d4a1ecae5b17dae9545ff7155a29a898e42e"
+   },
+   {
+    "id": "small-2",
+    "values": 98,
+    "sha256": "d249f4a97c786b5e1a4438cf4523bc02727b3b1b25433597d1c1f91539d209b0"
+   },
+   {
+    "id": "turned-1",
+    "values": 54,
+    "sha256": "ab837ff4feb625078c9f6de4e26f6e8c63759473eb197691bd880ec4446285ba"
+   },
+   {
+    "id": "turned-2",
+    "values": 54,
+    "sha256": "0ff9c75ac706512906d7cc0f9b5aba54b0f22126198c3f43197466f42721b4c9"
+   }
+  ],
+  "table_confidence": {
+   "the page images of Darwin": {
+    "small-1": 0.501674,
+    "turned-1": 0.555346
+   }
+  },
+  "arms": [
+   {
+    "arm": "base",
+    "change": "no change",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "ipp-off",
+    "change": "OpenCV without IPP",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "aten-default",
+    "change": "Torch without its wide processor instructions",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "onednn-off",
+    "change": "Torch without oneDNN",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "all-off",
+    "change": "the three changes together",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "one-thread",
+    "change": "one thread",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "base-repeat",
+    "change": "no change, second read",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "linux-images",
+    "change": "the page images that docling-parse drew on Linux",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "mac-images",
+    "change": "the page images that docling-parse drew on Darwin",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     98,
+     0,
+     54,
+     0
+    ]
+   }
+  ]
+ }
 }
