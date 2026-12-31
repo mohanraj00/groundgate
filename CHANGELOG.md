@@ -7,11 +7,12 @@ spec version, and receipts name the spec version they were decided under.
 
 ## 1.6.0 (2026-12-31)
 
-Spec 1.0 stays, and no receipt changes. Release 1.6.0 corrects a fault of the HTML reader that let
-the gate admit a wrong value: the choices of a list joined into one number (#970). It adds an
-option that shows the struck and hidden places of an HTML page, and an experimental check of the
-numbers in a model answer. **One kind of HTML page that 1.5.0 reads is refused now** (#993).
-`docs/stability.md` gives the upgrade steps from 1.5.0.
+Spec 1.0 stays, and no receipt changes. Release 1.6.0 corrects two faults of the HTML reader that
+let the gate admit a wrong value or decide differently on two machines: the choices of a list
+joined into one number (#970), and the text of a page depended on the patch version of Python
+(#999). It adds an option that shows the struck and hidden places of an HTML page, and an
+experimental check of the numbers in a model answer. **One kind of HTML page that 1.5.0 reads is
+refused now** (#993). `docs/stability.md` gives the upgrade steps from 1.5.0.
 
 - **Choices, buttons and ruby texts of an HTML page stay apart.** The reader joined the text of
   elements that a browser shows apart, so the choices `10` and `12` of a list became the one number
@@ -20,6 +21,22 @@ numbers in a model answer. **One kind of HTML page that 1.5.0 reads is refused n
   the text do not change. The reader gives no such space in an element that can hide its text, such
   as one with a `style`, so these texts still join. The text and the digest of a page with these
   elements can change, so do a recheck of an old packet of it (#970).
+- **A page of HTML gives the same text on each Python.** The reader used `html.parser`, and Python
+  changed it in many patch releases. So one page could give two texts on two machines, and the gate
+  could decide differently. This was also so in 1.5.0. The reader now has its own tokenizer, by the
+  rules of the HTML standard. The text of a normal page does not change. It can change in these
+  cases, so do a recheck of an old packet of such a page (#999):
+  - On an older Python, a page with tags in a `title`, a `textarea` or an `iframe`, or with a
+    damaged comment or tag, gives the text that a newer Python gives. `docs/stability.md` has the
+    versions.
+  - A page with a `<!-->` or a `<!--->` gives more text. A browser ends such a comment at once, and
+    most Python versions dropped the text up to the next `-->`. So the gate can now admit a value
+    in that text.
+  - A script with an inner `<script>` in a comment gives less text, because the script stays open
+    up to its own end tag.
+  - A character reference with more than 4,300 digits reads as U+FFFD. Before, the reader stopped
+    with a `ValueError`.
+- A page with many open tags or comments no longer takes minutes on an older Python (#991).
 - **A page that browsers read in two ways is refused.** Some browsers do not know the HTML element
   `search` yet. If a page has a `search` and wrong or absent end tags near it, two browsers can
   show two different numbers, for example `10120` in one and `10` and `120` in the other. The
@@ -37,8 +54,6 @@ numbers in a model answer. **One kind of HTML page that 1.5.0 reads is refused n
 - **A check for the numbers in a model answer, experimental.** `groundgate.answer.check_numbers`
   says if each number of a model answer is printed in a passage that the answer cites (SPEC §4.21,
   format `answer-numbers@1`). It changes no decision and no receipt (#941, #989).
-- `docs/api/read.md` names two faults of `html.parser` in older patch versions of Python, such as
-  3.11.9 and 3.12.10 (#991).
 
 ## 1.5.0 (2026-12-29)
 

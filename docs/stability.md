@@ -222,7 +222,7 @@ The result of the measure of the release candidate is in
 The 1.6.0 release keeps spec 1.0, and each receipt of 1.5.0 verifies with 1.6.0. If your program
 reads no HTML, you do not need to do anything.
 
-Two changes of the HTML reader are not optional:
+Three changes of the HTML reader are not optional:
 
 - **HTML with a list of choices, a button, a ruby text or a `details` element (#970).** Two such
   elements no longer join, as `10` and `12` did in `1012`. The text and its digest change. The
@@ -232,6 +232,19 @@ Two changes of the HTML reader are not optional:
   `read_document` give a `ReadError` for such a page, and 1.5.0 read it. It has wrong or absent end
   tags near the `search`. Correct these tags in the source, or send the page to a person. A valid
   page with a `search` is read as before.
+- **The text no longer depends on the Python version (#999).** The reader used `html.parser` of
+  Python, which changed in many patch releases. Do a recheck of an old packet of an HTML file if a
+  release in this table, or an older one, read it. A Linux package can have a newer parser with an
+  older version number.
+
+  | Page with | 3.10 | 3.11 | 3.12 | 3.13 | 3.14 |
+  |---|---|---|---|---|---|
+  | tags in a `title` or a `textarea`, or a comment that ends with `--!>` | 3.10.18 | 3.11.13 | 3.12.11 | 3.13.5 | none |
+  | tags in an `iframe`, a `noembed`, a `noframes` or an `xmp` | 3.10.19 | 3.11.14 | 3.12.12 | 3.13.9 | 3.14.0 |
+  | a `<!-->` or a `<!--->` | each | each | each | 3.13.14 | 3.14.6 |
+
+  To find a difference, read the file again and compare the text digests. Then
+  [`groundgate recheck`](cli/recheck.md) checks the old facts on the new reading.
 
 Two parts are new, and they change nothing if you do not use them:
 
