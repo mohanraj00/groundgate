@@ -821,7 +821,7 @@ def test_the_open_elements_need_linear_work(piece: str) -> None:
         ("<select><option>10<form></form></option><option>120</select>5", "10  120  5"),
         ("<select><option>5</select><button>10</button>120", "5  10  120"),
         ("<select><option>10<input type=hidden>120</select>5", "10  1205"),
-        ("<select><option>10<b><input>120</b></select>5", "101205"),
+        ("<select><option>10<b><input>120</b></select>5", "10  1205"),
         ("<select><option>10<object><input>120</object>7</select>5", "1012075"),
         # Browsers have two sets of rules for an element in a list.
         ("<select><option>10<textarea>120</textarea></select>5", "101205"),
@@ -912,24 +912,34 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
         assert admit(text, schema, [item]).decisions[0].codes == codes
 
 
-@pytest.mark.parametrize("inner", ["</rt>", "<span></rt></span>"])
-def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
-    page = f"<ruby><rt>10<search hidden>{inner}</search>120</rt></ruby>"
-    assert html_text(page) == "10120"
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<ruby><rt>10<search hidden></rt></search>120</rt></ruby>",
+        "<ruby><rt>10<search hidden><span></rt></span></search>120</rt></ruby>",
+        "<option>10<search>1</option></search>5</option>12",
+    ],
+)
+def test_a_page_that_browsers_read_in_two_ways_is_not_read(page: str, tmp_path: Path) -> None:
+    # A browser that knows ``search`` shows 10120 in the first page, and another one 10 and 120.
+    for name, text in (("a.html", page), ("b.html", page.replace("search", "SEARCH"))):
+        (tmp_path / name).write_text(text)
+        with pytest.raises(ReadError, match="search"):
+            html_text(text)
+        with pytest.raises(ReadError, match=f"{name}: .*search"):
+            read_document(tmp_path / name)
 
 
 @pytest.mark.parametrize(
     ("page", "text"),
     [
-        # A browser that does not know ``search`` ends an ``option`` or a ``b`` in it. A space needs
-        # the readings of both browsers.
+        # A browser that does not know ``search`` has other open elements here, but the same text.
         ("<search><button>10</button>12</search>", "10  12"),
         ("<search><div><button>10</button>12</div></search><button>5</button>7", "10  12\n5  7"),
-        ("<option>10<search>1</option></search>5</option>12", "101512"),
         ("<b>10<search>1</b><button>12</button></search>", "101  12"),
         ("<search><div>10</search><button>1</button>2", "10  1  2"),
         ("<search><p>10</search><button>1</button>2", "10  1  2"),
-        # The edge of the ``button`` is before that place, and the text is after it.
+        # The edge of the ``button`` is before the ``search``, and a hidden text is after it.
         ("20<button><span><search></span><i style='opacity:0'>12</i>", "2012"),
         ("20<button><b><search></b><i style='opacity:0'>12</i>", "2012"),
         # A ``</li>`` ends no item outside the open list.

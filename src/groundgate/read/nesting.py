@@ -184,8 +184,6 @@ class Nesting:
     def dark(self) -> bool:
         """Whether a browser can hide a text here, or show it in a different place. It shows no text
         of a ``select`` outside an ``option``."""
-        if self.silent:
-            return True  # the open elements are not known, so an earlier edge gives no space too
         hidden = bool(self.open and self.open[-1][4])
         return hidden or self._place("select") > self._place("option")
 

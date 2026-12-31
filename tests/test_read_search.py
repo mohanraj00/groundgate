@@ -1,11 +1,13 @@
-"""The spaces of the HTML reader on random pages with a ``search`` in them (#993).
+"""The numbers of the HTML reader on random pages with a ``search`` in them (#993).
 
-A space divides two numbers, so a wrong space can admit a number that a browser hides. These tests
-compare each space with two readings of ``search`` and with the reader before #993.
+A space divides two numbers, and no space joins them. So a wrong place can admit a number that a
+person does not see. These tests show that each page has the same numbers for a browser that knows
+``search`` and for one that does not, or is not read. They also show that no number is new against
+the reader before #993.
 
 They do not cover a page of the web, a stylesheet, an element that is not in TAGS, a difference
-between browsers that is not about ``search``, and an error that the two readings and the old
-reader share (#996). They also do not show that no space is missing.
+between browsers that is not about ``search``, or an error that the two readings and the old reader
+share (#996).
 """
 
 from __future__ import annotations
@@ -13,11 +15,12 @@ from __future__ import annotations
 import json
 import random
 import re
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
 
-from groundgate.read import markup
+from groundgate.read import ReadError, markup
 from groundgate.read.markup import html_text
 from groundgate.read.nesting import Nesting
 
@@ -26,10 +29,10 @@ TAGS = {
     "rt": 1, "a": 1, "table": 1, "div": 1, "section": 1, "svg": 1, "x-y": 1, "select": 1,
 }  # fmt: skip
 PAGES = 6000
-# The spaces that the reader of commit 33e902de gives on these pages. This is a record of the old
-# reader, not of a correct reading. A change that adds a correct space on one of these pages needs a
-# new record, and its PR shows each new place.
-BEFORE = Path(__file__).parent / "fixtures" / "search-spaces-before-993.json"
+# For each page, how many numbers of four digits the reader of commit 33e902de joins in each run.
+# This is a record of the old reader, not of a correct reading. A change that divides or joins
+# numbers on one of these pages needs a new record, and its PR shows each new place.
+BEFORE = Path(__file__).parent / "fixtures" / "search-numbers-before-993.json"
 
 
 def _pages() -> list[str]:
@@ -60,26 +63,33 @@ def _pages() -> list[str]:
     return pages
 
 
-def _spaces(page: str) -> set[int]:
-    """The numbers with spaces after them, and no line, before the next number."""
-    return {int(m.group(1)) for m in re.finditer(r"(\d{4}) +(?=\d)", html_text(page))}
+def _numbers(page: str) -> list[str]:
+    """The numbers of the text. The gate admits a number only as a full run of digits."""
+    return re.findall(r"\d+", html_text(page))
 
 
-def test_a_space_needs_both_readings_of_search(monkeypatch: pytest.MonkeyPatch) -> None:
+def _read(pages: list[str]) -> dict[str, list[str]]:
+    out = {}
+    for page in pages:
+        with suppress(ReadError):
+            out[page] = _numbers(page)
+    return out
+
+
+def test_a_page_with_two_readings_of_search_is_not_read(monkeypatch: pytest.MonkeyPatch) -> None:
     pages = _pages()
-    found = [_spaces(page) for page in pages]
+    found = _read(pages)
     monkeypatch.setattr(markup, "Nesting", lambda search: Nesting(search=True))
-    standard = [_spaces(page) for page in pages]
+    known = _read(pages)
     monkeypatch.setattr(markup, "Nesting", lambda search: Nesting(search=False))
-    unknown = [_spaces(page) for page in pages]
-    assert standard != unknown  # the pages show the difference
-    for page, spaces, a, b in zip(pages, found, standard, unknown, strict=True):
-        assert spaces == a & b, page
+    unknown = _read(pages)
+    assert found == {page: known[page] for page in pages if known[page] == unknown[page]}
+    assert 0 < len(pages) - len(found) < 0.005 * len(pages)
 
 
-def test_no_space_is_new_against_the_reader_before() -> None:
+def test_each_number_is_a_number_of_the_reader_before() -> None:
     before = json.loads(BEFORE.read_text(encoding="utf-8"))
     pages = _pages()
     assert len(before) == len(pages)
-    for page, old in zip(pages, before, strict=True):
-        assert _spaces(page) <= set(old), page
+    for page, numbers in _read(pages).items():
+        assert [len(n) // 4 for n in numbers] == before[pages.index(page)], page
