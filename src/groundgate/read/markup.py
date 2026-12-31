@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from html.parser import HTMLParser
 from typing import Any, NoReturn
 
@@ -148,7 +149,9 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
 
 
 class _HTML(HTMLParser):
-    def __init__(self, nodes: bool = False, signs: bool = False) -> None:
+    def __init__(
+        self, nodes: bool = False, signs: bool = False, readings: Sequence[Nesting] = ()
+    ) -> None:
         super().__init__(convert_charrefs=True)
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
@@ -159,8 +162,12 @@ class _HTML(HTMLParser):
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
-        self.nesting = Nesting()
-        self.dark = False  # whether a browser can hide the last text (``nesting.dark``)
+        # Browsers can read a page differently. An element gives a space only in all readings.
+        self.readings = readings or (Nesting(),)
+        self.nesting = self.readings[0]
+        self.apart = [False] * len(self.readings)  # as ``_Writer.apart``, for each reading
+        # Whether a browser can hide the last text (``nesting.dark``), for each reading.
+        self.dark = [False] * len(self.readings)
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
 
@@ -293,37 +300,48 @@ class _HTML(HTMLParser):
     def _edge(
         self, tag: str, start: bool, attrs: Attrs, seen: bool = True, closed: bool = False
     ) -> None:
-        near = self.nesting
-        edge = near.start(tag, attrs, tag in VOID, seen, closed) if start else near.end(tag)
-        self.w.apart = self.w.apart or edge
+        if not self.w.apart and all(self.apart):
+            self.apart = [False] * len(self.readings)  # the sign of a ``sup`` took the space
+        for i, near in enumerate(self.readings):
+            edge = near.start(tag, attrs, tag in VOID, seen, closed) if start else near.end(tag)
+            self.apart[i] = self.apart[i] or edge
+        self.w.apart = all(self.apart)
+
+    def _inside(self, data: str) -> None:
+        for near in self.readings:
+            near.inside(data)
 
     def handle_comment(self, data: str) -> None:
-        self.nesting.inside(data)
+        self._inside(data)
 
     def handle_decl(self, decl: str) -> None:
-        self.nesting.inside(decl)
+        self._inside(decl)
 
     def handle_pi(self, data: str) -> None:
-        self.nesting.inside(data)
+        self._inside(data)
 
     def unknown_decl(self, data: str) -> None:
-        self.nesting.inside(data)
+        self._inside(data)
 
     def handle_data(self, data: str) -> None:
         if not self.in_head:
-            self.nesting.text(data)
+            for near in self.readings:
+                near.text(data)
         if self.signs is not None and "<" in data:
             self.signs.unread()
         if not (self.skip or self.in_head or self.hide):
             if data.strip():
                 # A text that a browser can hide gets no space, so its number is not alone.
-                last, self.dark = self.dark, self.nesting.dark()
-                self.w.apart = self.w.apart and not (last or self.dark)
+                last, self.dark = self.dark, [near.dark() for near in self.readings]
+                self.w.apart = self.w.apart and not any(last + self.dark)
+                self.apart = [False] * len(self.readings)
             self.w.text(data, pre=bool(self.pre))
 
 
 def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
-    p = _HTML(nodes, signs)
+    # Not each browser knows ``search`` yet (#993).
+    known = (True, False) if "<search" in source.lower() else (True,)
+    p = _HTML(nodes, signs, [Nesting(search) for search in known])
     p.feed(source)
     p.close()
     if p.w.gaps and (p.nesting.restyled or differ(source, p.shown)):
