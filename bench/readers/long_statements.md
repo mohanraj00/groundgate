@@ -33,13 +33,13 @@ remain in the counts.
 ## Docling
 
 A separate run of 31 December 2026 has the counts of `docling-ocr`, with the 1.6.0 reader and commit
-`cfe948b89805f51a6822bb6eec83a33397fcb04b` of this branch. The host is Linux x86-64 with 8 CPUs, and
-the source files are the same bytes.
+`cfe948b89805f51a6822bb6eec83a33397fcb04b` of this branch. The host is Linux x86-64, and the source
+files are the same bytes. The 12 receipts above do not include this run. Its
+[evidence hash and its measurements](https://github.com/mohanraj00/groundgate/issues/884) are in the
+issue.
 
 - The two dense documents have 28 pages each. Docling puts each of the 3,352 values in its cell with
   its keys, at 6.3 seconds for each page. The values of the scan go to review, because the text came
   from OCR.
-- The two 202-page documents stop at the limit of 900 CPU seconds, after about 200 seconds of clock
-  time. Docling uses about 4 CPUs at a time on this host, so the CPU limit comes before the limit
-  of 1,800 seconds of clock time. The bench keeps the limits, and the 4,426 values of these documents
-  stay in the counts as missing.
+- The two 202-page documents stop at the limit of CPU time of the outer read bound. The bench keeps
+  the limit, and the 4,426 values of these documents stay in the counts as missing.
