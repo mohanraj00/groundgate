@@ -6,7 +6,7 @@ the optional policy member `extra_checks` (§2.4) and the optional field member 
 (§2.3). groundgate 1.4.0 adds the extra checks `heading_unit_between` and `rejected_member`
 (§2.4), the optional field member `unit_heading_page_start` (§2.3) and the optional completeness
 member `audited` (§4.16). groundgate 1.5.0 adds the optional policy member `unicode` (§2.4)
-and the optional field members `label_any_dash` and `printed_null_words` (§2.3). The release after 1.5.0
+and the optional field members `label_any_dash` and `printed_null_words` (§2.3). groundgate 1.6.0
 adds the number report of a cited answer (§4.21), which changes no decision and no receipt.
 
 Spec 1.0 is the first stable spec version. Its decisions are the decisions of spec 0.13, which

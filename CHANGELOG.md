@@ -5,6 +5,41 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+## 1.6.0 (2026-12-31)
+
+Spec 1.0 stays, and no receipt changes. Release 1.6.0 corrects a fault of the HTML reader that let
+the gate admit a wrong value: the choices of a list joined into one number (#970). It adds an
+option that shows the struck and hidden places of an HTML page, and an experimental check of the
+numbers in a model answer. **One kind of HTML page that 1.5.0 reads is refused now** (#993).
+`docs/stability.md` gives the upgrade steps from 1.5.0.
+
+- **Choices, buttons and ruby texts of an HTML page stay apart.** The reader joined the text of
+  elements that a browser shows apart, so the choices `10` and `12` of a list became the one number
+  `1012`, and the gate could admit it. Now two spaces divide two digits, and one space divides
+  other texts. The rule holds for `option`, `button`, `rt`, `summary` and `details`. The lines of
+  the text do not change. The reader gives no such space in an element that can hide its text, such
+  as one with a `style`, so these texts still join. The text and the digest of a page with these
+  elements can change, so do a recheck of an old packet of it (#970).
+- **A page that browsers read in two ways is refused.** Some browsers do not know the HTML element
+  `search` yet. If a page has a `search` and wrong or absent end tags near it, two browsers can
+  show two different numbers, for example `10120` in one and `10` and `120` in the other. The
+  reader does not know which numbers a person sees. So `read` and `read_document` give a
+  `ReadError`: `HTML with a search element that browsers read in different ways is not read`. The
+  1.5.0 release read such a page. A valid page with a `search`, for example a search form before a
+  list, is read as before (#993).
+- **The HTML reader can show what the text does not show.** A page can print an old price with a
+  line through it, and the text of the page does not show the line. With `read_document(path,
+  signs=True)` or `groundgate read --signs --document FILE`, `document@1` gives each struck place,
+  each table cell with no end tag, each hidden element, each image with its `alt` text, and the
+  text of each `title` and `summary` attribute in `signs`. A struck place also goes to `doubt`, so
+  a value on it goes to review with `READ_DOUBT`. The option is off by default. Without it, no
+  document gets these members (#962).
+- **A check for the numbers in a model answer, experimental.** `groundgate.answer.check_numbers`
+  says if each number of a model answer is printed in a passage that the answer cites (SPEC §4.21,
+  format `answer-numbers@1`). It changes no decision and no receipt (#941, #989).
+- `docs/api/read.md` names two faults of `html.parser` in older patch versions of Python, such as
+  3.11.9 and 3.12.10 (#991).
+
 ## 1.5.0 (2026-12-29)
 
 Spec 1.0 stays. Release 1.5.0 adds three optional inputs that 1.4.0 refuses, and it corrects packets
