@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 from pathlib import Path
 
 import pytest
+from timing import assert_linear
 
 import groundgate as gg
 from groundgate.cli import main
@@ -418,16 +420,8 @@ def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
               "<!-->", "<!--", "<p a='x' ", "<del><p a=\"", "<script><!--", "<svg><style><"]
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
-    from time import process_time
-
-    def cost(n: int) -> float:
-        start = process_time()
-        _signs(piece * n)
-        return process_time() - start
-
-    cost(100)
-    small, large = cost(2_000), cost(16_000)
-    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+    large = 32_000 // piece.count("<")  # less than MAX_OPEN open elements
+    assert_linear(lambda n: partial(_signs, piece * n), large // 4, large)
 
 
 def test_the_number_of_the_signs_has_a_limit(tmp_path: Path) -> None:

@@ -6,10 +6,11 @@ from __future__ import annotations
 import ast
 import hashlib
 import random
+from functools import partial
 from pathlib import Path
-from time import process_time
 
 import pytest
+from timing import assert_linear
 
 import groundgate
 from groundgate.read import ReadError
@@ -158,12 +159,4 @@ def test_a_character_reference_has_no_limit_of_digits() -> None:
     ],
 )  # fmt: skip
 def test_the_work_is_linear(start: str, piece: str) -> None:
-    def cost(n: int) -> float:
-        page = start + piece * n
-        begin = process_time()
-        _parts(page)
-        return process_time() - begin
-
-    cost(100)
-    small, large = cost(4_000), cost(64_000)
-    assert large < 64 * max(small, 0.002)  # quadratic work takes 256 times
+    assert_linear(lambda n: partial(_parts, start + piece * n), 16_000, 64_000)

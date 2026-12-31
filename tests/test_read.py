@@ -3,10 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
+from timing import assert_linear
 
 import groundgate as gg
 from groundgate.cli import main
@@ -768,16 +770,8 @@ def test_an_element_that_ends_with_a_different_tag_stays_apart(page: str, text: 
      "<form><p></form>", "<b><option></b>", "<datalist>", "<a><p>"],
 )  # fmt: skip
 def test_the_open_elements_need_linear_work(piece: str) -> None:
-    from time import process_time
-
-    def cost(n: int) -> float:
-        start = process_time()
-        html_text(piece * n)
-        return process_time() - start
-
-    cost(100)
-    small, large = cost(2_000), cost(16_000)
-    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+    large = 32_000 // piece.count("<")  # less than MAX_OPEN open elements
+    assert_linear(lambda n: partial(html_text, piece * n), large // 4, large)
 
 
 @pytest.mark.parametrize(
