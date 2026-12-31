@@ -487,70 +487,11 @@ def test_html(html: str, text: str) -> None:
         ('<r>10<E T="51">9</E>5</r>', "10^9 5"),
         ('<r>H<E T="52">2</E>O</r>', "H_2O"),
         ('<r>see <E T="03">Note 1</E>, 7<E>8</E></r>', "see Note 1, 78"),
-        ('<r>7<note T="51">8</note></r>', "7  8"),
+        ('<r>7<note T="51">8</note></r>', "78"),
     ],
 )  # fmt: skip
 def test_xml(xml: str, text: str) -> None:
     assert xml_text(xml.encode()) == text
-
-
-@pytest.mark.parametrize(
-    ("xml", "text"),
-    [
-        # The reader does not know these names, so each element can be a value.
-        ("<r><min>10</min><max>12</max></r>", "10  12"),
-        ("<r><min>10</min> <max>120</max></r>", "10  120"),
-        ("<r><given>Ann</given><family>Lee</family></r>", "Ann Lee"),
-        ("<r>30.9<footnote>3 times</footnote></r>", "30.9  3 times"),
-        ("<r><min>10</min><max>.5</max></r>", "10 .5"),
-        ("<r><min>10.</min><max>5</max></r>", "10. 5"),
-        ("<r><min>10</min><max>-5</max></r>", "10 -5"),
-        ("<r><min>10</min><x>,</x><max>12</max></r>", "10, 12"),
-        ("<r><min>5</min><max>$10</max></r>", "5 $10"),
-        # A sign or a unit stays at its number.
-        ("<r><value>10</value><unit>%</unit></r>", "10%"),
-        ("<r><value>10</value><unit>mg</unit></r>", "10 mg"),
-        ("<r><currency>$</currency><amount>10</amount></r>", "$10"),
-        ("<r><sign>-</sign><amount>10</amount></r>", "-10"),
-        # A format does not divide a word or a number.
-        ("<r><content>1</content><content>0</content></r>", "10"),
-        ("<r>H<b>2</b>O, <i>1</i>0</r>", "H2O, 10"),
-        ("<r><a>10</a><b>12</b></r>", "10  12"),
-        ('<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:r><w:t>1'
-         "</w:t></w:r><w:r><w:t>0</w:t></w:r></w:p>", "10"),
-        ("<r><msup><mrow><mn>1</mn><mi>x</mi></mrow><mn>2</mn></msup></r>", "1x^2"),
-        ("<r><math display='block'><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></math>5</r>",
-         "3 1/2 5"),
-        # A browser can hide a part of a formula, a text of a drawing or an element of a page.
-        ("<r><msup><mn style='x'>20</mn><mn>1</mn></msup></r>", "201"),
-        ("<r><msup><mn>20</mn><mrow><mn style='x'>1</mn></mrow></msup></r>", "201"),
-        ("<r><msup><mn>20</mn><mn>1</mn><mn>3</mn></msup></r>", "2013"),
-        ("<r><msup>20<mn>1</mn></msup></r>", "201"),
-        ("<r><math style='x'><msup><mn>20</mn><mn>1</mn></msup></math></r>", "201"),
-        ("<r><math><mn style='x'>20</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></math></r>", "201/2"),
-        ("<r><math><semantics><mn>3</mn><msup><mn>20</mn><mn>1</mn></msup></semantics></math></r>",
-         "3201"),
-        ("<svg><text x='-9999'>20</text><text>1</text></svg>", "201"),
-        ("<r><a>10</a><svg><text>20</text></svg><b>12</b></r>", "102012"),
-        ("<html xmlns='http://www.w3.org/1999/xhtml'><p>10<x-y style='x'>20</x-y>1</p></html>",
-         "10201"),
-        ("<r><msup> <mn>10</mn> <mn>9</mn> </msup> 5</r>", "10^9 5"),
-        ("<r>3<mfrac><mn>1</mn><mn>2</mn></mfrac></r>", "3 1/2"),
-        ("<r><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></r>", "x_1^2"),
-    ],
-)  # fmt: skip
-def test_two_values_of_an_xml_file_do_not_join(xml: str, text: str) -> None:
-    assert xml_text(xml.encode()) == text
-    assert markup.xml_nodes(xml.encode())[0] == text
-
-
-def test_two_xml_values_are_not_one_number() -> None:
-    text = xml_text(b"<fee><min>10</min><max>120</max></fee>")
-    schema = {"fields": {"fee": {"type": "integer"}}}
-    evidence = {"start": 0, "end": len(text.encode()), "text": text}
-    for value, codes in (("10120", ("VALUE_NOT_IN_EVIDENCE",)), ("120", ())):
-        item = {"field": "fee", "value": value, "evidence": evidence}
-        assert gg.admit(text, schema, [item]).decisions[0].codes == codes
 
 
 @pytest.mark.parametrize(
@@ -971,37 +912,6 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
         assert admit(text, schema, [item]).decisions[0].codes == codes
 
 
-@pytest.mark.parametrize(
-    ("page", "text"),
-    [
-        # The reader cannot know that a browser shows a text of a drawing or an image, so the two
-        # numbers join and the gate admits no part of the result.
-        ("<svg><text>10</text><text>12</text></svg>", "1012"),
-        ("<svg viewBox='0 0 9 9'><text x='-9999' y='5'>20</text><text y='5'>1</text></svg>", "201"),
-        ("<svg><text>10</text></svg>120", "10120"),
-        ("<svg><text>1<tspan>0</tspan><tspan x='5'>12</tspan></text></svg>", "1012"),
-        ("10<img src='a.png' alt=''>12", "1012"),
-        ("10<img src='a.png' width='20'/>12", "1012"),
-        ("5 <img src='a.png'> mg", "5 mg"),
-        ("<math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
-        ("<math>\n<msup>\n<mn>10</mn>\n<mn>9</mn>\n</msup>\n</math>5", "10^9 5"),
-        ("<math><msup><mrow><mn>1</mn><mi>x</mi></mrow><mn>2</mn></msup></math>", "1x^2"),
-        ("<math><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></math>", "x_1^2"),
-        ("<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>", "1/2"),
-        ("3<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>5", "3 1/2 5"),
-        # ``1+2/3`` is a different number, and a fraction with no line is no fraction.
-        ("<math><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>3</mn></mfrac></math>",
-         "1+2  3"),
-        ("<math><mfrac linethickness='0'><mn>5</mn><mn>2</mn></mfrac></math>", "5  2"),
-        # A browser can read different tags, so the parts are not known.
-        ("<svg><![CDATA[ > ]]></svg><math><msup><mn>10</mn><mn>9</mn></msup></math>", "109"),
-    ],
-)  # fmt: skip
-def test_svg_texts_images_and_formulas(page: str, text: str) -> None:
-    assert html_text(page) == text
-    assert html_nodes(page)[0] == text
-
-
 @pytest.mark.parametrize("inner", ["</rt>", "<span></rt></span>"])
 def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
     page = f"<ruby><rt>10<search hidden>{inner}</search>120</rt></ruby>"
@@ -1009,87 +919,21 @@ def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "page"),
-    [
-        ("a.html", "<math><msup><mn style='opacity:0'>20</mn><mn>1</mn></msup></math>"),
-        ("a.html", "<svg><text x='-9999'>20</text><text>1</text></svg>"),
-        ("a.xml", "<svg xmlns='http://www.w3.org/2000/svg'><text x='-9999'>20</text><text>1</text>"
-         "</svg>"),
-    ],
-)  # fmt: skip
-def test_a_number_that_a_page_hides_is_not_admitted(name: str, page: str) -> None:
-    text = read(name, data=page.encode()).text
-    schema = {"fields": {"n": {"type": "integer"}}}
-    item = {"field": "n", "value": "20",
-            "evidence": {"start": 0, "end": len(text.encode()), "text": text}}  # fmt: skip
-    assert gg.admit(text, schema, [item]).decisions[0].codes == ("VALUE_NOT_IN_EVIDENCE",)
-
-
-HALF = "<mfrac><mn>1</mn><mn>2</mn></mfrac>"
-
-
-@pytest.mark.parametrize(
     ("page", "text"),
     [
-        (f"<math><mn>3</mn>{HALF}<mn>5</mn></math>", "3 1/2 5"),
-        (f"<math display='block'><semantics><mrow><mn>3</mn><mstyle scriptlevel='0'>{HALF}</mstyle>"
-         "</mrow></semantics></math>", "3 1/2"),
-        # A sign or a space makes a number of a part. So a formula gives them only if a browser
-        # shows it and each element in it.
-        ("<math><msup><mn style='opacity:0'>20</mn><mn>1</mn></msup></math>", "201"),
-        ("<math><msup><mn>20</mn><mrow><mn style='x'>1</mn></mrow></msup></math>", "201"),
-        ("<math><msup><mtext><span>20</span></mtext><mn>1</mn></msup></math>", "201"),
-        ("<math><msup><semantics><mrow/><mn>20</mn></semantics><mn>1</mn></msup></math>", "201"),
-        ("<math><msup style='x'><mn>20</mn><mn>1</mn></msup></math>", "201"),
-        ("<math><msup><mn style='x'>20</mn><msup><mn>3</mn><mn>1</mn></msup></msup></math>",
-         "2031"),
-        # A browser shows an exponent with one part or with three parts on one line.
-        ("<math><msup><mn>20</mn><mn>1</mn><mn>3</mn></msup></math>", "2013"),
-        ("<math><mfrac><mn>20</mn></mfrac></math>1", "201"),
-        ("<math><msup><mn>20</mn>", "20"),
-        # It shows no text outside a token.
-        ("<math><msup>20<mn>1</mn></msup></math>", "201"),
-        (f"<math>20{HALF}</math>", "201/2"),
-        (f"<math><mn style='x'>20</mn>{HALF}</math>", "201/2"),
-        (f"<math>{HALF}<mn style='x'>20</mn></math>", "1/220"),
-        (f"<math>{HALF}</math><i style='x'>20</i>", "1/220"),
-        # The other formulas of the page keep their signs.
-        ("<math><msup><mn>10</mn><mn>9</mn></msup></math> "
-         "<math><msup><mn style='x'>20</mn><mn>1</mn></msup></math> "
-         "<math><msup><mn>10</mn><mn>6</mn></msup></math>", "10^9 201 10^6"),
-        (f"<math><mn>3</mn><mrow mathsize='0'>{HALF}</mrow><mn>5</mn></math>", "3125"),
-        (f"<math><mn>3</mn><mphantom>{HALF}</mphantom><mn>5</mn></math>", "3125"),
-        (f"<math><semantics><mn>3</mn>{HALF}</semantics></math>", "312"),
-        (f"3<div style='x'><math>{HALF}</math>5</div>", "3\n125"),
-        (f"<body style='x'>3<math>{HALF}</math>5", "3125"),
-        (f"3<svg><desc><math>{HALF}</math></desc></svg>5", "3125"),
-        # A ``math`` in a drawing is no formula, and a browser shows no text of it.
-        (f"<svg><text>3<math>{HALF}</math>5</text></svg>", "3125"),
-    ],
-)  # fmt: skip
-def test_only_a_shown_formula_gives_a_space(page: str, text: str) -> None:
-    assert html_text(page) == text
-    assert html_nodes(page)[0] == text
-
-
-@pytest.mark.parametrize(
-    ("page", "text"),
-    [
-        # A ``span`` ends a formula, but not in an element that has HTML in it.
-        ("<math><annotation-xml>10<span>1</span><button>12</button>", "101  12"),
-        ("<math><desc>10<span>1</span><button>12</button>", "101  12"),
-        ("<math><annotation-xml encoding='text/HTML'>10<span>1</span><button>12</button>", "10112"),
-        ("<svg><desc>10<span>1</span><button>12</button>", "10112"),
+        # A browser that does not know ``search`` ends an ``option`` or a ``b`` in it.
+        ("<search><button>10</button>12</search>", "10  12"),
+        ("<search><div><button>10</button>12</div></search><button>5</button>7", "10  12\n5  7"),
+        ("<option>10<search>1</option></search>5</option>12", "101512"),
+        ("<b>10<search>1</b><button>12</button></search>", "10112"),
+        ("<search><div>10</search><button>1</button>2", "1012"),
         # A ``</li>`` ends no item outside the open list.
         ("<ul><li style='x'><ul>0</li>10<button>12</button>", "0\n1012"),
+        ("<ul><li><button>10</button>12</li></ul>", "10  12"),
         # The first of four equal elements ends at its own end tag.
         ("<b style='x'><b><b><b><b>1</b></b></b></b>0<button>12</button></b>", "1012"),
         ("<p><b>10</p></b><button>12</button>", "10\n\n12"),  # no element is open at ``</b>``
         ("<a>1<x-y><table><a></a></table><a>0</a><button>12</button></x-y>", "1\n\n012"),
-        # A browser that does not know ``search`` ends the ``option`` in it.
-        ("<search><button>10</button>12</search>", "10  12"),
-        ("<option>10<search>1</option></search>5</option>12", "101512"),
-        ("<b>10<search>1</b><button>12</button></search>", "10112"),
     ],
 )
 def test_the_open_elements_are_those_of_a_browser(page: str, text: str) -> None:
