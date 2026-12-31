@@ -1,30 +1,17 @@
-"""The tags of an HTML page by the tokenizer rules of the HTML standard. ``html.parser`` cuts some
-pages into different tags, and its rules change with the Python version. So the signs of a page
-(#962) and the spaces around its elements (#970) compare the two lists of tags."""
+"""The tags of an HTML page for a browser that runs scripts, and whether they are certain. The
+reader reads the tags in a ``noscript``, and ``tokens.py`` does not know the elements around a tag.
+So the signs of a page (#962) and the spaces around its elements (#970) compare the two lists."""
 
 from __future__ import annotations
 
 import hashlib
-import html
 import re
 
 from .signs import FOREIGN, struck
+from .tokens import RAW, tag_at, text_end
 
-_SPACE = "\t\n\f\r "
-_TAG = re.compile(r"</?[A-Za-z]")
-_NAME = re.compile(rf"[^{_SPACE}/>]*")
-_GAP = re.compile(rf"[{_SPACE}/]*")
-_ATTRIBUTE = re.compile(rf"=?[^{_SPACE}/>=]*")
-_EQUALS = re.compile(rf"[{_SPACE}]*=[{_SPACE}]*")
-_BARE = re.compile(rf"[^{_SPACE}>]*")
 _COMMENT_END = re.compile(r"--!?>")
-_UPPER = re.compile("[A-Z]+")  # the standard folds only these
-# After the start tag of one of these, each character up to its end tag is text.
-_TEXT_END = {
-    name: re.compile(rf"</{name}(?=[{_SPACE}/>])", re.I | re.A)
-    for name in ("iframe", "noembed", "noframes", "noscript", "script", "style", "textarea",
-                 "title", "xmp")
-}  # fmt: skip
+_TAG = re.compile(r"</?[A-Za-z]")
 
 
 class Tags:
@@ -51,50 +38,15 @@ class Tags:
         return self.digest.digest() == other.digest.digest()
 
 
-def _attributes(source: str, at: int) -> tuple[list[tuple[str, str | None]], int, bool] | None:
-    """The attributes from ``at``, the end of the tag and whether a "/" ends it. None if the page
-    ends in the tag."""
-    found: dict[str, str | None] = {}
-    while True:
-        gap = _GAP.match(source, at)
-        assert gap is not None
-        at = gap.end()
-        if at == len(source):
-            return None
-        if source[at] == ">":
-            return list(found.items()), at + 1, gap[0].endswith("/")
-        name = _ATTRIBUTE.match(source, at)
-        assert name is not None
-        at = name.end()
-        value: str | None = None
-        if equals := _EQUALS.match(source, at):
-            at = equals.end()
-            quote = source[at : at + 1]
-            if quote and quote in "\"'":
-                end = source.find(quote, at + 1)
-                if end < 0:
-                    return None
-                value, at = source[at + 1 : end], end + 1
-            else:
-                bare = _BARE.match(source, at)
-                assert bare is not None
-                value, at = bare[0], bare.end()
-        found.setdefault(_lower(name[0]), value and html.unescape(value))
-
-
-def _lower(name: str) -> str:
-    return _UPPER.sub(lambda m: m[0].lower(), name)
-
-
 def unsure(source: str, parsed: Tags) -> bool:
-    """Whether ``parsed``, the tags that ``html.parser`` gave, can hide a struck element: the page
+    """Whether ``parsed``, the tags that the reader saw, can hide a struck element: the page
     has one, and the tags are different or depend on the ``svg`` or ``math`` around them."""
     tags, certain = _read(source)
     return tags.struck and not (certain and tags.same(parsed))
 
 
 def differ(source: str, parsed: Tags) -> bool:
-    """Whether a browser can read tags that are not ``parsed``, the tags of ``html.parser``."""
+    """Whether a browser can read tags that are not ``parsed``, the tags of the reader."""
     tags, certain = _read(source)
     return not (certain and tags.same(parsed))
 
@@ -121,27 +73,22 @@ def _read(source: str) -> tuple[Tags, bool]:
                 break
         elif _TAG.match(source, at):
             is_end = source[at + 1] == "/"
-            name = _NAME.match(source, at + 1 + is_end)
-            assert name is not None
-            tag, rest = _lower(name[0]), _attributes(source, name.end())
-            if rest is None:
+            read = tag_at(source, at + 1 + is_end)
+            if read is None:
                 break
-            attrs, at, slash = rest
-            tags.add(tag, None if is_end else attrs)
+            tag, attrs, at, slash = read
+            first = dict(reversed(attrs))  # a browser takes the first of two equal attributes
+            tags.add(tag, None if is_end else list(first.items()))
             if tag in FOREIGN and not slash:
                 foreign = max(0, foreign + (-1 if is_end else 1))
             if is_end:
                 continue
             if tag == "plaintext":
                 break
-            if tag in _TEXT_END:
-                end = _TEXT_END[tag].search(source, at)
-                text = source[at : end.start() if end else len(source)]
-                if (foreign and "<" in text) or (tag == "script" and "<!--" in text):
-                    certain = certain and not (foreign or "<script" in text.lower())
-                if end is None:
-                    break
-                at = end.start()
+            if tag in RAW or tag == "noscript":
+                end = text_end(source, at, tag)
+                certain = certain and not (foreign and "<" in source[at:end])
+                at = end
         else:
             at += 1
     return tags, certain

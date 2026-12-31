@@ -284,7 +284,7 @@ class Nesting:
 
     def inside(self, data: str) -> None:
         """A text, a comment or an attribute. If it has the end tag of the open element of RAW,
-        ``html.parser`` and a browser read different tags from here."""
+        the reader and a browser read different tags from here."""
         if self.raw and ("</" + self.raw in data.lower() or (self.foreign_raw and "<" in data)):
             self.silent = True
 

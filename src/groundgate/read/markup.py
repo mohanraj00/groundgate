@@ -1,6 +1,6 @@
 """HTML and XML to text with the standard library. Block elements become line breaks.
 
-HTML goes through ``html.parser``; XML (including HL7 SPL, the format of FDA drug labels on
+HTML goes through ``tokens.py``; XML (including HL7 SPL, the format of FDA drug labels on
 DailyMed) goes through ``xml.etree``, so CDATA, namespaces and markup inside ``<title>`` behave
 the same on every Python version.
 
@@ -26,13 +26,13 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nesting import Attrs, Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 from .signs import MAX_SIGNS, RAW, Sign, Signs, limit, place
 from .tags import Tags, differ, unsure
+from .tokens import Tokenizer
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -147,9 +147,8 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
     return False
 
 
-class _HTML(HTMLParser):
+class _HTML(Tokenizer):
     def __init__(self, nodes: bool = False, signs: bool = False, search: bool = True) -> None:
-        super().__init__(convert_charrefs=True)
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
         self.signs = Signs(lambda: self.w.size) if signs else None
@@ -300,15 +299,6 @@ class _HTML(HTMLParser):
     def handle_comment(self, data: str) -> None:
         self.nesting.inside(data)
 
-    def handle_decl(self, decl: str) -> None:
-        self.nesting.inside(decl)
-
-    def handle_pi(self, data: str) -> None:
-        self.nesting.inside(data)
-
-    def unknown_decl(self, data: str) -> None:
-        self.nesting.inside(data)
-
     def handle_data(self, data: str) -> None:
         if not self.in_head:
             self.nesting.text(data)
@@ -337,14 +327,12 @@ def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
 def _parse_as(source: str, nodes: bool, signs: bool, search: bool = True) -> _HTML:
     p = _HTML(nodes, signs, search)
     p.feed(source)
-    p.close()
     if p.w.gaps and (p.nesting.restyled or differ(source, p.shown)):
         # The page can be hidden, or a browser reads different tags, so the open elements are not
         # known: give no space.
         p = _HTML(nodes, signs, search)
         p.nesting.silent = True
         p.feed(source)
-        p.close()
     return p
 
 

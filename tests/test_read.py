@@ -1008,12 +1008,8 @@ def test_a_page_that_a_browser_reads_as_different_tags_gets_no_space(page: str, 
 
 
 def test_a_comment_that_a_browser_ends_early_gives_no_space() -> None:
-    """A browser ends the comment at ``<!-->``, so the ``xmp`` is open and has no button in it.
-    Some versions of ``html.parser`` read a button there."""
-    assert html_text("10<!--><xmp>--><button>20</button></xmp>") in (
-        "1020",
-        "10--><button>20</button>",
-    )
+    """A browser ends the comment at ``<!-->``, so the ``xmp`` is open and has no button in it."""
+    assert html_text("10<!--><xmp>--><button>20</button></xmp>") == "10--><button>20</button>"
 
 
 def test_closed_elements_do_not_count_for_the_limit() -> None:

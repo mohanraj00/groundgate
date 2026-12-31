@@ -182,6 +182,10 @@ numbers, so the reader refuses the page (#993): `x.html: HTML with a search elem
 read in different ways is not read`. This occurs only if end tags near the `search` are wrong or
 absent.
 
+The HTML reader has its own tokenizer, by the rules of the HTML standard. So a page gives the same
+text on each patch version of Python (#999). Up to release 1.5.0 the reader used `html.parser`, and
+some pages gave two texts on two versions ([the versions](../stability.md#upgrade-from-150)).
+
 ## Errors
 
 - `ReadLimitError` (a `ReadError`): the read went above an outer limit, for example

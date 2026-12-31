@@ -370,12 +370,16 @@ def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[
         '<p a=="><del>">$10</del> $12',
         "<del><!-- -- ></del> -->$10</del> $12",
         "<svg><style><del></style></svg>$10</del> $12",
-        "<script><!-- <script></script><del>--></script>$10</del> $12",
     ],
 )
-def test_a_tag_that_the_parser_cuts_differently_hides_no_struck_text(page: str) -> None:
-    if "$10" in html_text(page):  # an older parser takes some of these pages as a comment
-        assert any("$10" in place for place in _struck(page))
+def test_a_damaged_tag_hides_no_struck_text(page: str) -> None:
+    assert any("$10" in place for place in _struck(page))
+
+
+def test_a_tag_in_the_text_of_a_script_strikes_nothing() -> None:
+    page = "<script><!-- <script></script><del>--></script>$10</del> $12"
+    assert html_text(page) == "$10 $12"
+    assert _struck(page) == []
 
 
 @pytest.mark.parametrize(
