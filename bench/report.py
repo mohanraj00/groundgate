@@ -1267,6 +1267,115 @@ def _run(run: dict[str, Any]) -> str:
     )
 
 
+def render_host_observation(observation: dict[str, Any]) -> list[str]:
+    """A host observation beside the published counts, with its own input and run pins."""
+    lines = [
+        "## Docling on a second host",
+        "",
+        f"[CI run {observation['run_id']}](https://github.com/mohanraj00/groundgate/actions/"
+        f"runs/{observation['run_id']}), artifact {observation['artifact_id']}. "
+        f"Results SHA-256 `{observation['artifact_results_sha256']}`.",
+        "",
+        "These are separate runs. A matching gold pin does not establish matching bytes or "
+        "matching reader and host versions. The table names the input relationship of each pair.",
+        "",
+    ]
+    seen = set()
+    rows = []
+    for pair in observation["rows"]:
+        for side in ("published", "observed"):
+            run = pair[side]
+            label = _run(run)
+            versions = ", ".join(v["version"] for v in run["versions"])
+            line = f"{label}, reader {versions}."
+            if line not in seen:
+                lines.append(f"- {line}")
+                seen.add(line)
+            r, cost = run["reading"], run["cost"]
+            host = run["host"]
+            rows.append(
+                [
+                    f"`{pair['set']}`, {pair['group']}",
+                    f"{side}, {host['system']} {host['machine']}",
+                    "same" if pair["gold_matches"] else "different",
+                    pair["inputs"],
+                    f"{run['documents']}/{run['set_documents']}"
+                    if pair["group"] == "all"
+                    else str(run["documents"]),
+                    ratio(*r.get("R1_reach", (0, 0))),
+                    ratio(*r.get("R4_cell", (0, 0))),
+                    cost["seconds_per_page_p50"] if not run["other_load"] else "not measured",
+                    cost["seconds_per_page_p95"] if not run["other_load"] else "not measured",
+                    cost["peak_mb"],
+                    run["status"],
+                    run["unavailable_documents"],
+                    cost["stopped_by_limit"],
+                    cost["refused"],
+                ]
+            )
+    lines += [
+        "",
+        *table(
+            [
+                "Set, group",
+                "Run, host",
+                "Gold",
+                "Inputs",
+                "Documents",
+                "R1 reach",
+                "R4 cells",
+                "Seconds/page p50",
+                "p95",
+                "Peak MB",
+                "Status",
+                "Unavailable",
+                "Stopped",
+                "Refused",
+            ],
+            rows,
+        ),
+        "",
+    ]
+    return lines
+
+
+def render_host_cause(cause: dict[str, Any]) -> list[str]:
+    """The controlled reads that isolate the part of the host that changes the cells."""
+    documents = cause["documents"]
+    values = [d["values"] for d in documents]
+    host, evidence = cause["host"], ", ".join(f"`{h}`" for h in cause["evidence_sha256"])
+    names = ", ".join(f"`{d['id']}` (`{d['sha256'][:12]}`)" for d in documents)
+    return [
+        "### The part of the host that changes the cells",
+        "",
+        f"[Issue {cause['issue']}]"
+        f"(https://github.com/mohanraj00/groundgate/issues/{cause['issue']}), "
+        f"{cause['date']}: `{cause['reader']}` read four documents of `reports` on one "
+        f"{host['system']} {host['machine']} host, one time for each change. "
+        f"The documents: {names}. "
+        f"Evidence, SHA-256: {evidence}.",
+        "",
+        *table(
+            ["Change", *(f"`{d['id']}`" for d in documents), "R1 reach", "R4 cells"],
+            [
+                [
+                    arm["change"],
+                    *(f"{n}/{v}" for n, v in zip(arm["R4_cell"], values, strict=True)),
+                    ratio(sum(arm["R1_reach"]), sum(values)),
+                    ratio(sum(arm["R4_cell"]), sum(values)),
+                ]
+                for arm in cause["arms"]
+            ],
+        ),
+        *(
+            f"With {arm}, the layout model finds a table in: "
+            + ", ".join(f"`{doc}` (confidence {value:.2f})" for doc, value in found.items())
+            + ". It finds none in the other reads."
+            for arm, found in cause["table_confidence"].items()
+        ),
+    ]
+
+
 def render_readers(results: dict[str, Any]) -> str:
     """The tables of the reader bench; all numbers come from results.json."""
     joined: dict[str, dict[str, list[str]]] = {}  # the readers of each joined run, with its sets
@@ -1292,6 +1401,10 @@ def render_readers(results: dict[str, Any]) -> str:
         f"{_run(results)}. [README.md](README.md) defines each metric.",
         *(f"\nThe run of {names(readers)}: {run}." for run, readers in joined.items()),
     ]
+    for observation in results.get("host_observations", []):
+        lines += ["", *render_host_observation(observation)]
+    if "host_cause" in results:
+        lines += render_host_cause(results["host_cause"])
     for name, found in results["sets"].items():
         readers = found["readers"]
         lines += [*([] if lines[-1] == "" else [""]), f"## `{name}`", "", found["about"], ""]

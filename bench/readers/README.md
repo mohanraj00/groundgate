@@ -169,6 +169,43 @@ of groundgate if it does not name Docling or the audit.
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.
 
+## Docling host observation
+
+[RESULTS.md](RESULTS.md#docling-on-a-second-host) puts the published Darwin counts beside the
+Linux CI run. I retained its results digest, both reader environments, and the gold and file
+pins in `results.json`. An unavailable source or a refused read is explicit. The run is an
+observation across environments. The exact bytes of each generated scan can depend on the
+renderer, and the two runs used different versions of pypdfium2.
+
+The `reports` digital subset has the same source pins and no unavailable sources. Its right
+cells fell from 516 of 1,022 to 288 of 1,022, while the text reach stayed at 1,040 of 1,040.
+So altered generated scan bytes cannot account for the full difference. The two commits have
+the same `docling.py`, `reading.py` and `reader_metrics.py` code, although the package version
+changed. The run also changed the processor, Tesseract, the Torch build and the PDF renderer.
+The `fields` source pins match and the six missing values come from a single read that the CPU
+limit stopped.
+
+### The cause on four documents
+
+A second test on 31 December 2026 isolated the cause for four of the digital `reports` documents:
+two small tables and two turned pages, with 304 cells. The published Darwin run gives 152 of these
+cells. Linux gives 0.
+
+[RESULTS.md](RESULTS.md#the-part-of-the-host-that-changes-the-cells) has the count of each read. No
+change of the processor paths of OpenCV and Torch, and no change of the thread count, gives a cell.
+The page images that docling-parse draws on Darwin give the Darwin count on the same Linux host.
+
+So the page image is the complete cause in these documents, and the processor is not a cause. The
+files name standard fonts, for example `Helvetica`, and do not contain them. docling-parse then draws
+the page with a font of the host. The layout model reads that image. With the Darwin images it finds
+two of the four tables, with a confidence of 0.50 and 0.56. With the Linux images it finds none, and
+Docling gives no cells without a table.
+
+The result has two limits. I did not test a PDF that contains its fonts. I also did not repeat the
+full `reports` and `faults` sets, which come from the same generator. The
+[plan, the result and the evidence hashes](https://github.com/mohanraj00/groundgate/issues/932#issuecomment-8261883325)
+are in the issue. No count, reader or admission policy changed.
+
 ## Release watch
 
 Each month [reader-releases.yml](../../.github/workflows/reader-releases.yml) compares the pins in
