@@ -8,6 +8,7 @@ import json
 import os
 import random
 import shutil
+import subprocess
 import sys
 from http.client import IncompleteRead
 from pathlib import Path
@@ -613,6 +614,25 @@ def test_the_nightly_comparison_fails_without_a_good_stage_record(
     assert nightly() == (1, "failed_or_incomplete")
     record.unlink()
     assert nightly() == (1, "missing")
+
+
+def test_an_error_of_the_stage_record_does_not_stop_the_bench(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import stage_diagnostics as diagnostics
+
+    def no_git(*_: object, **__: object) -> str:
+        raise subprocess.CalledProcessError(128, "git")
+
+    ran = []
+    monkeypatch.setattr(diagnostics.subprocess, "check_output", no_git)
+    monkeypatch.setattr(bench, "run", lambda *args: ran.append(args))
+    monkeypatch.setattr(sys, "argv", ["reader_bench.py", "run", "--out", str(tmp_path / "out")])
+    bench.main()
+    assert len(ran) == 1
+    record = diagnostics.load_record(tmp_path / "out" / "stages.json")
+    assert record == {"status": "failed_or_incomplete"}
+    assert diagnostics.compare(_stage_record(), record) == record
 
 
 @pytest.mark.skipif(

@@ -32,6 +32,7 @@ import platform
 import subprocess
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -319,10 +320,14 @@ def main() -> None:
     if "pdf" in args.readers and args.out.resolve() != HERE:
         import stage_diagnostics
 
-        # The comparison reads the status of this record, so a failed stage does not stop the bench.
+        # The comparison reads the status of this record, so an error here does not stop the bench.
         (args.out / STAGES).unlink(missing_ok=True)
         args.out.mkdir(parents=True, exist_ok=True)
-        stage_diagnostics.run(args.out / STAGES, "pdf")
+        try:
+            stage_diagnostics.run(args.out / STAGES, "pdf")
+        except Exception:
+            traceback.print_exc()
+            (args.out / STAGES).write_text('{"status": "failed_or_incomplete"}\n', encoding="utf-8")
     run(args.sets, args.readers, args.out, args.other_load)
 
 
