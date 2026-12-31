@@ -39767,5 +39767,986 @@
     }
    }
   }
+ },
+ "host_observations": [
+  {
+   "format": "reader-host-observation@1",
+   "reader": "docling-ocr",
+   "run_id": 49407593117,
+   "artifact_id": 16825940069,
+   "artifact_results_sha256": "6007dcfd6bb74f4186e4dc3e2dbe5c1e7740c0f837841a8a01f322301f8fd8f9",
+   "rows": [
+    {
+     "set": "smoke",
+     "group": "all",
+     "gold_matches": true,
+     "inputs": "different set bytes",
+     "published": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 5,
+      "set_values": 48,
+      "documents": 5,
+      "gold_sha256": "sha256:fa508076e65b511c10b1c9aa6cd86912daba087eb039948ec2824c86e730165a",
+      "files_sha256": "sha256:3b8473660e728b9101a66c15c1ac3ce99d6cb4fe64e24b6e35c29a59488f8756",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        48,
+        48
+       ],
+       "R2_silent_error": [
+        0,
+        48
+       ],
+       "R4_cell": [
+        48,
+        48
+       ],
+       "R4_cell_and_keys": [
+        48,
+        48
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 4.474,
+       "seconds_per_page_p95": 4.682,
+       "peak_mb": 1489,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 5,
+      "set_values": 48,
+      "documents": 5,
+      "gold_sha256": "sha256:fa508076e65b511c10b1c9aa6cd86912daba087eb039948ec2824c86e730165a",
+      "files_sha256": "sha256:06276470b27c292e18c1d658f2cc40bb54ca965b124ed503974ec3e28a8e2d73",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        48,
+        48
+       ],
+       "R2_silent_error": [
+        0,
+        48
+       ],
+       "R4_cell": [
+        48,
+        48
+       ],
+       "R4_cell_and_keys": [
+        48,
+        48
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 7.335,
+       "seconds_per_page_p95": 7.78,
+       "peak_mb": 1475,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "faults",
+     "group": "all",
+     "gold_matches": true,
+     "inputs": "different set bytes",
+     "published": {
+      "commit": "e0d8593e211c7f235046dd6e3b37b81e831d4633",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 52,
+      "set_values": 480,
+      "documents": 52,
+      "gold_sha256": "sha256:77579a170918fbff8af23a945a7412ea713ec1a4ad9ce38714f3ab604400af6a",
+      "files_sha256": "sha256:abbec7dc6063f31c74640e5f742dbaf9e612e9b267ee3fef03bb504ee909dee8",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        433,
+        480
+       ],
+       "R2_silent_error": [
+        47,
+        480
+       ],
+       "R4_cell": [
+        60,
+        480
+       ],
+       "R4_cell_and_keys": [
+        60,
+        480
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 2.315,
+       "seconds_per_page_p95": 4.394,
+       "peak_mb": 2503,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": true
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 52,
+      "set_values": 480,
+      "documents": 52,
+      "gold_sha256": "sha256:77579a170918fbff8af23a945a7412ea713ec1a4ad9ce38714f3ab604400af6a",
+      "files_sha256": "sha256:a58a95898c6ccce868cd146249e3be73a95c4b69680425fdd7a2082755e1cbc8",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        433,
+        480
+       ],
+       "R2_silent_error": [
+        47,
+        480
+       ],
+       "R4_cell": [
+        54,
+        480
+       ],
+       "R4_cell_and_keys": [
+        54,
+        480
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 3.586,
+       "seconds_per_page_p95": 6.616,
+       "peak_mb": 1686,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "reports",
+     "group": "all",
+     "gold_matches": true,
+     "inputs": "different set bytes",
+     "published": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 56,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:08b99f2e2e12b4d2138660c70059075186e2d7218210ff0901caee58e7191273",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        2079,
+        2080
+       ],
+       "R2_silent_error": [
+        0,
+        2080
+       ],
+       "R4_cell": [
+        1253,
+        2044
+       ],
+       "R4_cell_and_keys": [
+        1253,
+        2044
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 4.529,
+       "seconds_per_page_p95": 5.478,
+       "peak_mb": 1460,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 56,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:c6a228e514e7ec3471d7eacf651f38c557444d543576f4479f68ff841010169f",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        2078,
+        2080
+       ],
+       "R2_silent_error": [
+        0,
+        2080
+       ],
+       "R4_cell": [
+        811,
+        2044
+       ],
+       "R4_cell_and_keys": [
+        811,
+        2044
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 7.247,
+       "seconds_per_page_p95": 8.693,
+       "peak_mb": 1429,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "reports",
+     "group": "digital",
+     "gold_matches": true,
+     "inputs": "same pinned digital bytes",
+     "published": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 28,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:08b99f2e2e12b4d2138660c70059075186e2d7218210ff0901caee58e7191273",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        1040,
+        1040
+       ],
+       "R2_silent_error": [
+        0,
+        1040
+       ],
+       "R4_cell": [
+        516,
+        1022
+       ],
+       "R4_cell_and_keys": [
+        516,
+        1022
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 4.354,
+       "seconds_per_page_p95": 4.666,
+       "peak_mb": 1441,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 28,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:c6a228e514e7ec3471d7eacf651f38c557444d543576f4479f68ff841010169f",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        1040,
+        1040
+       ],
+       "R2_silent_error": [
+        0,
+        1040
+       ],
+       "R4_cell": [
+        288,
+        1022
+       ],
+       "R4_cell_and_keys": [
+        288,
+        1022
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 6.296,
+       "seconds_per_page_p95": 7.671,
+       "peak_mb": 1388,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "reports",
+     "group": "scan",
+     "gold_matches": true,
+     "inputs": "different set bytes",
+     "published": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 28,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:08b99f2e2e12b4d2138660c70059075186e2d7218210ff0901caee58e7191273",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        1039,
+        1040
+       ],
+       "R2_silent_error": [
+        0,
+        1040
+       ],
+       "R4_cell": [
+        737,
+        1022
+       ],
+       "R4_cell_and_keys": [
+        737,
+        1022
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 4.922,
+       "seconds_per_page_p95": 5.925,
+       "peak_mb": 1460,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 56,
+      "set_values": 2080,
+      "documents": 28,
+      "gold_sha256": "sha256:407cfbc368cd67be8d8976e5f794796e022806c83e6b9500e27324d6c101af00",
+      "files_sha256": "sha256:c6a228e514e7ec3471d7eacf651f38c557444d543576f4479f68ff841010169f",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        1038,
+        1040
+       ],
+       "R2_silent_error": [
+        0,
+        1040
+       ],
+       "R4_cell": [
+        523,
+        1022
+       ],
+       "R4_cell_and_keys": [
+        523,
+        1022
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 8.199,
+       "seconds_per_page_p95": 9.508,
+       "peak_mb": 1429,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "statements",
+     "group": "all",
+     "gold_matches": true,
+     "inputs": "different set bytes",
+     "published": {
+      "commit": "ff14476315803b9d7b372a3e3776cdd70640c1bf",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 9,
+      "set_values": 13,
+      "documents": 9,
+      "gold_sha256": "sha256:a5fc5f4248cb0bc7e2d5e66210145d874fab6547c76e0b26741507039a26daa4",
+      "files_sha256": "sha256:226a8a54218ee1f0aa9a274114f3731686c282833df59dc8b21394ce43d65427",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        13,
+        13
+       ],
+       "R2_silent_error": [
+        0,
+        13
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 6.458,
+       "seconds_per_page_p95": 6.626,
+       "peak_mb": 1733,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 9,
+      "set_values": 13,
+      "documents": 7,
+      "gold_sha256": "sha256:a5fc5f4248cb0bc7e2d5e66210145d874fab6547c76e0b26741507039a26daa4",
+      "files_sha256": "sha256:0370c9385357cfc78614aca2e1458c742eba7ef655ae7169741e991bdc9ef681",
+      "unavailable_documents": 2,
+      "set_refusal_limits": {},
+      "status": "incomplete",
+      "reading": {
+       "R1_reach": [
+        11,
+        11
+       ],
+       "R2_silent_error": [
+        0,
+        11
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 13.464,
+       "seconds_per_page_p95": 15.063,
+       "peak_mb": 1618,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": false
+     }
+    },
+    {
+     "set": "fields",
+     "group": "all",
+     "gold_matches": true,
+     "inputs": "same set bytes",
+     "published": {
+      "commit": "e0d8593e211c7f235046dd6e3b37b81e831d4633",
+      "host": {
+       "system": "Darwin",
+       "machine": "arm64",
+       "python": "3.12.13",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.1.0+docling.2.158.0+tesseract.5.5.2"
+       }
+      ],
+      "set_documents": 30,
+      "set_values": 122,
+      "documents": 30,
+      "gold_sha256": "sha256:79cd62b8a0858f9294ff7194a990b2bcc79d3ae48f6e7412e4164ec0584023a5",
+      "files_sha256": "sha256:9aee27a6de02076db6a5c14090a57da03f3b3a4fab9672a382fbcd03956e2282",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {},
+      "status": "complete",
+      "reading": {
+       "R1_reach": [
+        122,
+        122
+       ],
+       "R2_silent_error": [
+        0,
+        122
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 5.176,
+       "seconds_per_page_p95": 35.975,
+       "peak_mb": 3544,
+       "stopped_by_limit": 0,
+       "refused": 0
+      },
+      "other_load": true
+     },
+     "observed": {
+      "commit": "5ee50d8c28de7382b68cec4f17e11bf120108462",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.15.2",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.15.0+cpu"
+       }
+      },
+      "versions": [
+       {
+        "name": "groundgate.adapters.docling+tesseract",
+        "version": "1.2.0+docling.2.158.0+tesseract.5.3.4"
+       }
+      ],
+      "set_documents": 30,
+      "set_values": 122,
+      "documents": 30,
+      "gold_sha256": "sha256:79cd62b8a0858f9294ff7194a990b2bcc79d3ae48f6e7412e4164ec0584023a5",
+      "files_sha256": "sha256:9aee27a6de02076db6a5c14090a57da03f3b3a4fab9672a382fbcd03956e2282",
+      "unavailable_documents": 0,
+      "set_refusal_limits": {
+       "time": 1
+      },
+      "status": "incomplete",
+      "reading": {
+       "R1_reach": [
+        116,
+        122
+       ],
+       "R2_silent_error": [
+        0,
+        122
+       ]
+      },
+      "cost": {
+       "seconds_per_page_p50": 8.181,
+       "seconds_per_page_p95": 28.731,
+       "peak_mb": 3015,
+       "stopped_by_limit": 1,
+       "refused": 1
+      },
+      "other_load": false
+     }
+    }
+   ]
+  }
+ ],
+ "host_cause": {
+  "format": "reader-host-cause@1",
+  "reader": "docling",
+  "issue": 932,
+  "date": "2026-12-31",
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64"
+  },
+  "evidence_sha256": [
+   "fefab13b3b9dca50dcfd7098ccaf83631095ac0728c994ecfb4e85b4d2bacc66",
+   "ce726d529c22ea4dc28f5e2fa58f6d052169e43ebab269523c4ec81665e2dc82"
+  ],
+  "documents": [
+   {
+    "id": "small-1",
+    "values": 98,
+    "sha256": "ec95f0e6506b410a868bcfeed093d4a1ecae5b17dae9545ff7155a29a898e42e"
+   },
+   {
+    "id": "small-2",
+    "values": 98,
+    "sha256": "d249f4a97c786b5e1a4438cf4523bc02727b3b1b25433597d1c1f91539d209b0"
+   },
+   {
+    "id": "turned-1",
+    "values": 54,
+    "sha256": "ab837ff4feb625078c9f6de4e26f6e8c63759473eb197691bd880ec4446285ba"
+   },
+   {
+    "id": "turned-2",
+    "values": 54,
+    "sha256": "0ff9c75ac706512906d7cc0f9b5aba54b0f22126198c3f43197466f42721b4c9"
+   }
+  ],
+  "table_confidence": {
+   "the page images of Darwin": {
+    "small-1": 0.501674,
+    "turned-1": 0.555346
+   }
+  },
+  "arms": [
+   {
+    "arm": "base",
+    "change": "no change",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "ipp-off",
+    "change": "OpenCV without IPP",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "aten-default",
+    "change": "Torch without its wide processor instructions",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "onednn-off",
+    "change": "Torch without oneDNN",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "all-off",
+    "change": "the three changes together",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "one-thread",
+    "change": "one thread",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "base-repeat",
+    "change": "no change, second read",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "linux-images",
+    "change": "the page images that docling-parse drew on Linux",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "arm": "mac-images",
+    "change": "the page images that docling-parse drew on Darwin",
+    "R1_reach": [
+     98,
+     98,
+     54,
+     54
+    ],
+    "R4_cell": [
+     98,
+     0,
+     54,
+     0
+    ]
+   }
+  ]
  }
 }

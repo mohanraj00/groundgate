@@ -12,6 +12,52 @@ The run of `docling-ocr` (`reports`, `smoke`, `statements`): Commit `ff144763158
 
 The run of `audit` (`signed_amounts`), `ocr` (`signed_amounts`), `pdf` (`signed_amounts`): Commit `1719c354f5814e90d55cdb43560c4ab7982d0bb5`, Linux x86_64, Python 3.12.3, pdfminer.six 20260107, pypdfium2 5.14.0.
 
+## Docling on a second host
+
+[CI run 49407593117](https://github.com/mohanraj00/groundgate/actions/runs/49407593117), artifact 16825940069. Results SHA-256 `6007dcfd6bb74f4186e4dc3e2dbe5c1e7740c0f837841a8a01f322301f8fd8f9`.
+
+These are separate runs. A matching gold pin does not establish matching bytes or matching reader and host versions. The table names the input relationship of each pair.
+
+- Commit `ff14476315803b9d7b372a3e3776cdd70640c1bf`, Darwin arm64, Python 3.12.13, pdfminer.six 20260107, pypdfium2 5.14.0, docling-slim 2.158.0, docling-parse 7.29.1, torch 2.15.0, reader 1.1.0+docling.2.158.0+tesseract.5.5.2.
+- Commit `5ee50d8c28de7382b68cec4f17e11bf120108462`, Linux x86_64, Python 3.12.3, pdfminer.six 20260107, pypdfium2 5.15.2, docling-slim 2.158.0, docling-parse 7.29.1, torch 2.15.0+cpu, reader 1.2.0+docling.2.158.0+tesseract.5.3.4.
+- Commit `e0d8593e211c7f235046dd6e3b37b81e831d4633`, Darwin arm64, Python 3.12.13, pdfminer.six 20260107, pypdfium2 5.14.0, docling-slim 2.158.0, docling-parse 7.29.1, torch 2.15.0, reader 1.1.0+docling.2.158.0+tesseract.5.5.2.
+
+| Set, group | Run, host | Gold | Inputs | Documents | R1 reach | R4 cells | Seconds/page p50 | p95 | Peak MB | Status | Unavailable | Stopped | Refused |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `smoke`, all | published, Darwin arm64 | same | different set bytes | 5/5 | 100.0% (48/48) | 100.0% (48/48) | 4.474 | 4.682 | 1489 | complete | 0 | 0 | 0 |
+| `smoke`, all | observed, Linux x86_64 | same | different set bytes | 5/5 | 100.0% (48/48) | 100.0% (48/48) | 7.335 | 7.78 | 1475 | complete | 0 | 0 | 0 |
+| `faults`, all | published, Darwin arm64 | same | different set bytes | 52/52 | 90.2% (433/480) | 12.5% (60/480) | not measured | not measured | 2503 | complete | 0 | 0 | 0 |
+| `faults`, all | observed, Linux x86_64 | same | different set bytes | 52/52 | 90.2% (433/480) | 11.2% (54/480) | 3.586 | 6.616 | 1686 | complete | 0 | 0 | 0 |
+| `reports`, all | published, Darwin arm64 | same | different set bytes | 56/56 | 100.0% (2079/2080) | 61.3% (1253/2044) | 4.529 | 5.478 | 1460 | complete | 0 | 0 | 0 |
+| `reports`, all | observed, Linux x86_64 | same | different set bytes | 56/56 | 99.9% (2078/2080) | 39.7% (811/2044) | 7.247 | 8.693 | 1429 | complete | 0 | 0 | 0 |
+| `reports`, digital | published, Darwin arm64 | same | same pinned digital bytes | 28 | 100.0% (1040/1040) | 50.5% (516/1022) | 4.354 | 4.666 | 1441 | complete | 0 | 0 | 0 |
+| `reports`, digital | observed, Linux x86_64 | same | same pinned digital bytes | 28 | 100.0% (1040/1040) | 28.2% (288/1022) | 6.296 | 7.671 | 1388 | complete | 0 | 0 | 0 |
+| `reports`, scan | published, Darwin arm64 | same | different set bytes | 28 | 99.9% (1039/1040) | 72.1% (737/1022) | 4.922 | 5.925 | 1460 | complete | 0 | 0 | 0 |
+| `reports`, scan | observed, Linux x86_64 | same | different set bytes | 28 | 99.8% (1038/1040) | 51.2% (523/1022) | 8.199 | 9.508 | 1429 | complete | 0 | 0 | 0 |
+| `statements`, all | published, Darwin arm64 | same | different set bytes | 9/9 | 100.0% (13/13) | n/a | 6.458 | 6.626 | 1733 | complete | 0 | 0 | 0 |
+| `statements`, all | observed, Linux x86_64 | same | different set bytes | 7/9 | 100.0% (11/11) | n/a | 13.464 | 15.063 | 1618 | incomplete | 2 | 0 | 0 |
+| `fields`, all | published, Darwin arm64 | same | same set bytes | 30/30 | 100.0% (122/122) | n/a | not measured | not measured | 3544 | complete | 0 | 0 | 0 |
+| `fields`, all | observed, Linux x86_64 | same | same set bytes | 30/30 | 95.1% (116/122) | n/a | 8.181 | 28.731 | 3015 | incomplete | 0 | 1 | 1 |
+
+
+### The part of the host that changes the cells
+
+[Issue 932](https://github.com/mohanraj00/groundgate/issues/932), 2026-12-31: `docling` read four documents of `reports` on one Linux x86_64 host, one time for each change. The documents: `small-1` (`ec95f0e6506b`), `small-2` (`d249f4a97c78`), `turned-1` (`ab837ff4feb6`), `turned-2` (`0ff9c75ac706`). Evidence, SHA-256: `fefab13b3b9dca50dcfd7098ccaf83631095ac0728c994ecfb4e85b4d2bacc66`, `ce726d529c22ea4dc28f5e2fa58f6d052169e43ebab269523c4ec81665e2dc82`.
+
+| Change | `small-1` | `small-2` | `turned-1` | `turned-2` | R1 reach | R4 cells |
+|---|---:|---:|---:|---:|---:|---:|
+| no change | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| OpenCV without IPP | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| Torch without its wide processor instructions | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| Torch without oneDNN | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the three changes together | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| one thread | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| no change, second read | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the page images that docling-parse drew on Linux | 0/98 | 0/98 | 0/54 | 0/54 | 100.0% (304/304) | 0.0% (0/304) |
+| the page images that docling-parse drew on Darwin | 98/98 | 0/98 | 54/54 | 0/54 | 100.0% (304/304) | 50.0% (152/304) |
+
+With the page images of Darwin, the layout model finds a table in: `small-1` (confidence 0.50), `turned-1` (confidence 0.56). It finds none in the other reads.
+
 ## `faults`
 
 Documents with a planted defect that a reader can hide: a wrong font map, hidden text, an image page, a blank page, and a page with only lines and shapes (bench/readers/faults.py).
