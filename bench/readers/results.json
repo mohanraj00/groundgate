@@ -40358,6 +40358,433 @@
        }
       }
      }
+    },
+    "docling-ocr": {
+     "versions": [
+      {
+       "name": "groundgate.adapters.docling+tesseract",
+       "version": "1.6.0+docling.2.158.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         3352,
+         7778
+        ],
+        "R2_silent_error": [
+         0,
+         7778
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         3352,
+         7778
+        ],
+        "R4_cell_and_keys": [
+         3352,
+         7778
+        ],
+        "R5_missing_page_told": [
+         404,
+         404
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1676,
+         7778
+        ],
+        "missing": [
+         4426,
+         7778
+        ],
+        "wrong": [
+         0,
+         7778
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7778,
+         "proposed": 3352,
+         "right": 1676,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 2,
+        "refused": 2
+       }
+      },
+      "dense": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         3352,
+         3352
+        ],
+        "R2_silent_error": [
+         0,
+         3352
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         3352,
+         3352
+        ],
+        "R4_cell_and_keys": [
+         3352,
+         3352
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1676,
+         3352
+        ],
+        "missing": [
+         0,
+         3352
+        ],
+        "wrong": [
+         0,
+         3352
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3352,
+         "proposed": 3352,
+         "right": 1676,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         1676,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 1676,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.287,
+        "peak_mb": 2028,
+        "stopped_by_limit": 1,
+        "refused": 1
+       }
+      },
+      "scan": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         1676,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         1676,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 0,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.291,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 1,
+        "refused": 1
+       }
+      },
+      "limit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         4426
+        ],
+        "R2_silent_error": [
+         0,
+         4426
+        ],
+        "R4_cell": [
+         0,
+         4426
+        ],
+        "R4_cell_and_keys": [
+         0,
+         4426
+        ],
+        "R5_missing_page_told": [
+         404,
+         404
+        ],
+        "doubted": [
+         0,
+         4426
+        ],
+        "missing": [
+         4426,
+         4426
+        ],
+        "wrong": [
+         0,
+         4426
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 4426,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": null,
+        "seconds_per_page_p95": null,
+        "peak_mb": null,
+        "stopped_by_limit": 2,
+        "refused": 2
+       }
+      }
+     },
+     "refusals": [
+      {
+       "doc": "limit-digital",
+       "reason": "limit-digital.pdf: the read used more than 900 seconds of time (RLIMIT_CPU); see docs/api/read.md",
+       "limit": "time"
+      },
+      {
+       "doc": "limit-scan",
+       "reason": "limit-scan.pdf: the read used more than 900 seconds of time (RLIMIT_CPU); see docs/api/read.md",
+       "limit": "time"
+      }
+     ],
+     "wrong": [],
+     "run": {
+      "commit": "cfe948b89805f51a6822bb6eec83a33397fcb04b",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.16.0+cpu"
+       }
+      }
+     }
     }
    },
    "evidence": {
