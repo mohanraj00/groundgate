@@ -20,11 +20,13 @@ _BARE = re.compile(rf"[^{SPACE}>]*")
 _COMMENT_END = re.compile(r"--!?>")
 _COMMENT_CUT = re.compile(r"(?:--!|--|-)\Z")
 _REFERENCE = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|([a-zA-Z][a-zA-Z0-9]*))[;=]?")
+_LONG_NUMBER = re.compile(r"&#([0-9]{20,})(;?)")
 _UPPER = re.compile("[A-Z]+")  # the standard folds only these
 # After the start tag of one of these, each character up to its end tag is text. A character
 # reference counts only in the last two.
 RAW = ("iframe", "noembed", "noframes", "script", "style", "xmp", "textarea", "title")
-_END = {tag: re.compile(rf"</{tag}(?=[{SPACE}/>])", re.I | re.A) for tag in RAW}
+_END = {tag: re.compile(rf"</{tag}(?=[{SPACE}/>])", re.I | re.A) for tag in (*RAW, "noscript")}
+_SCRIPT = re.compile(rf"<!--(?:-*>)?|-->|</?script(?=[{SPACE}/>])", re.I | re.A)
 
 Attribute = tuple[str, "str | None"]
 
@@ -33,12 +35,43 @@ def lower(name: str) -> str:
     return _UPPER.sub(lambda m: m[0].lower(), name)
 
 
+def text_end(source: str, at: int, tag: str) -> int:
+    """Where the text of an element of RAW, or of a ``noscript``, ends if it starts at ``at``."""
+    if tag != "script":
+        end = _END[tag].search(source, at)
+        return end.start() if end else len(source)
+    comment = inner = False  # in a comment of a script, a ``<script>`` has its own end tag
+    for m in _SCRIPT.finditer(source, at):
+        if m[0] == "<!--":
+            comment = True
+        elif m[0][-1] == ">":  # the end of a comment, also of ``<!-->``
+            comment = inner = False
+        elif m[0][1] != "/":
+            inner = comment
+        elif not inner:
+            return m.start()
+        else:
+            inner = False
+    return len(source)
+
+
+def _text(text: str) -> str:
+    """The text with its character references as characters. Python refuses a number with more than
+    4,300 digits, and a browser shows U+FFFD for it."""
+
+    def short(m: re.Match[str]) -> str:
+        digits = m[1].lstrip("0") or "0"
+        return "\ufffd" if len(digits) > 7 else f"&#{digits}{m[2]}"
+
+    return html.unescape(_LONG_NUMBER.sub(short, text))
+
+
 def _value(text: str) -> str:
     """The value of an attribute. A name such as ``&copy`` before a ``=`` is no reference."""
 
     def one(m: re.Match[str]) -> str:
         known = m[1] is None or (m[0][-1] != "=" and m[0][1:] in html5)
-        return html.unescape(m[0]) if known else m[0]
+        return _text(m[0]) if known else m[0]
 
     return _REFERENCE.sub(one, text)
 
@@ -102,7 +135,7 @@ class Tokenizer:
             start = source.find("<", at)
             start = size if start < 0 else start
             if at < start:
-                self.handle_data(html.unescape(source[at:start]))
+                self.handle_data(_text(source[at:start]))
             at = self._markup(source, start) if start < size else size
 
     def _markup(self, source: str, at: int) -> int:
@@ -120,16 +153,16 @@ class Tokenizer:
             self.handle_startendtag(tag, attrs)
         else:
             self.handle_starttag(tag, attrs)
-            if tag in _END or tag == "plaintext":
-                end = _END[tag].search(source, at) if tag in _END else None
-                text = source[at : end.start() if end else len(source)]
+            if tag in RAW or tag == "plaintext":
+                end = text_end(source, at, tag) if tag in RAW else len(source)
+                text = source[at:end]
                 if text:
-                    self.handle_data(html.unescape(text) if tag in RAW[-2:] else text)
+                    self.handle_data(_text(text) if tag in RAW[-2:] else text)
                 at += len(text)
         return at
 
     def _other(self, source: str, at: int) -> int:
-        """A comment, a declaration or a "<" that is text."""
+        """A comment, a declaration or a "<" that is text. A CDATA section is one comment (#1001)."""
         size = len(source)
         if source.startswith("<!--", at):
             at += 4
@@ -146,7 +179,7 @@ class Tokenizer:
             return at + 1
         if source.startswith("</>", at):
             return at + 3
-        if source[at:] == "</":
+        if at + 2 == size and source.startswith("</", at):
             self.handle_data("</")
             return size
         close = "]]>" if source.startswith("<![CDATA[", at) else ">"

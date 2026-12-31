@@ -43,7 +43,7 @@ def _parts(page: str) -> list[tuple[object, ...]]:
     return tokens.parts
 
 
-# Written by hand from the tokenizer rules of the HTML standard.
+# Written by hand from the tokenizer rules of the HTML standard. The CDATA section is not (#1001).
 @pytest.mark.parametrize(
     ("page", "parts"),
     [
@@ -75,6 +75,16 @@ def _parts(page: str) -> list[tuple[object, ...]]:
             ("start", "style"), ("text", "&lt;</styles>"), ("end", "style")]),
         ("<script><!--</script>1", [
             ("start", "script"), ("text", "<!--"), ("end", "script"), ("text", "1")]),
+        # In a comment of a script, an inner script has its own end tag.
+        ("<script><!--<script></script>1</script>2", [
+            ("start", "script"), ("text", "<!--<script></script>1"), ("end", "script"),
+            ("text", "2")]),
+        ("<script><!--<script>--></script>2", [
+            ("start", "script"), ("text", "<!--<script>-->"), ("end", "script"), ("text", "2")]),
+        ("<script><!--><script></script>2", [
+            ("start", "script"), ("text", "<!--><script>"), ("end", "script"), ("text", "2")]),
+        ("<script><!--<script></script>1", [
+            ("start", "script"), ("text", "<!--<script></script>1")]),
         ("<xmp></xmp>", [("start", "xmp"), ("end", "xmp")]),
         ("<textarea>1</p>", [("start", "textarea"), ("text", "1</p>")]),
         ("<plaintext>1</plaintext>", [("start", "plaintext"), ("text", "1</plaintext>")]),
@@ -123,16 +133,37 @@ def test_no_module_uses_the_html_parser_of_python() -> None:
                 assert "html.parser" not in names, path
 
 
+def test_a_character_reference_has_no_limit_of_digits() -> None:
+    """``int`` refuses more than 4,300 digits, and then the reader stopped with a ``ValueError``."""
+    assert html_text("10 &#" + "9" * 5000 + "; 12") == "10 \ufffd 12"
+    assert html_text("10 &#" + "0" * 5000 + "49; 12") == "10 1 12"
+
+
+# For each state of the tokenizer: the start of the page, and the piece that repeats.
 @pytest.mark.parametrize(
-    "piece", ["<!--", "<!", "<p a='x' ", "<p a='", "</p ", "</", "<", "&#", "<a b=c", "<title>",
-              "</title", "<![CDATA["]
+    ("start", "piece"),
+    [
+        ("", "a "), ("", "<"), ("", "<1"), ("", "&"), ("", "&#"), ("", "&#1"), ("&#", "1"),
+        ("", "&copy"), ("&", "a"), ("", "<a>"), ("", "<a"), ("<", "a"), ("", "</a>"), ("", "</a"),
+        ("", "</"), ("", "</>"), ("", "</ >"), ("", "<!>"), ("", "<!"), ("", "<?>"), ("", "<?"),
+        ("", "<!---->"), ("", "<!-->"), ("", "<!--"), ("", "<!---"), ("<!--", "-"), ("<!--", "--!"),
+        ("", "<![CDATA[]]>"), ("", "<![CDATA["), ("<![CDATA[", "]]"), ("", "<!doctype x>"),
+        ("", "<a b>"), ("", "<a b"), ("<a ", "/ "), ("<a ", "= "), ("<a ", "b "), ("", '<a b="'),
+        ("", '<a b=""'), ("", "<a b='"), ("", "<a b=c"), ("", "<a b='&amp;&#1;'>"),
+        ("", "<a b='&"), ("", "<a/"), ("", "<p a='x' "), ("", "<title>&amp;</title>"),
+        ("", "<title>&"), ("", "<textarea><"), ("", "<style><</style>"), ("<style>", "</style"),
+        ("", "<script></script>"), ("", "<script>"), ("<script>", "</script"),
+        ("", "<script><!--</script>"), ("<script>", "<!--<script></script>"),
+        ("<script>", "<!-->"), ("<script><!--", "-"), ("", "<plaintext>"),
+    ],
 )  # fmt: skip
-def test_the_work_is_linear(piece: str) -> None:
+def test_the_work_is_linear(start: str, piece: str) -> None:
     def cost(n: int) -> float:
-        start = process_time()
-        _parts(piece * n)
-        return process_time() - start
+        page = start + piece * n
+        begin = process_time()
+        _parts(page)
+        return process_time() - begin
 
     cost(100)
-    small, large = cost(2_000), cost(32_000)
+    small, large = cost(4_000), cost(64_000)
     assert large < 64 * max(small, 0.002)  # quadratic work takes 256 times

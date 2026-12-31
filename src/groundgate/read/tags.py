@@ -8,14 +8,10 @@ import hashlib
 import re
 
 from .signs import FOREIGN, struck
-from .tokens import RAW, SPACE, tag_at
+from .tokens import RAW, tag_at, text_end
 
 _COMMENT_END = re.compile(r"--!?>")
 _TAG = re.compile(r"</?[A-Za-z]")
-# After the start tag of one of these, each character up to its end tag is text.
-_TEXT_END = {
-    name: re.compile(rf"</{name}(?=[{SPACE}/>])", re.I | re.A) for name in (*RAW, "noscript")
-}
 
 
 class Tags:
@@ -89,14 +85,10 @@ def _read(source: str) -> tuple[Tags, bool]:
                 continue
             if tag == "plaintext":
                 break
-            if tag in _TEXT_END:
-                end = _TEXT_END[tag].search(source, at)
-                text = source[at : end.start() if end else len(source)]
-                if (foreign and "<" in text) or (tag == "script" and "<!--" in text):
-                    certain = certain and not (foreign or "<script" in text.lower())
-                if end is None:
-                    break
-                at = end.start()
+            if tag in RAW or tag == "noscript":
+                end = text_end(source, at, tag)
+                certain = certain and not (foreign and "<" in source[at:end])
+                at = end
         else:
             at += 1
     return tags, certain
