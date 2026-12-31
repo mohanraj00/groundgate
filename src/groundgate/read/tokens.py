@@ -162,7 +162,7 @@ class Tokenizer:
         return at
 
     def _other(self, source: str, at: int) -> int:
-        """A comment, a declaration or a "<" that is text. A CDATA section is one comment (#1001)."""
+        """A comment, a declaration or a "<" that is text. A CDATA section is a comment (#1001)."""
         size = len(source)
         if source.startswith("<!--", at):
             at += 4

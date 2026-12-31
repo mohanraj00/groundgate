@@ -43,7 +43,7 @@ def _parts(page: str) -> list[tuple[object, ...]]:
     return tokens.parts
 
 
-# Written by hand from the tokenizer rules of the HTML standard. The CDATA section is not (#1001).
+# Written by hand from the rules of the HTML standard. The CDATA section is not (#1001).
 @pytest.mark.parametrize(
     ("page", "parts"),
     [
