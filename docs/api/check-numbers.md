@@ -1,6 +1,6 @@
 # groundgate.answer.check_numbers()
 
-Release: 1.5.0 (spec 1.0).
+Release: 1.6.0 (spec 1.0).
 
 `check_numbers` says if each number of a model answer is printed in a passage that the answer cites.
 It is apart from [gg.admit()](admit.md): it changes no decision and no receipt, and no model is in it.

@@ -1,6 +1,6 @@
 # Guide
 
-Release: 1.5.0 (spec 1.0).
+Release: 1.6.0 (spec 1.0).
 
 This page is the reference. For a task, start with the [how-to guides](README.md).
 
@@ -62,7 +62,7 @@ the program itself, with no shell and a timeout of 120 seconds for each page, in
 gives the words and boxes of the engine, one line of words on each line and a blank line between
 two paragraphs. It gives no tables. `Extracted.ocr` is the tesseract version. The reader of the
 reading is `groundgate.read+tesseract`, and its version holds both versions, for example
-`1.5.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
+`1.6.0+tesseract.5.5.2`, so a new tesseract version gives a new reading key. A page with no text
 layer and no image keeps the warning to OCR the PDF first. `read --store --ocr` does not use the
 reading cache.
 
@@ -102,11 +102,13 @@ stay two columns. A short running head far above a table can still join it as a 
 `Cash` with no first number reads `Cash\t\t100`. When the rows do not agree on the columns, the row
 keeps its words on one line with no tabs, so no number moves to a wrong column.
 
-A choice of a list, a button, a ruby text and a `details` element stay on their line of the text. If
-nothing else divides two of them, `read` puts a space between them, or two spaces between two digits. So
-the choices `10` and `12` read `10  12`, not `1012` (#970). `read` gives no such space in an element that
-can hide its text: one with a `style`, a `dialog`, a `popover` or an element that it does not know. It
-does not read stylesheets, so it does not see that a stylesheet hides a text.
+A choice of a list, a button, a ruby text and a `details` element stay on their line of the text.
+If nothing else divides two of them, `read` puts a space between them, or two spaces between two
+digits. So the choices `10` and `12` read `10  12`, not `1012` (#970). `read` gives no such space
+in an element that can hide its text: one with a `style`, a `dialog`, a `popover` or an element
+that it does not know. It does not read stylesheets, so it does not see that a stylesheet hides a
+text. `read` refuses a page with a `search` element that browsers read in different ways (#993,
+[read.md](api/read.md)).
 
 A table of text cells, such as a question beside its answer, has no number to find its rows. If
 the PDF draws the rules of the table, `read` takes the cells from those rules (#332). Each row of
