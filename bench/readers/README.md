@@ -183,14 +183,34 @@ So altered generated scan bytes cannot account for the full difference. The two 
 the same `docling.py`, `reading.py` and `reader_metrics.py` code, although the package version
 changed. The run also changed the processor, Tesseract, the Torch build and the PDF renderer.
 The `fields` source pins match and the six missing values come from a single read that the CPU
-limit stopped. The cause of the cell difference has not been isolated.
+limit stopped.
 
-The next control is to use the same pinned digital files and model weight files, one reader
-commit and repeat the small-table and turned-table parts. Hold the renderer, Python and Torch
-build fixed on one CPU host while changing the Tesseract version. Also record the standard
-pipeline without OCR. A cross-host test with the same source, model and package pins follows if
-those controls leave a difference. These comparisons belong to the reader bench and change no
-admission policy.
+### The cause on four documents
+
+A second test on 31 December 2026 isolated the cause for four of the digital `reports` documents:
+two small tables and two turned pages, with 304 cells. The published Darwin run gives 152 of these
+cells. Linux gives 0.
+
+| Change on one Linux x86-64 host | Values in the right cell |
+|---|---:|
+| none, two times | 0 of 304 each time |
+| OpenCV without IPP | 0 of 304 |
+| Torch without its wide processor instructions | 0 of 304 |
+| Torch without oneDNN | 0 of 304 |
+| these three together | 0 of 304 |
+| one thread | 0 of 304 |
+| the page images that docling-parse draws on Darwin, in place of those of Linux | 152 of 304 |
+
+So the page image is the complete cause in these documents, and the processor is not a cause. The
+files name standard fonts, for example `Helvetica`, and do not contain them. docling-parse then draws
+the page with a font of the host. The layout model reads that image. With the Darwin images it finds
+two of the four tables, with a confidence of 0.50 and 0.56. With the Linux images it finds none, and
+Docling gives no cells without a table.
+
+The result has two limits. I did not test a PDF that contains its fonts. I also did not repeat the
+full `reports` and `faults` sets, which come from the same generator. The
+[plan, the result and the evidence hashes](https://github.com/mohanraj00/groundgate/issues/932#issuecomment-8261883325)
+are in the issue. No count, reader or admission policy changed.
 
 ## Release watch
 
