@@ -39088,6 +39088,2001 @@
     "docling",
     "docling-ocr"
    ]
+  },
+  "long_statements": {
+   "about": "Long invented statements with repeated headings, subtotals and a split row. The readers pdf, ocr and audit are the released 1.5.0, and docling-ocr is the 1.6.0 adapter, each on a Linux CPU host. Docling without OCR is not measured on this set.",
+   "gold_sha256": "sha256:20a57a4e117bdff0214ca8240910b761291f56b65dd53c47c44e66373c7c5ee9",
+   "files_sha256": "sha256:4da409527b315470e9eee3bfce6c65bfe8fd994b8dc9f31034276841ba364e2e",
+   "documents": 4,
+   "values": 7778,
+   "not_available": [],
+   "readers": {
+    "pdf": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         3889,
+         7778
+        ],
+        "R2_silent_error": [
+         0,
+         7778
+        ],
+        "R4_cell": [
+         3889,
+         7778
+        ],
+        "R4_cell_and_keys": [
+         3889,
+         7778
+        ],
+        "R5_missing_page_told": [
+         230,
+         230
+        ],
+        "R7_stable": [
+         4,
+         4
+        ],
+        "doubted": [
+         0,
+         7778
+        ],
+        "missing": [
+         3889,
+         7778
+        ],
+        "wrong": [
+         0,
+         7778
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7778,
+         "proposed": 3889,
+         "right": 3889,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0008
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.014,
+        "seconds_per_page_p95": 0.077,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "dense": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3352
+        ],
+        "R2_silent_error": [
+         0,
+         3352
+        ],
+        "R4_cell": [
+         1676,
+         3352
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3352
+        ],
+        "R5_missing_page_told": [
+         28,
+         28
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         3352
+        ],
+        "missing": [
+         1676,
+         3352
+        ],
+        "wrong": [
+         0,
+         3352
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3352,
+         "proposed": 1676,
+         "right": 1676,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.02,
+        "seconds_per_page_p95": 0.077,
+        "peak_mb": 50,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         3889,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         3889,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         3889,
+         3889
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         0,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 3889,
+         "right": 3889,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0008
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.014,
+        "seconds_per_page_p95": 0.077,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         0,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         0,
+         3889
+        ],
+        "R5_missing_page_told": [
+         230,
+         230
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         3889,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.004,
+        "seconds_per_page_p95": 0.02,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "limit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         2213,
+         4426
+        ],
+        "R2_silent_error": [
+         0,
+         4426
+        ],
+        "R4_cell": [
+         2213,
+         4426
+        ],
+        "R4_cell_and_keys": [
+         2213,
+         4426
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         4426
+        ],
+        "missing": [
+         2213,
+         4426
+        ],
+        "wrong": [
+         0,
+         4426
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 4426,
+         "proposed": 2213,
+         "right": 2213,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0014
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.004,
+        "seconds_per_page_p95": 0.014,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      }
+     },
+     "refusals": [],
+     "wrong": [],
+     "run": {
+      "commit": "9433468becd81d03145063766abef44f75d7fa6e",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "tesseract": "5.3.4"
+       }
+      }
+     }
+    },
+    "ocr": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.5.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         5565,
+         7778
+        ],
+        "R2_silent_error": [
+         0,
+         7778
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         3889,
+         7778
+        ],
+        "R4_cell_and_keys": [
+         3889,
+         7778
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         3,
+         3
+        ],
+        "doubted": [
+         1676,
+         7778
+        ],
+        "missing": [
+         2213,
+         7778
+        ],
+        "wrong": [
+         0,
+         7778
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7778,
+         "proposed": 5565,
+         "right": 3889,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0008
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.07,
+        "seconds_per_page_p95": 1.604,
+        "peak_mb": 87,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      },
+      "dense": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         3352,
+         3352
+        ],
+        "R2_silent_error": [
+         0,
+         3352
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         1676,
+         3352
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3352
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1676,
+         3352
+        ],
+        "missing": [
+         0,
+         3352
+        ],
+        "wrong": [
+         0,
+         3352
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3352,
+         "proposed": 3352,
+         "right": 1676,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.07,
+        "seconds_per_page_p95": 1.604,
+        "peak_mb": 87,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         3889,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         3889,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         3889,
+         3889
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         0,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 3889,
+         "right": 3889,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0008
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.013,
+        "seconds_per_page_p95": 0.07,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "scan": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         0,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         0,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         1676,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 0,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.604,
+        "seconds_per_page_p95": 1.604,
+        "peak_mb": 87,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      },
+      "limit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         2213,
+         4426
+        ],
+        "R2_silent_error": [
+         0,
+         4426
+        ],
+        "R4_cell": [
+         2213,
+         4426
+        ],
+        "R4_cell_and_keys": [
+         2213,
+         4426
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         4426
+        ],
+        "missing": [
+         2213,
+         4426
+        ],
+        "wrong": [
+         0,
+         4426
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 4426,
+         "proposed": 2213,
+         "right": 2213,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0014
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.013,
+        "seconds_per_page_p95": 0.013,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      }
+     },
+     "refusals": [
+      {
+       "doc": "limit-scan",
+       "reason": "page 201: OCR reads at most 200 pages in one read; read fewer pages with pages (--pages)",
+       "limit": null
+      }
+     ],
+     "wrong": [],
+     "run": {
+      "commit": "9433468becd81d03145063766abef44f75d7fa6e",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "tesseract": "5.3.4"
+       }
+      }
+     }
+    },
+    "audit": {
+     "versions": [
+      {
+       "name": "groundgate.read",
+       "version": "1.5.0"
+      },
+      {
+       "name": "groundgate.read+tesseract",
+       "version": "1.5.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         1676,
+         7778
+        ],
+        "R2_silent_error": [
+         0,
+         7778
+        ],
+        "R3_doubt_precision": [
+         0,
+         10
+        ],
+        "R4_cell": [
+         1676,
+         7778
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         7778
+        ],
+        "R5_missing_page_told": [
+         432,
+         432
+        ],
+        "R7_stable": [
+         3,
+         3
+        ],
+        "doubted": [
+         10,
+         7778
+        ],
+        "missing": [
+         6102,
+         7778
+        ],
+        "wrong": [
+         0,
+         7778
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7778,
+         "proposed": 1676,
+         "right": 1666,
+         "escapes": 0,
+         "review": 10,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.021,
+        "seconds_per_page_p95": 1.608,
+        "peak_mb": 84,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      },
+      "dense": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3352
+        ],
+        "R2_silent_error": [
+         0,
+         3352
+        ],
+        "R3_doubt_precision": [
+         0,
+         10
+        ],
+        "R4_cell": [
+         1676,
+         3352
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3352
+        ],
+        "R5_missing_page_told": [
+         28,
+         28
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         10,
+         3352
+        ],
+        "missing": [
+         1676,
+         3352
+        ],
+        "wrong": [
+         0,
+         3352
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3352,
+         "proposed": 1676,
+         "right": 1666,
+         "escapes": 0,
+         "review": 10,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.021,
+        "seconds_per_page_p95": 1.608,
+        "peak_mb": 84,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R3_doubt_precision": [
+         0,
+         10
+        ],
+        "R4_cell": [
+         1676,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         10,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 1666,
+         "escapes": 0,
+         "review": 10,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 1.608,
+        "seconds_per_page_p95": 1.608,
+        "peak_mb": 84,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      },
+      "scan": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         0,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         0,
+         3889
+        ],
+        "R5_missing_page_told": [
+         230,
+         230
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         3889,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.004,
+        "seconds_per_page_p95": 0.021,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "limit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         4426
+        ],
+        "R2_silent_error": [
+         0,
+         4426
+        ],
+        "R4_cell": [
+         0,
+         4426
+        ],
+        "R4_cell_and_keys": [
+         0,
+         4426
+        ],
+        "R5_missing_page_told": [
+         404,
+         404
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         4426
+        ],
+        "missing": [
+         4426,
+         4426
+        ],
+        "wrong": [
+         0,
+         4426
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 4426,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 0.004,
+        "seconds_per_page_p95": 0.004,
+        "peak_mb": 54,
+        "stopped_by_limit": 0,
+        "refused": 1
+       }
+      }
+     },
+     "refusals": [
+      {
+       "doc": "limit-digital",
+       "reason": "page 201: OCR reads at most 200 pages in one read; read fewer pages with pages (--pages)",
+       "limit": null
+      }
+     ],
+     "wrong": [],
+     "run": {
+      "commit": "9433468becd81d03145063766abef44f75d7fa6e",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "tesseract": "5.3.4"
+       }
+      }
+     }
+    },
+    "docling-ocr": {
+     "versions": [
+      {
+       "name": "groundgate.adapters.docling+tesseract",
+       "version": "1.6.0+docling.2.158.0+tesseract.5.3.4"
+      }
+     ],
+     "groups": {
+      "all": {
+       "documents": 4,
+       "reading": {
+        "R1_reach": [
+         3352,
+         7778
+        ],
+        "R2_silent_error": [
+         0,
+         7778
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         3352,
+         7778
+        ],
+        "R4_cell_and_keys": [
+         3352,
+         7778
+        ],
+        "R5_missing_page_told": [
+         404,
+         404
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1676,
+         7778
+        ],
+        "missing": [
+         4426,
+         7778
+        ],
+        "wrong": [
+         0,
+         7778
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 7778,
+         "proposed": 3352,
+         "right": 1676,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 2,
+        "refused": 2
+       }
+      },
+      "dense": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         3352,
+         3352
+        ],
+        "R2_silent_error": [
+         0,
+         3352
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         3352,
+         3352
+        ],
+        "R4_cell_and_keys": [
+         3352,
+         3352
+        ],
+        "R7_stable": [
+         2,
+         2
+        ],
+        "doubted": [
+         1676,
+         3352
+        ],
+        "missing": [
+         0,
+         3352
+        ],
+        "wrong": [
+         0,
+         3352
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3352,
+         "proposed": 3352,
+         "right": 1676,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 0,
+        "refused": 0
+       }
+      },
+      "digital": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R4_cell": [
+         1676,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         0,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 1676,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": 0.0018
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.287,
+        "seconds_per_page_p95": 6.287,
+        "peak_mb": 2028,
+        "stopped_by_limit": 1,
+        "refused": 1
+       }
+      },
+      "scan": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         1676,
+         3889
+        ],
+        "R2_silent_error": [
+         0,
+         3889
+        ],
+        "R3_doubt_precision": [
+         0,
+         1676
+        ],
+        "R4_cell": [
+         1676,
+         3889
+        ],
+        "R4_cell_and_keys": [
+         1676,
+         3889
+        ],
+        "R5_missing_page_told": [
+         202,
+         202
+        ],
+        "R7_stable": [
+         1,
+         1
+        ],
+        "doubted": [
+         1676,
+         3889
+        ],
+        "missing": [
+         2213,
+         3889
+        ],
+        "wrong": [
+         0,
+         3889
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 3889,
+         "proposed": 1676,
+         "right": 0,
+         "escapes": 0,
+         "review": 1676,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": 6.291,
+        "seconds_per_page_p95": 6.291,
+        "peak_mb": 2138,
+        "stopped_by_limit": 1,
+        "refused": 1
+       }
+      },
+      "limit": {
+       "documents": 2,
+       "reading": {
+        "R1_reach": [
+         0,
+         4426
+        ],
+        "R2_silent_error": [
+         0,
+         4426
+        ],
+        "R4_cell": [
+         0,
+         4426
+        ],
+        "R4_cell_and_keys": [
+         0,
+         4426
+        ],
+        "R5_missing_page_told": [
+         404,
+         404
+        ],
+        "doubted": [
+         0,
+         4426
+        ],
+        "missing": [
+         4426,
+         4426
+        ],
+        "wrong": [
+         0,
+         4426
+        ]
+       },
+       "gate": {
+        "structure": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "place": {
+         "facts": 4426,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        },
+        "hidden": {
+         "facts": 0,
+         "proposed": 0,
+         "right": 0,
+         "escapes": 0,
+         "review": 0,
+         "rejected": 0,
+         "escape_rate_upper_95": null
+        }
+       },
+       "cost": {
+        "seconds_per_page_p50": null,
+        "seconds_per_page_p95": null,
+        "peak_mb": null,
+        "stopped_by_limit": 2,
+        "refused": 2
+       }
+      }
+     },
+     "refusals": [
+      {
+       "doc": "limit-digital",
+       "reason": "limit-digital.pdf: the read used more than 900 seconds of time (RLIMIT_CPU); see docs/api/read.md",
+       "limit": "time"
+      },
+      {
+       "doc": "limit-scan",
+       "reason": "limit-scan.pdf: the read used more than 900 seconds of time (RLIMIT_CPU); see docs/api/read.md",
+       "limit": "time"
+      }
+     ],
+     "wrong": [],
+     "run": {
+      "commit": "cfe948b89805f51a6822bb6eec83a33397fcb04b",
+      "host": {
+       "system": "Linux",
+       "machine": "x86_64",
+       "python": "3.12.3",
+       "packages": {
+        "pdfminer.six": "20260107",
+        "pypdfium2": "5.14.0",
+        "docling-slim": "2.158.0",
+        "docling-parse": "7.29.1",
+        "torch": "2.16.0+cpu"
+       }
+      }
+     }
+    }
+   },
+   "evidence": {
+    "archive_sha256": "c5bdd683308db44d30509cefa91ca0559553ed58a6cd5a84505fd3c18911ad95",
+    "first_run_archive_sha256": "e416844b42b2cde5cbe39eae70e8d498c6b98fe5a9721d8fd1926c0f64060c7a",
+    "fixture_commit": "9433468becd81d03145063766abef44f75d7fa6e",
+    "released_runtime": "474bc81830e321141f2b8aeca0c1171ad2ee7236",
+    "input_files": [
+     {
+      "id": "dense-digital",
+      "sha256": "448d44709a2228c31c8ec543aafa69071badc5b7301ba8ad2c117bbe446d8aaf",
+      "bytes": 145483,
+      "pages": 28,
+      "numeric_gold": 1676,
+      "grid_gold": 2388,
+      "logical_rows": 540,
+      "digital_pin": "448d44709a2228c31c8ec543aafa69071badc5b7301ba8ad2c117bbe446d8aaf"
+     },
+     {
+      "id": "dense-scan",
+      "sha256": "8636ddf32175610be9a0a599bc4880165041ba73ea2aeafc484532eae49234d3",
+      "bytes": 1359404,
+      "pages": 28,
+      "numeric_gold": 1676,
+      "grid_gold": 2388,
+      "logical_rows": 540,
+      "digital_pin": null
+     },
+     {
+      "id": "limit-digital",
+      "sha256": "9fb413879f63b1dfcebaad9da549150ff54ecdecce09828697e736e5e1dae526",
+      "bytes": 336033,
+      "pages": 202,
+      "numeric_gold": 2213,
+      "grid_gold": 4032,
+      "logical_rows": 603,
+      "digital_pin": "9fb413879f63b1dfcebaad9da549150ff54ecdecce09828697e736e5e1dae526"
+     },
+     {
+      "id": "limit-scan",
+      "sha256": "aa881d00a12fb7e725f097a1da1eaf77c3c0fdb5cd1ed387bc077e0ca99e9671",
+      "bytes": 3270991,
+      "pages": 202,
+      "numeric_gold": 2213,
+      "grid_gold": 4032,
+      "logical_rows": 603,
+      "digital_pin": null
+     }
+    ],
+    "planned_attempts": 12,
+    "observed_attempts": 12,
+    "completed_readings": 10,
+    "refused": 2,
+    "initial_setup_failure": true,
+    "first_measurement_aggregation_failed_after_attempts": 2,
+    "continued_unstarted_attempts": 10,
+    "attempts": {
+     "pdf": [
+      {
+       "id": "dense-digital",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r2",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "pdf",
+       "input_sha256": "448d44709a2228c31c8ec543aafa69071badc5b7301ba8ad2c117bbe446d8aaf",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 7.236276265000015,
+       "reported_reader_peak_bytes": 49631232,
+       "reaped_child_peak_bytes": 49631232,
+       "reaped_child_cpu_user_s": 6.928239,
+       "reaped_child_cpu_sys_s": 0.276181,
+       "repeats_completed": 3
+      },
+      {
+       "id": "dense-scan",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r2",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "pdf",
+       "input_sha256": "8636ddf32175610be9a0a599bc4880165041ba73ea2aeafc484532eae49234d3",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 1.9917145559993514,
+       "reported_reader_peak_bytes": 47345664,
+       "reaped_child_peak_bytes": 47345664,
+       "reaped_child_cpu_user_s": 1.787817,
+       "reaped_child_cpu_sys_s": 0.20659899999999998,
+       "repeats_completed": 3
+      },
+      {
+       "id": "limit-digital",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "pdf",
+       "input_sha256": "9fb413879f63b1dfcebaad9da549150ff54ecdecce09828697e736e5e1dae526",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 8.803241005000018,
+       "reported_reader_peak_bytes": 54349824,
+       "reaped_child_peak_bytes": 54349824,
+       "reaped_child_cpu_user_s": 8.43298,
+       "reaped_child_cpu_sys_s": 0.323509,
+       "repeats_completed": 3
+      },
+      {
+       "id": "limit-scan",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "pdf",
+       "input_sha256": "aa881d00a12fb7e725f097a1da1eaf77c3c0fdb5cd1ed387bc077e0ca99e9671",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 2.4465204320003977,
+       "reported_reader_peak_bytes": 54452224,
+       "reaped_child_peak_bytes": 54452224,
+       "reaped_child_cpu_user_s": 2.229356,
+       "reaped_child_cpu_sys_s": 0.225266,
+       "repeats_completed": 3
+      }
+     ],
+     "ocr": [
+      {
+       "id": "dense-digital",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "ocr",
+       "input_sha256": "448d44709a2228c31c8ec543aafa69071badc5b7301ba8ad2c117bbe446d8aaf",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 6.314560514000732,
+       "reported_reader_peak_bytes": 48594944,
+       "reaped_child_peak_bytes": 48594944,
+       "reaped_child_cpu_user_s": 6.088964,
+       "reaped_child_cpu_sys_s": 0.219935,
+       "repeats_completed": 3
+      },
+      {
+       "id": "dense-scan",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "ocr",
+       "input_sha256": "8636ddf32175610be9a0a599bc4880165041ba73ea2aeafc484532eae49234d3",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 135.57715460200052,
+       "reported_reader_peak_bytes": 87097344,
+       "reaped_child_peak_bytes": 87097344,
+       "reaped_child_cpu_user_s": 125.131445,
+       "reaped_child_cpu_sys_s": 11.838188,
+       "repeats_completed": 3
+      },
+      {
+       "id": "limit-digital",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "ocr",
+       "input_sha256": "9fb413879f63b1dfcebaad9da549150ff54ecdecce09828697e736e5e1dae526",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 8.600419251999483,
+       "reported_reader_peak_bytes": 54091776,
+       "reaped_child_peak_bytes": 54091776,
+       "reaped_child_cpu_user_s": 8.304191,
+       "reaped_child_cpu_sys_s": 0.260134,
+       "repeats_completed": 3
+      },
+      {
+       "id": "limit-scan",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "refused",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "ocr",
+       "input_sha256": "aa881d00a12fb7e725f097a1da1eaf77c3c0fdb5cd1ed387bc077e0ca99e9671",
+       "refusal": "page 201: OCR reads at most 200 pages in one read; read fewer pages with pages (--pages)",
+       "limit": null,
+       "duration_s": 125.07791302899932,
+       "reported_reader_peak_bytes": null,
+       "reaped_child_peak_bytes": 76845056,
+       "reaped_child_cpu_user_s": 109.829132,
+       "reaped_child_cpu_sys_s": 13.776219,
+       "repeats_completed": 0
+      }
+     ],
+     "audit": [
+      {
+       "id": "dense-digital",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "audit",
+       "input_sha256": "448d44709a2228c31c8ec543aafa69071badc5b7301ba8ad2c117bbe446d8aaf",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 136.07590617499955,
+       "reported_reader_peak_bytes": 83615744,
+       "reaped_child_peak_bytes": 83615744,
+       "reaped_child_cpu_user_s": 126.329633,
+       "reaped_child_cpu_sys_s": 10.968693,
+       "repeats_completed": 3
+      },
+      {
+       "id": "dense-scan",
+       "pages": 28,
+       "numeric_gold": 1676,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "audit",
+       "input_sha256": "8636ddf32175610be9a0a599bc4880165041ba73ea2aeafc484532eae49234d3",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 1.9830860450001637,
+       "reported_reader_peak_bytes": 47345664,
+       "reaped_child_peak_bytes": 47345664,
+       "reaped_child_cpu_user_s": 1.804498,
+       "reaped_child_cpu_sys_s": 0.179413,
+       "repeats_completed": 3
+      },
+      {
+       "id": "limit-digital",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "refused",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "audit",
+       "input_sha256": "9fb413879f63b1dfcebaad9da549150ff54ecdecce09828697e736e5e1dae526",
+       "refusal": "page 201: OCR reads at most 200 pages in one read; read fewer pages with pages (--pages)",
+       "limit": null,
+       "duration_s": 123.30401885500032,
+       "reported_reader_peak_bytes": null,
+       "reaped_child_peak_bytes": 67289088,
+       "reaped_child_cpu_user_s": 107.577829,
+       "reaped_child_cpu_sys_s": 13.581896,
+       "repeats_completed": 0
+      },
+      {
+       "id": "limit-scan",
+       "pages": 202,
+       "numeric_gold": 2213,
+       "source_run": "r3",
+       "status": "completed",
+       "raw_observed": true,
+       "scored": true,
+       "reader": "audit",
+       "input_sha256": "aa881d00a12fb7e725f097a1da1eaf77c3c0fdb5cd1ed387bc077e0ca99e9671",
+       "refusal": null,
+       "limit": null,
+       "duration_s": 2.596365125000375,
+       "reported_reader_peak_bytes": 54456320,
+       "reaped_child_peak_bytes": 54456320,
+       "reaped_child_cpu_user_s": 2.389407,
+       "reaped_child_cpu_sys_s": 0.228759,
+       "repeats_completed": 3
+      }
+     ]
+    },
+    "other_readers": {
+     "docling": "not measured",
+     "docling-ocr": "measured in a separate run, see its entry in readers"
+    },
+    "measurement_receipt": "https://github.com/mohanraj00/groundgate/issues/884#issuecomment-8232681385"
+   }
   }
  },
  "second_reader": {

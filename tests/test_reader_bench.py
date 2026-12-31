@@ -661,6 +661,106 @@ def test_stage_diagnostics_ci_comparison(tmp_path: Path, capsys: pytest.CaptureF
     assert marker not in json.dumps(diagnostics.compare(baseline, candidate))
 
 
+def test_long_statement_gold_covers_split_rows_and_subtotals() -> None:
+    import long_statements
+
+    for kind, (n, per_page) in long_statements.CONFIGS.items():
+        pages, amounts, cells = long_statements._build(kind)
+        # One extra physical row for the split, and four cells per grid row including headers.
+        assert len(pages) == (n + 1 + per_page - 1) // per_page
+        assert len(cells) == 4 * (n + 1 + 2 * len(pages))
+        assert len(amounts) == 3 * n + 2 * len(pages)
+        split = [c for c in cells if c["logical_row"] == per_page]
+        assert {c["page"] for c in split} == {1, 2}
+        assert sum(bool(c["text"]) for c in split if c["column"] > 0) == 3
+        assert {c["logical_row"] for c in cells if c["logical_row"] is not None} == set(
+            range(1, n + 1)
+        )
+        for page in range(1, len(pages) + 1):
+            page_cells = [c for c in cells if c["page"] == page]
+            assert [c["text"] for c in page_cells if c["row"] == 0] == list(long_statements.HEADS)
+            last = max(c["row"] for c in page_cells)
+            for col in (1, 2):
+                total = sum(
+                    int(c["text"].replace(",", ""))
+                    for c in page_cells
+                    if c["column"] == col and 0 < c["row"] < last and c["text"]
+                )
+                found = next(
+                    c["text"] for c in page_cells if c["column"] == col and c["row"] == last
+                )
+                assert found == f"{total:,}"
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers"
+    or not (READERS / "sets" / "long_statements.json").exists(),
+    reason="large reader limit fixture runs on CI after gold freeze",
+)
+@pytest.mark.skipif(sys.platform == "win32", reason="the fake OCR program uses a POSIX shell")
+def test_largest_statement_meets_the_ocr_page_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("pypdfium2")
+    import long_statements
+    from test_read_ocr import TSV, _fake
+
+    from groundgate.read import ReadError, read
+    from groundgate.read import ocr as ocr_module
+
+    # The largest statement exceeds the production page cap; a lowered cap makes the same
+    # path cheap while retaining the largest source input and a fake, bounded OCR engine.
+    pages, _, _ = long_statements._build("limit")
+    assert len(pages) > ocr_module.MAX_PAGES
+    _fake(tmp_path, "tesseract 5.3.0", TSV)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(ocr_module, "MAX_PAGES", 1)
+    path = tmp_path / "long-scan.pdf"
+    path.write_bytes(long_statements.make("limit-scan"))
+    with pytest.raises(ReadError, match=r"page 2: OCR reads at most 1 pages.*--pages"):
+        read(path, ocr=True)
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers"
+    or not (READERS / "sets" / "long_statements.json").exists(),
+    reason="large reader limit fixture runs on CI after gold freeze",
+)
+@pytest.mark.child
+def test_largest_statement_is_subject_to_the_outer_response_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import long_statements
+    from test_read_bound import _refusal
+
+    from groundgate.read import bound
+
+    monkeypatch.setattr(bound, "MAX_RESPONSE", 64)
+    caught = _refusal("long.pdf", long_statements.make("limit-digital"))
+    assert caught.receipt["measure"] == "response limit"
+    assert caught.limit == "response"
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_JOB") != "readers", reason="freeze only in CI reader job"
+)
+def test_long_statements_ci_gold_pin(capsys: pytest.CaptureFixture) -> None:
+    import long_statements
+
+    pin = READERS / "sets" / "long_statements.json"
+    if pin.exists():
+        assert goldset.load("long_statements")["documents"]
+        return
+    expected = {
+        "format": goldset.FORMAT,
+        "name": "long_statements",
+        "made": "long_statements",
+        "gold_sha256": goldset.digest(long_statements.gold()),
+    }
+    with capsys.disabled():
+        print("LONG_STATEMENTS_PIN " + json.dumps(expected, separators=(",", ":")))
+
+
 def test_planted_currency_signs() -> None:
     import signed_amounts
 

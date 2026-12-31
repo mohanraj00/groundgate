@@ -87,7 +87,8 @@ def test_the_list_names_the_readers_of_the_bench_with_their_pins() -> None:
         for reader in found["readers"].values():
             packages = reader.get("run", {}).get("host", {}).get("packages", {})
             for name, version in packages.items():
-                versions.setdefault(name, set()).add(version)
+                # 2.16.0+cpu is a build of the release 2.16.0
+                versions.setdefault(name, set()).add(version.partition("+")[0])
             for used in reader["versions"]:
                 _, mark, version = used["version"].partition("+tesseract.")
                 if mark:
