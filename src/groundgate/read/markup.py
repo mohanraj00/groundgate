@@ -33,7 +33,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from typing import Any, NoReturn
 
-from .nesting import FORMATTING, MATH, Attrs, Math, Nesting
+from .nesting import FORMATTING, FORMULA, MATH, TOKENS, Attrs, Math, Nesting, plain
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 from .signs import MAX_SIGNS, RAW, Sign, Signs, limit, place
 from .tags import Tags, differ, unsure
@@ -58,10 +58,12 @@ XML_INLINE = {
     "mark", "monospace", "overline", "phrase", "roman", "sc", "span", "sub", "sup", "target",
     "underline",
     "maction", "math", "menclose", "mi", "mn", "mo", "mpadded", "mrow", "ms", "msqrt", "mstyle",
-    "mtext", "semantics", *MATH,
+    "mtext", "semantics", "tspan", *MATH,
 } | {name for name in FORMATTING if len(name) > 1 and name != "code"}  # fmt: skip
 # The writer already divides the text at these.
 XML_JOINS = XML_INLINE | PARAGRAPH | LINE | CELL
+XHTML = "{http://www.w3.org/1999/xhtml}"
+PAGE, HIDDEN, SHOWN = "page", "hidden", "shown"
 WORD = re.compile(r"\{[^}]*/(?:wordprocessingml|word)/")  # Word can divide a number into two runs
 # The end of one value and the start of the next one.
 _VALUE_END = re.compile(r"[^\W_][.,]?$")
@@ -121,10 +123,12 @@ class _Writer:
         self.text(sign, raw=True)
         self.after_mark = True
 
-    def fraction(self) -> None:
-        """The start of a fraction, which is not a part of the number before it: 3 1/2."""
+    def edge(self, fraction: bool, scripted: bool) -> None:
+        """The next text is after a formula, or it is a fraction, which is not a part of the number
+        before it: 3 1/2."""
         last = self.out[-1][-1:] if self.out and not self.pending else ""
-        self.after_script = self.after_script or last.isdigit()
+        digit = fraction and last.isdigit()
+        self.after_script = self.after_script or digit or (scripted and bool(last))
 
     def block(self, newlines: int) -> None:
         if self.out:
@@ -201,7 +205,9 @@ class _HTML(HTMLParser):
         self.in_head = False
         self.nesting = Nesting()
         self.quiet = False  # the page can be hidden, so no element gives a space
-        self.marks = False  # whether a formula got a sign
+        self.marks = False  # whether a formula got a sign or a space
+        # A fraction starts, or a formula ends, before the next text.
+        self.fraction = self.scripted = False
         self.dark = False  # whether a browser can hide the last text (``nesting.dark``)
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
@@ -344,14 +350,13 @@ class _HTML(HTMLParser):
         self.w.apart = self.w.apart or (edge and not self.quiet)
         if self.skip or self.in_head or self.hide:
             return
-        if near.scripted and not self.quiet:
-            self.w.after_script = self.marks = True
+        if self.quiet:
+            return
+        self.scripted = self.scripted or near.scripted
         if near.mark:
             self.w.mark(near.mark)
-            self.marks = True
-        if near.fraction and not self.quiet:
-            self.w.fraction()
-            self.marks = True
+            self.marks, self.scripted = True, False
+        self.fraction = self.fraction or near.fraction
 
     def handle_comment(self, data: str) -> None:
         self.nesting.inside(data)
@@ -375,8 +380,12 @@ class _HTML(HTMLParser):
                 # A text that a browser can hide gets no space, so its number is not alone.
                 last, self.dark = self.dark, self.nesting.dark()
                 self.w.apart = self.w.apart and not (last or self.dark)
+                if (self.fraction or self.scripted) and not (last or self.dark):
+                    self.w.edge(self.fraction, self.scripted)
+                    self.marks = True
             elif self.nesting.between():
                 return
+            self.fraction = self.scripted = False
             self.w.text(data, pre=bool(self.pre))
 
 
@@ -384,12 +393,17 @@ def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
     p = _HTML(nodes, signs)
     p.feed(source)
     p.close()
+    p.nesting.finish()
     # If a browser reads different tags, the open elements are not known: give no space and no sign
-    # of a formula. If the page can be hidden, give no space.
-    silent = (p.w.gaps or p.marks) and differ(source, p.shown)
-    if silent or ((p.w.gaps or p.marks) and p.nesting.restyled):
+    # of a formula. If the page can be hidden, give none too. If a browser can show a part of a
+    # formula in a different form, that formula gives none.
+    written = p.w.gaps or p.marks
+    silent = written and differ(source, p.shown)
+    quiet = silent or (written and p.nesting.restyled)
+    if quiet or (written and p.nesting.doubts):
+        doubts = p.nesting.doubts
         p = _HTML(nodes, signs)
-        p.nesting.silent, p.quiet = silent, True
+        p.quiet, p.nesting.silent, p.nesting.skipped = quiet, silent, doubts
         p.feed(source)
         p.close()
     return p
@@ -432,13 +446,28 @@ def _xml_tag(e: ET.Element) -> str:
 
 def _joins(e: ET.Element, tag: str, mixed: bool) -> bool:
     """Whether the text of an XML element joins the text beside it. A name of one letter, such as
-    ``b``, is a format only if the element around it is ``mixed``: it has a text of its own. An
-    SVG ``tspan`` with a place of its own stands apart."""
+    ``b``, is a format only if the element around it is ``mixed``: it has a text of its own."""
     if isinstance(e.tag, str) and WORD.match(e.tag):
         return True
-    if tag == "tspan":
-        return not ("x" in e.attrib or "y" in e.attrib)
     return tag in XML_JOINS or (mixed and tag in ("a", "b", "e", "i", "q", "s", "u"))
+
+
+def _formulas(root: ET.Element) -> tuple[set[int], set[int]]:
+    """The elements of MATH that a browser shows as such, with each element in them, and the
+    elements of a ``semantics`` that it does not show, by ``id``."""
+    whole: set[int] = set()
+    unseen: set[int] = set()
+    for e in reversed(list(root.iter())):  # each element comes before the one around it
+        tag = _local(e.tag)
+        if tag not in FORMULA:
+            continue
+        if tag == "semantics":
+            unseen.update(map(id, e[1:]))
+        parts = len(e) == len(MATH[tag]) + 1 if tag in MATH else tag != "semantics" or len(e) == 1
+        inside = not len(e) if tag in TOKENS else not _mixed(e) and all(id(c) in whole for c in e)
+        if parts and inside and plain(e.attrib.items()):
+            whole.add(id(e))
+    return whole, unseen
 
 
 def _mixed(e: ET.Element) -> bool:
@@ -496,23 +525,38 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
     w = w or _Writer(xml=True)
     root = _parse_xml(data)
     spl = isinstance(root.tag, str) and root.tag.startswith("{" + SPL_NAMESPACE + "}")
+    whole, unseen = _formulas(root)
+    dark = fraction = scripted = False  # as in ``_HTML``
     # A walk with a stack, not with recursion: each frame is the element, its tag, its role,
     # the number of sections around it, its next children, whether it is mixed, whether it joins the
-    # text beside it, and its parts if it is a formula.
-    Frame = tuple[ET.Element, str, str | None, int, Any, bool, bool, "Math | None"]
+    # text beside it, its parts if it is a formula, and its site on a page: PAGE in a drawing or an
+    # XHTML element, HIDDEN or SHOWN in a formula, or "".
+    Frame = tuple[ET.Element, str, str | None, int, Any, bool, bool, "Math | None", str]
 
-    def enter(e: ET.Element, sections: int, mixed: bool, around: Math | None) -> Frame | None:
+    def enter(
+        e: ET.Element, sections: int, mixed: bool, around: Math | None, site: str
+    ) -> Frame | None:
+        nonlocal fraction, scripted
         tag = _xml_tag(e)
+        if site == PAGE or tag == "svg" or (isinstance(e.tag, str) and e.tag.startswith(XHTML)):
+            site = PAGE
+        elif tag == "math":
+            site = SHOWN if not site and plain(e.attrib.items()) else HIDDEN
+        elif site == SHOWN:
+            known = tag in FORMULA and id(e) not in unseen and plain(e.attrib.items())
+            site = SHOWN if known else HIDDEN
         sign = around.part(tag) if around is not None else ""
         if tag in SKIP:
             return None
         if sign:
             w.mark(sign)
-        joins = _joins(e, tag, mixed)
+            scripted = False
+        joins = site == PAGE or _joins(e, tag, mixed)
         w.apart = w.apart or not joins
-        if tag == "mfrac":
-            w.fraction()
-        math = Math(tag, e.attrib.get("linethickness")) if tag in MATH else None
+        math = None
+        if tag in MATH and id(e) in whole and site in ("", SHOWN):
+            math = Math(tag, e.attrib.get("linethickness"))
+            fraction = fraction or tag == "mfrac"
         w.start(tag)
         role = (SPL_ROLES if spl else XML_ROLES).get(tag) if nodes is not None else None
         if nodes is not None and role is not None:
@@ -534,34 +578,42 @@ def _xml(data: bytes, nodes: Tracker | None, w: _Writer | None = None) -> _Write
             nodes.open(tag, role, "markup", members)
         if tag == "section":
             sections += 1
-        text(e.text, math)
-        return e, tag, role, sections, iter(e), _mixed(e), joins, math
+        text(e.text, tag, math, site)
+        return e, tag, role, sections, iter(e), _mixed(e), joins, math, site
 
-    def text(data: str | None, around: Math | None) -> None:
-        """A text, but not the whitespace between two parts of a formula."""
-        if data and (around is None or data.strip()):
-            w.text(data)
+    def text(data: str | None, tag: str, around: Math | None, site: str) -> None:
+        """A text in the element ``tag``, but not the whitespace between two parts of a formula."""
+        nonlocal dark, fraction, scripted
+        if not data or (around is not None and not data.strip()):
+            return
+        if data.strip():
+            last, dark = dark, bool(site) and (site != SHOWN or tag not in TOKENS)
+            w.apart = w.apart and not (last or dark)
+            if not (last or dark):
+                w.edge(fraction, scripted)
+        fraction = scripted = False
+        w.text(data)
 
-    first = enter(root, 0, False, None)
+    first = enter(root, 0, False, None, "")
     stack = [first] if first is not None else []
     while stack:
-        e, tag, role, sections, children, mixed, joins, math = stack[-1]
+        e, tag, role, sections, children, mixed, joins, math, site = stack[-1]
         child = next(children, None)
         if child is not None:
-            frame = enter(child, sections, mixed, math)
+            frame = enter(child, sections, mixed, math, site)
             if frame is not None:
                 stack.append(frame)
             else:
-                text(child.tail, math)
+                text(child.tail, tag, math, site)
             continue
         stack.pop()
         if nodes is not None and role is not None:
             nodes.close(tag)
         w.end(tag)
         w.apart = w.apart or not joins
-        w.after_script = w.after_script or math is not None
+        scripted = scripted or math is not None
         if stack:
-            text(e.tail, stack[-1][7])
+            text(e.tail, stack[-1][1], stack[-1][7], stack[-1][8])
     return w
 
 

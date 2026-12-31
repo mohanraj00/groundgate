@@ -518,8 +518,22 @@ def test_xml(xml: str, text: str) -> None:
         ("<r><a>10</a><b>12</b></r>", "10  12"),
         ('<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:r><w:t>1'
          "</w:t></w:r><w:r><w:t>0</w:t></w:r></w:p>", "10"),
-        ("<svg><text>10</text><text>12</text></svg>", "10  12"),
-        ("<text><tspan>1</tspan><tspan>0</tspan><tspan x='9'>12</tspan></text>", "10  12"),
+        ("<r><msup><mrow><mn>1</mn><mi>x</mi></mrow><mn>2</mn></msup></r>", "1x^2"),
+        ("<r><math display='block'><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></math>5</r>",
+         "3 1/2 5"),
+        # A browser can hide a part of a formula, a text of a drawing or an element of a page.
+        ("<r><msup><mn style='x'>20</mn><mn>1</mn></msup></r>", "201"),
+        ("<r><msup><mn>20</mn><mrow><mn style='x'>1</mn></mrow></msup></r>", "201"),
+        ("<r><msup><mn>20</mn><mn>1</mn><mn>3</mn></msup></r>", "2013"),
+        ("<r><msup>20<mn>1</mn></msup></r>", "201"),
+        ("<r><math style='x'><msup><mn>20</mn><mn>1</mn></msup></math></r>", "201"),
+        ("<r><math><mn style='x'>20</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></math></r>", "201/2"),
+        ("<r><math><semantics><mn>3</mn><msup><mn>20</mn><mn>1</mn></msup></semantics></math></r>",
+         "3201"),
+        ("<svg><text x='-9999'>20</text><text>1</text></svg>", "201"),
+        ("<r><a>10</a><svg><text>20</text></svg><b>12</b></r>", "102012"),
+        ("<html xmlns='http://www.w3.org/1999/xhtml'><p>10<x-y style='x'>20</x-y>1</p></html>",
+         "10201"),
         ("<r><msup> <mn>10</mn> <mn>9</mn> </msup> 5</r>", "10^9 5"),
         ("<r>3<mfrac><mn>1</mn><mn>2</mn></mfrac></r>", "3 1/2"),
         ("<r><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></r>", "x_1^2"),
@@ -971,7 +985,7 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
         ("5 <img src='a.png'> mg", "5 mg"),
         ("<math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
         ("<math>\n<msup>\n<mn>10</mn>\n<mn>9</mn>\n</msup>\n</math>5", "10^9 5"),
-        ("<body style='margin:0'><math><msup><mn>10</mn><mn>9</mn></msup></math>", "10^9"),
+        ("<math><msup><mrow><mn>1</mn><mi>x</mi></mrow><mn>2</mn></msup></math>", "1x^2"),
         ("<math><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></math>", "x_1^2"),
         ("<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>", "1/2"),
         ("3<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>5", "3 1/2 5"),
@@ -994,6 +1008,23 @@ def test_an_end_tag_does_not_pass_an_open_search(inner: str) -> None:
     assert html_text(page) == "10120"
 
 
+@pytest.mark.parametrize(
+    ("name", "page"),
+    [
+        ("a.html", "<math><msup><mn style='opacity:0'>20</mn><mn>1</mn></msup></math>"),
+        ("a.html", "<svg><text x='-9999'>20</text><text>1</text></svg>"),
+        ("a.xml", "<svg xmlns='http://www.w3.org/2000/svg'><text x='-9999'>20</text><text>1</text>"
+         "</svg>"),
+    ],
+)  # fmt: skip
+def test_a_number_that_a_page_hides_is_not_admitted(name: str, page: str) -> None:
+    text = read(name, data=page.encode()).text
+    schema = {"fields": {"n": {"type": "integer"}}}
+    item = {"field": "n", "value": "20",
+            "evidence": {"start": 0, "end": len(text.encode()), "text": text}}  # fmt: skip
+    assert gg.admit(text, schema, [item]).decisions[0].codes == ("VALUE_NOT_IN_EVIDENCE",)
+
+
 HALF = "<mfrac><mn>1</mn><mn>2</mn></mfrac>"
 
 
@@ -1003,17 +1034,35 @@ HALF = "<mfrac><mn>1</mn><mn>2</mn></mfrac>"
         (f"<math><mn>3</mn>{HALF}<mn>5</mn></math>", "3 1/2 5"),
         (f"<math display='block'><semantics><mrow><mn>3</mn><mstyle scriptlevel='0'>{HALF}</mstyle>"
          "</mrow></semantics></math>", "3 1/2"),
-        # A page can hide a fraction between the two parts of a number, so only a closed list gives
-        # a space at its edges. The sign between its parts stays if it has no ``style`` of its own.
-        ("<math><mn>3</mn>" + HALF.replace("<mfrac", "<mfrac style='x'") + "<mn>5</mn></math>",
-         "3125"),
-        ("<math><msup style='x'><mn>12</mn><mn>34</mn></msup></math>", "1234"),
-        (f"<math><mn>3</mn><mrow mathsize='0'>{HALF}</mrow><mn>5</mn></math>", "31/25"),
-        (f"<math><mn>3</mn><mphantom>{HALF}</mphantom><mn>5</mn></math>", "31/25"),
-        (f"<math><semantics><mn>3</mn>{HALF}</semantics></math>", "31/2"),
-        (f"3<div style='x'><math>{HALF}</math>5</div>", "3\n1/25"),
-        (f"<body style='x'>3<math>{HALF}</math>5", "31/25"),
-        (f"3<svg><desc><math>{HALF}</math></desc></svg>5", "31/25"),
+        # A sign or a space makes a number of a part. So a formula gives them only if a browser
+        # shows it and each element in it.
+        ("<math><msup><mn style='opacity:0'>20</mn><mn>1</mn></msup></math>", "201"),
+        ("<math><msup><mn>20</mn><mrow><mn style='x'>1</mn></mrow></msup></math>", "201"),
+        ("<math><msup><mtext><span>20</span></mtext><mn>1</mn></msup></math>", "201"),
+        ("<math><msup><semantics><mrow/><mn>20</mn></semantics><mn>1</mn></msup></math>", "201"),
+        ("<math><msup style='x'><mn>20</mn><mn>1</mn></msup></math>", "201"),
+        ("<math><msup><mn style='x'>20</mn><msup><mn>3</mn><mn>1</mn></msup></msup></math>",
+         "2031"),
+        # A browser shows an exponent with one part or with three parts on one line.
+        ("<math><msup><mn>20</mn><mn>1</mn><mn>3</mn></msup></math>", "2013"),
+        ("<math><mfrac><mn>20</mn></mfrac></math>1", "201"),
+        ("<math><msup><mn>20</mn>", "20"),
+        # It shows no text outside a token.
+        ("<math><msup>20<mn>1</mn></msup></math>", "201"),
+        (f"<math>20{HALF}</math>", "201/2"),
+        (f"<math><mn style='x'>20</mn>{HALF}</math>", "201/2"),
+        (f"<math>{HALF}<mn style='x'>20</mn></math>", "1/220"),
+        (f"<math>{HALF}</math><i style='x'>20</i>", "1/220"),
+        # The other formulas of the page keep their signs.
+        ("<math><msup><mn>10</mn><mn>9</mn></msup></math> "
+         "<math><msup><mn style='x'>20</mn><mn>1</mn></msup></math> "
+         "<math><msup><mn>10</mn><mn>6</mn></msup></math>", "10^9 201 10^6"),
+        (f"<math><mn>3</mn><mrow mathsize='0'>{HALF}</mrow><mn>5</mn></math>", "3125"),
+        (f"<math><mn>3</mn><mphantom>{HALF}</mphantom><mn>5</mn></math>", "3125"),
+        (f"<math><semantics><mn>3</mn>{HALF}</semantics></math>", "312"),
+        (f"3<div style='x'><math>{HALF}</math>5</div>", "3\n125"),
+        (f"<body style='x'>3<math>{HALF}</math>5", "3125"),
+        (f"3<svg><desc><math>{HALF}</math></desc></svg>5", "3125"),
         # A ``math`` in a drawing is no formula, and a browser shows no text of it.
         (f"<svg><text>3<math>{HALF}</math>5</text></svg>", "3125"),
     ],
