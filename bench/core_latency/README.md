@@ -1,7 +1,7 @@
 # Core latency (#713)
 
 I measure the wall time of each outermost `admit` and `verify` call, and its CPU time. The
-proposed CI target is a p95 of at most 1 second for each operation on text of at most 1,000,000
+CI target is a p95 of at most 1 second for each operation on text of at most 1,000,000
 UTF-8 bytes and at most 50 candidates, in one process. The runner's core CPU share target remains
 below 5% of its live wall time. Only the replay of a live runner measures that share.
 
