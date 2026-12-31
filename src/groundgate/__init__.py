@@ -16,7 +16,7 @@ from .model import (
 )
 from .pack import load_pack
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 
 __all__ = [
     "Decision",

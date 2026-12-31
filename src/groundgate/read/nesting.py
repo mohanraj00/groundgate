@@ -32,10 +32,10 @@ SPECIAL = BOUNDARY | GROUPS | {
     "address", "article", "aside", "blockquote", "button", "center", "colgroup", "dd", "details",
     "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h", "header",
     "hgroup", "iframe", "li", "listing", "main", "menu", "nav", "ol", "p", "plaintext", "pre",
-    "section", "select", "summary", "textarea", "tr", "ul", "xmp",
+    "search", "section", "select", "summary", "textarea", "tr", "ul", "xmp",
 }  # fmt: skip
 # The end tag of one of these reaches its element through each element but a BOUNDARY.
-SCOPED = (SPECIAL | {"dialog", "search"}) - {"iframe", "p"}
+SCOPED = (SPECIAL | {"dialog"}) - {"iframe", "p"}
 CLOSES_P = SCOPED - PARTS - {"applet", "button", "marquee", "object", "select", "textarea"} | {
     "hr", "p",
 }  # fmt: skip
@@ -101,7 +101,11 @@ def _shown(tag: str, attrs: Attrs) -> bool:
 class Nesting:
     """``start`` and ``end`` give True if an element of APART starts or ends at the tag."""
 
-    def __init__(self) -> None:
+    def __init__(self, search: bool = True) -> None:
+        # A browser that does not know ``search`` yet reads it as an unknown element (#993).
+        unknown = set() if search else {"search"}
+        self.special, self.scoped = SPECIAL - unknown, SCOPED - unknown
+        self.closes_p, self.no_reopen = CLOSES_P - unknown, NO_REOPEN - unknown
         # The name of each open element, the place of the last SPECIAL, BOUNDARY and HTML element up
         # to it, whether its text can be hidden (``dark``), and whether it stands apart.
         self.open: list[tuple[str, int, int, int, bool, bool]] = []
@@ -131,7 +135,7 @@ class Nesting:
 
             raise ReadError(f"HTML with more than {MAX_OPEN} open elements is not read")
         _, special, boundary, html, dark, _ = self.open[-1] if self.open else _NOTHING
-        special = here if name in SPECIAL or name in HTML_POINTS else special
+        special = here if name in self.special or name in HTML_POINTS else special
         boundary = here if name in BOUNDARY or name in HTML_POINTS else boundary
         html = html if name[0] == ":" else here
         dark = dark or not seen
@@ -229,6 +233,10 @@ class Nesting:
         i = next((i for i in self._since_mark() if self.active[i][0] == tag), None)
         if i is None:
             return None
+        here = len(self.open) - 1
+        last = self.open[here][0] if self.open else ""
+        if last == tag and all(self.active[i][2] != here for i in self._since_mark()):
+            return self._pop(here)  # ``_format`` took it out of ``active``
         place = self.active[i][2]
         if place < 0:
             del self.active[i]
@@ -276,7 +284,7 @@ class Nesting:
 
     def inside(self, data: str) -> None:
         """A text, a comment or an attribute. If it has the end tag of the open element of RAW,
-        ``html.parser`` and a browser read different tags from here."""
+        the reader and a browser read different tags from here."""
         if self.raw and ("</" + self.raw in data.lower() or (self.foreign_raw and "<" in data)):
             self.silent = True
 
@@ -328,7 +336,7 @@ class Nesting:
                 return False
             if tag in NO_TEXT:
                 return False
-        if tag not in NO_REOPEN:
+        if tag not in self.no_reopen:
             self._reopen()
         if tag in ("math", "svg"):
             if not closed:
@@ -337,6 +345,9 @@ class Nesting:
         if tag in FORMATTING:
             if tag == "a" or (tag == "nobr" and self._place(tag) >= max(self._boundary(), 0)):
                 left = self._unformat(tag) or left
+                if any(self.active[i][0] == tag for i in self._since_mark()):
+                    self.silent = True  # an ``a`` around the open table: a browser moves it
+                    return False
                 self._reopen()
             self._format(tag, attrs, seen)
             return left
@@ -396,7 +407,9 @@ class Nesting:
             self.silent = self.silent or bool(self.at.get("select"))
         elif tag in RUBY and self._place("ruby") > boundary:
             closed = self._pop_implied(IMPLIED - ({"rtc"} if tag in ("rp", "rt") else set()))
-        if name in CLOSES_P and self._place("p") > max(self._boundary(), self._place("button")):
+        if name in self.closes_p and self._place("p") > max(
+            self._boundary(), self._place("button")
+        ):
             closed = self._pop(self._place("p")) or closed
         if name == "h" and self.open and self.open[-1][0] == "h":
             self._pop(len(self.open) - 1)
@@ -458,12 +471,14 @@ class Nesting:
         _, special, boundary, *_ = self.open[-1]
         if tag == "table" or tag in PARTS:
             return place >= self._place("table") and self._pop(place)
-        if name in SCOPED:
+        if name in self.scoped:
             barrier = boundary
         elif tag == "p":
             barrier = max(boundary, self._place("button"))
         else:
             barrier = special
+        if tag == "li":
+            barrier = max(barrier, self._place("ol"), self._place("ul"))
         if place < barrier:
             self.silent = self.silent or (tag in CHOICES and bool(self.at.get("select")))
             return False

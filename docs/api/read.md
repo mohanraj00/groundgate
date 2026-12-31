@@ -1,6 +1,6 @@
 # groundgate.read.read()
 
-Release: 1.5.0 (spec 1.0).
+Release: 1.6.0 (spec 1.0).
 
 `read` turns a file into the NFC text that the extractor and `admit` both read. For a PDF, it
 also gives the page and the box of each word.
@@ -175,6 +175,16 @@ The HTML and XML readers (`read/markup.py`) have these counts:
 An XML file with a DOCTYPE is refused, so the reader never declares or loads an entity. The
 XML of a DOCX or XLSX file has the same depth limit and the same DOCTYPE refusal. Other HTML
 elements have no count: the nodes stop at a depth of 256, and the text continues.
+
+Some browsers do not know the HTML element `search` yet. The reader reads a page with a `search`
+one time for each kind of browser. If the two texts are not the same, two persons can see different
+numbers, so the reader refuses the page (#993): `x.html: HTML with a search element that browsers
+read in different ways is not read`. This occurs only if end tags near the `search` are wrong or
+absent.
+
+The HTML reader has its own tokenizer, by the rules of the HTML standard. So a page gives the same
+text on each patch version of Python (#999). Up to release 1.5.0 the reader used `html.parser`, and
+some pages gave two texts on two versions ([the versions](../stability.md#upgrade-from-150)).
 
 ## Errors
 

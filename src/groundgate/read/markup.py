@@ -1,6 +1,6 @@
 """HTML and XML to text with the standard library. Block elements become line breaks.
 
-HTML goes through ``html.parser``; XML (including HL7 SPL, the format of FDA drug labels on
+HTML goes through ``tokens.py``; XML (including HL7 SPL, the format of FDA drug labels on
 DailyMed) goes through ``xml.etree``, so CDATA, namespaces and markup inside ``<title>`` behave
 the same on every Python version.
 
@@ -26,13 +26,13 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from html.parser import HTMLParser
 from typing import Any, NoReturn
 
 from .nesting import Attrs, Nesting
 from .nodes import MAX_SPAN, Kept, Raw, Tracker, nfc_map, span_number
 from .signs import MAX_SIGNS, RAW, Sign, Signs, limit, place
 from .tags import Tags, differ, unsure
+from .tokens import Tokenizer
 
 SKIP = {"script", "style", "noscript", "template"}
 HEAD = {"head", "title", "meta", "link", "style", "script", "base", "noscript", "template"}
@@ -147,9 +147,8 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
     return False
 
 
-class _HTML(HTMLParser):
-    def __init__(self, nodes: bool = False, signs: bool = False) -> None:
-        super().__init__(convert_charrefs=True)
+class _HTML(Tokenizer):
+    def __init__(self, nodes: bool = False, signs: bool = False, search: bool = True) -> None:
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
         self.signs = Signs(lambda: self.w.size) if signs else None
@@ -159,7 +158,7 @@ class _HTML(HTMLParser):
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
-        self.nesting = Nesting()
+        self.nesting = Nesting(search)
         self.dark = False  # whether a browser can hide the last text (``nesting.dark``)
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
@@ -300,15 +299,6 @@ class _HTML(HTMLParser):
     def handle_comment(self, data: str) -> None:
         self.nesting.inside(data)
 
-    def handle_decl(self, decl: str) -> None:
-        self.nesting.inside(decl)
-
-    def handle_pi(self, data: str) -> None:
-        self.nesting.inside(data)
-
-    def unknown_decl(self, data: str) -> None:
-        self.nesting.inside(data)
-
     def handle_data(self, data: str) -> None:
         if not self.in_head:
             self.nesting.text(data)
@@ -323,16 +313,26 @@ class _HTML(HTMLParser):
 
 
 def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
-    p = _HTML(nodes, signs)
+    p = _parse_as(source, nodes, signs)
+    # Not each browser knows ``search`` yet. If the two kinds of browser divide the text at
+    # different places, the reader does not know which numbers a person sees (#993).
+    if (
+        "<search" in source.lower()
+        and _parse_as(source, nodes, signs, search=False).w.result() != p.w.result()
+    ):
+        _refuse("HTML with a search element that browsers read in different ways is not read")
+    return p
+
+
+def _parse_as(source: str, nodes: bool, signs: bool, search: bool = True) -> _HTML:
+    p = _HTML(nodes, signs, search)
     p.feed(source)
-    p.close()
     if p.w.gaps and (p.nesting.restyled or differ(source, p.shown)):
         # The page can be hidden, or a browser reads different tags, so the open elements are not
         # known: give no space.
-        p = _HTML(nodes, signs)
+        p = _HTML(nodes, signs, search)
         p.nesting.silent = True
         p.feed(source)
-        p.close()
     return p
 
 

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 from pathlib import Path
 
 import pytest
+from timing import assert_linear
 
 import groundgate as gg
 from groundgate.cli import main
@@ -370,12 +372,16 @@ def test_the_cli_writes_the_signs(tmp_path: Path, capsys: pytest.CaptureFixture[
         '<p a=="><del>">$10</del> $12',
         "<del><!-- -- ></del> -->$10</del> $12",
         "<svg><style><del></style></svg>$10</del> $12",
-        "<script><!-- <script></script><del>--></script>$10</del> $12",
     ],
 )
-def test_a_tag_that_the_parser_cuts_differently_hides_no_struck_text(page: str) -> None:
-    if "$10" in html_text(page):  # an older parser takes some of these pages as a comment
-        assert any("$10" in place for place in _struck(page))
+def test_a_damaged_tag_hides_no_struck_text(page: str) -> None:
+    assert any("$10" in place for place in _struck(page))
+
+
+def test_a_tag_in_the_text_of_a_script_strikes_nothing() -> None:
+    page = "<script><!-- <script></script><del>--></script>$10</del> $12"
+    assert html_text(page) == "$10 $12"
+    assert _struck(page) == []
 
 
 @pytest.mark.parametrize(
@@ -414,16 +420,8 @@ def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
               "<!-->", "<!--", "<p a='x' ", "<del><p a=\"", "<script><!--", "<svg><style><"]
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
-    from time import process_time
-
-    def cost(n: int) -> float:
-        start = process_time()
-        _signs(piece * n)
-        return process_time() - start
-
-    cost(100)
-    small, large = cost(2_000), cost(16_000)
-    assert large < 40 * max(small, 0.005)  # quadratic work takes 64 times
+    large = 32_000 // piece.count("<")  # less than MAX_OPEN open elements
+    assert_linear(lambda n: partial(_signs, piece * n), large // 4, large)
 
 
 def test_the_number_of_the_signs_has_a_limit(tmp_path: Path) -> None:
