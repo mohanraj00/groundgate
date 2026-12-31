@@ -33,4 +33,16 @@ identity, Groundgate and diagnostic code versions, and host and package versions
 failed evidence has an explicit nonpassing result. The expected short-budget stop is reported
 as `observed_stops`, and later stages remain missing for that case. The packaged reader does
 not take an observer argument; this is a bench caller seam around the existing read and gate
-APIs. A real scheduled-job consumer remains to be connected after workflow coordination.
+APIs.
+
+## The nightly run
+
+`reader_bench.py run` with the `pdf` reader and its own `--out` folder writes this record to
+`stages.json`, next to `results.json`. The [nightly job](../../.github/workflows/readers.yml)
+does this with the pinned packages and again with the main branch of pdfminer.six.
+`reader_bench.py compare` then compares the two records. The version of pdfminer.six is the one
+permitted difference, and the output gives both versions. The command fails if a record is
+missing, cut or incomplete (`missing`, `failed_or_incomplete`), if the two runs are not alike in
+another way (`incompatible`), or if a count of one case changed (`quality_changed`, with the
+names of the cases). The job keeps both records for 30 days, also after a failure. The published
+`results.json` has no stage record, so a comparison with it leaves the stages out.

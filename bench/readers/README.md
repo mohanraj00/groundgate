@@ -164,7 +164,8 @@ of groundgate if it does not name Docling or the audit.
 - **Each night** [readers.yml](../../.github/workflows/readers.yml) reads all sets two times:
   with the pinned packages, and with the PDF reader on the main branch of pdfminer.six.
   `reader_bench.py compare` lists each count that is not the same. The job blocks nothing. It fails
-  when a count changes, so I see a regression of a package before I upgrade it.
+  when a count changes, so I see a regression of a package before I upgrade it. It also compares
+  the [stage records](stage_diagnostics.md) of the two runs, and it fails if one is missing.
 
 The job keeps its `results.json` files as an artifact. A number goes into RESULTS.md only from a
 run that I choose, with its `results.json`.

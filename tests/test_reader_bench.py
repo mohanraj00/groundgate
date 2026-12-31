@@ -511,6 +511,110 @@ def test_stage_diagnostic_observer_keeps_the_gate_receipt_and_redacts_errors() -
     )
 
 
+def _stage_record() -> dict:
+    """A complete record of the four diagnostic cases, with no reader."""
+    import stage_diagnostics as diagnostics
+
+    manifest = diagnostics.CASES.read_bytes()
+    cases = []
+    for case in json.loads(manifest)["cases"]:
+        n, slow = case["values"], case["id"] == "slow"
+        observer = diagnostics.Observer()
+        if slow:
+            observer.emit(diagnostics.event("read", "time_limit", "stopped", 0.1))
+        else:
+            for stage in diagnostics.STAGES:
+                observer.emit(diagnostics.event(stage, "ok", "ok", 0.1))
+        quality = {
+            **dict.fromkeys(diagnostics.QUALITY_KEYS, 0),
+            "gold": n,
+            "right_admitted": 0 if slow else n,
+            "right_missed": n if slow else 0,
+        }
+        cases.append(
+            {
+                "case": case["id"],
+                "input_sha256": "0" * 64,
+                "reader_version": None,
+                "quality": quality,
+                "stages": observer.record(),
+                "status": "stopped" if slow else "complete",
+            }
+        )
+    return {
+        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+        "reader": "pdf",
+        "groundgate": "1",
+        "commit": "a",
+        "code_sha256": "b",
+        "host": {"python": "3", "packages": {"pdfminer.six": "1", "pypdfium2": "5"}},
+        "status": "completed_with_stops",
+        "cases": cases,
+        "peak_process_bytes": 1,
+    }
+
+
+def test_the_stage_comparison_permits_another_version_of_one_package() -> None:
+    import stage_diagnostics as diagnostics
+
+    base, new = _stage_record(), _stage_record()
+    assert diagnostics.compare(base, new)["status"] == "observed_stops"
+    commit = "2.dev1+g0bd92531d at " + "0" * 40
+    new["host"]["packages"]["pdfminer.six"] = commit
+    assert diagnostics.compare(base, new) == {"status": "incompatible"}
+    found = diagnostics.compare(base, new, "pdfminer.six")
+    assert found["status"] == "observed_stops"
+    assert found["package"] == {"name": "pdfminer.six", "baseline": "1", "candidate": commit}
+    new["host"]["packages"]["pypdfium2"] = "6"
+    assert diagnostics.compare(base, new, "pdfminer.six") == {"status": "incompatible"}
+    new = _stage_record()
+    new["host"]["packages"]["pdfminer.six"] = "FORBIDDEN MARKER"
+    assert diagnostics.compare(base, new, "pdfminer.six") == {"status": "incompatible"}
+    del new["host"]["packages"]["pdfminer.six"]
+    assert diagnostics.compare(base, new, "pdfminer.six") == {"status": "incompatible"}
+
+
+def test_the_stage_comparison_names_each_case_with_another_count() -> None:
+    """The two changes have the same sum, so only the comparison by case finds them."""
+    import stage_diagnostics as diagnostics
+
+    base, new = _stage_record(), _stage_record()
+    base["cases"][0]["quality"]["wrong_admitted"] = 1
+    new["cases"][1]["quality"]["wrong_admitted"] = 1
+    found = diagnostics.compare(base, new)
+    assert found["baseline"]["quality"] == found["candidate"]["quality"]
+    assert found["status"] == "quality_changed"
+    assert found["changed_cases"] == ["valid", "wrong_mapping"]
+    assert found["status"] not in diagnostics.PASSING
+
+
+def test_the_nightly_comparison_fails_without_a_good_stage_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    folders = [tmp_path / "pinned", tmp_path / "upstream"]
+    for folder in folders:
+        folder.mkdir()
+        (folder / "results.json").write_text('{"sets": {}}')
+        (folder / "stages.json").write_text(json.dumps(_stage_record()))
+    monkeypatch.setattr(
+        sys, "argv", ["reader_bench.py", "compare", *(str(f / "results.json") for f in folders)]
+    )
+
+    def nightly() -> tuple[object, str]:
+        with pytest.raises(SystemExit) as stop:
+            bench.main()
+        return stop.value.code, json.loads(capsys.readouterr().out.split("Stages: ")[1])["status"]
+
+    assert nightly() == (0, "observed_stops")
+    record = folders[1] / "stages.json"
+    record.write_text(json.dumps({**_stage_record(), "status": "failed_or_incomplete"}))
+    assert nightly() == (1, "failed_or_incomplete")
+    record.write_text('{"status": "comp')
+    assert nightly() == (1, "failed_or_incomplete")
+    record.unlink()
+    assert nightly() == (1, "missing")
+
+
 @pytest.mark.skipif(
     os.environ.get("GITHUB_JOB") != "readers", reason="run stage sample only in CI reader job"
 )

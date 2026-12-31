@@ -59,6 +59,8 @@ QUALITY_KEYS = (
     "review",
     "verified",
 )
+PASSING = ("complete", "completed_with_stops", "observed_stops")
+VERSION = re.compile(r"[A-Za-z0-9._+-]{1,120}( at [0-9a-f]{40})?")
 EXPECTED_TERMINALS = {
     "valid": "complete",
     "wrong_mapping": "complete",
@@ -443,26 +445,52 @@ def _validated_summary(record: Json) -> Json:
     return result
 
 
-def compare(base: Json | None, candidate: Json | None) -> Json:
-    """A missing or unlike observation cannot become a passing scheduled comparison."""
+def _host(record: Json, changed: str | None) -> Json:
+    """The host of a run, without the version of the package that the comparison is about."""
+    host = dict(record["host"])
+    if changed is not None:
+        host["packages"] = {k: v for k, v in host["packages"].items() if k != changed}
+    return host
+
+
+def compare(base: Json | None, candidate: Json | None, changed: str | None = None) -> Json:
+    """A missing or unlike observation cannot become a passing scheduled comparison. ``changed``
+    names the one package whose version can be different, and the result then has both versions."""
     if base is None or candidate is None:
         return {"status": "missing"}
     try:
         if any(r["status"] not in ("complete", "completed_with_stops") for r in (base, candidate)):
             return {"status": "failed_or_incomplete"}
-        keys = ("manifest_sha256", "reader", "groundgate", "commit", "code_sha256", "host")
-        if any(base[k] != candidate[k] for k in keys) or [
-            (r["case"], r["input_sha256"], r["reader_version"]) for r in base["cases"]
-        ] != [(r["case"], r["input_sha256"], r["reader_version"]) for r in candidate["cases"]]:
+        keys = ("manifest_sha256", "reader", "groundgate", "commit", "code_sha256")
+        if (
+            any(base[k] != candidate[k] for k in keys)
+            or _host(base, changed) != _host(candidate, changed)
+            or [(r["case"], r["input_sha256"], r["reader_version"]) for r in base["cases"]]
+            != [(r["case"], r["input_sha256"], r["reader_version"]) for r in candidate["cases"]]
+        ):
             return {"status": "incompatible"}
-        return {
+        found = {
             "status": "observed_stops"
             if "completed_with_stops" in (base["status"], candidate["status"])
             else "complete",
             "baseline": _validated_summary(base),
             "candidate": _validated_summary(candidate),
         }
-    except (KeyError, TypeError, ValueError):
+        if changed is not None:
+            versions = [r["host"]["packages"].get(changed) for r in (base, candidate)]
+            if not all(isinstance(v, str) and VERSION.fullmatch(v) for v in versions):
+                return {"status": "incompatible"}
+            found["package"] = {"name": changed, "baseline": versions[0], "candidate": versions[1]}
+        # A sum can hide a change of one case that another case has in the other direction.
+        found["changed_cases"] = [
+            old["case"]
+            for old, new in zip(base["cases"], candidate["cases"], strict=True)
+            if any(old["quality"][k] != new["quality"][k] for k in QUALITY_KEYS)
+        ]
+        if found["changed_cases"]:
+            found["status"] = "quality_changed"
+        return found
+    except (AttributeError, KeyError, TypeError, ValueError):
         return {"status": "failed_or_incomplete"}
 
 
@@ -470,7 +498,7 @@ def _failed_observer(_: Event) -> None:
     raise RuntimeError("FORBIDDEN_SYNTHETIC_OBSERVER_MARKER")
 
 
-def _load_record(path: Path) -> Json | None:
+def load_record(path: Path) -> Json | None:
     if not path.is_file():
         return None
     try:
@@ -489,13 +517,16 @@ def main() -> None:
     comparison = modes.add_parser("compare")
     comparison.add_argument("baseline", type=Path)
     comparison.add_argument("candidate", type=Path)
+    comparison.add_argument("--changed-package", help="the one package with another version")
     args = parser.parse_args()
     if args.mode == "run":
         found = run(args.out, args.reader, _failed_observer if args.fail_observer else None)
     else:
-        found = compare(_load_record(args.baseline), _load_record(args.candidate))
+        found = compare(
+            load_record(args.baseline), load_record(args.candidate), args.changed_package
+        )
     print(json.dumps(found, indent=1))
-    raise SystemExit(found["status"] not in ("complete", "completed_with_stops", "observed_stops"))
+    raise SystemExit(found["status"] not in PASSING)
 
 
 if __name__ == "__main__":
