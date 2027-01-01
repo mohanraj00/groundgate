@@ -235,7 +235,8 @@ The marks do not count because they come from the source: a new edition can have
 `pages` is a choice of the call.
 
 A reading does not record the version of `pdfminer.six` or of another library. If you upgrade one and
-not groundgate, `recheck` sees the same reader. Run `drift` after such an upgrade too.
+not groundgate, `recheck` sees the same reader. Run `drift` after such an upgrade too. It does not use
+the reading cache, so it always runs the installed reader.
 
 **The steps of `drift`.** It reads the bytes of the old reading with the same pages and options. Then
 it makes the report of section 7, with these differences:

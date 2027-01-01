@@ -333,14 +333,14 @@ def _judgments(given: Iterable[object], text: str, candidates: Sequence[object])
 def _kept(old: Packet) -> list[object]:
     """The judgments of ``old`` in the form of section 4, for the same text."""
     names = {
-        c["id"]: digest("candidate", c)
+        (type(c["id"]), c["id"]): digest("candidate", c)
         for c in old.candidates
-        if isinstance(c, Mapping) and isinstance(c.get("id"), str)
+        if isinstance(c, Mapping) and type(c.get("id")) in (str, int)
     }
     return [
         {
             "document_sha256": digest("document", {"text": old.text}),
-            "candidate_sha256": names.get(j["candidate_id"]),
+            "candidate_sha256": names.get((type(j["candidate_id"]), j["candidate_id"])),
             "judgment": j,
         }
         for j in old.judgments or ()
@@ -464,8 +464,9 @@ def drift(store: Store, packet: str, judgments: Iterable[object] = ()) -> Json:
     than ``same`` comes from the reader (docs/design/recheck.md, section 9).
 
     The call gets the bytes, the pages and the options from the stored reading of ``packet``. It
-    writes the new reading and the new packet to ``store``. If the text does not change and
-    ``judgments`` is empty, the judgments of ``packet`` stay valid. It raises ``StoreError`` if
+    does not use the reading cache, so the reader always runs. It writes the new reading and the
+    new packet to ``store``. If the text does not change and ``judgments`` is empty, the
+    judgments of ``packet`` stay valid. It raises ``StoreError`` if
     ``packet`` names no reading, or if the source is not in the store, and ``ReadError`` if the
     installed reader refuses the source."""
     found, receipt, old = _old(store, packet)
@@ -497,6 +498,7 @@ def drift(store: Store, packet: str, judgments: Iterable[object] = ()) -> Json:
         document=ocr
         or read["document"] is not None
         or (old is not None and old.outline is not None),
+        cache=False,  # a library of the reader can change, and the reader keeps its version
     )
     pin = None if old is None else old.pin
     return _report(store, found, receipt, old, reading, pin, judgments, drift=True)

@@ -8,16 +8,19 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+import groundgate.read
 from groundgate import PacketError, __version__, verify
 from groundgate.canonical import digest, jcs
 from groundgate.cli import main
 from groundgate.read import Extracted
 from groundgate.store import FolderStore, StoreError
+from groundgate.store.maintain import rebuild
 from groundgate.store.packets import (
     admit_packet,
     load_packet,
@@ -633,12 +636,35 @@ def test_drift_keeps_the_inputs_of_the_old_packet(store: FolderStore, tmp_path: 
     assert read["reader"]["version"] == __version__
 
 
-def test_drift_keeps_the_judgments_of_the_same_text(store: FolderStore, tmp_path: Path) -> None:
+def test_drift_does_not_read_from_the_cache(
+    store: FolderStore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A new version of a library changes the text, and the reader keeps its name and version.
+    (tmp_path / "old.txt").write_text(OLD, encoding="utf-8")
+    reading, _ = put_reading(store, tmp_path / "old.txt")
+    packet = admitted(store, OLD, reading)
+    rebuild(store)
+    real = groundgate.read.read
+
+    def changed(*args: Any, **more: Any) -> Any:
+        found = real(*args, **more)
+        return replace(found, text=found.text.replace("$5.00", "$ 5.00"))
+
+    monkeypatch.setattr(groundgate.read, "read", changed)
+    report = drift(store, packet)
+    assert report["old"]["reader"] == report["new"]["reader"]
+    assert outcomes(report) == {"late_fee": "same", "lost_card": "lost", "max_loans": "same"}
+
+
+@pytest.mark.parametrize("cid", ["c1", 1])
+def test_drift_keeps_the_judgments_of_the_same_text(
+    store: FolderStore, tmp_path: Path, cid: object
+) -> None:
     text = "Late fee: $2.00 for each week.\nThe other amount is $3.00.\n"
-    value = {**fee(text, quote="$3.00"), "id": "c1"}
+    value = {**fee(text, quote="$3.00"), "id": cid}
     policy = {"judge": {"id": "j", "digest": "sha256:" + "1" * 64,
                         "clear": {"KEY_NOT_AT_VALUE": 0.9}}}  # fmt: skip
-    judgment = {"candidate_id": "c1", "question": "key", "answer": "late_fee", "p": 0.97,
+    judgment = {"candidate_id": cid, "question": "key", "answer": "late_fee", "p": 0.97,
                 "judge": {"id": "j", "digest": "sha256:" + "1" * 64}}  # fmt: skip
     packet, receipt = admit_packet(
         store, text, SCHEMA, [value], policy, judgments=[judgment],

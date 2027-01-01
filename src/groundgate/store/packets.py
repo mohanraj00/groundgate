@@ -288,9 +288,10 @@ def read_source(
     audit: bool,
     signs: bool,
     document: bool,
+    cache: bool = True,
 ) -> tuple[str, Any]:
     """``put_reading`` of the bytes ``source``. ``path`` gives the format and a name for the
-    errors, and no file is opened."""
+    errors, and no file is opened. With ``cache=False``, the reader always runs."""
     from ..read import read, reader
     from ..read import source_format as read_format
 
@@ -300,7 +301,8 @@ def read_source(
         "options": {"pages": None if pages is None else list(pages)},
     }
     source_format = read_format(path)
-    hit = None if ocr or document else _cached_reading(store, source_format, want)
+    use = cache and not ocr and not document
+    hit = _cached_reading(store, source_format, want) if use else None
     if hit is not None:
         store.put("source@1", source)
         return hit
