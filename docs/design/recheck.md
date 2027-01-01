@@ -13,6 +13,7 @@ decision and no receipt, so the spec version stays 1.0.
 | The old judgments | They stay with the old text. Each new judgment names the new text and the new candidate. | 4 |
 | The outcomes | `not_checked`, `lost`, `ambiguous`, `changed_decision`, `moved`, `same`. The first one that applies. | 5 |
 | The same place | The same page, the same headings, and the same place in the sentence or in the table row | 6 |
+| A new reader version | `drift` checks it on the old source first. The recheck refuses a new source with another reader. | 9 |
 
 ## 2. The call
 
@@ -41,6 +42,7 @@ packet is null, and `reason` gives the cause:
 | `profile` | The old receipt names a profile. A packet in a store holds the schema, the policy and the packs, and not the profile, so the recheck cannot derive that receipt. |
 | `old_packet` | An input of the old packet is not in the store, or the receipt does not match its inputs. |
 | `capture` | The source of the new reading is not in the store, or its digest is not the `source_sha256` of the pin. |
+| `reader` | The source of the new reading has other bytes than the source of the old one, and another reader read it (section 9). |
 | `reading_not_complete` | The reading has a completeness other than `complete`, or none, or it is of a selection of pages. |
 | `no_document_model` | The reading has no document model, and the admission needs it: the old packet has an outline, or OCR read words of the new text, so the doubt is not known. |
 
@@ -162,9 +164,11 @@ So a paragraph that goes away moves no other fact, and a new first page moves ea
 ```json
 {"format": "recheck@1", "spec": "1.0", "covers": "old_facts",
  "old": {"packet": "sha256:...", "receipt_sha256": "sha256:...", "document_sha256": "sha256:...",
-         "source_sha256": "sha256:...", "pin_sha256": null},
+         "source_sha256": "sha256:...", "pin_sha256": null,
+         "reader": {"name": "groundgate.read", "version": "1.6.0", "options": {"pages": null}}},
  "new": {"packet": "sha256:...", "receipt_sha256": "sha256:...", "document_sha256": "sha256:...",
-         "source_sha256": "sha256:...", "pin_sha256": "sha256:...", "reading": "sha256:..."},
+         "source_sha256": "sha256:...", "pin_sha256": "sha256:...", "reading": "sha256:...",
+         "reader": {"name": "groundgate.read", "version": "1.6.0", "options": {"pages": null}}},
  "judgments": {"used": 0, "unused": 0},
  "counts": {"not_checked": 0, "lost": 1, "ambiguous": 0, "changed_decision": 0, "moved": 0,
             "same": 0},
@@ -181,6 +185,9 @@ So a paragraph that goes away moves no other fact, and a new first page moves ea
 
 - `source_sha256` is the plain SHA-256 of the bytes of the capture. For the old capture it is the
   `source_sha256` of the old pin, or the digest of the stored source of the old reading, or null.
+- `reader` is the reader of the reading, with its options. `old.reader` is null if the old packet
+  names no reading, or if that reading is not in the store. A report of 1.6.0 or older has no
+  `reader`.
 - `facts` is in the order of the old receipt. `record` is a member of a fact of a member field,
   after `unit`, as in `facts@1`.
 - `quote` is the old text at the old evidence span. `quote`, `old.span`, `old.locator` and
@@ -199,3 +206,45 @@ outcome, and with 2 for an error of the call.
   gives the reason `profile`.
 - "The admission does not select one" needed a rule, because the admission always takes the first
   passing match. Rule 4 of section 3 is that rule.
+
+## 9. Another reader
+
+A new reader version can give other text for the same bytes. If the source also changes, nobody can
+tell if the reader or the source lost a quote (#882). So these are two steps, and each one changes
+one thing:
+
+1. `drift(store, packet)` and `groundgate drift --store DIR PACKET` read the stored source of the old
+   packet again with the installed reader. The bytes are the same, so each difference comes from the
+   reader.
+2. `recheck` takes the new packet of step 1 and the new capture. The reader is the same, so each
+   difference comes from the source.
+
+**The refusal.** `recheck` gives `not_checked` with the reason `reader` when the two readings have
+other source bytes and other readers. With the same bytes it continues, because the cause is then
+known. It continues also when `old.reader` is null, because there is nothing to compare.
+
+**What another reader is.** A reading records the name and the version of its reader, and its
+options. The option of the Docling adapter has the digest of each model. Two readings have another
+reader when one of these is different:
+
+- the name or the version, without the marks `+tesseract` and `+open-table`;
+- the version of tesseract, if OCR read a page of each one;
+- an option other than `pages`.
+
+The marks do not count because they come from the source: a new edition can have one scanned page more.
+`pages` is a choice of the call.
+
+A reading does not record the version of `pdfminer.six` or of another library. If you upgrade one and
+not groundgate, `recheck` sees the same reader. Run `drift` after such an upgrade too.
+
+**The steps of `drift`.** It reads the bytes of the old reading with the same pages and options. Then
+it makes the report of section 7, with these differences:
+
+- The new packet keeps the pin and the document source of the old packet.
+- A reading that is not complete does not stop the call. If the old packet has no completeness, the
+  new packet has none.
+- If the text is the same, each candidate stays as it is, and the old judgments go into the new packet
+  if the call gives none. They are answers about the same candidate in the same text.
+
+`drift` runs only the reader of groundgate. For a reading of an adapter, read the source again with
+that adapter and give the new reading to `recheck`.

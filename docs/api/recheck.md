@@ -61,7 +61,8 @@ order of the outcomes and the rule for the same place. The same inputs give the 
 receipt of each old packet stays as it is.
 
 If the call cannot decide on the new reading, the report has `null` as the new packet, and each fact
-is `not_checked` with a `reason`.
+is `not_checked` with a `reason`. The reason `reader` says that another reader read the new capture:
+call [drift()](drift.md) on the old packet first.
 
 ## Errors
 

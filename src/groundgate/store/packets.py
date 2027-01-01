@@ -264,8 +264,7 @@ def put_reading(
     ``audit`` is the option of ``read_document``. It needs ``document=True``, because the audit
     gives its result in the ``doubt`` of the document (#879). ``signs`` is the same for the struck
     places of an HTML file (#962)."""
-    from ..read import ReadError, read, reader
-    from ..read import source_format as read_format
+    from ..read import ReadError
 
     if audit and not document:
         raise ValueError("the audit gives its result in the document model: give document=True")
@@ -274,7 +273,27 @@ def put_reading(
     path = Path(path)
     if not path.is_file():
         raise ReadError(f"{path} is not a regular file")
-    source = path.read_bytes()
+    return read_source(
+        store, path, path.read_bytes(), pages, ocr=ocr, audit=audit, signs=signs, document=document
+    )
+
+
+def read_source(
+    store: Store,
+    path: Path,
+    source: bytes,
+    pages: Sequence[int] | None,
+    *,
+    ocr: bool,
+    audit: bool,
+    signs: bool,
+    document: bool,
+) -> tuple[str, Any]:
+    """``put_reading`` of the bytes ``source``. ``path`` gives the format and a name for the
+    errors, and no file is opened."""
+    from ..read import read, reader
+    from ..read import source_format as read_format
+
     want: dict[str, Any] = {
         "source": key("source@1", source),
         "reader": reader(),

@@ -5,6 +5,15 @@ spec version, and receipts name the spec version they were decided under.
 
 ## Unreleased
 
+- **A reader change and a source change are two steps now.** A new reader version can give other text
+  for the same bytes, and the recheck then reported a lost quote that the source still has. The new
+  command `groundgate drift` and the call `drift()` read the stored source of a packet again with the
+  installed reader, and report each old admitted fact. **`recheck` refuses a new source that another
+  reader read**: each fact is `not_checked` with the new reason `reader`. Run `groundgate drift` on
+  the old packet first, and give its new packet to `recheck`. A recheck of the same source bytes works
+  as before. The report `recheck@1` gets the member `reader` in `old` and `new`. No receipt changes
+  (#882).
+
 ## 1.6.0 (2026-12-31)
 
 Spec 1.0 stays, and no receipt changes. Release 1.6.0 corrects two faults of the HTML reader that

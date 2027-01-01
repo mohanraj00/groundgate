@@ -34,6 +34,11 @@ groundgate does not fetch the source. Your fetch tool or your job gives these:
 
 If the source of the reading has other bytes than the pin names, each fact is `not_checked`.
 
+The old reading and the new one must come from the same reader. After an upgrade of groundgate, run
+[groundgate drift](drift.md) on the old packet first, and give its new packet to `recheck`. If you do
+not, each fact is `not_checked` with the reason `reader`, because a lost quote could come from the
+reader. This rule does not apply when the two readings have the same source bytes.
+
 ## Example
 
 ```bash
@@ -59,7 +64,7 @@ first rule that applies gives the outcome of a fact:
 
 | Outcome | Meaning |
 |---|---|
-| `not_checked` | The check was not possible. `reason` gives the cause, for example `capture`, `reading_not_complete` or `judgment`. |
+| `not_checked` | The check was not possible. `reason` gives the cause, for example `capture`, `reader`, `reading_not_complete` or `judgment`. |
 | `lost` | The old quote is not in the new reading. |
 | `ambiguous` | The old quote is at two or more places, and the gate would admit more than one of them. |
 | `changed_decision` | The quote is there, and the new decision is not `admitted`. |
@@ -75,5 +80,6 @@ invalid input.
 ## See also
 
 - [recheck()](../api/recheck.md): the same call in Python
+- [groundgate drift](drift.md)
 - [groundgate store pin](store-pin.md)
 - [Use case 5](../use-cases.md#5-pin-a-source-document-and-find-an-edition-change)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable, Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from ..admit import verify
@@ -16,7 +17,15 @@ from ..pin import check_pin, pin_digest, source_digest
 from ..places import Places, layout_places
 from ..text import normalize_ws, quote_pattern, sentence, verbatim_equal
 from . import KEY, NotFound, Store, StoreError
-from .packets import Packet, admit_packet, load_packet, load_reading
+from .packets import (
+    READER,
+    Packet,
+    admit_packet,
+    load_packet,
+    load_reading,
+    read_source,
+    reading_format,
+)
 
 OUTCOMES = ("not_checked", "lost", "ambiguous", "changed_decision", "moved", "same")
 MAX_PROBES = 200  # matches of one quote that the gate decides
@@ -118,11 +127,26 @@ def _context(old: _Text, new: _Text, quote: str, at: Span, found: list[Span], re
     return None
 
 
+def _load(store: Store, k: str) -> Json:
+    """A reading whose reader and options have the form that the recheck reads."""
+    obj = load_reading(store, k)
+    by, options = obj["reader"], obj["options"]
+    if (
+        not isinstance(by, Mapping)
+        or set(by) != {"name", "version"}
+        or not all(isinstance(v, str) for v in by.values())
+        or not isinstance(options, Mapping)
+        or "pages" not in options
+    ):
+        raise StoreError(f"the reader or the options of the reading {k} are not valid")
+    return obj
+
+
 class _Reading:
     """The new reading: its text and the inputs of ``admit`` that it gives."""
 
     def __init__(self, store: Store, k: str) -> None:
-        self.obj = load_reading(store, k)
+        self.obj = _load(store, k)
         self.text = store.get("text@1", self.obj["text"]).decode("utf-8")
         self.document: Any = None
         if self.obj["document"] is not None:
@@ -306,6 +330,23 @@ def _judgments(given: Iterable[object], text: str, candidates: Sequence[object])
     return out
 
 
+def _kept(old: Packet) -> list[object]:
+    """The judgments of ``old`` in the form of section 4, for the same text."""
+    names = {
+        c["id"]: digest("candidate", c)
+        for c in old.candidates
+        if isinstance(c, Mapping) and isinstance(c.get("id"), str)
+    }
+    return [
+        {
+            "document_sha256": digest("document", {"text": old.text}),
+            "candidate_sha256": names.get(j["candidate_id"]),
+            "judgment": j,
+        }
+        for j in old.judgments or ()
+    ]
+
+
 def _applied(receipt: Mapping[str, Any]) -> set[tuple[str, str]]:
     return {(j["candidate_sha256"], j["question"]) for j in receipt["judgments"]}
 
@@ -334,8 +375,34 @@ def _verified(old: Packet) -> bool:
         return False
 
 
-def _stop(store: Store, old: Packet | None, receipt: Json, pin: Json, new: _Reading) -> str | None:
-    """The reason that stops the call before the admission, or None (section 2)."""
+def _reader(reading: Json | None) -> Json | None:
+    """The reader of a reading, for the report."""
+    return None if reading is None else {**reading["reader"], "options": reading["options"]}
+
+
+def _identity(reading: Json) -> tuple[tuple[str, str, Json], str | None]:
+    """The reader of a reading, and the OCR version if OCR read a page."""
+    version, _, engine = reading["reader"]["version"].partition("+tesseract.")
+    options = {m: v for m, v in reading["options"].items() if m != "pages"}
+    return (reading["reader"]["name"].partition("+")[0], version, options), engine or None
+
+
+def _other_reader(a: Json, b: Json) -> bool:
+    """If two readings come from different readers (section 9). The pages are a choice of the
+    call, and the marks ``+tesseract`` and ``+open-table`` depend on the source, so they do not
+    count. Two OCR versions do."""
+    one, two = (_identity(r) for r in (a, b))
+    if one[0] != two[0]:
+        return True
+    return None not in (one[1], two[1]) and one[1] != two[1]
+
+
+def _stop(
+    store: Store, old: Packet | None, receipt: Json, pin: Json | None, new: _Reading,
+    read: Json | None, drift: bool,
+) -> str | None:  # fmt: skip
+    """The reason that stops the call before the admission, or None (section 2). ``read`` is the
+    old reading."""
     if receipt.get("groundgate") != SPEC_VERSION:
         return "spec_version"
     if "profile" in receipt:
@@ -346,10 +413,12 @@ def _stop(store: Store, old: Packet | None, receipt: Json, pin: Json, new: _Read
         source = store.get("source@1", new.obj["source"])
     except NotFound:
         return "capture"
-    if source_digest(source) != pin["source_sha256"]:
+    if pin is not None and source_digest(source) != pin["source_sha256"]:
         return "capture"
+    if read is not None and read["source"] != new.obj["source"] and _other_reader(read, new.obj):
+        return "reader"
     status = (new.obj.get("completeness") or {}).get("status")
-    if status != "complete" or new.obj["options"]["pages"] is not None:
+    if not drift and (status != "complete" or new.obj["options"]["pages"] is not None):
         return "reading_not_complete"
     ocr = new.obj["reader"]["name"].endswith("+tesseract")
     if new.document is None and (ocr or old.outline is not None):
@@ -386,6 +455,55 @@ def recheck(
     (docs/design/recheck.md, section 4). The call writes the new packet to the store. It raises
     ``StoreError`` or ``PacketError`` if there is nothing to report on."""
     given = check_pin(pin)
+    return _report(store, *_old(store, packet), reading, given, judgments)
+
+
+def drift(store: Store, packet: str, judgments: Iterable[object] = ()) -> Json:
+    """Read the source of ``packet`` again with the installed reader, and give the ``recheck@1``
+    report on each admitted fact of ``packet``. The source is the same, so each other outcome
+    than ``same`` comes from the reader (docs/design/recheck.md, section 9).
+
+    The call gets the bytes, the pages and the options from the stored reading of ``packet``. It
+    writes the new reading and the new packet to ``store``. If the text does not change and
+    ``judgments`` is empty, the judgments of ``packet`` stay valid. It raises ``StoreError`` if
+    ``packet`` names no reading, or if the source is not in the store, and ``ReadError`` if the
+    installed reader refuses the source."""
+    found, receipt, old = _old(store, packet)
+    if not isinstance(found["packet"].get("reading"), str):
+        raise StoreError(f"the packet {packet} names no reading, so its source is not known")
+    read = _load(store, found["packet"]["reading"])
+    options, name = read["options"], read["reader"]["name"]
+    if name.partition("+")[0] != READER:
+        raise StoreError(
+            f"another reader made the reading {found['packet']['reading']}: read the source again "
+            "with its adapter, and give the new reading to recheck"
+        )
+    kind = reading_format(read)
+    if kind is None:
+        raise StoreError(
+            f"the reading {found['packet']['reading']} names no source format: read the file "
+            "again, and give the new reading to recheck"
+        )
+    ocr = options.get("ocr", name.endswith("+tesseract"))
+    suffix = "txt" if kind == "text" else kind
+    reading, _ = read_source(
+        store,
+        Path(f"source.{suffix}"),
+        store.get("source@1", read["source"]),
+        options["pages"],
+        ocr=ocr,
+        audit="audit" in options,
+        signs="signs" in options,
+        document=ocr
+        or read["document"] is not None
+        or (old is not None and old.outline is not None),
+    )
+    pin = None if old is None else old.pin
+    return _report(store, found, receipt, old, reading, pin, judgments, drift=True)
+
+
+def _old(store: Store, packet: str) -> tuple[Json, Json, Packet | None]:
+    """The key and the object of the old packet, its receipt, and its inputs or None."""
     if not isinstance(packet, str) or not KEY.fullmatch(packet):
         raise ValueError("the packet is not a store key")
     found = json.loads(store.get("packet@1", packet))
@@ -398,8 +516,24 @@ def recheck(
         old: Packet | None = load_packet(store, packet)
     except (StoreError, NotFound):
         old = None  # an input is gone, or it does not agree with its key
+    return {"key": packet, "packet": found}, receipt, old
+
+
+def _report(
+    store: Store, named: Json, receipt: Json, old: Packet | None, reading: str,
+    given: Json | None, judgments: Iterable[object], drift: bool = False,
+) -> Json:  # fmt: skip
+    """The report on the old packet. ``given`` is the new pin. Only ``drift`` can give None."""
+    packet, found = named["key"], named["packet"]
     new = _Reading(store, reading)
-    why = _stop(store, old, receipt, given, new)
+    try:
+        read = None if found.get("reading") is None else _load(store, found["reading"])
+    except (NotFound, StoreError):
+        read = None
+    why = _stop(store, old, receipt, given, new, read, drift)
+    source = (
+        given["source_sha256"] if given else source_digest(store.get("source@1", new.obj["source"]))
+    )
     report: Json = {
         "format": "recheck@1",
         "spec": SPEC_VERSION,
@@ -410,14 +544,16 @@ def recheck(
             "document_sha256": receipt["document"]["sha256"],
             "source_sha256": _old_source(store, found, receipt),
             "pin_sha256": (receipt.get("pin") or {}).get("sha256"),
+            "reader": _reader(read),
         },
         "new": {
             "packet": None,
             "receipt_sha256": None,
             "document_sha256": digest("document", {"text": new.text}),
-            "source_sha256": given["source_sha256"],
-            "pin_sha256": pin_digest(given),
+            "source_sha256": source,
+            "pin_sha256": None if given is None else pin_digest(given),
             "reading": reading,
+            "reader": _reader(new.obj),
         },
         "judgments": {"used": 0, "unused": 0},
         "counts": dict.fromkeys(OUTCOMES, 0),
@@ -432,19 +568,24 @@ def recheck(
     old_text, new_text = _Text(old.text), _Text(new.text)
     before = _in_order(old.candidates, receipt["decisions"])
     moved = [_Moved(old_text, new_text, c, d) for c, d in zip(old.candidates, before, strict=True)]
+    rows = list(judgments)
+    if drift and new.text == old.text:  # each offset and each judgment stays valid
+        for m, candidate in zip(moved, old.candidates, strict=True):
+            m.candidate, m.probes = candidate, []
+            m.lost_region = m.lost = m.ambiguous = False
+        rows = rows or _kept(old)
     inputs: Json = {
         "references": old.references,
-        "document_source": given["url"],
+        "document_source": old.document_source if given is None or drift else given["url"],
         "packs": old.packs,
         "doubt": None if new.document is None else new.document.doubt or None,
         "pin": given,
         "places": new.places,
-        "completeness": new.obj["completeness"],
+        "completeness": None if drift and old.completeness is None else new.obj.get("completeness"),
         "outline": None if old.outline is None else document_outline(new.document),
     }
     _probe(old, new_text, moved, inputs)
     candidates = [m.candidate for m in moved]
-    rows = list(judgments)
     used = _judgments(rows, new.text, candidates)
     report["judgments"] = {"used": len(used), "unused": len(rows) - len(used)}
     k, made = admit_packet(

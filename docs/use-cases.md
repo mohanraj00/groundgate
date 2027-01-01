@@ -216,7 +216,8 @@ you must see when the source at the URL is not the edition that you pinned.
 5. After the source changes, pin the new edition and admit again.
 6. To know which old facts still have their quote, run
    [groundgate recheck](cli/recheck.md) with the old packet and the new reading. A second example has
-   12 admitted fees: 9 are the same in the new edition, 1 is on another page, and 2 are lost.
+   12 admitted fees: 9 are the same in the new edition, 1 is on another page, and 2 are lost. If you upgraded groundgate after the old packet, run
+   [groundgate drift](cli/drift.md) first.
 
 **The output.** Before the change, `store check` gives 0 findings. The job then reads the new
 edition and admits it with the old pin. `store check` gives 2 findings for that packet and

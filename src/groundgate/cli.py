@@ -10,6 +10,7 @@
   groundgate export   --store DIR PACKET               > facts.json
   groundgate export   --store DIR PACKET --resolution KEY  (facts@2, with the review results)
   groundgate recheck  --store DIR PACKET READING --pin PIN  > recheck.json  (a new capture)
+  groundgate drift    --store DIR PACKET  > drift.json  (the same source, with this version)
   groundgate report   RECEIPT DOC SCHEMA CANDIDATES [--pack-dir DIR] -o report.html
   groundgate report   --store DIR PACKET -o report.html
   groundgate review   tasks --store DIR PACKET          > task keys
@@ -26,9 +27,9 @@
   groundgate calibrate STEP ...                         (experimental; calibrate --help)
 
 DOC may be "-" to read the document from standard input. Exit codes: 0 success, 1 the receipt
-does not match its inputs (or schema check has a finding, or recheck has a fact that is not the
-same or moved), 2 invalid input, or an input that is
-not in the store ("input deleted" or "input missing").
+does not match its inputs (or schema check has a finding, or recheck or drift has a fact that is
+not the same or moved), 2 invalid input, or an input that is not in the store ("input deleted" or
+"input missing").
 """
 
 from __future__ import annotations
@@ -315,6 +316,19 @@ def _parser() -> argparse.ArgumentParser:
         "(docs/design/recheck.md)",
     )
     n.add_argument("-o", "--output", help="write the report here instead of stdout")
+
+    d = sub.add_parser(
+        "drift",
+        help="read the source of a packet again with this version, and report each old fact",
+    )
+    d.add_argument("packet", metavar="PACKET", help="the store key of the packet")
+    d.add_argument("--store", metavar="DIR", required=True, help="the store folder")
+    d.add_argument(
+        "--judgments",
+        metavar="FILE",
+        help="new judgments, as for recheck (docs/design/recheck.md)",
+    )
+    d.add_argument("-o", "--output", help="write the report here instead of stdout")
 
     r = sub.add_parser("report", help="verify a receipt, then render an HTML review page")
     r.add_argument("receipt", help="the receipt JSON, or the packet key with --store")
@@ -650,7 +664,7 @@ def main(argv: list[str] | None = None) -> int:
             return _schema(args)
         if args.command == "export":
             return _export(args)
-        if args.command == "recheck":
+        if args.command in ("recheck", "drift"):
             return _recheck(args)
         if args.command == "review" and args.step == "resolve":
             return _review_resolve(args)
@@ -987,14 +1001,16 @@ def _export(args: argparse.Namespace) -> int:
 
 
 def _recheck(args: argparse.Namespace) -> int:
-    from .store.recheck import recheck
+    from .store.recheck import drift, recheck
 
-    pin = _json(args.pin)
     judgments = _json(args.judgments) if args.judgments else []
     if not isinstance(judgments, list):
         raise PacketError("--judgments must be a JSON list")
     with _store(args.store, make=False) as store:
-        report = recheck(store, args.packet, args.reading, pin, judgments)
+        if args.command == "drift":
+            report = drift(store, args.packet, judgments)
+        else:
+            report = recheck(store, args.packet, args.reading, _json(args.pin), judgments)
     _write(_dumps(report), args.output)
     counts = {name: n for name, n in report["counts"].items() if n}
     told = ", ".join(f"{n} {name}" for name, n in counts.items()) or "no admitted fact"
@@ -1003,6 +1019,12 @@ def _recheck(args: argparse.Namespace) -> int:
         "in it.",
         file=sys.stderr,
     )
+    if any(f["reason"] == "reader" for f in report["facts"]):
+        print(
+            "groundgate: another reader read the new capture. Run groundgate drift on the old "
+            "packet first, and give its new packet to recheck.",
+            file=sys.stderr,
+        )
     return 0 if set(counts) <= {"same", "moved"} else 1
 
 

@@ -47,6 +47,7 @@ and gives an example for each one that runs with no API key.
 | [groundgate report](cli/report.md) | Verify a receipt, then write an HTML review page. |
 | [groundgate export](cli/export.md) | Verify a stored receipt and export its facts. |
 | [groundgate recheck](cli/recheck.md) | Check the admitted facts of a packet again on a new capture of the source. |
+| [groundgate drift](cli/drift.md) | Check the admitted facts of a packet again after an upgrade of the reader. |
 | [groundgate pack list](cli/pack-list.md) | List the built-in packs and their status. |
 | [groundgate review tasks](cli/review-tasks.md) | Write the review tasks of a packet to the store. |
 | [groundgate review serve](cli/review-serve.md) | Answer the review tasks in the browser. |
@@ -87,6 +88,7 @@ and gives an example for each one that runs with no API key.
 | [load_packet()](api/load-packet.md) | Read a packet and its inputs from a store. |
 | [check_numbers()](api/check-numbers.md) | Compare the numbers of a model answer with its cited passages (experimental). |
 | [recheck()](api/recheck.md) | Check the admitted facts of a packet again on a new capture of the source. |
+| [drift()](api/drift.md) | Check the admitted facts of a packet again after an upgrade of the reader. |
 
 ## Reference
 

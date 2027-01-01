@@ -13,12 +13,19 @@ from typing import Any
 
 import pytest
 
-from groundgate import PacketError, verify
+from groundgate import PacketError, __version__, verify
 from groundgate.canonical import digest, jcs
 from groundgate.cli import main
+from groundgate.read import Extracted
 from groundgate.store import FolderStore, StoreError
-from groundgate.store.packets import admit_packet, load_packet, load_reading, put_reading
-from groundgate.store.recheck import recheck
+from groundgate.store.packets import (
+    admit_packet,
+    load_packet,
+    load_reading,
+    put_reading,
+    write_reading,
+)
+from groundgate.store.recheck import _other_reader, drift, recheck
 
 from pdfgen import make_pdf
 
@@ -39,6 +46,7 @@ Lost card: $5.00 for each card.
 A reader can have 12 loans.
 """
 Json = dict[str, Any]
+COMPLETE = {"status": "complete", "missing": []}
 
 
 @pytest.fixture
@@ -496,3 +504,225 @@ def test_the_command(
     assert json.loads(report.read_text(encoding="utf-8"))["counts"]["lost"] == 3
     assert main([*command, "sha256:nothing", lost]) == 2
     assert jcs(json.loads(report.read_text(encoding="utf-8")))
+
+
+# ------------------------------------------------- another reader (section 9, #882)
+
+
+def old_reader(
+    store: FolderStore, source: str, text: str, version: str = "1.0.0", **options: Any
+) -> str:
+    """A reading of ``source`` by an earlier reader, which gave ``text``."""
+    return write_reading(
+        store, source.encode("utf-8"), "text", {"name": "groundgate.read", "version": version},
+        {"pages": None, **options}, Extracted(text, completeness=COMPLETE),
+    )  # fmt: skip
+
+
+def admitted(store: FolderStore, text: str, reading: str, **extra: Any) -> str:
+    """The key of a packet of ``text`` with the three facts."""
+    packet, receipt = admit_packet(
+        store, text, SCHEMA, all_three(text), reading=reading, completeness=COMPLETE, **extra
+    )
+    assert receipt.to_dict()["summary"]["admitted"] == 3
+    return packet
+
+
+def test_a_new_capture_by_another_reader_is_not_checked(store: FolderStore, tmp_path: Path) -> None:
+    packet = admitted(store, OLD, old_reader(store, OLD, OLD))
+    new, pin = capture(store, tmp_path, "Rules.\n\n" + OLD, "new.txt")
+    assert reason(store, packet, new, pin) == "reader"
+    report = recheck(store, packet, new, pin)
+    assert report["old"]["reader"] == {
+        "name": "groundgate.read", "version": "1.0.0", "options": {"pages": None},
+    }  # fmt: skip
+    assert report["new"]["reader"]["version"] == __version__
+
+
+def test_the_same_capture_by_another_reader_is_checked(store: FolderStore, tmp_path: Path) -> None:
+    packet = admitted(store, OLD, old_reader(store, OLD, OLD))
+    new, pin = capture(store, tmp_path, OLD, "new.txt")
+    assert set(outcomes(recheck(store, packet, new, pin)).values()) == {"same"}
+
+
+def test_an_identical_recapture_with_the_same_reader_loses_no_quote(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    for name, source in (
+        ("lines.txt", OLD.replace("\n", "\r\n")),
+        ("spaces.txt", OLD.replace("\n\n", "\n\n\n")),
+    ):
+        reading, _ = capture(store, tmp_path, OLD, "old.txt")
+        new, pin = capture(store, tmp_path, source, name)
+        report = recheck(store, admitted(store, OLD, reading), new, pin)
+        assert set(outcomes(report).values()) == {"same"}
+
+
+def test_a_packet_with_no_reading_has_no_reader(store: FolderStore, tmp_path: Path) -> None:
+    packet, _ = admit_packet(store, OLD, SCHEMA, [loans(OLD)])
+    new, pin = capture(store, tmp_path, "Rules.\n\n" + OLD, "new.txt")
+    report = recheck(store, packet, new, pin)
+    assert report["old"]["reader"] is None
+    assert outcomes(report) == {"max_loans": "same"}
+    with pytest.raises(StoreError, match="names no reading"):
+        drift(store, packet)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "other"),
+    [
+        # (name mark, version, options) of each reader
+        (("", "1.6.0", {}), ("", "1.6.0", {}), False),
+        (("", "1.6.0", {}), ("", "1.6.1", {}), True),
+        # A mark comes from the source: a page with no text layer, or a table with no end.
+        (("", "1.6.0", {}), ("+tesseract", "1.6.0+tesseract.5.3.0", {}), False),
+        (("+open-table", "1.6.0", {}), ("", "1.6.0", {}), False),
+        (("+tesseract", "1.6.0+tesseract.5.3.0", {}),
+         ("+tesseract", "1.6.0+tesseract.5.4.0", {}), True),
+        (("", "1.6.0", {"pages": [1]}), ("", "1.6.0", {}), False),
+        (("", "1.6.0", {}), ("", "1.6.0", {"signs": True}), True),
+        (("", "1.6.0", {"docling": {"models": [{"name": "m", "sha256": "a"}]}}),
+         ("", "1.6.0", {"docling": {"models": [{"name": "m", "sha256": "b"}]}}), True),
+    ],
+)  # fmt: skip
+def test_what_makes_another_reader(old: Any, new: Any, other: bool) -> None:
+    one, two = (
+        {"reader": {"name": "groundgate.read" + mark, "version": version},
+         "options": {"pages": None, **options}}
+        for mark, version, options in (old, new)
+    )  # fmt: skip
+    assert _other_reader(one, two) is other
+    assert _other_reader(two, one) is other
+
+
+def test_drift_reports_each_quote_that_a_reader_changed(store: FolderStore, tmp_path: Path) -> None:
+    # The earlier reader joined "1 2" and it dropped the space in "$ 5.00".
+    source = OLD.replace("12 loans", "1 2 loans").replace("$5.00", "$ 5.00")
+    packet = admitted(store, OLD, old_reader(store, source, OLD))
+    report = drift(store, packet)
+    assert report == drift(store, packet)
+    assert outcomes(report) == {"late_fee": "same", "lost_card": "lost", "max_loans": "lost"}
+    assert {f["quote"] for f in report["facts"] if f["outcome"] == "lost"} == {"$5.00", "12"}
+    assert report["old"]["source_sha256"] == report["new"]["source_sha256"]
+    assert (report["old"]["reader"]["version"], report["new"]["reader"]["version"]) == (
+        "1.0.0", __version__,
+    )  # fmt: skip
+    check_new_packet(store, report)
+
+
+def test_drift_gives_the_old_packet_of_the_next_recheck(store: FolderStore, tmp_path: Path) -> None:
+    packet = admitted(store, OLD, old_reader(store, OLD, OLD))
+    new, pin = capture(store, tmp_path, OLD.replace("$2.00", "$2.50"), "new.txt")
+    assert reason(store, packet, new, pin) == "reader"
+    report = drift(store, packet)
+    assert set(outcomes(report).values()) == {"same"}
+    assert outcomes(recheck(store, report["new"]["packet"], new, pin)) == {
+        "late_fee": "lost", "lost_card": "same", "max_loans": "same",
+    }  # fmt: skip
+
+
+def test_drift_keeps_the_inputs_of_the_old_packet(store: FolderStore, tmp_path: Path) -> None:
+    reading, pin = capture(store, tmp_path, OLD, "old.txt")
+    read = load_reading(store, reading)
+    for more in ({"pin": pin}, {"document_source": "https://library.example/fees"}):
+        packet = admitted(store, OLD, old_reader(store, OLD, OLD), **more)
+        report = drift(store, packet)
+        old, new = (load_packet(store, report[side]["packet"]) for side in ("old", "new"))
+        assert (new.pin, new.document_source) == (old.pin, old.document_source)
+        assert report["old"]["pin_sha256"] == report["new"]["pin_sha256"]
+    assert read["reader"]["version"] == __version__
+
+
+def test_drift_keeps_the_judgments_of_the_same_text(store: FolderStore, tmp_path: Path) -> None:
+    text = "Late fee: $2.00 for each week.\nThe other amount is $3.00.\n"
+    value = {**fee(text, quote="$3.00"), "id": "c1"}
+    policy = {"judge": {"id": "j", "digest": "sha256:" + "1" * 64,
+                        "clear": {"KEY_NOT_AT_VALUE": 0.9}}}  # fmt: skip
+    judgment = {"candidate_id": "c1", "question": "key", "answer": "late_fee", "p": 0.97,
+                "judge": {"id": "j", "digest": "sha256:" + "1" * 64}}  # fmt: skip
+    packet, receipt = admit_packet(
+        store, text, SCHEMA, [value], policy, judgments=[judgment],
+        reading=old_reader(store, text, text), completeness=COMPLETE,
+    )  # fmt: skip
+    (decision,) = receipt.to_dict()["decisions"]
+    report = drift(store, packet)
+    new = load_packet(store, report["new"]["packet"])
+    assert new.judgments == [judgment]
+    assert report["judgments"] == {"used": 1, "unused": 0}
+    assert new.receipt["decisions"] == [decision]
+
+
+def test_drift_needs_the_source_and_a_reader_that_it_can_run(
+    store: FolderStore, tmp_path: Path
+) -> None:
+    other = write_reading(
+        store, OLD.encode("utf-8"), "text", {"name": "docling", "version": "2.1"},
+        {"pages": None}, Extracted(OLD, completeness=COMPLETE),
+    )  # fmt: skip
+    with pytest.raises(StoreError, match="another reader made"):
+        drift(store, admitted(store, OLD, other))
+    reading = old_reader(store, OLD, OLD)
+    packet = admitted(store, OLD, reading)
+    store.forget(load_reading(store, reading)["source"], "a test")
+    with pytest.raises(StoreError):
+        drift(store, packet)
+    with pytest.raises(ValueError, match="not a store key"):
+        drift(store, "nothing")
+
+
+@pytest.mark.parametrize(
+    ("suffix", "source"),
+    [
+        (".html", "<p>Late fee: $2.00 for each week.</p>"),
+        (".pdf", make_pdf([[(72, 720, "Late fee: $2.00 for each week.")], [(72, 720, "B")]])),
+    ],
+)
+def test_drift_reads_each_format_with_its_options(
+    store: FolderStore, tmp_path: Path, suffix: str, source: str | bytes
+) -> None:
+    if suffix == ".pdf":
+        pytest.importorskip("pdfminer")
+    path = tmp_path / ("old" + suffix)
+    path.write_bytes(source if isinstance(source, bytes) else source.encode("utf-8"))
+    pages = [1] if suffix == ".pdf" else None
+    reading, doc = put_reading(store, path, pages, document=True)
+    packet, _ = admit_packet(store, doc.text, SCHEMA, [fee(doc.text)], reading=reading)
+    report = drift(store, packet)
+    assert outcomes(report) == {"late_fee": "same"}
+    assert report["new"]["reading"] == reading  # the same reader, so the same reading
+
+
+def test_a_reading_with_no_valid_reader_is_an_error(store: FolderStore, tmp_path: Path) -> None:
+    good = old_reader(store, OLD, OLD)
+    packet = json.loads(store.get("packet@1", admitted(store, OLD, good)))
+    new, pin = capture(store, tmp_path, OLD, "new.txt")
+    for wrong in ({"reader": "x"}, {"reader": {"name": 1, "version": "1"}}, {"options": {}}):
+        obj = {**load_reading(store, good), **wrong}
+        bad = store.put("reading@2", jcs(obj).encode("utf-8"))
+        named = store.put("packet@1", jcs({**packet, "reading": bad}).encode("utf-8"))
+        with pytest.raises(StoreError, match="not valid"):
+            drift(store, named)
+        with pytest.raises(StoreError, match="not valid"):
+            recheck(store, named, bad, pin)
+        assert recheck(store, named, new, pin)["old"]["reader"] is None
+
+
+def test_the_drift_command(
+    store: FolderStore, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    good = admitted(store, OLD, old_reader(store, OLD, OLD))
+    bad = admitted(store, OLD, old_reader(store, OLD.replace("12", "1 2"), OLD))
+    new, pin = capture(store, tmp_path, "Rules.\n\n" + OLD, "new.txt")
+    (tmp_path / "pin.json").write_text(json.dumps(pin), encoding="utf-8")
+    store.close()
+    where = ["--store", str(tmp_path / "store")]
+    assert main(["drift", *where, good]) == 0
+    assert json.loads(capsys.readouterr().out)["counts"]["same"] == 3
+    assert main(["drift", *where, bad]) == 1
+    assert json.loads(capsys.readouterr().out)["counts"]["lost"] == 1
+    assert main(["drift", *where, "sha256:nothing"]) == 2
+    capsys.readouterr()
+    assert main(["recheck", *where, "--pin", str(tmp_path / "pin.json"), good, new]) == 1
+    assert "Run groundgate drift" in capsys.readouterr().err
+    (tmp_path / "pin.json").write_text("null", encoding="utf-8")
+    assert main(["recheck", *where, "--pin", str(tmp_path / "pin.json"), good, new]) == 2
