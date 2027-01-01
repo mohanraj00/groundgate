@@ -154,6 +154,53 @@ of groundgate if it does not name Docling or the audit.
   take the table because of its empty cells. The gate stops each value of a wrong column also
   without the second reader, so there is no escape to remove.
 
+## The change pairs
+
+The other parts of this bench read one file. The recheck ([design](../../docs/design/recheck.md))
+compares two editions, so it has its own set: 101 pairs of an old and a new edition (#883).
+
+```bash
+uv run python bench/readers/change_pairs.py
+uv run python bench/report.py --readers bench/readers/results.json --out bench/readers/RESULTS.md
+```
+
+| Kind | Pairs | The new edition | Expected result |
+|---|---:|---|---|
+| recapture | 30 | the same content with another text size, page length or font | no lost quote |
+| recapture: scan | 10 | the same pages as images | no lost quote |
+| amendment | 31 | one value, one table row or one sentence changes or goes away | only these facts lose their quote |
+| move | 30 | one section is at another place, with the same text | no lost quote |
+
+**Who wrote the expected results.** A coding agent wrote the 10 documents, the 90 facts, each change
+and each expected result in [change_pairs.json](change_pairs.json). It wrote them from the change
+itself and before the first run of the recheck on the set. No expected result comes from an output
+of groundgate. After the first run, no expected result changed. One pair, `year-4`, came after that
+run, because the gate does not admit the fact that `year-1` changes. A test compares each expected
+result with the two texts, and it runs no part of groundgate. The owner then checked the expected
+result of each of the 31 amendments, and found all of them correct. The documents are short and made
+up, so the set does not show how the recheck does on long real documents.
+
+**How a fact counts.** A false lost quote is a kept fact with the outcome `lost`. A missed change
+is a changed fact with the outcome `same` or `moved`. Each other outcome goes to a person, and the
+report counts it alone. A fact that the gate does not admit from the old edition does not count.
+
+**What the run shows** for the readers `pdf`, `ocr` and `audit`:
+
+- **No false lost quote and no missed change.** Each of the three readers has 0 of the 846 kept
+  facts as `lost`, and 0 of the 32 changed facts as `same` or `moved`.
+- **12 of the 32 changed facts are `changed_decision`, and not `lost`.** The old value is still in
+  the new text: in another row or sentence, or as a part of the new number, as `12` in `120`. The
+  quote has a match, and the gate then does not admit it. So 20 facts have the
+  exact result that #883 expects, and the other 12 go to a person with another outcome.
+- **A scan of a digital page rechecks nothing.** With OCR off, the reading is not complete, so each
+  fact is `not_checked`. With OCR on, each fact is `changed_decision`, because each word of OCR is in
+  doubt.
+- **One new font costs 4 reviews.** In one of the 10 documents with a serif font, the reader puts an
+  empty cell before each table row. The gate then gives `KEY_NOT_AT_VALUE` for the 4 table facts.
+
+I did not measure the Docling readers on this set. They need the models of Docling:
+`change_pairs.py --readers docling-ocr`.
+
 ## Runs
 
 - **CI** reads `smoke` with both readers on each change (`tests/test_reader_bench.py`).

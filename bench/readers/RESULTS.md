@@ -802,3 +802,37 @@ The text is of `ocr`, and the second reader is `docling-ocr`. An extractor with 
 | scan: right cell, with the second reader | 974 | 0 | 0 | 974 | 0 | 0 | 14 |
 | scan: next column, alone | 974 | 0 | 0 | 974 | 0 | 0 | 0 |
 | scan: next column, with the second reader | 974 | 0 | 0 | 974 | 0 | 0 | 14 |
+
+## The change pairs
+
+Library documents of a made-up town, each in an old and a new edition (bench/readers/change_pairs.py). Set `sha256:64457ec66889548a4bccb339e270ff5e99136ec54cf732a2069f04c5a4849318`.
+
+Commit `c135283bc96ea718cff7a981ed6bcd010af3891f`, Linux x86_64, Python 3.13.18, pdfminer.six 20260107, pypdfium2 5.14.0.
+
+| Reader | Kind | Pairs | Admitted old facts | False lost quotes | Kept facts with a third outcome | Missed changes | Changed facts: lost | Changed facts with a third outcome |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `pdf` | recapture | 30 | 261 of 270 | 0.0% (0/261) | 4 | n/a | 0 | 0 |
+| `pdf` | recapture: scan | 10 | 87 of 90 | 0.0% (0/87) | 87 | n/a | 0 | 0 |
+| `pdf` | amendment | 31 | 269 of 279 | 0.0% (0/237) | 0 | 0.0% (0/32) | 20 | 12 |
+| `pdf` | move | 30 | 261 of 270 | 0.0% (0/261) | 0 | n/a | 0 | 0 |
+| `ocr` | recapture | 30 | 261 of 270 | 0.0% (0/261) | 4 | n/a | 0 | 0 |
+| `ocr` | recapture: scan | 10 | 87 of 90 | 0.0% (0/87) | 87 | n/a | 0 | 0 |
+| `ocr` | amendment | 31 | 269 of 279 | 0.0% (0/237) | 0 | 0.0% (0/32) | 20 | 12 |
+| `ocr` | move | 30 | 261 of 270 | 0.0% (0/261) | 0 | n/a | 0 | 0 |
+| `audit` | recapture | 30 | 261 of 270 | 0.0% (0/261) | 4 | n/a | 0 | 0 |
+| `audit` | recapture: scan | 10 | 87 of 90 | 0.0% (0/87) | 87 | n/a | 0 | 0 |
+| `audit` | amendment | 31 | 269 of 279 | 0.0% (0/237) | 0 | 0.0% (0/32) | 20 | 12 |
+| `audit` | move | 30 | 261 of 270 | 0.0% (0/261) | 0 | n/a | 0 | 0 |
+
+### Each outcome that is not the expected one
+
+| Reader | Kind | The fact changed | Outcome | Facts |
+|---|---|---|---|---:|
+| `pdf` | recapture | no | not_checked (reading_not_complete) | 87 |
+| `pdf` | recapture | no | changed_decision | 4 |
+| `pdf` | amendment | yes | changed_decision | 12 |
+| `ocr` | recapture | no | changed_decision | 91 |
+| `ocr` | amendment | yes | changed_decision | 12 |
+| `audit` | recapture | no | not_checked (reading_not_complete) | 87 |
+| `audit` | recapture | no | changed_decision | 4 |
+| `audit` | amendment | yes | changed_decision | 12 |

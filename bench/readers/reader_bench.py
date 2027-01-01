@@ -220,11 +220,11 @@ def _flat(groups: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False) -> dict[str, Any]:
+def origin() -> dict[str, Any]:
+    """The commit and the host of a run."""
     git = ["git", "describe", "--always", "--abbrev=40", "--dirty", "--exclude=*"]
     commit = subprocess.run(git, capture_output=True, text=True, cwd=HERE)
-    results: dict[str, Any] = {
-        "format": FORMAT,
+    return {
         "commit": commit.stdout.strip() or None,
         "host": {
             "system": platform.system(),
@@ -232,6 +232,13 @@ def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False
             "python": platform.python_version(),
             "packages": _packages(),
         },
+    }
+
+
+def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False) -> dict[str, Any]:
+    results: dict[str, Any] = {
+        "format": FORMAT,
+        **origin(),
         "sets": {},
     }
     for name in sets:

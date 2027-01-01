@@ -42743,5 +42743,2300 @@
     ]
    }
   ]
+ },
+ "change_pairs": {
+  "about": "Library documents of a made-up town, each in an old and a new edition (bench/readers/change_pairs.py)",
+  "set_sha256": "sha256:64457ec66889548a4bccb339e270ff5e99136ec54cf732a2069f04c5a4849318",
+  "run": {
+   "commit": "c135283bc96ea718cff7a981ed6bcd010af3891f",
+   "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "packages": {
+     "pdfminer.six": "20260107",
+     "pypdfium2": "5.14.0"
+    }
+   }
+  },
+  "readers": {
+   "pdf": {
+    "kinds": {
+     "recapture": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_other": 4,
+      "unchanged_right": 257
+     },
+     "recapture: scan": {
+      "admitted": 87,
+      "facts": 90,
+      "pairs": 10,
+      "unchanged": 87,
+      "unchanged_other": 87
+     },
+     "amendment": {
+      "admitted": 269,
+      "changed": 32,
+      "changed_other": 12,
+      "changed_right": 20,
+      "facts": 279,
+      "pairs": 31,
+      "unchanged": 237,
+      "unchanged_right": 237
+     },
+     "move": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_right": 261
+     }
+    },
+    "other": [
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "replace",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "film-child",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "grace",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "card",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-adult",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-child",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "limit",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "magazine-adult",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "atlas-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "requests",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "renewals",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "notice",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "game-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "group",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "loans",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "cancel",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "attic-morning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "projector",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "river-evening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-morning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-evening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "window",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-first",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "minimum-age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "validity",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "guest",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-later",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "code",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "company-first",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "adult-age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "student-later",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "storage",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "pages",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "help",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "file",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "scan",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-advance",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-advance",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "puppet-door",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "refund",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-door",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "reading-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "waiting",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "registration",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-sunday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "paper-saturday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "record-sunday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "result",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "early",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-saturday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "gifts",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "dealer",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "deposit",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "pickup",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-article",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "town-book",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "answer",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "use",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "foreign-article",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-book",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "open",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "cleaning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "time",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "sewing-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "ladder-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "stock",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "volunteers",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "opening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-ground",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "places",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-upper",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "visits",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "maps-ground",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "news-upper",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "amendment-loans-1",
+      "fact": "loans",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-2",
+      "fact": "game-member",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-3",
+      "fact": "renewals",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-cards-1",
+      "fact": "minimum-age",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-copies-1",
+      "fact": "pages",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-events-2",
+      "fact": "lecture-advance",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-2",
+      "fact": "hard-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-3",
+      "fact": "record-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-1",
+      "fact": "answer",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-3",
+      "fact": "pickup",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-2",
+      "fact": "news-upper",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-3",
+      "fact": "maps-ground",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     }
+    ]
+   },
+   "ocr": {
+    "kinds": {
+     "recapture": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_other": 4,
+      "unchanged_right": 257
+     },
+     "recapture: scan": {
+      "admitted": 87,
+      "facts": 90,
+      "pairs": 10,
+      "unchanged": 87,
+      "unchanged_other": 87
+     },
+     "amendment": {
+      "admitted": 269,
+      "changed": 32,
+      "changed_other": 12,
+      "changed_right": 20,
+      "facts": 279,
+      "pairs": 31,
+      "unchanged": 237,
+      "unchanged_right": 237
+     },
+     "move": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_right": 261
+     }
+    },
+    "other": [
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "replace",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "film-child",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "grace",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "card",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-adult",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-child",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "limit",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "magazine-adult",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-member",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "atlas-member",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "requests",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-visitor",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "renewals",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "notice",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "game-member",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "group",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "loans",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "cancel",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "attic-morning",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "projector",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "river-evening",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-seats",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-morning",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-evening",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "window",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-first",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "minimum-age",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "validity",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "guest",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-later",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "code",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "company-first",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "adult-age",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "student-later",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "storage",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "pages",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "help",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "file",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "scan",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-advance",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-advance",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "puppet-door",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "refund",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-door",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "reading-seats",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-seats",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "waiting",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "registration",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-sunday",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "paper-saturday",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "record-sunday",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "result",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "early",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-saturday",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "gifts",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "dealer",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "deposit",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "pickup",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-article",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "town-book",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "answer",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "use",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "foreign-article",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-book",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "open",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "age",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "cleaning",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-visitor",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "time",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "sewing-member",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "ladder-visitor",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-member",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "stock",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "volunteers",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "opening",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-ground",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "places",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-upper",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "visits",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "maps-ground",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "news-upper",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-1",
+      "fact": "loans",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-2",
+      "fact": "game-member",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-3",
+      "fact": "renewals",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-cards-1",
+      "fact": "minimum-age",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-copies-1",
+      "fact": "pages",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-events-2",
+      "fact": "lecture-advance",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-2",
+      "fact": "hard-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-3",
+      "fact": "record-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-1",
+      "fact": "answer",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-3",
+      "fact": "pickup",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-2",
+      "fact": "news-upper",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-3",
+      "fact": "maps-ground",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     }
+    ]
+   },
+   "audit": {
+    "kinds": {
+     "recapture": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_other": 4,
+      "unchanged_right": 257
+     },
+     "recapture: scan": {
+      "admitted": 87,
+      "facts": 90,
+      "pairs": 10,
+      "unchanged": 87,
+      "unchanged_other": 87
+     },
+     "amendment": {
+      "admitted": 269,
+      "changed": 32,
+      "changed_other": 12,
+      "changed_right": 20,
+      "facts": 279,
+      "pairs": 31,
+      "unchanged": 237,
+      "unchanged_right": 237
+     },
+     "move": {
+      "admitted": 261,
+      "facts": 270,
+      "pairs": 30,
+      "unchanged": 261,
+      "unchanged_right": 261
+     }
+    },
+    "other": [
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "replace",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "film-child",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "grace",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "card",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-adult",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "book-child",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "limit",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "magazine-adult",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-fees-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "atlas-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "requests",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "novel-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "renewals",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "notice",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "game-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "group",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-loans-scan",
+      "fact": "loans",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "cancel",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "attic-morning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "projector",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "river-evening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-morning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "garden-evening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-rooms-scan",
+      "fact": "window",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-first",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "minimum-age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "validity",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "guest",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "family-later",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "code",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "company-first",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "adult-age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-cards-scan",
+      "fact": "student-later",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-font",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "legal-gray",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "storage",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "pages",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-gray",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "help",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "poster-colour",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "letter-colour",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "file",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-copies-scan",
+      "fact": "scan",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-advance",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-advance",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "puppet-door",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "refund",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "concert-door",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "reading-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "lecture-seats",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "waiting",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-events-scan",
+      "fact": "registration",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-sunday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "paper-saturday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "record-sunday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "result",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "early",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "hard-saturday",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "gifts",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-sale-scan",
+      "fact": "dealer",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "deposit",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "pickup",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-article",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "town-book",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "answer",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "use",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "foreign-article",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "state-book",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-exchange-scan",
+      "fact": "open",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "age",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "cleaning",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "time",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "sewing-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "ladder-visitor",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "drill-member",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "late",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-tools-scan",
+      "fact": "stock",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "volunteers",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "opening",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-ground",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "places",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "novels-upper",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "visits",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "maps-ground",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "recapture-year-scan",
+      "fact": "news-upper",
+      "changed": false,
+      "outcome": "not_checked",
+      "reason": "reading_not_complete"
+     },
+     {
+      "pair": "amendment-loans-1",
+      "fact": "loans",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-2",
+      "fact": "game-member",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-loans-3",
+      "fact": "renewals",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-cards-1",
+      "fact": "minimum-age",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-copies-1",
+      "fact": "pages",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-events-2",
+      "fact": "lecture-advance",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-2",
+      "fact": "hard-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-sale-3",
+      "fact": "record-sunday",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-1",
+      "fact": "answer",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-exchange-3",
+      "fact": "pickup",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-2",
+      "fact": "news-upper",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     },
+     {
+      "pair": "amendment-year-3",
+      "fact": "maps-ground",
+      "changed": true,
+      "outcome": "changed_decision",
+      "reason": null
+     }
+    ]
+   }
+  }
  }
 }

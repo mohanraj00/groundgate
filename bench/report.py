@@ -1254,6 +1254,33 @@ def render_second_reader(found: dict[str, Any]) -> list[str]:
     return lines
 
 
+def render_change_pairs(found: dict[str, Any]) -> list[str]:
+    """The recheck on the pairs of an old and a new edition (#883)."""
+    rows, other = [], []
+    for reader, result in found["readers"].items():
+        for kind, c in result["kinds"].items():
+            rows.append([f"`{reader}`", kind, c["pairs"], f"{c['admitted']} of {c['facts']}",
+                         ratio(c.get("false_lost", 0), c.get("unchanged", 0)),
+                         c.get("unchanged_other", 0),
+                         ratio(c.get("missed_change", 0), c.get("changed", 0)),
+                         c.get("changed_right", 0), c.get("changed_other", 0)])  # fmt: skip
+        for (kind, changed, outcome), n in Counter(
+            (row["pair"].split("-")[0], row["changed"], row["outcome"]
+             + (f" ({row['reason']})" if row["reason"] else "")) for row in result["other"]
+        ).items():  # fmt: skip
+            other.append([f"`{reader}`", kind, "yes" if changed else "no", outcome, n])
+    return [
+        "## The change pairs", "",
+        f"{found['about']}. Set `{found['set_sha256']}`.", "",
+        f"{_run(found['run'])}.", "",
+        *table(["Reader", "Kind", "Pairs", "Admitted old facts", "False lost quotes",
+                "Kept facts with a third outcome", "Missed changes", "Changed facts: lost",
+                "Changed facts with a third outcome"], rows, 2),
+        "### Each outcome that is not the expected one", "",
+        *table(["Reader", "Kind", "The fact changed", "Outcome", "Facts"], other, 4),
+    ]  # fmt: skip
+
+
 def ratio(k: int, n: int) -> str:
     return f"{share(k, n)} ({k}/{n})" if n else "n/a"
 
@@ -1510,6 +1537,11 @@ def render_readers(results: dict[str, Any]) -> str:
         lines += [
             *([] if lines[-1] == "" else [""]),
             *render_second_reader(results["second_reader"]),
+        ]
+    if "change_pairs" in results:
+        lines += [
+            *([] if lines[-1] == "" else [""]),
+            *render_change_pairs(results["change_pairs"]),
         ]
     return "\n".join(lines).rstrip("\n") + "\n"
 
