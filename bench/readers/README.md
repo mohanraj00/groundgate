@@ -171,14 +171,14 @@ uv run python bench/report.py --readers bench/readers/results.json --out bench/r
 | amendment | 31 | one value, one table row or one sentence changes or goes away | only these facts lose their quote |
 | move | 30 | one section is at another place, with the same text | no lost quote |
 
-**Who wrote the expected results.** A coding agent (Claude Code) wrote the 10 documents, the 90
-facts, each change and each expected result in [change_pairs.json](change_pairs.json). It wrote
-them from the change itself and before the first run of the recheck on the set. No expected result
-comes from an output of groundgate. After the first run, no expected result changed. One pair,
-`year-4`, came after that run, because the gate does not admit the fact that `year-1` changes. A
-test compares each expected result with the two texts, and it runs no part of groundgate. The owner then
-checked the expected result of each of the 31 amendments, and found all of them correct. The documents are short and made up, so the set does not show how the recheck does on long
-real documents.
+**Who wrote the expected results.** A coding agent wrote the 10 documents, the 90 facts, each change
+and each expected result in [change_pairs.json](change_pairs.json). It wrote them from the change
+itself and before the first run of the recheck on the set. No expected result comes from an output
+of groundgate. After the first run, no expected result changed. One pair, `year-4`, came after that
+run, because the gate does not admit the fact that `year-1` changes. A test compares each expected
+result with the two texts, and it runs no part of groundgate. The owner then checked the expected
+result of each of the 31 amendments, and found all of them correct. The documents are short and made
+up, so the set does not show how the recheck does on long real documents.
 
 **How a fact counts.** A false lost quote is a kept fact with the outcome `lost`. A missed change
 is a changed fact with the outcome `same` or `moved`. Each other outcome goes to a person, and the
