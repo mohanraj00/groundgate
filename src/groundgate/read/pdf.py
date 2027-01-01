@@ -657,7 +657,7 @@ def _tables(
         heading = -1  # the row of the heading that gives the columns
         for ri in reversed(range(first, group[0])):  # the nearest heading first
             cells = [
-                c for bi, li in rows[ri] for c in _cells(blocks[bi][li]) if _span(c).x1 > right
+                c for bi, li in rows[ri] for c in _cells(blocks[bi][li]) if _span(c).x0 >= right
             ]
             if (wide := _heading_columns(cells, columns)) != columns:
                 heading, columns = ri, wide

@@ -648,3 +648,28 @@ def test_label_row_above_the_first_number_row_is_placed_when_it_fits(tmp_path: P
     lines = read(path).text.split("\n")
     assert "Cash\t\tn/a" in lines
     assert "Item\tDecember 31, 2025" in lines  # a heading that fits no column stays as it is
+
+
+def test_label_heading_wider_than_row_labels_gets_no_empty_first_cell(tmp_path: Path) -> None:
+    # Regression for #1004: a label column heading whose right edge passes the widest row label
+    # must not be treated as a blank data column heading by _heading_columns.
+    path = tmp_path / "wider_label_heading.pdf"
+    page = [
+        (60, 720, "Category"),
+        (267, 720, "Gray"),
+        (368, 720, "Colour"),
+        (60, 702, "A"),
+        (271, 702, "0.10"),
+        (381, 702, "0.35"),
+        (60, 684, "B"),
+        (271, 684, "0.15"),
+        (381, 684, "0.45"),
+    ]
+    path.write_bytes(make_pdf([page]))
+    doc = read(path)
+    assert "Category\tGray\tColour\nA\t0.10\t0.35\nB\t0.15\t0.45" in doc.text
+    assert "\tCategory\tGray\tColour" not in doc.text
+    assert "\tA\t0.10\t0.35" not in doc.text
+    assert doc.layout is not None
+    raw = doc.text.encode()
+    assert [raw[w.start : w.end].decode() for w in doc.layout.words] == doc.text.split()
