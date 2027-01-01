@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -797,6 +798,69 @@ def test_isolated_worker_output_pipes_are_bounded_without_core_calls(
     monkeypatch.setattr(d, "_MAX", 1024)
     with pytest.raises(d.DiagnosticError, match="cap"):
         d.run_worker(version, {}, temporary=tmp_path)
+
+
+class _WorkerEndedBetweenPollAndSignal:
+    """A worker handle whose process group is gone by the time the signal is sent (#897)."""
+
+    pid = 4242
+
+    def __init__(self, running):
+        self.running = running
+        self.waits = 0
+
+    def poll(self):
+        return None if self.running else 0
+
+    def wait(self, timeout=None):
+        self.waits += 1
+        return 0
+
+
+def test_cleanup_takes_a_signal_error_only_from_a_worker_that_ended(monkeypatch):
+    proc = _WorkerEndedBetweenPollAndSignal(running=False)
+
+    def refuse(pid, sig):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(d.os, "killpg", refuse)
+    d._end_worker(proc)
+    assert proc.waits == 0
+
+
+def test_cleanup_still_raises_a_signal_error_from_a_worker_that_runs(monkeypatch):
+    proc = _WorkerEndedBetweenPollAndSignal(running=True)
+
+    def refuse(pid, sig):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(d.os, "killpg", refuse)
+    with pytest.raises(PermissionError):
+        d._end_worker(proc)
+
+
+def test_cleanup_reaps_a_running_worker_after_the_signal(monkeypatch):
+    proc = _WorkerEndedBetweenPollAndSignal(running=True)
+    sent = []
+
+    def send(pid, sig):
+        sent.append((pid, sig))
+
+    monkeypatch.setattr(d.os, "killpg", send)
+    d._end_worker(proc)
+    assert sent == [(4242, signal.SIGKILL)]
+    assert proc.waits == 1
+
+
+def test_cleanup_takes_a_vanished_group(monkeypatch):
+    proc = _WorkerEndedBetweenPollAndSignal(running=True)
+
+    def gone(pid, sig):
+        raise ProcessLookupError(3, "No such process")
+
+    monkeypatch.setattr(d.os, "killpg", gone)
+    d._end_worker(proc)
+    assert proc.waits == 0
 
 
 def test_unknown_companion_key_admit_is_an_escape_not_dropped(tmp_path):
